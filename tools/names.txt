@@ -1384,3 +1384,22 @@
 028BF8 enemy01_target_p2         # same bytes as enemy00_target_p2
 028C12 enemy01_suba_start        # enemy01_sub8_start with substate 0xa
 028CDC enemy01_hp_check          # same bytes as enemy00_hp_check
+028C38 enemy01_suba_start_2      # enemy01_suba_start with obj_anim_start_n of dat_028F62
+028D40 enemy01_script_next       # enemy00_script_next for enemy_type_01 (enemy01_script_pick, enemy01_suba_start_2 at the end)
+028D84 enemy01_script_pick       # +0x8a = the list of dat_028DB0 picked by rng_next & 0x1f in the group of +0x14 (dat_028DAC)
+02A37C enemy02_8e_8f_a8_set      # enemy_type_02: +0x8e = dat_02A3A6 entry +0x14 at +0x60, +0x8f the byte 0x20 later, +0xa8 the byte 0x40 later
+02ACCE enemy02_back_step         # enemy_type_02: x +6 moved away from facing (minus when +0x2e is 0) by dat_02ACF0[+0x1e] (5, 3, 2, 1, 1, then 0), +0x1e + 1; at the 0xff end loc_02A760
+022BA6 enemy00_die_check         # with ram_enemies_die: +0x81 = 1, HP +0x18 = 0xffff, +0x3f = 3
+028CC2 enemy01_die_check         # same bytes as enemy00_die_check
+02AE88 enemy02_die_check         # same bytes as enemy00_die_check
+02AD8A enemy02_face_66           # same bytes as enemy00_face_66
+02ADA8 enemy02_p2_face_sub8      # enemy02_target_p2 with obj_face_a4, then enemy02_sub8_start
+02ADC4 enemy02_sub8_start        # enemy_type_02: +0xa0 = 0x23300, +0xa4 = 0x11900, substate +3 = 8, +4/+5 = 0, enemy02_anim_a_start
+02ADE2 enemy02_sub8_enter        # enemy02_sub8_start when +0x89 is set; else only substate 8
+02ADF4 enemy02_target_p2         # same bytes as enemy00_target_p2
+02AE0E enemy02_suba_start        # enemy02_sub8_start with substate 0xa
+02AE2C enemy02_suba_enter        # enemy02_suba_start when +0x89 is set; else only substate 0xa
+02AE3E enemy02_sub12_start       # +0xa0 = 0x1e600, +0xa4 = 0xf300, substate 0x12, enemy02_anim_b_start
+02AE5C enemy02_sub12_enter       # enemy02_sub12_start when +0x89 is clear; else only substate 0x12
+02B0BE enemy02_anim_a_start      # +0x89 cleared, obj_anim_start_n entry +0xa9 of the table dat_02B0D8[+0x14]
+02B0E0 enemy02_anim_b_start      # +0x89 = 1, obj_anim_start_n entry +0xa9 of the table dat_02B0FC[+0x14]
