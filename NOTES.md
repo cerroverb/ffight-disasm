@@ -18,7 +18,7 @@ Rules the existing names follow
 
 State so far
 - The 68000 generator output has 57024 instructions. All 32854 program counters seen in the traces in `traces/` are assembled instructions. 458 instructions that GNU as encodes differently are kept as raw words with the instruction in a comment.
-- `tools/names.txt` has about 1360 names and `tools/ram.txt` about 330. Covered areas include the task scheduler and traps, the game, mode and attract state machines, the gfx command queue and all 13 commands, text and messages, palettes and fades, scroll layers and stage maps, the object pools and run loops, hit boxes and damage, player states, character select, continue, high score entry, DIP and coin handling, test mode and its viewers, sound commands, the status bar and the ending.
+- `tools/names.txt` has about 1580 names and `tools/ram.txt` about 330. Covered areas include the task scheduler and traps, the game, mode and attract state machines, the gfx command queue and all 13 commands, text and messages, palettes and fades, scroll layers and stage maps, the object pools and run loops, hit boxes and damage, player states, character select, continue, high score entry, DIP and coin handling, test mode and its viewers (menu, colour, DIP switch, I/O, dot cross, character, OBJ PATTERN TEST and scroll tests), the unreached exception screen, the dynamite scene, sound commands, the status bar and the ending.
 - Every Z80 call target is named. The remaining Z80 `loc_` labels are loop and branch targets. The sound header format, the channel layout (12 channels of 0x20 bytes, 0-7 YM2151 and 8-11 OKI), the note format and all 26 channel commands are documented in `tools/audio_hardware.txt` and `tools/audio_names.txt`.
 - The Z80 has no MAME trace yet, so its coverage rests on recursive descent alone.
 
@@ -29,10 +29,12 @@ Open questions
 - Work RAM 0x123 (`ram_players_held`) beyond its visible effect. (0xa,a5) and (0xc,a5) are the page index of `test_task_b2`, and (0xa,a5) is also the boot warning timer.
 - Player play sub-states 0x16, 0x1a, 0x1c, 0x1e and 0x20 of the table at 0x00A762.
 - Palette fade helpers sit in bytes that neither recursive descent nor the traces reach (0x2468, 0x2498, 0x24BE-0x24EE, 0x2504-0x252E). They need entry points in `tools/entry_points.txt` once a caller or a reason is found.
+- The DIP switch test prints FLIP from DSWC bit 4 masked and then shifted right by 7 (`test_flip_print`), so it always shows OFF. The game itself reads the bit correctly (`ram_flip_screen`).
+- `handler_type_02` blinks a 4 by 4 tile sign when the screen has not scrolled for 0x1a4 frames. No source was found that says what the sign shows.
 - The other sets (`ffightu`, `ffightj` and so on) were not compared. The word at ROM 0x072600 (`region_word`) is 4 in `ffight`.
 
 Next steps
-1. Routine names for the 483 call targets that are still `loc_` (`grep -oE '(jsr|bsr)\S*\s+\(?loc_[0-9A-F]+' src/ffight.s | sort | uniq -c | sort -rn`). Every one has 6 callers or fewer. The top ones are the animation wrappers listed above.
+1. Routine names for the 309 call targets that are still `loc_` (`grep -oE '(jsr|bsr)\S*\s+\(?loc_[0-9A-F]+' src/ffight.s | grep -oE 'loc_[0-9A-F]+' | sort | uniq -c | sort -rn`). Every one has 6 callers or fewer. The top ones are the animation wrappers listed above. Most of the rest are player sub-state helpers (0x00B000-0x00E000), boss and enemy helpers and the round sequence wipes.
 2. Every `(d16,a5)` operand outside the self test has a name. The next RAM work is the fields of the object structures (offsets from a0, a4 and a6 into the object tables), which are named only in comments so far.
 3. A Z80 trace from MAME, so the coverage check covers the sound program too.
 4. More gameplay traces with `tools/trace_bot.sh` (later stages, bosses, two players) to find code that recursive descent misses.
