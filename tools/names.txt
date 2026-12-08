@@ -1826,3 +1826,7 @@
 05078E boss5_follower_setup      # boss5_follower_start, boss5_container_12_put, +0xa3 = 1, +0xb3 = 1, obj_anim_start 0x50bf4
 032A44 enemy04_engage_check      # enemy_type_04: a player from enemy04_pick_near_40 on the floor (+0x5a 0, then +0x9d = 1) or from enemy04_pick_near_50 on the floor becomes the target +0x80: enemy04_side_drop, +4/+5 = 0, sub-state +3 plus 2, +0x91 = 0; otherwise while enemy04_target_x_check gives 0 the +0x91 countdown runs from 0x1e, and at 0 with enemy04_rng_bit_check set and the old target on the floor the same start (else the count restarts)
 03A458 enemy06_engage_check      # the same for enemy_type_06 with +0xa1 in place of +0x9d, +0x94 in place of +0x91 and enemy06_target_y_check
+0329A0 enemy04_hit_check         # enemy_type_04: HP not negative, changed and in state 2: +0x1a = HP, enemy04_side_drop, in the air and hit type not 8: +0x3f = 3; sub-state +3 = 6, +4/+5 = 0; HP negative and +0x9b clear: +0x63 = 1 for hit type 8 (else 0), enemy04_side_drop, state +2 plus 2, obj_sound_2c
+03A362 enemy06_hit_check         # the same for enemy_type_06 with +0x92 and obj_sound_2b
+032E1E enemy04_turn_to_point     # every second frame: obj_angle_to the point +0x84/+0x86, then the turn and move of enemy04_walk_to_point (loc_032D90); other frames only the move (loc_032DB2)
+03A686 enemy06_walk_to_point     # enemy04_walk_to_point for enemy_type_06 with enemy06_target_near_28_10 and +0x8e, and an obj_x_near_screen check on one path
