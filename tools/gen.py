@@ -318,9 +318,9 @@ for table, targets in ptr_tables.items():
 # state machines read as a tree. The selector is "move.b/move.w (N,aR),d0" or a work RAM variable
 # "(V-RAM_A5_BASE,a5)" (in its (d16,a5) form), optionally followed by "add.b/add.w d0,d0" (each doubles
 # the offset), then "move.w (T,pc,d0.w),dX" and a jmp/jsr through T. Entry i then belongs to the value
-# 2 * i (i with one doubling). The owner is the named label reached from the selector by falling back
-# through straight-line code (past branch-target labels, but not past another dispatch entry, a jump or
-# a return). An unnamed entry becomes OWNER_N_VV (N the field offset, aR_N for a register other than a6,
+# 2 * i (i with one doubling). The owner is the named label from which the selector is reached by falling
+# through and by branches (block_owner: every way in must lead back to the same named label, not through
+# an unnamed dispatch entry, a jump or a return). An unnamed entry becomes OWNER_N_VV (N the field offset, aR_N for a register other than a6,
 # or the RAM name; VV the value, hex). Repeated until no new name appears, so the entries of entries are
 # named too. Names from tools/names.txt always win.
 SEL_LOAD = re.compile(r"move\.[bw]\t\((0x[0-9a-f]+),(a[0-46])\),d0$|move\.[bw]\t\((-?0x[0-9a-f]+),a5\),d0$")
@@ -331,11 +331,46 @@ def prev_ins(a):
 
 
 table_entries = {t for targets in jump_tables.values() for t in targets}
+branch_src = {}      # label address -> addresses of the bcc/dbcc/bra instructions that reach it
+for _a, _ins in ins_at.items():
+    if _ins.flow == "cond" or (_ins.flow == "jump" and _ins.text.startswith("bra")):
+        for _t in _ins.targets:
+            branch_src.setdefault(_t, []).append(_a)
+sys.setrecursionlimit(20000)
+
+
+def named(addr):
+    return addr in labels and not labels[addr].startswith(("loc_", "dat_"))
+
+
+def block_owner(a, memo):
+    """The named label that owns the code at a: reached from it by falling through or by branches,
+    without passing a jump, a return or an unnamed dispatch entry; None when the ways in disagree."""
+    while a not in labels and a not in branch_src and a not in table_entries:
+        p = prev_ins(a)
+        if p is None or p.flow in ("stop", "jump"):
+            return None
+        a = p.pc
+    if named(a):
+        return a
+    if a in table_entries:
+        return None
+    if a in memo:
+        return memo[a]
+    memo[a] = "cycle"
+    sources = list(branch_src.get(a, []))
+    p = prev_ins(a)
+    if p is not None and p.flow not in ("stop", "jump"):
+        sources.append(p.pc)
+    found = {block_owner(src, memo) for src in sources} - {"cycle"}
+    memo[a] = found.pop() if len(found) == 1 and None not in found else None
+    return memo[a]
 
 
 def dispatch_selectors():
     """(owner address, field name, step, table) for each jump table loaded in the pattern above."""
     found = []
+    memo = {}
     for a, ins in sorted(ins_at.items()):
         m = JT_LOAD.match(ins.text)
         if not m or m.group(2) != "d0" or int(m.group(1), 16) not in jump_tables:
@@ -358,29 +393,19 @@ def dispatch_selectors():
             if v is None or "+" in v:
                 continue
             field_name = v[4:] if v.startswith("ram_") else v
-        start, q, n = p.pc, p, 0
-        while not (start in labels and (start in table_entries or not labels[start].startswith(("loc_", "dat_")))) \
-                and n < 32:
-            q = prev_ins(start)
-            if q is None or q.flow in ("stop", "jump"):
-                start = None
-                break
-            start, n = q.pc, n + 1
-        if start is not None and start in labels:
+        start = block_owner(p.pc, memo)
+        if start is not None:
             found.append((start, field_name, step, int(m.group(1), 16)))
     return found
 
 
 named_by_file = set(read_table("names.txt"))
 auto_names = set(labels.values())
-selectors = dispatch_selectors()
 changed = True
 while changed:
     changed = False
-    for start, field_name, step, table in selectors:
-        own = labels.get(start)
-        if own is None or own.startswith(("loc_", "dat_")):
-            continue
+    for start, field_name, step, table in dispatch_selectors():
+        own = labels[start]
         for i, t in enumerate(jump_tables[table]):
             name = f"{own}_{field_name}_{step * i:02x}"
             if t in named_by_file or not labels.get(t, "").startswith("loc_") or name in auto_names:
