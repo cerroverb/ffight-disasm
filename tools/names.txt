@@ -976,3 +976,9 @@
 02AF44 enemy_aa_roll             # enemy_type_01 and 02: +0xab cleared; +0xaa = -1 when the word +0x2 is 0x21c; else +0xaa = -1 when the byte of dat_02AF70 by rng_next & 0x1f (0 to 0x1f, each once) is below +0xa8, else 0
 02DBB8 enemy03_move_table_set    # enemy_type_03: +0xa4 = 0xd1ab4; +0x96 and +0x98 = the two words of entry +0x36 of the table at +0x32
 02E1D8 enemy03_dir_to_point      # enemy_type_03: +0x36 = (obj_angle_to +0x84, +0x86) + 4 >> 3, 0x20 steps a turn (as boss3_dir_to_point)
+032CC8 enemy04_anim_step_speed   # enemy_type_04: obj_anim_step with each frame time taken from dat_032CC4 (8, 6, 4, 0xff) by +0x98 instead of the script, and +0x43 = byte 1 of the frame (as obj_anim_step_grip)
+032FEC enemy04_near_point        # enemy_type_04: d0 = 1 when +0x84 is within 9 of x and +0x86 within 9 of y +0xa, else 0 (as enemy03_near_point)
+035366 enemy05_retarget_dir      # enemy_type_05: enemy05_retarget, then enemy05_dir_to_point
+03536A enemy05_dir_to_point      # enemy_type_05: +0x36 = (obj_angle_to +0x80, +0x84) + 4 >> 3, masked 0x1f
+035386 enemy05_retarget          # enemy_type_05: enemy05_side_drop; +0x88 = obj_nearest_player, +0xa1 = d3; +0x9a = 0x40 or 0x90 (dat_0353C4 by rng_next & 0xf); loc_036B48 (facing, enemy05_side_take); +0x80 = target x + 0x9a (minus when facing right), +0x84 = target depth
+035B1C enemy05_side_point_flip   # enemy_type_05: enemy05_side_refresh; +0x9a negated when facing left (+0x2e 1) and stored back; +0x80 = target x + +0x9a, +0x84 = target depth
