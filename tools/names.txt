@@ -322,6 +322,14 @@
 0154DA player1_task              # task 0x20, a4 = ram_player1_obj, state at (-0x6dfc,a5)
 015D4E player2_task              # task 0x30, a4 = ram_player2_obj, state at (-0x6dbc,a5)
 0165BC obj_list_build            # fills the OBJ buffer not on display (0x900000 or 0x904000), clears the entries the last build of that buffer used beyond this one, then flips ram_obj_base
+016DF6 debug_obj_overlay         # a0 = object, a6 = OBJ entry; only with ram_test_mode or ram_test_mode_copy: DSW B bit 0 position marks, bit 1 vulnerability box, bit 2 attack box
+016E2A debug_mark_pos            # OBJ tile 0x30f at x (+6), y (+0xa)
+016E30 debug_mark_origin         # the same at x, +0xe
+016E68 debug_attack_centre       # tile 0x30f at the attack box centre (+0x74/+0x76) when +0x70 is set
+016E7C debug_body_centre         # tile 0x30f at the vulnerability box centre (+0x7c/+0x7e) when +0x78 is set
+016EBC debug_body_box            # debug_body_centre, then the four corners of box +0x2c (tile 0x30e)
+016F6E debug_attack_box          # debug_attack_centre, then the four corners of box +0x2d & 0x7f
+016F94 debug_corner_put          # one OBJ entry: x d3, y d4, tile 0x30e, attribute d5, when ram_obj_budget allows
 00539E difficulty_on_join        # a player bought in during the game: lowers ram_difficulty by dat_0053D0[ram_join_count], then counts ram_join_count up to 0x1f
 05C330 select_task              # task 0x60 from the game task: sets ram_seq_busy, runs the screen at ram_select_screen, then ram_stage and ram_stage_area from it
 05C8DA round_seq_task           # task 0x60: the sequences at round start (while ram_round_intro is set) and stage clear (ram_area_clear in the last area), with ram_round_seq and ram_seq_busy set
