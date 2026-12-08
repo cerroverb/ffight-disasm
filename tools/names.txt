@@ -826,8 +826,8 @@
 007C6E obj_shift_plain           # adds d1 to x (+6), d2 to +0xe and +0xa (obj_shift without the boundary test)
 007F96 map_collide               # the stage map part of point_collide: stage_map_type, then the shape routine of dat_007FA8 (d5 result)
 0082AA map_collide_5a            # obj_stage_collide while +0x5a is nonzero: loc_0087F2 (containers) unless it hits or returns type 0x14, then stage_map_type through dat_0082CC
-0072F6 container_hit_sound       # sound_play of the word of dat_00730A by the hit container's type a3 +0x13 (0: none); loc_006E26 uses it for class 0xa targets, obj_sound_0d for others
-00A2BA player_obj_clear          # the 0xc0 bytes (0x30 longs) at a4 to 0; player object setup (loc_009F30, player1_join_init, ...)
+0072F6 container_hit_sound       # sound_play of the word of dat_00730A by the hit container's type a3 +0x13 (0: none); hit_sound_by_class uses it for class 0xa targets, obj_sound_0d for others
+00A2BA player_obj_clear          # the 0xc0 bytes (0x30 longs) at a4 to 0; player object setup (players_clear, player1_join_init, ...)
 027994 enemy_die_check           # enemy_type_00: once ram_enemies_die is set and HP +0x18 is not negative: +0x81 = 1, +0x18 and +0x1a = 0xffff, +0x3f = 3 (enemy03_die_check with +0x81)
 01F9A4 type21_walk_step          # handler_type_21: obj_move_by_table, obj_anim_step, then flags of the target x +0x80 minus x
 01F9B6 type21_walk_step_back     # the same with obj_anim_step_back
@@ -1233,3 +1233,15 @@
 005F60 scroll_spawner_rewind     # ram_scroll_spawner +0x16 clear: +6 = its list (+0x18) + 4, +3, +4, +5 cleared; +0x16 cleared either way
 005FFE area_spawner_step         # area_spawner_run: by +0x2 (dat_00600C); step 0 sets 2, area_spawn_all, then the 0x62e0 list (dat_006308 when region_word is nonzero)
 00601E area_spawn_all            # every entry (0xe bytes, ends at a negative word) of the 0x6330 list for ram_stage and ram_stage_area through spawn_entry
+006E26 hit_sound_by_class        # container_hit_sound when the target a3 has class 0xa, else obj_sound_0d
+0079DA hit_damage_1              # HP +0x18 of a3 minus 1
+0079E0 hit_damage_eighth         # HP +0x18 of a3 minus the attacker's damage byte (a1 +0x5c table, a2 +8) / 8, at least 1
+007B62 hit_score_1_by_44         # score_queue_put 1 (0x81 when the object at +0x44 has +0x13 set)
+007B7C hit_damage_by_class       # HP +0x18 of a3 minus the dat_007BB4 word by attacker class a1 +0x12 and a1 +0x14 (class 0) or +0x13 (other classes)
+008C60 players_8f_set            # +0x8f = 8 for each player in use, then loc_008ED8
+0092F6 game_video_reset          # game_state_0_start: video_set_scroll_bases, ram_video_control 0xe, ram_layer_control 0x12ce, scroll 1-3 and stars 1-2 x/y with their _vbl copies to 0, players_clear, players_joined_init
+0093F0 game_over_message         # gfx command 0x0b with string 1 "GAME  OVER" (message_print)
+0093FA game_over_tasks_stop      # palette_fade_wait_idle, task_stop2 of 0x10 and 0x60, ram_round_seq cleared, palette_fade_wait_idle
+009418 gfx_clear_wait            # palette_fade_9f_wait, ram_gfx_busy = 1, gfx command 0x07 (gfx_clear_all), then waits frames until ram_gfx_busy is clear
+009F30 players_clear             # for both players: target bar reset, player_obj_clear, next bonus life score +0x92 = the first word of ram_bonus_life_table
+009F5A players_joined_init       # player1_join_init and player2_join_init for bits 0 and 1 of ram_players_joined
