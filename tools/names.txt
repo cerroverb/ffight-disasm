@@ -1446,3 +1446,8 @@
 00E8CE player_outro_sub6_start   # player_outro_run sub-state +3 = 6, +4 = 0 (dat_00E8C8 entry 0)
 00E8DA player_outro_sub8_start   # sub-state +3 = 8, +4 = 0 (dat_00E8C8 entry 1)
 00E8E6 player_outro_suba_start   # sub-state +3 = 0xa, +4 = 0 (dat_00E8C8 entry 2)
+020334 scroll1_columns_blank_6   # handler_type_2b: 6 scroll 1 columns (0x80 apart) of 0x20 tiles from a0 set to tile 0x4420, attribute 0
+0065CA hit_damage_by_distance    # a1 = attacker, a3 = target: +0x3e = 1 when the x of a1 is less than the x of a3, else 0; HP +0x18 minus the word of dat_006600 by (dx + 0x18) >> 3 (0x1e, 0x28, 0x32, 0x32, 0x28, 0x1e) when the x distance is under 0x18, else minus 0x14
+0084A4 container_point_hit       # a0 = container, d3/d4 = point: by type +0x13 (dat_0084BE): types 1 and 3-8 the box of dat_0084E4 (half width, half depth, y offset, height) around its x and y, with d1/d2 the distance out and result 0x19 (loc_007C1C) on a hit; 9-0xb their own tests; others d0 = 0
+008840 container_top_check       # a0 = container, d3/d4 = point: by type +0x13 (dat_00885A): types 1 and 3-8 (0xa while +0x80 is 0) inside the dat_0084E4 box: +0x5a = its height (word 3), result 0x14 (loc_007C10); outside on a side whose bit is set in +0x14: result 0x20 (loc_007C1C); else and other types d0 = -1
+0087F2 container_top_collide     # map_collide_5a: container_top_check on the container at +0x66 when it is in state 2, then on each container in state 2; none: loc_007C24
