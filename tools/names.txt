@@ -1875,3 +1875,8 @@
 0072BE hit_damage_spot_check     # player_attack_hit: d1 = byte (attack data +8) of the attacker's table +0x5c; with attack data +0xb negative and the attacker's ram_spot_p1 / ram_spot_p2 byte set (by its +0x13): d1 = 0x1e
 053136 container09_hit_depth     # player_attack_hit on a container_type_09 a3 by a1, unless its +0x88 is set: +0x87 = 1 or 2 by the depth side; within 3 in depth d0 = 2, within 7 d0 = 1 (else d0 = 0, return); then +0x80 = a1, +0x84 = a1 +0x13, +0x87 = 0, +0x85 minus d0 (not below 0), d0 = 0; +0x88 set: d0 = 1
 028C84 enemy01_sub12_start       # enemy_type_01: sub-state +3 = 0x12, +4 = 0; +0x88 set: loc_028F54; else once (+0x89 = 1) loc_028F42
+0407EE boss0_walk_29_a           # boss_type_0: boss0_anim_step_dir_3, then (loc_0407FC) unless +0x29 is negative obj_move_by_entry of the dat_040828 long by +0x29, depth = y, boss0_clamp_area_y; d0 = 1 when it clamped, else 0
+0407F6 boss0_walk_29_b           # the same with boss0_anim_step_dir_4 and dat_040834
+040908 boss0_dir_random_pick     # boss0_area_dir_list, then up to 5 tries: +0x36 plus a byte of dat_040940 (rng_next & 0x1f) is kept when it is one of the 16 allowed directions at a0; after 5 misses loc_0408F4
+04270E boss1_target_pick         # boss_type_1: a player from boss1_pick_near_48: +0x9c = 1 and loc_0428B8; else from boss1_pick_near_58: loc_0428B8; with +0x97 set, every 4th frame boss1_8d_check nonzero: loc_0428B8
+042B96 boss1_walk_to_point       # every 4th frame: direction one step toward obj_angle_to the point +0x84/+0x86, unless boss1_target_near_28 (loc_042BF0: turn away, the way chosen by rng_next bit 6 when straight on) or +0x96 (loc_042C38); then obj_move_by_table, depth = y, obj_stage_collide
