@@ -342,6 +342,8 @@
 
 # Object against the stage (a6 = object)
 007D2E obj_stage_collide         # screen bounds, containers and the stage map (or loc_0082AA while +0x5a is nonzero); results in +0x58 (d5) and +0x59 (d0)
+007C96 obj_stage_collide_ahead  # d0 = distance: probes at x + d0 in the facing direction, then behind; dat_007CFE picks which probe's +0x58, +0x59, +0x66 stay
+007BEA collide_step_set          # ram_collide_step from dat_007BFA by ram_stage
 008436 obj_keep_on_screen        # x outside ram_screen_left-0x60..+0x1e0: pushed back (loc_007C20) by the overflow within its 16-pixel cell; d5 = 0 when inside
 008470 obj_container_block       # checks the active containers in state 2 (loc_0084A4); +0x66 = the one that blocks, else 0
 007C28 obj_shift                 # adds d1 to x (+6), d2 to +0xe and +0xa; d6 nonzero when x or +0xe crossed a 16-pixel boundary

@@ -14,6 +14,11 @@ ff11da ram_hit_dx              # (-0x6e26,a5): word, second box centre x minus f
 ff11dc ram_hit_y               # (-0x6e24,a5): word, y of the same attack box centre (+0x76)
 ff11de ram_hit_dy              # (-0x6e22,a5): word, second box centre y minus first, left by the box tests
 ff11e0 ram_hit_box 8           # (-0x6e20,a5): a box built by loc_006E34 (+0 box data pointer, +4 x, +6 y) for objects without their own attack box, tested by loc_0078EE
+ff11f0 ram_collide_tmp         # (-0x6e10,a5): word scratch of the collision code: ram_collide_step for loc_007F3C (copied in loc_007E3E, loc_007E86, loc_007EBA, loc_007F02), and limits set by loc_008580, loc_0086BC, loc_00876C, loc_0088F8, loc_00896E
+ff11f2 ram_collide_dx          # (-0x6e0e,a5): x offset added to the object's x (+6) by the stage collision probes (loc_007D36, loc_007E3E); 0 in obj_stage_collide, d0 ahead (mirrored by +0x2e) then behind in loc_007C96
+ff11f4 ram_collide_first_58    # (-0x6e0c,a5): loc_007C96 keeps +0x58 of the first probe here, put back when dat_007CFE says so
+ff11f5 ram_collide_first_59    # (-0x6e0b,a5): the same for +0x59
+ff11f6 ram_collide_first_66    # (-0x6e0a,a5): the same for the word at +0x66
 ff1284 ram_obj_x_origin        # (-0x6d7c,a5): ram_screen_left minus 0x40, set by obj_list_build; object x minus this is the OBJ x
 ff1286 ram_obj_x_origin2       # (-0x6d7a,a5): ram_obj_x_origin plus 0x10
 ff1288 ram_mode_state          # (-0x6d78,a5): word index into the task 0 mode's state table (dat_0170CC in attract_task, dat_0182B4 in ending_task); a state advances it with addq.w #2 and clears ram_mode_step
@@ -125,6 +130,7 @@ ff80e4 ram_rec_p1 0x10         # (0xe4,a5): player 1 input recording: +0 pointer
 ff80f4 ram_rec_p2 0x10         # (0xf4,a5): the same for player 2 (0x928000 when recording starts)
 ff8114 ram_difficulty_timer    # (0x114,a5): word, loc_0052F2 counts it up and clears it when ram_difficulty steps
 ff8116 ram_camera_hold         # (0x116,a5): while set loc_061E0A does not move the camera after the players (loc_061F2C scrolls up to 4 pixels a frame when a player is 0xd0 right of the camera's left edge) and loc_061416 skips its check; set by loc_005DC0 (script word 0) and by routines of player state 8 (loc_00DBC4 picks one by ram_stage and ram_stage_area), cleared by the game task, loc_005D00 and loc_00DBB4; "Player scrolling enabled/disabled" in zengfr/romhack ffight FinalFightAE known_addresses
+ff8120 ram_collide_step        # (0x120,a5): word set per stage by loc_007BEA from dat_007BFA (0x40, 0x20 for ram_stage 1); loc_007F3C adds it to +0xe and stores it in +0x5a unless +0xe would pass +0xa
 ff8122 ram_stage_seq_flag      # (0x122,a5): flag byte of the dat_0054FC entry (1 for stages 6 and 7); while set no target bar entries are queued (target_queue_p1_put, target_queue_p2_put, target_queue_players) and loc_005344 leaves ram_difficulty alone
 ff8123 ram_players_held        # (0x123,a5): set by loc_005D00 and container type 1 (loc_051666), cleared by loc_05B04E; stops the time count; loc_009CA2 then puts each player on the ground into state 0xc (loc_00C7FC), which sets ram_enemies_die and waits in loc_00CB48 until it is clear
 ff8129 ram_area_clear          # (0x129,a5): ("Clear this Scene Now!" cheat in zengfr/romhack ffight/ffight.xml writes 1 here); 1 when the area's end is reached (boss death states such as loc_03ECAE and loc_03ECE4, bonus stage end in loc_004F52, loc_004FC2, loc_0052B4, loc_005CE8); -1 once the exit fade is done (loc_00ED14); stops the time count; with the last area loc_05C96E starts the stage clear sequence; "Gameplay demo switch, sublevel outro" (FF = demo end) in zengfr/romhack ffight FinalFightAE known_addresses
