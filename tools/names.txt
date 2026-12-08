@@ -583,7 +583,7 @@
 01A058 scroll3_trail_clear       # sets 10 rows of 4 scroll3 tiles from x 0x330 y 0xb0 to code 0x980, attribute 0
 01A088 trail_path                # 72 x, y word pairs around x 0x310-0x470, y 0x30-0xd0, ended by a negative y
 05B172 target_bars_reset         # ram_target_bars_step = 0 (loc_0095B4)
-05B178 target_bars_run           # through ram_target_bars_step; called by obj_groups_run, loc_005676 and loc_0056D0
+05B178 target_bars_run           # through ram_target_bars_step; called by obj_groups_run, obj_groups_run_b and obj_groups_run_c
 0090BC stage_music_cues_run      # ram_music_cues: list entries of a word value and a long; when the compare mode passes, a positive long sets ram_stage_music and plays it (sound_play_not_demo), a negative one sets the compare mode to its low word (byte 1 of the long 0) or waits until ram_round_intro is clear (byte 1 = 2, dat_0091D8); a negative value ends the list (step 6)
 05D846 credit_prompt_task        # task 0xf0 (started by loc_017E80 and loc_018114): picks a text_print string by ram_free_play, ram_two_coins_start and ram_credits (ram_credit_prompt_text), shows it 0x19 frames, erases it for 0xc frames, repeats
 000C86 test_mode_start           # boot_task in test mode: ram_test_mode_copy = 1, then task 0x10 by player 1 buttons held (0x800001 inverted, MAME cps1.cpp IN1): button 1 test_task_b1, button 2 test_task_b2, else test_task_main
@@ -821,3 +821,7 @@
 004290 weapon_hold_enter         # weapon_type_N: +0x42 set: d0 = 0; +0x40 set and the holder at +0x4c has +0x4a set: +0x42 = 2, +0x17, +0x3, +0x4 cleared, d0 = 0; +0x40 set otherwise: +0x40 cleared, d0 = 1; +0x40 clear: d0 = 1
 0042CC weapon_hold_valid         # weapon_type_N: with +0x40 negative and the holder at +0x4c pointing back by its +0x4c: d0 = 0 while its +0x4a is set, else -1; otherwise d0 = 1
 0042F6 weapon_hold_table_set     # weapon_type_N: +0x46 = long from the table of dat_00433C by weapon type +0x13, then by the holder's class +0x12, type +0x13 and +0x14 (4 bytes each); no holder at +0x4c: +0x46 = 0
+005726 players_run               # read_inputs_or_demo; player_slot_run for player 1 and player 2; loc_008C30 (hit list ranges and targets)
+005742 player_slot_run           # a6 = player: slot byte 0: nothing; negative: bit 7 cleared and nothing more; +0x40 negative (gripping): the object at +0x44 first, by its class +0x12 through dat_005786, with bit 7 set in its slot byte, then player_run; else player_run
+005676 obj_groups_run_b          # obj_groups_run without unique_obj_run, enemies_run, bosses_run and items_run, then loc_006358, area_spawner_run, scroll_layers_run and obj_list_build
+0056D0 obj_groups_run_c          # obj_groups_run_b without weapons_run
