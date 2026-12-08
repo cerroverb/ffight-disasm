@@ -1044,3 +1044,14 @@
 016214 p2_join_prompt_80         # the same as p1_join_prompt_80 for player 2 (0x8e, 0xbd, 0x83, 0x85)
 016360 p2_char_next              # the code of p1_char_next again
 016404 p2_task_area_erase        # p1_task_area_erase with the second address of dat_0163F0
+000D46 dips_load                 # coin_dips_load, game_dips_load, then dsw_c_load
+000D52 coin_dips_load            # ram_dsw_a bits 0-2 and 3-5 through dat_000DA0 into +6 of ram_coin_slot1 and ram_coin_slot2 (MAME cps1.cpp Coin_A, Coin_B), bit 6 into ram_two_coins_start, which sets both to 0x0101
+000DB0 game_dips_load            # ram_dsw_b bits 0-2 into ram_difficulty_dip, bits 3-4 into ram_difficulty_rate_dip, bits 5-6 pick ram_bonus_life_table from dat_000DF2
+000E0A dsw_c_load                # ram_dsw_c bit 2 into ram_free_play, bits 0-1 through dat_000E3E (2, 3, 4, 1) into ram_lives_dip, bit 6 into ram_continue_dip
+000EE6 coin_sound_play           # while ram_coin_sounds is not 0, takes one and plays sound_put_5f
+000F06 coin_lockout_update       # ram_coin_control bits 2-3 set below 9 credits, cleared from 9 (MAME cps1.cpp cps1_coinctrl_w, word bits 10-11 = this byte bits 2-3, lockout when 0)
+000F22 coin_counter_pulse        # a0 = coin slot, a1 = dat_000F1C/F1F: while slot +2 (coins not yet counted) is not 0, takes one, sets the slot counter bit in ram_coin_control (MAME cps1.cpp cps1_coinctrl_w, coin counter on word bits 8-9 = this byte bits 0-1) and slot +4 = 0x3c; clears the bit when +4 counts down to 0x1e
+001058 coin_insert               # slot +2 + 1; below 9 credits, slot +3 + 1 and when it reaches slot +6, adds slot +7 credits (up to 9), clears +3 and adds one to ram_coin_sounds
+001522 message_char_put          # message character d0 (0x10 and up) through dat_001544: first word picks message_char_wide or message_char_narrow, the next words are the tile codes
+00181C message_char_wide         # 4 tiles (+0x4400) at scroll 1 address a0, +0x80, +4, +0x84 (2 columns of 2 rows), attribute d1, then a0 + 0x100
+001858 message_char_narrow       # 2 tiles (+0x4400) at a0 and +4 (1 column of 2 rows), attribute d1, then a0 + 0x80
