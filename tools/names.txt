@@ -515,7 +515,6 @@
 020D46 handler_type_31
 020DE4 handler_type_32
 020E82 handler_type_33
-020F0A handler_type_34
 020F7C handler_type_35
 02163A handler_type_36
 0216C6 handler_type_37
@@ -839,3 +838,9 @@
 020C08 type2e_near_x             # handler_type_2e: d0 = 0 when a0 x minus d5 is in -8..8, else 1
 00E8A4 player_outro_run          # player_state_outro: the routine of dat_00E8B4 by +0x3, then obj_draw_if_on_screen
 00DBC4 player_intro_run          # player_state_intro: the routine for ram_stage and ram_stage_area (dat_00DBE6 tables), then obj_draw_if_on_screen
+020F0A handler_type_34           # object at the x and depth (+0xe as its y) of the owner at +0x80, drawn while the owner's y +0xa differs from its depth; removed (list_push_a6) when they are equal; started by boss3_type34_spawn, enemy05_type34_spawn and loc_038BAC (enemy_type_06)
+04A4C8 boss3_type34_spawn        # boss_type_3: a4 (list_pop_a4) = handler_type_34 with +0x80 = a6; a6 +0xae = a4
+04A4E4 boss3_type34_end          # the handler_type_34 object at +0xae gets +0x2 = 6 (removed)
+04A4F0 boss3_depth_speed_40      # boss_type_3: +0xb2 = 0x40, +0x54 = (0x40 - depth +0xe) * 8
+04A504 boss3_depth_speed_target  # boss_type_3: +0xb2 = depth +0xe of the object at +0x88, +0x54 = (it - own depth) * 8
+036310 enemy05_type34_spawn      # enemy_type_05: a4 (list_pop_a4) = handler_type_34 with +0x80 = a6
