@@ -25,6 +25,18 @@
 002B24 read_player_inputs        # IN1 inverted: low byte P1 (0x5c,a5), high byte P2 (0x5e,a5)
 002B52 read_player_inputs_game   # same read, then per player edge handling
 002D3A read_p1_inputs_record     # P1 read with run length recording into a list (demo input)
+# Input recording: run length (count, input) byte pairs per player, in gfx RAM while in game (ram_rec_header, ram_rec_p1, ram_rec_p2)
+0029EA input_rec_init            # in game: input_rec_start; otherwise (not the attract demo) the pointers for playback from ram_rec_header
+00298C input_rec_select          # not in game: ram_rec_header and ram_players_joined from a ROM recording of dat_0029DE (d0), or 0x91c000
+002A04 input_rec_start           # header at 0x91c000 with the game state, P1 data at 0x920000, P2 at 0x928000
+002ADA input_rec_restore         # game state (counts, ram_rng, stage, area, difficulty) from the header at ram_rec_header
+002BB4 input_rec_put             # a3 = ram_rec_p1/_p2, d0 = input; counts repeats of the same input, starts a new pair on a change, stops when no bytes are left
+002C20 input_rec_play            # not in game: the recorded inputs into +0x82 of both player objects
+002C3A input_rec_play_one        # a3 = ram_rec_p1/_p2, a4 = player object
+002C68 input_rec_p1_or_10        # ORs 0x10 into player 1's current recorded input
+002C6E input_rec_p1_or_80        # ORs 0x80 into player 1's current recorded input
+002CAE input_rec_p2_or_10
+002CB4 input_rec_p2_or_80
 
 # Power-on self test (reset path), messages written to the scroll 1 tilemap
 05E7B6 post_start
