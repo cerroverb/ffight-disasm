@@ -283,7 +283,7 @@
 000752 task_scheduler            # runs each of the 16 task slots whose state is 4 or more (jump table at 0x7e0 by state), then waits a frame
 000924 task_switch               # trap 7: the running task continues with routine a0 in its own slot
 000926 trap7_handler             # vector 39
-000BEA boot_task                 # task 0x00 from game_init: starts tasks 0x70 and 0xb0, high scores, DIP copies; then the test tasks or coin_task and the attract mode (loc_017032)
+000BEA boot_task                 # task 0x00 from game_init: starts tasks 0x70 and 0xb0, high scores, DIP copies; then the test tasks or coin_task and attract_task
 000EAA coin_task                 # task 0x80: starts start_task, then runs both coin slots every frame
 001096 start_task                # task 0x90: waits for a credit (not with free play), then start_check every frame
 0010F6 start_check               # a start button takes 1 credit for one player, 2 for two (2 and 4 with ram_two_coins_start), then game_start
@@ -296,6 +296,10 @@
 05C330 select_task              # task 0x60 from the game task: sets ram_seq_busy, runs the screen at ram_select_screen, then ram_stage and ram_stage_area from it
 05C8DA round_seq_task           # task 0x60: the sequences at round start (while ram_round_intro is set) and stage clear (ram_area_clear in the last area), with ram_round_seq and ram_seq_busy set
 018272 ending_task              # task 0x00 started by the game task after the last entry of the stage order (loc_004F04); ram_ending while it runs
+005606 game_over_wait_task      # task 0x50 from game_start: waits until ram_players_joined is 0 (a player task clears its bit after message_print 6 GAME OVER, loc_015CA8), then starts game_over_task
+00936A game_over_task           # task 0x40: stops the player tasks 0x20 and 0x30, sound 0x51 unless ram_game_complete_b, fades the palettes (loc_00943A), waits, then starts start_task and attract_task
+017032 attract_task             # task 0x00: clears the mode and demo state, then the states of dat_0170CC; started by boot_task and game_over_task
+00562A obj_groups_run           # every object group once per frame in game: enemies_run, bosses_run, items_run, weapons_run, containers_run, handler_objs_run, obj40s_run and others
 
 # Hit boxes. Box data (from the table at object +0x38): +0 x offset, +2 y offset, +4 x radius, +6 y radius
 # (box layout and the attack/vulnerability split as in zengfr/romhack CPS1/beatemup-hitboxes.lua, ffight profile).
