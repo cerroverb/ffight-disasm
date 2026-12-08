@@ -1757,3 +1757,10 @@
 00E5E8 player_intro_jump_start   # player_intro_run code: as player_outro_jump_start with the tables dat_00E630/dat_00E632 (+0x54 = 0x600, +0x56 = 0x48, +0x50/+0x52 by character, negated with +0x36 bit 4; loc_00C628 when +0x36 >> 4 equals facing, else +0x52 negated and loc_00C646)
 03A408 enemy06_sub8_chance       # a3 = enemy_type_06 in state 2, on the ground and not gripped: with bit rng_next & 0x1f set in the long of dat_03AAA2 at its +0x60: sub-state +3 = 8, +4/+5 = 0, d0 = 1; else d0 = 0
 018C18 ending_scene_view_set     # ending_task: layer flags cleared, ram_screen_left, ram_screen_y and the scroll 3 position from dat_018C8C, scroll 2 +0x2c/+0x2a from dat_018CA4, both by ram_ending_scene; both layers drawn and updated (scroll2/3_draw_screen, ending_scroll2/3_update)
+060B22 test_enemy_29_print       # test_task_b2: the first enemy slot's +0x29 with test_value_print_2, then ram_test_box +0/+2 with test_value_print_0/_1 (loc_060B3E)
+0612F4 test_marker_place_plain   # a6 x (+6), y and depth (+0xa, +0xe) = player 1 x/y + ram_test_box +0/+2 (test_marker_place without the corner step)
+0613E2 test_mode_row_blank       # in test mode (ram_test_mode, not ram_test_mode_copy) with DSWB bit 6: 0x20 scroll 1 tiles 0x4420 in the column from 0x908500 (attributes untouched)
+063D8C test_b1_grid_fill         # test_task_b1: 16 groups (0x100 apart) of 14 scroll 1 entries 8 bytes apart from 0x90a508 set to tile 0x441f, attribute 0
+063A1A test_b1_scroll3_follow    # test_task_b1 scroll 3 view: with +0x32 clear, x and y plus the scroll 2 steps (ram_scroll2_layer +0x26/+0x28) shifted right by +0x2a, +0x20/+0x21 copied; with +0x32 set, moved by ram_p2_input (test_view_move_x/_y, step +0x2a)
+05E2BE dynamite_part_frame_next  # a4 = part: +0x24 = the word of the dat_05E2F8 list for +0x14 at +0x22 (a negative word: +0x22 = 2 and that entry); +0x26 = 4 while the scene timer +0x1a is 0
+05E34A dynamite_part_frame_draw  # a4 = part: tile words + 0x3000 from 0xce784 + the dat_05E3A4 offset for +0x14 and frame +0x24, dat_05E3A6 columns of 3 rows, at dynamite_scroll2_addr of x +0x20 and y +0xa
