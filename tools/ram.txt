@@ -6,9 +6,9 @@ ff1100 ram_task_rescan          # (-0x6f00,a5): task_scheduler starts again from
 ff1101 ram_slow_frames         # (-0x6eff,a5): test mode only, DSWC bits 0-1; task_scheduler waits this many extra frames per pass (DSWC bit 3 pauses it)
 ff1102 ram_sched_sp            # (-0x6efe,a5): task_scheduler's stack pointer, saved when a task runs and restored when it gives up the CPU
 ff1106 ram_task_current        # (-0x6efa,a5): slot of the running task
-ff110a ram_coin_slot1 0x10     # (-0x6ef6,a5): coin slot A state for coin_slot_update; +6 coins, +7 credits from dat_000DA0 by ram_dsw_a bits 0-2 (loc_000D52; MAME cps1.cpp CPS1_COINAGE_1 Coin_A, e.g. 0x0101 for 1C_1C, 0x0102 for 1C_2C), 0x0101 with ram_two_coins_start; +0 word: coin_edge_detect puts the last 4 frames of the coin input (DSW_SYSTEM bit 0 here, bit 1 for slot B; IPT_COIN1 and IPT_COIN2 in MAME cps1.cpp) in bits 0-3
+ff110a ram_coin_slot1 0x10     # (-0x6ef6,a5): coin slot A state for coin_slot_update; +6 coins, +7 credits from dat_000DA0 by ram_dsw_a bits 0-2 (coin_dips_load; MAME cps1.cpp CPS1_COINAGE_1 Coin_A, e.g. 0x0101 for 1C_1C, 0x0102 for 1C_2C), 0x0101 with ram_two_coins_start; +0 word: coin_edge_detect puts the last 4 frames of the coin input (DSW_SYSTEM bit 0 here, bit 1 for slot B; IPT_COIN1 and IPT_COIN2 in MAME cps1.cpp) in bits 0-3
 ff111a ram_coin_slot2 0x10     # (-0x6ee6,a5): the same for coin slot B (ram_dsw_a bits 3-5, Coin_B)
-ff114b ram_coin_sounds         # (-0x6eb5,a5): credits not yet sounded: service_credit and coin_slot_update (loc_001088) add one with each credit; coin_task (loc_000EE6) takes one per frame and plays sound_put_5f
+ff114b ram_coin_sounds         # (-0x6eb5,a5): credits not yet sounded: service_credit and coin_slot_update (loc_001088) add one with each credit; coin_task (coin_sound_play) takes one per frame and plays sound_put_5f
 ff114e ram_typed_text_delay    # (-0x6eb2,a5): frames between tiles of typed_text_task, from the string's first byte; nonzero while one runs
 ff1150 ram_rng 2               # (-0x6eb0,a5): word, state of rng_next; zero makes rng_next seed it with 0x2472; rng_next returns its low byte (ram_rng+1) in d0
 ff1152 ram_rng_feedback        # (-0x6eae,a5): byte rng_next keeps from the 0x202 bits of ram_rng
@@ -40,7 +40,7 @@ ff11fc ram_p2_last_x           # (-0x6e04,a5): word, the same for player 2 (loc_
 ff11fe ram_p2_last_y           # (-0x6e02,a5): word, player 2 +0xe kept with ram_p2_last_x
 ff1200 ram_ending_joined       # (-0x6e00,a5): copy of ram_players_joined made by ending_players_place (ending_task state 5, loc_01898C); ending_players_clear (loc_0189EC) clears the player objects whose bit (0 player 1, 1 player 2) is clear
 ff1202 ram_scene_leader_done   # (-0x6dfe,a5): set to 1 by the leading player (+0x91 clear; zengfr FinalFightAE "1P intro/outro demo leader state (00 = leader, !0 = follower)") with ram_scene_player_done (loc_00CA4E, loc_00CB0E); the follower waits for it and clears it (loc_00CA6C, loc_00CB2A); cleared by loc_00C826 and loc_00C9D4
-ff1204 ram_p1_task 0x40        # (-0x6dfc,a5): work area (a6) of player1_task: +0x2 step (dat_015514; loc_05DC82 in dynamite_scene compares it with 4), +0x1 set by loc_001EFC for +0x13 0, +0x16 word that p1_bar_draw passes to life_bar_draw (0 skips it), +0x18 word for loc_001D78 (0 takes the first word of the dat_001F1A entry); loc_01591A sets +0x16 0x185 and +0x18 from dat_015938; loc_00120A clears +0x16 and +0x18
+ff1204 ram_p1_task 0x40        # (-0x6dfc,a5): work area (a6) of player1_task: +0x2 step (dat_015514; loc_05DC82 in dynamite_scene compares it with 4), +0x1 set by loc_001EFC for +0x13 0, +0x16 word that p1_bar_draw passes to life_bar_draw (0 skips it), +0x18 word for bar_name_tiles_put (0 takes the first word of the dat_001F1A entry); loc_01591A sets +0x16 0x185 and +0x18 from dat_015938; loc_00120A clears +0x16 and +0x18
 ff1244 ram_p2_task 0x40        # (-0x6dbc,a5): the same for player2_task and p2_bar_draw
 ff1284 ram_obj_x_origin        # (-0x6d7c,a5): ram_screen_left minus 0x40, set by obj_list_build; object x minus this is the OBJ x
 ff1286 ram_obj_x_origin2       # (-0x6d7a,a5): ram_obj_x_origin plus 0x10
@@ -180,13 +180,13 @@ ff8072 ram_priority0           # (0x72,a5): written to CPSB_PRIORITY0 at vblank
 ff8074 ram_priority1           # (0x74,a5): CPSB_PRIORITY1
 ff8076 ram_priority2           # (0x76,a5): CPSB_PRIORITY2
 ff8078 ram_priority3           # (0x78,a5): CPSB_PRIORITY3
-ff807e ram_free_play           # (0x7e,a5): free play DIP, decoded once at start-up (loc_000D46)
+ff807e ram_free_play           # (0x7e,a5): free play DIP, decoded once at start-up (dips_load)
 ff807f ram_players_joined      # (0x7f,a5): bit 0 player 1, bit 1 player 2 in the game; loc_0011B0 sets 1 or 3 at start, loc_002DAE and loc_002DEE set a bit when a player joins
 ff8082 ram_in_game             # (0x82,a5): 1 from game start, after the credits are taken (loc_00117A, loc_018B7A); 0 in the attract mode states (loc_0170F2, loc_0182D6); sounds always queue while it is set
 ff8083 ram_flip_screen         # (0x83,a5): DSWC bit 4, set by dsw_c_update; vblank_write_video_regs flips the stars and video control with it
 ff8084 ram_test_mode           # (0x84,a5): DSW_SYSTEM bit 6 or DSWC bit 7, read once at start-up (boot_task); while set stage_from_dsw_a takes ram_stage and ram_stage_area from DSWA. The MAME port names for these bits were not rechecked
 ff8085 ram_lives_dip           # (0x85,a5): lives a credit, from the DIP table at dat_000E3E
-ff8086 ram_difficulty_dip      # (0x86,a5): DSWB bits 0-2 through dat_000DE6 (loc_000DB0); difficulty_init starts ram_difficulty from it
+ff8086 ram_difficulty_dip      # (0x86,a5): DSWB bits 0-2 through dat_000DE6 (game_dips_load); difficulty_init starts ram_difficulty from it
 ff8087 ram_difficulty_rate_dip # (0x87,a5): DSWB bits 3-4 through dat_000DEE; difficulty_init copies it to ram_difficulty_rate
 ff8088 ram_demo_sounds_off     # (0x88,a5): 1 when DSWC bit 5 (demo sounds) is off, set by dsw_c_update; loc_0009EC drops sounds while ram_in_game is 0
 ff8089 ram_continue_dip        # (0x89,a5): continue allowed, decoded at start-up
@@ -212,7 +212,7 @@ ff80b0 ram_time_frames         # (0xb0,a5): word frame counter of time_count and
 ff80b2 ram_game_complete       # (0xb2,a5): set with ram_game_complete_b by loc_004EB4 when the stage order is finished (ending_task follows), cleared by the game task; the player tasks then take the no continue path (loc_0155A6) and erase message 0x0a CONTINUE (message_print 0x8a, loc_015642)
 ff80b3 ram_game_complete_b     # (0xb3,a5): set and cleared with ram_game_complete; while set game_over_task plays no sound 0x51 and the player tasks go to loc_01556E
 ff80b4 ram_join_count          # (0xb4,a5): buy-ins during this game, up to 0x1f (difficulty_on_join), cleared by the game task; indexes dat_003C2C (loc_003C4C, bosses) and dat_003CF0 (loc_003D10, enemies)
-ff80b6 ram_bonus_life_table    # (0xb6,a5): pointer picked by DSWB bits 5-6 (loc_000DB0); bonus_life_next adds its BCD step to a player's next bonus life score (word +0x92, abcd from +0x94 down), bonus_life_check adds a life (+0x80) when the score word (+0x84) reaches it
+ff80b6 ram_bonus_life_table    # (0xb6,a5): pointer picked by DSWB bits 5-6 (game_dips_load); bonus_life_next adds its BCD step to a player's next bonus life score (word +0x92, abcd from +0x94 down), bonus_life_check adds a life (+0x80) when the score word (+0x84) reaches it
 ff80ba ram_time_start          # (0xba,a5): word, the ram_time value time_init set; time_reset restores ram_time from it; "Default TIME value for current sublevel" in zengfr/romhack ffight FinalFightAE known_addresses
 ff80bc ram_difficulty_min      # (0xbc,a5): lower bound of ram_difficulty, set with it in difficulty_init
 ff80be ram_stage               # (0xbe,a5): stage number, indexes per stage tables (areas at dat_005482, scroll data in scroll2_layer_stage, scroll3_layer_stage); taken in the order of dat_0054FC; ffight.xml "Go to Final Stage Now!" writes 5 to 0xFF80BE
@@ -292,13 +292,13 @@ ffd3a9 ram_round_seq           # (0x53a9,a5): 1 while task round_seq_task runs a
 ffd46a ram_stage_players       # (0x546a,a5): bit 0 player 1 object active, bit 1 player 2, set by scroll_layers_run (at game_state_4_area and every frame of the game loop loc_004E08); its readers compare it with 3 (both players)
 ffd46c ram_play_frames         # (0x546c,a5): long; irq2_vblank adds one each frame while ram_play_timer_on is set; set to 0 only by game_init
 ffd470 ram_plays               # (0x5470,a5): word; game start adds 1 or 2 (loc_0011B0), each buy-in in game adds one; set to 0 only by game_init
-ffd472 ram_score_highest       # (0x5472,a5): long, the highest player score (+0x84, zengfr FinalFightAE "1P Score") seen by loc_01548E at the start of high score entry (loc_0150F6); set to 0 only by game_init
+ffd472 ram_score_highest       # (0x5472,a5): long, the highest player score (+0x84, zengfr FinalFightAE "1P Score") seen by score_extremes_update at the start of high score entry (loc_0150F6); set to 0 only by game_init
 ffd476 ram_score_lowest        # (0x5476,a5): long, the lowest such score; set to 0xffffffff only by game_init
 ffd47a ram_plays_buyin         # (0x547a,a5): word; adds one with ram_plays at each buy-in in game (loc_0157E2, loc_015CDC for player 1, loc_016056, loc_01654A for player 2), not at game start; set to 0 only by game_init
 ffd47c ram_join_total          # (0x547c,a5): word; one per buy-in in game (player tasks, after player_join_check takes a credit); set to 0 only by game_init
 ffd47e ram_play_timer_on       # (0x547e,a5): set by the game task when ram_in_game, cleared by game_over_task
 ffd47f ram_difficulty_init_count # (0x547f,a5): counted up by difficulty_init (loc_005468); when its low 4 bits are 0, rng_next & 0x1f picking bit 13 or 23 of 0x802000 sets ram_difficulty, ram_difficulty_start and ram_difficulty_min to 0
-ffd480 ram_two_coins_start     # (0x5480,a5): DSWA bit 6, decoded by loc_000D52; start_check then takes twice the credits
+ffd480 ram_two_coins_start     # (0x5480,a5): DSWA bit 6, decoded by coin_dips_load; start_check then takes twice the credits
 ffd482 ram_music_cues 8        # (0x5482,a5): work area (a6) of stage_music_cues_run: +0 step, +2 compare mode (0 ram_screen_y at least the value, ram_scroll2_layer +0x50 in stage 3 area 1; 2 ram_screen_left at least; 4 ram_screen_y at most; 6 ram_screen_left at most), +4 pointer into the list from dat_0091EA by ram_stage and ram_stage_area; cleared by stage_layers_start
 ffd48a ram_dynamite_objs 0x200 # (0x548a,a5): 4 objects of 0x80 of dynamite_scene, whose first longs it clears; loc_05E3D4 runs them (loc_05E400, loc_05E444, loc_05E53C, loc_05E464) and queues each for drawing (obj_draw_list_0); loc_05E5A0 and loc_05E5F8 compare byte +3 of the fourth with 6
 ffd68a ram_bonus_p1 4          # (0x568a,a5): long, BCD points of player 1 for the bonus count, cleared by the game task (game_state_4_area); the bonus stage objects (loc_053014, loc_05309E) and the time bonus (loc_0200D0) add to it, bonus_draw shows it, loc_0050D0 compares it with ram_bonus_p2; p1_bonus_score_start in zengfr/romhack ffight FinalFightAE known_addresses
