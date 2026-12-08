@@ -10,6 +10,9 @@ ff114e ram_typed_text_delay    # (-0x6eb2,a5): frames between tiles of typed_tex
 ff1150 ram_rng                 # (-0x6eb0,a5): state of rng_next; zero makes rng_next seed it with 0x2472
 ff1152 ram_rng_feedback        # (-0x6eae,a5): byte rng_next keeps from the 0x202 bits of ram_rng
 ff1154 ram_enemy_counts 5     # (-0x6eac,a5): live counts by spawn group (spawn entry +7): +0 groups 0-2 together, +1..+4 groups 3-6; enemy_count_take adds one unless the count reached dat_003EA0[ram_difficulty] (+0) or dat_003EC0[group-3][ram_difficulty] (+1..+4); the enemy types subtract one when they end (e.g. loc_021F8E, loc_0282F6); loc_003DCE clears them
+ff115a ram_enemy_flag88_count  # (-0x6ea6,a5): word, number of enemies with +0x88 set: loc_027B16 sets an enemy's +0x88 and adds one while the count is below dat_027B44[ram_difficulty] (dat_027B84 with both players in), loc_027BDC clears it and subtracts one; cleared by loc_003DCE
+ff115c ram_p1_probe 8          # (-0x6ea4,a5): loc_02800A writes one byte a frame (ram_frame_count & 7) for 8 points around player 1 (offsets dat_028040): 4 when off screen, else d5 of loc_007F6E; only while the first word of ram_enemy_counts is nonzero (player_probes_update); no reader found
+ff1164 ram_p2_probe 8          # (-0x6e9c,a5): the same for player 2
 ff11d8 ram_hit_x               # (-0x6e28,a5): word, x of the attack box centre (+0x74) of the object whose hit is being tested, copied before the box tests (e.g. loc_006360); loc_007B34 places the hit effect at it plus half ram_hit_dx
 ff11da ram_hit_dx              # (-0x6e26,a5): word, second box centre x minus first, left by the box tests (loc_0078F8, loc_007946)
 ff11dc ram_hit_y               # (-0x6e24,a5): word, y of the same attack box centre (+0x76)

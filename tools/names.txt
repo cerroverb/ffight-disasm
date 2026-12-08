@@ -323,6 +323,9 @@
 00614C spawn_list_for_area       # a3 = list table: a3 = the list for ram_stage (long table) and ram_stage_area (word offsets)
 00616A spawn_entry               # a3 = spawn entry: through dat_006178 by entry +6: 2 enemy (count limited by loc_003E4E unless entry +0xb), 4 boss, 6 weapon, 8 handler object, 0xa container, 0xc ram_unique_obj, 0x10 ram_scroll_spawner, 0x12 item, 0x14 obj40
 003E4E enemy_count_take          # d0 = spawn group: d0 = 0 and one more in ram_enemy_counts when under the difficulty limit, else 1; groups 7 and above are not counted
+027B16 enemy_flag88_take         # d0 = 1 when ram_enemy_flag88_count is under the limit (+0x88 set, count + 1 unless it was already set), else 0
+027BDC enemy_flag88_drop         # clears +0x88 and +0x8a, ram_enemy_flag88_count - 1, when +0x88 was set
+027F80 player_probes_update      # places an absent player at the screen (x +0x40 or +0x140, y +0x30), then loc_02800A for each player while ram_enemy_counts is nonzero
 
 # Hit boxes. Box data (from the table at object +0x38): +0 x offset, +2 y offset, +4 x radius, +6 y radius
 # (box layout and the attack/vulnerability split as in zengfr/romhack CPS1/beatemup-hitboxes.lua, ffight profile).
