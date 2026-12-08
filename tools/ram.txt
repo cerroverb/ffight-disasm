@@ -46,8 +46,11 @@ ff12ae ram_state1_sound_delay  # (-0x6d52,a5): word, the same for attract state 
 ff12b0 ram_attract_sound_delay # (-0x6d50,a5): word, set to 0x49c by loc_0170F2; while dat_072600 is nonzero attract_task counts it down each frame and plays sound 0x52 (sound_play_not_demo) at 0, then holds 0xffff
 ff12da ram_mode_scroll1_y      # (-0x6d26,a5): long, 16.16 y of scroll 1 in the task 0 mode state of loc_019E06: cleared by loc_019E2A, 0x8000 added a frame in loc_019E6C to loc_019F02 while scroll 3 y goes down by the same; loc_019E06 copies its high word to ram_scroll1_y
 ff12de ram_scenery_flags 0x12  # (-0x6d22,a5): one byte per handler_type_01 number (+0x14): handler_type_01 clears its byte when it starts (loc_01AA3C; again every 4 frames while ram_test_mode_copy) and draws its tilemap change (dat_01AAD0, loc_01AAF4) once the byte is set; set by events (byte 0 by loc_00DD14, 8 by loc_00F0BE and loc_0516F6, 0x10 by loc_0185AE, loc_04FA40 and loc_0516EC, 0x11 by loc_00E10E) and bytes 0-0x10 at once by loc_06350C
-ff1514 ram_select_screen       # 1 while the character select screen is up (found by RAM diff, bot/dump_select.lua)
-ff1525 ram_select_cursor       # 0 Guy, 2 Cody, 4 Haggar
+ff1514 ram_select_screen       # 1 while the character select screen is up (found by RAM diff, bot/dump_select.lua); work area (a6) of select_task: +0 ram_players_joined, +2 state word, +0xa countdown from 0x258 ("Charsel countdown timer" at FF151E in zengfr/romhack ffight FinalFightAE known_addresses), +0xc ram_players_joined again ("Bit flags for active players" at FF1520), +0xe/+0xf ram_stage and ram_stage_area kept while ram_stage is 8, +0x10 player 1 block (ram_select_cursor at +0x11), +0x18 player 2 block (selection at +0x19, FF152D in the same file)
+ff1525 ram_select_cursor       # player 1 selection: 0 Guy, 2 Cody, 4 Haggar ("Charsel 1P ... character selection" at FF1525 in zengfr/romhack ffight FinalFightAE known_addresses)
+ff1576 ram_dynamite_scene 0x80 # (-0x6a8a,a5): work area (a6) of dynamite_scene: +2 state, +0x40/+0x41 ram_stage and ram_stage_area kept while ram_stage is 8, +0x46 ram_players_joined; "Start of dynamite scene main work ram ($80 bytes)" at FF1576 in zengfr/romhack ffight FinalFightAE known_addresses
+ff15f6 ram_dynamite_p1 0x30    # (-0x6a0a,a5): player 1 part of dynamite_scene (loc_05DB30, loc_05DD78, loc_05E164); "dynamite scene p1 draw handler work ram ($30 bytes)" at FF15F6 in the same file
+ff1626 ram_dynamite_p2 0x30    # (-0x69da,a5): the same for player 2 (FF1626 in the same file)
 ff1676 ram_test_box 8          # (-0x698a,a5): a box (+0 x offset, +2 y offset, +4 x radius, +6 y radius, the layout of the box data) copied from entry +0x2c of the object's box table (loc_06097A) or cleared, then moved by player 2's directions (loc_0609D2; with input bit 4 held the radii change instead)
 ff167e ram_exception_code      # set by the exception vector handlers (0xff bus error ... 0x500 trapv)
 ff3000 ram_child_obj 0x4380 # (-0x5000,a5): 0x10e child objects of 0x40 bytes, six per block; block 0 belongs to ram_player1_obj, block 1 (ff3180) to ram_player2_obj (loc_00A022, loc_00A032); loc_0099C4 clears them and sets +0x12 to 0xe; each child's +0x38 points back to its header in ram_child_headers
@@ -205,7 +208,7 @@ ffd302 ram_p1_attack_targets 0xe # (0x5302,a5): objects player 1's attack box ma
 ffd33a ram_p1_attackers 6      # (0x533a,a5): the same stack for objects whose attack box may hit player 1 (loc_00353E pushes, loc_006F6A tests each with loc_007526); loc_00976A sets its pointer to 0xffd302, loc_006FA0 to 0xffd33a
 ffd36a ram_p2_attack_targets 0xe # (0x536a,a5): ram_p1_attack_targets for player 2 (loc_006FA0, loc_007032)
 ffd3a2 ram_p2_attackers 6      # (0x53a2,a5): ram_p1_attackers for player 2
-ffd3a8 ram_no_players          # (0x53a8,a5): set by loc_004E5E when neither player object is active (also written by loc_05D9F4)
+ffd3a8 ram_no_players          # (0x53a8,a5): set by loc_004E5E when neither player object is active (also written by dynamite_scene)
 ffd3a9 ram_round_seq           # (0x53a9,a5): 1 while task loc_05C8DA runs a round start or stage clear sequence (loc_05C908, loc_05C96E); message_print and time_draw then write 0x2000 higher (0x90a000 for message_print)
 ffd46a ram_stage_players       # (0x546a,a5): bit 0 player 1 object active, bit 1 player 2, taken by loc_061D56 at stage start; its readers compare it with 3 (both players)
 ffd46c ram_play_frames         # (0x546c,a5): long; irq2_vblank adds one each frame while ram_play_timer_on is set; set to 0 only by game_init

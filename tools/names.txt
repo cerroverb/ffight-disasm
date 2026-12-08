@@ -362,6 +362,7 @@
 017ABE attract_guy_demo         # attract state 6: demo play with ram_demo_number 0 (player character +0x14 = 0, Guy in zengfr FinalFightAE known_addresses "1P Player ID"; that file names these the character bio demos)
 017BF6 attract_cody_demo        # attract state 7: ram_demo_number 1 (Cody)
 017D2E attract_haggar_demo      # attract state 8: ram_demo_number 2 (Haggar)
+05D9F4 dynamite_scene           # the game task's step while ram_no_players is set (loc_004DFC): first call clears the scene state and sets ram_no_players to 0xff, then runs ram_dynamite_scene by +2 (dat_05DA36) with ram_stage 8; the scene name is from the zengfr FinalFightAE known_addresses work RAM notes
 00562A obj_groups_run           # every object group once per frame in game: enemies_run, bosses_run, items_run, weapons_run, containers_run, handler_objs_run, obj40s_run and others
 005FE8 area_spawner_run          # ram_area_spawner by +0x2, then loc_027F80 (not while ram_enemies_die)
 005AAC scroll_spawner_run        # ram_scroll_spawner by +0x2
