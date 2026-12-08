@@ -680,8 +680,8 @@
 01A646 scroll3_frame_put         # a1 = table of word offsets from a1, indexed by the byte offset in +0x60; scroll3_tiles_put_8 from the entry it selects to a0; handler_type_00 animations
 062AA8 scroll2_edge_xy           # a6 = scroll 2 layer: d5 = x (+6), d6 = y (+0xa) inverted, each plus the word pair dat_062AC4 selects by d0 & 0xf (byte offset): -0x90/0x180, 0x200/0x180, -0x90/-0x90, -0x90/0x180 (loc_062A9C enters after it with +0x4e/+0x50); the start for scroll2_tile_addr, scroll2_map_addr and a column or row draw
 062AD4 scroll3_edge_xy           # the same for scroll 3 from dat_062AF0: -0xa0/0x180, 0x200/0x180, -0xa0/-0xa0, -0xa0/0x180
-063042 scroll2_draw_row          # one row of map words from a1 to a0 (0x40 bytes per column), tile + 0x3000, loc_0630AC between groups of 16 (next tilemap block and map block); test mode with DSWB bit 5: loc_063ED0 instead
-06319A scroll3_draw_row          # the same for scroll 3, tile + 0x980, 0x20 bytes per column, groups of 8 (loc_063138)
+063042 scroll2_draw_row          # one row of map words from a1 to a0 (0x40 bytes per column), tile + 0x3000, scroll2_row_next between groups of 16; test mode with DSWB bit 5: loc_063ED0 instead
+06319A scroll3_draw_row          # the same for scroll 3, tile + 0x980, 0x20 bytes per column, groups of 8 (scroll3_row_next)
 05F7C6 test_codes_print_16       # test mode: d5 + 1 lines of 4 hex digits (print layout as print_hex_right_4, last digit at a2) from d1, 0x10 apart and masked 0x1fff, a2 8 bytes (2 rows) apart
 05F80A test_codes_print_8        # the same with codes 8 apart, wrapping to 0 past 0x2fff, lines 0x10 bytes apart
 05FAB4 test_codes_print_16_2fff  # the same as test_codes_print_16, wrapping to 0 past 0x2fff instead of the mask
@@ -849,3 +849,11 @@
 00A294 player_difficulty_load    # a4 = player: with d0 = ram_difficulty: +0x37 = the byte at +0x5c table + d0 + 0x40, +0x1c = its word at + 2 * d0; +0x5c moved on by d0 + 0x60
 009DB8 player_damage_by_44       # a6 = player, the object at +0x44 (none: returns): HP +0x18 minus the byte of dat_009DEC at its +0x60 (+0x20 when ram_stage_players is 3; table +0x40 when its class/type word +0x12 is 0x0404); called where +0x3f is set to 7
 00BDB0 player_both_buttons      # a6 = player: not with ram_stage 6; on a new press of button 1 or 2 (+0x82 bits 4-5, MAME cps1.cpp) with both held and HP +0x18 above 0: +0x98, +0xa0, +0xa2, +0x42 cleared, +0xa4 = 1, +0x3 = 0x10, +0x4 = 0, d0 = 0; else d0 = 1
+062F04 scroll2_column_copy       # scroll2_draw_column: d0 + 1 map words from a1 (0x40 apart) to a0 (consecutive), tile + 0x3000
+062F18 scroll2_column_next       # scroll2_draw_column: a0 back one tile and on to the next tilemap block; +0x1c (map block index) stepped by the dat_062F76 pair for +0x14; a1 = that map block (0x90000 + 0x400 per block) plus +0x22 (the x offset in the block from scroll2_map_addr)
+062F9E scroll3_column_next       # the same for scroll 3 (0x80000 + 0x100 per block)
+06302E scroll3_column_copy       # scroll3_draw_column: d0 + 1 map words from a1 (0x20 apart) to a0, tile + 0x980
+063092 scroll2_row_copy          # scroll2_draw_row: d0 + 1 map words from a1 (4 apart) to a0 (0x40 apart), tile + 0x3000
+0630AC scroll2_row_next          # scroll2_draw_row: a0 back one column and on to the next tilemap block; +0x1e (map block index) stepped by the dat_063110 masks for +0x14; a1 = that map block plus +0x24 (the y offset in the block from scroll2_map_addr)
+063138 scroll3_row_next          # the same for scroll 3
+0631D4 scroll3_row_copy          # scroll3_draw_row: d0 + 1 map words from a1 (4 apart) to a0 (0x20 apart), tile + 0x980
