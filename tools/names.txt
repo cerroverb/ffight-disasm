@@ -802,3 +802,12 @@
 03E830 boss0_move_xy             # boss_type_0: x (16.16) += +0x50 << 8, y +0xa and depth +0xe += +0x54 << 8
 041810 boss1_weapon_pick         # boss_type_1: d3 bit 0 when weapon +0xa8 is missing or fails boss1_weapon_check, bit 1 the same for +0xac; both bad: d0 = 1; one good: +0xb0 = it, +0xb4 = 0 (+0xa8) or 1 (+0xac); both good: boss1_nearer_obj picks; d0 = 0
 041888 boss1_nearer_obj          # d1 = (a0 x - a6 x)^2 + (a0 +0xe - a6 +0xa)^2, d2 = (a1 x - a0 x)^2 + (a1 +0xe - a6 +0xa)^2 (a0 x, not a6 x, in the second); d1 lower: d3 = 0, else d3 = 1 and a0 = a1
+02E630 enemy03_player_close      # enemy_type_03, a0 = player: in use, +0x89 and +0x5a clear, x within 0x30 and y +0xa within 9 of a6: d1 = the x distance, d0 = 1; else d1 = 0xffff, d0 = 0
+02E5C4 enemy03_retarget_close    # enemy_type_03: enemy03_player_close for both players; the nearer one (player 2 when strictly nearer) becomes the target by enemy03_retarget unless it already is (+0x88); d0 = 1, or 0 when neither is close
+02E610 enemy03_retarget          # enemy03_side_drop; +0x8a = 0x50, +0x80 = a0, +0x88 = d3 (player number), +0x3 = 4, +0x4 = 0; d0 = 1
+02E882 enemy03_near_point        # enemy_type_03: d0 = 1 when +0x84 is within 9 of x and +0x86 within 9 of y +0xa, else 0
+02E38C enemy03_anim_step_dir     # enemy_type_03: obj_anim_step when +0x36 >> 4 equals facing +0x2e, else obj_anim_step_back; +0x92 = +0x29
+032FAA enemy04_target_nearest    # enemy_type_04: +0x80 = obj_nearest_player, +0x88 = its number (d3), +0x89 = 0
+036ADC enemy05_side_point        # enemy_type_05: loc_036B48 (face target +0x88, enemy05_side_take); +0x80 = its x plus +0x9a (minus when facing right, +0x2e 0), +0x84 = its depth +0xe
+03585C enemy05_accel_y           # enemy_type_05: +0x92 += +0x94, then y +0xa (16.16) += +0x92 << 8
+035872 enemy05_accel_x           # enemy_type_05: +0x8e += +0x90, then x (16.16) += +0x8e << 8
