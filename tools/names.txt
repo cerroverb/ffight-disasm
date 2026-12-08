@@ -1679,3 +1679,11 @@
 0474B0 boss2_hp_change_check     # boss_type_2: the same
 04D29E boss4_hp_change_check     # boss_type_4: the same
 050840 boss5_hp_change_check     # boss_type_5: the same
+04C6BA boss4_rng_chance          # Z clear when rng_next & 0x1f is below the byte of dat_04C6DE at +0x60 (a mask of that many low bits)
+04C968 boss4_rng_chance_players  # the same with dat_04C998, or dat_04C9B8 with ram_stage_players 3
+04C772 boss4_move_x_table_c      # obj_move_by_table 0x4bed0 in direction +0x91 (the boss4_move_x_table step with the third table)
+04C784 boss4_94_pick             # +0x94 = the byte of dat_04C79E by rng_next & 0xf, +0x1e = the byte of dat_04C7AE by +0x94
+04C8A6 boss4_clamp_screen_xy     # obj_clamp_screen_x_8_b, then boss4_clamp_y
+04C8D0 boss4_clamp_y             # y +0xa kept within 0x10 to 0x3f; d0 = 1 when moved, else 0
+04CA58 boss4_table_set           # boss_type_4: +0x5c = 0x4e7b4, 0x4e8d4 when ram_stage_players is 3; then obj_difficulty_skip (as boss2_table_set)
+04C6FE boss4_move_toward         # boss_type_4: x not within 8 of +0x86: boss4_move_x_table_c; y within 9 of +0x88: return, else loc_04C74E
