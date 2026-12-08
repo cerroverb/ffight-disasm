@@ -684,3 +684,9 @@
 062AD4 scroll3_edge_xy           # the same for scroll 3 from dat_062AF0: -0xa0/0x180, 0x200/0x180, -0xa0/-0xa0, -0xa0/0x180
 063042 scroll2_draw_row          # one row of map words from a1 to a0 (0x40 bytes per column), tile + 0x3000, loc_0630AC between groups of 16 (next tilemap block and map block); test mode with DSWB bit 5: loc_063ED0 instead
 06319A scroll3_draw_row          # the same for scroll 3, tile + 0x980, 0x20 bytes per column, groups of 8 (loc_063138)
+05F7C6 test_codes_print_16       # test mode: d5 + 1 lines of 4 hex digits (print layout as print_hex_right_4, last digit at a2) from d1, 0x10 apart and masked 0x1fff, a2 8 bytes (2 rows) apart
+05F80A test_codes_print_8        # the same with codes 8 apart, wrapping to 0 past 0x2fff, lines 0x10 bytes apart
+05FAB4 test_codes_print_16_2fff  # the same as test_codes_print_16, wrapping to 0 past 0x2fff instead of the mask
+05F856 test_palette_print        # test mode object viewer (d1 code, d2 object attribute: bits 0-4 palette, 5 flip x, 6 flip y, MAME cps1_v.cpp render_sprites; loc_05F896 fills object RAM with 16 by 8 objects of codes d1 on): d2 & 0x1f as 2 hex digits from tile 0x4400 at scroll 1 0x908910 and 0x908990
+05FA20 test_palette_prev         # d2 bits 0-4 (palette) minus 1, wrapping in 0-0x1f; bits 5-6 (flips) kept
+05FA30 test_palette_next         # the same plus 1
