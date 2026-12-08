@@ -1036,3 +1036,11 @@
 0153BC hiscore_letter_enter      # a new press of +0x82 bits 4-6: character 0x1c ends the entry; 0x1d blanks the slot and steps back; others are stored (hiscore_letter_store) and the slot advances, after the third to character 0x1c
 01543A hiscore_letter_store      # initials byte +0x2e + slot +0x34 = the character of dat_015300 at +0x32
 015456 hiscore_letter_blank      # initials byte +0x2e + slot +0x34 = " "
+01595E p1_join_prompt            # player1_task: "FREE PLAY" (message 0xd) with ram_free_play; else with ram_two_coins_start and one credit text 0x3c ("INSERT ADDITIONAL ..."); else "INSERT COIN" (message 2) with no credits, "PUSH START" (message 4) with credits
+0159A0 p1_join_prompt_80         # the same messages with bit 7 set (the message_print / text_print_page bit 7 path); its ram_two_coins_start test is made twice
+015AF2 p1_char_next              # +0x81 (character) + 1, past 2 back to 0
+015B96 p1_task_area_erase        # 6 rows of 6 scroll 1 tiles at the first address of dat_015B82 (0x2000 higher while ram_round_seq) set to 0x4420
+0161D2 p2_join_prompt            # the same as p1_join_prompt with the player 2 messages (0xe, text 0x3d, 3, 5)
+016214 p2_join_prompt_80         # the same as p1_join_prompt_80 for player 2 (0x8e, 0xbd, 0x83, 0x85)
+016360 p2_char_next              # the code of p1_char_next again
+016404 p2_task_area_erase        # p1_task_area_erase with the second address of dat_0163F0
