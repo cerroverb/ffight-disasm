@@ -1409,3 +1409,27 @@
 02AFD4 enemy02_script_pick       # +0x8a = the list of dat_02B000 picked by rng_next & 0x1f in the group of +0x14 (dat_02AFFC)
 02D3D2 enemy03_b2_limit_check    # enemy_type_03: +0xb2 (raised by 1 to 4 a frame while +0x58 is 3, loc_02E276) at 0xfa or more: +0xb2 and the list +0x9a cleared, substate +3 = 4, +4 = 0x18, +5 = 0
 02D6C0 enemy03_sub2_start        # enemy_type_03: enemy03_side_drop, substate +3 = 2, +4/+5 = 0, obj_anim_start_n of dat_02FAF0 entry +0x92, then loc_02E6E8 (+0x94 = 2, enemy03_side_drop, loc_02E3B2)
+0719B0 exc_screen_step           # not reached (exception screen, a6 = ram_exception_code): step +2: exc_screen_init, then exc_screen_run each frame
+0719C0 exc_screen_init           # not reached: exc_video_save, exc_video_set, step +2 = 2
+0719D0 exc_screen_run            # not reached: reads IN1 into ram_p1_input/ram_p2_input (old bytes shifted up), runs page +4 (dat_0719FE), then exc_page_next_check
+071A04 exc_page_next_check       # not reached: buttons 1 and 2 (bits 4 and 5, MAME cps1.cpp) both newly pressed: page +4 plus 2, sub step cleared; past page 2 back to page 0 with exc_video_set
+071A38 exc_page_restore          # not reached: page 2: exc_video_restore once
+071A56 exc_page_registers        # not reached: page 0: exc_scroll1_clear, text 0xb (register headings), exc_title_draw, exc_regs_draw, exc_sr_pc_draw once
+071A88 exc_page_memory           # not reached: page 1: exc_scroll1_clear, text 0x11 (column digits 0-F), exc_memory_addresses_draw, exc_memory_bytes_draw, then exc_memory_scroll
+071AB4 exc_memory_scroll         # not reached: player 1 right/left adds 0x100/-0x100, down/up 0x10/-0x10 (dat_071AE4, bit order from MAME cps1.cpp), times 0x100 with button 1 held, to the dump address +0x1a, then redraws
+071B04 exc_video_restore         # not reached: CPSA_SCROLL1_BASE 0x9080, scroll 1 x/y, ram_video_control, ram_layer_control back from +0x64-+0x7e
+071B32 exc_video_save            # not reached: scroll 1 x/y, ram_video_control, ram_layer_control into +0x64-+0x7e
+071B58 exc_video_set             # not reached: CPSA_SCROLL1_BASE 0x9180 (the screen at 0x918000), scroll 1 x 0xffc0, y 0, ram_video_control 0xe, ram_layer_control 0x12c2
+071B86 exc_memory_bytes_draw     # not reached: 16 rows of 16 bytes from the dump address +0x1a, each with exc_hex_byte_put
+071BD2 exc_hex_byte_put          # not reached: exc_hex_2 of the byte (a4)+ at a3
+071BDC exc_memory_addresses_draw # not reached: the dump address +0x1a and the address of each of the 16 rows (0x10 apart) with exc_hex_6
+071C1C exc_scroll1_clear         # not reached: 0x918000-0x91bfff filled with tile 0x20, attribute 0
+071C3E exc_title_draw            # not reached: text by exception number (byte +0, dat_071C56: texts 0-0xa, BUS ERROR .. ETC); for bus and address errors (byte +1 negative) text 0xc, access address +0x10 (exc_hex_8), operation word +0x14 (exc_hex_4), and from +0x16 (ram_exc_ssw) bit 4 READ/WRITE, bit 3 EXCEPTION/NORMAL (texts 0xd-0x10)
+071CAE exc_sr_pc_draw            # not reached: SR +0xa as 16 binary digits (exc_bin_16), PC +0xc (exc_hex_8)
+071CCC exc_regs_draw             # not reached: the 17 longs from +0x20 (ram_exc_regs d0-d7/a0-a7, ram_exc_usp) with exc_hex_8 at the screen offsets of dat_071CF0
+071D12 exc_hex_2                 # not reached: exc_hex_digits of 2 digits
+071D1A exc_hex_6                 # not reached: exc_hex_digits of 6 digits
+071D22 exc_hex_8                 # not reached: exc_hex_digits of 8 digits
+071D2A exc_hex_4                 # not reached: exc_hex_digits of 4 digits
+071D32 exc_hex_digits            # not reached: d5 + 1 nibbles of d0, lowest first, as tile 0x4400 + nibble at a0, each 0x80 bytes (one column) to the left
+071D50 exc_bin_16                # not reached: 16 bits of d0, lowest first, as tile 0x4400 + bit at a0, each one column to the left
