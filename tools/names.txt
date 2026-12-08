@@ -1819,3 +1819,8 @@
 00D09E player_grip_b_sub_8       # player_grip_run_b sub-state 8
 00D17A player_grip_b_sub_a       # player_grip_run_b sub-state 0xa
 00D200 player_grip_b_sub_c       # player_grip_run_b sub-state 0xc
+04D2FE boss4_grip_clear          # same bytes as boss2_grip_clear
+0508BA boss5_grip_clear          # same bytes as boss2_grip_clear
+04D16E boss4_hit_check           # boss_type_4: HP not negative and changed: +0x1a = HP, in the air: +0x3f = 3, hit type 8: +0x63 = 1; +0x9d cleared, boss4_palette_set, sub-state +3 = 8; HP negative and +0x95 clear: +0x9d cleared, boss4_palette_set, state +2 plus 2, obj_sound_2c
+050644 boss5_hit_check           # boss_type_5 with +0xa3 set: HP not negative and changed: +0x1a = HP, in the air: +0x3f = 3; the first time HP is at most 0x32 (+0xb1 clear): sub-state +3 = 0x10, +0xb1 = 1, +0x61 = 5; else sub-state 8; HP negative and +0x95 clear: state +2 plus 2
+05078E boss5_follower_setup      # boss5_follower_start, boss5_container_12_put, +0xa3 = 1, +0xb3 = 1, obj_anim_start 0x50bf4
