@@ -1861,3 +1861,8 @@
 02EDDC enemy03_grip_input_count # enemy_type_03 gripped by the player at +0x44, while +0xa3 is set: a direction pressed after none, and on every 4th frame each new button 1 or button 2 press, lower +0xa3; at 0 +0x40 is cleared (the grip ends)
 02EE96 enemy03_grip_input_set    # +0xa3 = the byte of dat_02EEC0 by rng_next & 0xf plus the byte at +0x14 * 0x20 + +0x60 of the table at a0, at least 1
 02ECA4 enemy03_speeds_to_other   # the player other than the one at +0x44: in use with a body box and within 0x100 in x and 0x40 in depth: +0x96/+0x98 = 4 times the distances; else +0x96 = 0x100 (negated with facing 1), +0x98 = 0
+00D802 grip_hit_score_put        # player grip attack: +0xa2 kept to 0-6 (step of the hit series); score_queue_put of the dat_00D82A word for the character +0x14 and that step (bit 7 for player 2, +0x13 set)
+00D842 grip_hit_type_set         # the same +0xa2 step: hit type +0x3f of the gripped object a3 = the dat_00D862 word for the character and step
+00DB14 grip_hit_damage           # the gripped object a3: HP +0x18 minus the dat_00DB2A word for the character +0x14 and step +0xa2
+00DB52 grip_hit_child_put        # a child object (obj_child_alloc) of type 0, variant 0, facing of a6, at its x and y plus the dat_00DBA0/dat_00DBA2 word pair for the character (x mirrored by facing)
+004246 grip_table_set_player     # player a6 gripping the object at +0x44 (none: d0 = 1): +0x46 = the offset table of dat_004284 by character +0x14, then by that object's class +0x12 and type +0x13; +0x69 = 0; d0 = 0 (the player-side counterpart of grip_table_set)
