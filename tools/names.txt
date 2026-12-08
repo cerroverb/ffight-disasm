@@ -1603,3 +1603,8 @@
 051D8A container02_on_screen     # container_type_02: +0x1 = 1 and carry set when x is within -0x40 to 0x1c0 of ram_screen_left and y +0xa within -0x80 to 0x100 of ram_screen_y; else +0x1 = 0, carry clear
 051DC2 container02_handler_39    # container_type_02: a handler object (list_pop_a4) of type 0x39 with +0x80 = a6
 053188 container09_anim_start    # container_type_09: obj_anim_start of dat_05319C when +0x85 is 2, else of dat_0531E6
+06451A stage_palettes_obj        # 32 palettes of the ram_stage entry of dat_064536 to 0x914000, the object page (page 0 with CPSB_PALETTE_CONTROL 0x3f and base 0x9140, MAME cps1_v.cpp palette control comment)
+06455E stage_palettes_scroll1    # the scroll 1 page 0x914400: 16 palettes from dat_0C2800, then 16 of the ram_stage entry of dat_06458A at 0x914600
+0645B2 stage_palettes_scroll2    # 32 palettes of the ram_stage entry of dat_0645CE to the scroll 2 page 0x914800
+0645F6 stage_palettes_scroll3    # 32 palettes of the ram_stage entry of dat_064612 to the scroll 3 page 0x914c00
+06463A palettes_stars_fill       # palette_fill_32 on the stars 1 and stars 2 pages (0x915000, 0x915400)
