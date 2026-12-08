@@ -151,7 +151,7 @@ ff8628 ram_player2_obj 0xc0     # (0x628,a5): object slot after ram_player1_obj;
 ff86e8 ram_enemy_obj 0x9c0      # (0x6e8,a5): 13 slots of 0xc0 after the two players, the enemy pool (enemy_pool_init; players/enemies from 0xff8568 in beatemup-hitboxes.lua)
 ff90a8 ram_weapon_obj 0x480     # 6 slots of 0xc0: weapons (beatemup-hitboxes.lua, zengfr/romhack CPS1)
 ff9528 ram_boss_obj 0x600         # 8 slots of 0xc0 (boss_pool_init; bosses at 0xff9528 in beatemup-hitboxes.lua per bot/bot.lua)
-ff9b28 ram_handler_obj 0x1680  # (0x1b28,a5): 30 slots of 0xc0, the pool of list_pop_a4 (list_pool_init); handler_objs_run runs each used slot by its type +0x13 (dat_005834), e.g. 0x25 after time over, 0x27 picks a winner by ram_bonus_p1/_p2 ("Different game play handlers memory, such as perfect bonus draw or bonus winner draw handlers" in zengfr/romhack ffight FinalFightAE known_addresses)
+ff9b28 ram_handler_obj 0x1680  # (0x1b28,a5): 30 slots of 0xc0, the pool of list_pop_a4 (list_pool_init); handler_objs_run runs each used slot by its type +0x13 (dat_005834), e.g. 0x25 created at time over (time_count), 0x27 by loc_0050D0 with +0x14 from comparing ram_bonus_p1 and ram_bonus_p2 ("Different game play handlers memory, such as perfect bonus draw or bonus winner draw handlers" in zengfr/romhack ffight FinalFightAE known_addresses)
 ffb2e8 ram_container_obj 0xc00  # 16 slots of 0xc0: containers (same source)
 ffbee8 ram_item_obj 0x780       # 10 slots of 0xc0: items (same source)
 ffcf10 ram_enemy_pool_count    # (0x4f10,a5): free slots in the enemy pool
