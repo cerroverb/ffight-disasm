@@ -1356,3 +1356,17 @@
 02218A enemy00_palette_black     # enemy_type_00: the 16 colours at palette RAM dat_022216[+0x14] (0x914240 + 0x20 per entry) set to 0xf000
 0221AC enemy00_palette_base_load # enemy_type_00: 16 colours from ROM dat_0221C2[+0x14] (0xc0240 + 0x20 per entry) to palette RAM 0x914240 + 0x20 per entry
 0222CC enemy00_x_step_4          # enemy_type_00: x +6 (16.16) plus 4, minus 4 when facing left (+0x2e set)
+022AA8 enemy00_face_66           # enemy_type_00: facing +0x2e = 0 when x is left of the object at +0x66, else 1
+022AC6 enemy00_p2_face_sub8      # enemy00_target_p2 with the facing toward it (obj_face_a4), then enemy00_sub8_start
+022AE2 enemy00_sub8_start        # enemy_type_00: +0xa0 = 0x20000, +0xa4 = 0x10000, substate +3 = 8, +4/+5 = 0, enemy00_anim_a_start
+022B00 enemy00_sub8_enter        # enemy00_sub8_start when +0x89 is set; else only substate 8
+022B1E enemy00_target_p2         # +0x94 = player 2 (+0x90 = 2) when in use, else player 1 (+0x90 = 1)
+022B38 enemy00_suba_start        # enemy00_sub8_start with substate 0xa
+022B56 enemy00_suba_enter        # enemy00_suba_start when +0x89 is set; else only substate 0xa
+022B68 enemy00_sub12_start       # +0xa0 = 0x19900, +0xa4 = 0xcc00, substate 0x12, enemy00_anim_b_start
+022B86 enemy00_sub12_enter       # enemy00_sub12_start when +0x89 is clear; else only substate 0x12
+022BC0 enemy00_hp_check          # enemy_type_00: on one frame of 16 (frame + d7), only in state 2: with ram_enemies_die and substate not 0 or 4: +0x81 = 1, HP +0x18 = 0xffff, +0x3f = 3; other frames: when HP +0x18 differs from +0x1a: +0x1a = it, substate 4, obj_sound_2c when negative
+022C24 enemy00_script_next       # enemy_type_00: next byte of the list at +0x8a: not negative: substate 0xc, +4 = it, +5 = 0, +0x8a + 1; no list: enemy00_script_pick; at the end: a new list when rng_next & 0x1f is below +0x8f, else +0x8a cleared, enemy00_suba_start, enemy_flag88_drop
+022C68 enemy00_script_pick       # +0x8a = the list of dat_022C98 picked by rng_next & 0x1f in the group of +0x14 (dat_022C90)
+022DBC enemy00_anim_a_start      # +0x89 cleared, obj_anim_start_n of dat_022DCE by +0x14
+022DD6 enemy00_anim_b_start      # +0x89 = 1, obj_anim_start_n of dat_022DEA by +0x14
