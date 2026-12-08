@@ -797,3 +797,6 @@
 046AE2 boss2_clamp_y             # boss_type_2: y +0xa kept in 0x10-0x40; d0 = 1 when it was moved, else 0
 046994 boss2_random_1e           # boss_type_2: +0x1e = a random word of dat_0469A4 (rng_next & 0x3e)
 0469E4 boss2_random_80           # boss_type_2: +0x80 = a random word of dat_0469F4
+0418D0 boss1_weapon_check        # boss_type_1, a0 = one of its weapons (+0xa8, +0xac, +0xb0; boss1_weapon_spawn): d0 = 0 when in use, type +0x13 1, +0x40 and +0x4a clear; else 1
+040B60 boss0_move_dir            # boss_type_0: x (16.16) += word 0 << 8 and depth +0xe and y +0xa += word 2 << 8 of the 4-byte entry +0x36 of the table at +0x32
+03E830 boss0_move_xy             # boss_type_0: x (16.16) += +0x50 << 8, y +0xa and depth +0xe += +0x54 << 8
