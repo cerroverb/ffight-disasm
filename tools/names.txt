@@ -1741,3 +1741,10 @@
 04AA68 boss3_rng_pattern         # the same test with dat_04AA9A; when set boss3_pattern_pick
 04AFD8 boss3_tables_set          # boss_type_3: +0x38 (box table) = 0x4bbb2, then boss3_attack_table_set
 04AFE0 boss3_attack_table_set    # +0x5c = the entry of dat_04AFF6 for ram_stage_players
+02E67C enemy03_target_ready      # d0 = 1 when target +0x80 is in use, its +0x89 is clear and its +0x5a is 0; else 0
+02E698 enemy03_target_ready_b    # d0 = 1 when target +0x80 is in use and its +0x5a is 0; else 0
+02DB52 enemy03_speed_toward_zero # x speed +0x96 and y speed +0x98 each reduced by the word of the table +0xa4 at entry +0x36, set to 0 when that changes its sign; a 0 speed is left alone
+02DFC0 enemy03_face_container    # with a container at +0x66: facing +0x2e = 0 when it is right of x, else 1
+02EE34 enemy03_grip_damage_80    # the object gripped at +0x44: HP +0x18 minus byte 0x80 of the attack data table +0x5c
+02EE3A enemy03_grip_damage_a0    # the same with byte 0xa0
+02DDFE enemy03_land_hits         # enemy03_land_hit on player 1 and 2; with +0x68 set screen_shake_start
