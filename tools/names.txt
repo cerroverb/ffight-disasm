@@ -1531,3 +1531,9 @@
 060D3A test_b2_palette_load      # the 16 colours at 0x60d52 to palette RAM 0x914800
 060D72 test_b2_bg_colour_set     # the 16 colours at 0x914c00 set to the word of dat_060D90 by ram_warning_timer, then 0 after them
 060DA0 test_b2_objs_init         # test_obj_init on player 1 and 2; the first enemy slot word +0 cleared and the rest of test_obj_init (loc_060DC0)
+063230 test_b1_step              # test_task_b1 each frame, a2 = ram_scroll1_layer as the work area: +2/+3/+4 steps (dat_063242): screen clear through gfx command 7, then the SCROLL TEST menu (text 0x11) and the scroll 2, scroll 3 and both-layer views
+0633E6 test_b1_scenery_spawn     # handler_objs_reset, then for list a2 +0x1a: dat_063442 word + 1 handler objects of type 1 (handler_type_01) with x, y and +0x14 from the 6-byte entries of dat_063456; none when the count is negative
+063BD8 test_scroll2_speed_step   # player 1 button 1 newly pressed: a6 +0x2a plus 1 (0-0xf), printed at 0x9089e8 (scroll 2 "SPEED")
+063C00 test_speed_step_1f        # the same with 0-0x1f at 0x9099e8 (scroll 3 "SPEED")
+063C28 test_scroll3_speed_step   # player 2 button 1 newly pressed: with +0x32 clear +0x2a 0-3 shown as "1/1" .. "1/8" (dat_063CA6) at 0x909968, past 3 +0x32 = 1; with +0x32 set +0x2a 0-0xf in hex, past 0xf back to the fractions
+063CC6 test_scroll2_pos_print    # a6 +6 & +0x2c at 0x9088ec and a6 +0xa & +0x2e at 0x9088f0 (print_hex_word; scroll 2 "POS X"/"POS Y")
