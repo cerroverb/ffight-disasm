@@ -1652,3 +1652,10 @@
 02CD62 enemy03_93_set            # enemy_type_03: +0x93 = the byte of dat_02CD7C at +0x14 * 0x20 + +0x60
 058C6E weapon2_speeds_set        # weapon_type_2: speeds +0x50, +0x52, +0x54, +0x56 from the four words at a0, or at a0 + 8 with +0x88 set
 020C20 handler2e_x_far           # handler_type_2e: d0 = 0 when the x of a0 is within 0x78 of a6, else 1
+03660E enemy05_script_pick       # enemy_type_05: enemy05_side_refresh; a list of dat_0366BE picked by rng_next & 0x1f in the row of dat_03662C by +0x14 (no weapon held, +0x4a 0) or of dat_0366EE by +0x14 and the x distance to target +0x88 (minus 0x21, & 0xe0); +0x4 = its first byte, +0x96 = the rest, +0x3 = 2, +0x5 = 0
+036A2A enemy05_target_near_28    # d2 = 1 when target +0x88 is within 0x28 in x and 0x14 in y of a6, else 0
+036A5A enemy05_player_pick       # enemy05_player_check on player 1, then on player 2 when player 1 gave 0
+036A6A enemy05_player_check      # a0 = player in use with +0x89 clear and within enemy05_near_40: +0x88 = a0, enemy05_script_pick (a first byte 0x12 or more is replaced by the next of +0x96), d0 = 1; else d0 = 0
+036AA0 enemy05_near_40           # d2 = 1 when a0 is within 0x40 in x and 9 in y of a6, else 0
+0353D4 enemy05_rng_one_in_4      # d0 = 1 for rng_next & 0xf below 4 (dat_0353E2), else 0
+0353F2 enemy05_wait_pick         # +0x1e = the byte of dat_035402 by rng_next & 0xf
