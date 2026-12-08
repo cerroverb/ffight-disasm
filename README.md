@@ -44,7 +44,7 @@ Files:
 - `tools/dis68k.py` 68000 decoder emitting GNU as Motorola syntax with explicit sizes
 - `tools/gen.py` source generator (recursive descent, labels, round-trip check)
 - `tools/names.txt` label names (exception vectors, interrupt handlers, self test, named routines), applied by the generator
-- `tools/ram.txt` work RAM variable names, used for absolute operands and, outside the power-on self test, for `(d16,a5)` operands (the game keeps a5 at 0xffff8000)
+- `tools/ram.txt` work RAM variable names, used for absolute operands and, outside the power-on self test, for `(d16,a5)` operands (the game keeps a5 at 0xffff8000); an optional size field makes operands inside a table or structure print as NAME+offset
 - `tools/hardware.txt` CPS1 hardware addresses, emitted as `.equ` and used for absolute operands; from MAME `cps1.cpp`, `cps1.h` and `cps1_v.cpp`
 - `tools/genz80.py` Z80 source generator; GNU objdump (binutils-z80) decodes the instructions, the script follows the control flow and the inline jump tables of the dispatcher at 0x0021
 - `tools/audio_hardware.txt` Z80 sound hardware addresses (CPS1 sound map of MAME `cps1.cpp`), emitted as `.equ`

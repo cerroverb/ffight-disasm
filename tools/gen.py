@@ -254,6 +254,30 @@ hardware = read_table("hardware.txt")   # absolute addresses outside the ROM, em
 ram = read_table("ram.txt")
 hardware.update(ram)
 
+
+def read_region_sizes(name):
+    """Optional third field of tools/NAME: the size in bytes of a table or structure, so
+    that operands inside it are written as NAME+offset."""
+    regions = []
+    for line in open(os.path.join(ROOT, "tools", name)):
+        parts = line.split("#")[0].split()
+        if len(parts) >= 3:
+            regions.append((int(parts[0], 16), int(parts[2], 0), parts[1]))
+    return regions
+
+
+ram_regions = read_region_sizes("ram.txt")
+
+
+def ram_name(addr):
+    """Name of a work RAM address: its own entry, or REGION+offset inside a sized region."""
+    if addr in ram:
+        return ram[addr]
+    for start, size, name in ram_regions:
+        if start < addr < start + size:
+            return f"{name}+0x{addr - start:x}"
+    return None
+
 # Game code keeps a5 = 0xffff8000 (lea (0x8000).w,a5) and reaches work RAM as (d16,a5). The power-on self test
 # (reset_entry up to loc_05EBAE, which sets a5 to the base again) uses a5 as a return address instead, so its
 # (d16,a5) operands are left as numbers.
@@ -318,7 +342,7 @@ def resolve(text, ins):
 
 
 def ram_a5_operand(m):
-    name = ram.get((RAM_A5_BASE + int(m.group(1), 16)) & 0xFFFFFF)
+    name = ram_name((RAM_A5_BASE + int(m.group(1), 16)) & 0xFFFFFF)
     return f"({name}-RAM_A5_BASE,a5)" if name else m.group(0)
 
 

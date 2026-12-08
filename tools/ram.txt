@@ -1,5 +1,6 @@
 # Work RAM variables (0xff0000-0xffffff): ADDRESS NAME. Used for absolute long operands and, in game code, for
 # (d16,a5) operands (a5 = 0xffff8000, so ADDRESS = 0xff8000 + d16).
+# An optional third field gives the size of a table or structure; operands inside it are written NAME+offset.
 ff1100 ram_task_rescan          # (-0x6f00,a5): task_scheduler starts again from slot 0 while it is set
 ff1101 ram_slow_frames         # (-0x6eff,a5): test mode only, DSWC bits 0-1; task_scheduler waits this many extra frames per pass (DSWC bit 3 pauses it)
 ff1102 ram_sched_sp            # (-0x6efe,a5): task_scheduler's stack pointer, saved when a task runs and restored when it gives up the CPU
@@ -95,21 +96,23 @@ ff80bf ram_stage_area          # (0xbf,a5): area within ram_stage; loc_004E70 ad
 ff80c1 ram_stage_seq_index     # (0xc1,a5): index into the stage order at dat_0054FC (stage, flag byte pairs), loc_0054BA adds one
 ff8114 ram_difficulty_timer    # (0x114,a5): word, loc_0052F2 counts it up and clears it when ram_difficulty steps
 ff8122 ram_stage_seq_flag      # (0x122,a5): flag byte of the dat_0054FC entry (1 for stages 6 and 7); while set loc_0028FA queues no player positions and loc_005344 leaves ram_difficulty alone
-ff8144 ram_gfx_queue           # (0x144,a5): 32 word commands; high byte picks the routine in dat_004B6C (text, scroll layer fills, palettes), low byte is its argument
-ff8184 ram_sound_queue         # (0x184,a5): sound command words, indexed by ram_sound_queue_read and _write
-ff8204 ram_score_queue         # (0x204,a5): 128 bytes; 0xff marks a free entry, bit 7 picks player 2
+ff8144 ram_gfx_queue 0x40       # (0x144,a5): 32 word commands; high byte picks the routine in dat_004B6C (text, scroll layer fills, palettes), low byte is its argument
+ff8184 ram_sound_queue 0x80     # (0x184,a5): sound command words, indexed by ram_sound_queue_read and _write
+ff8204 ram_score_queue 0x80     # (0x204,a5): 128 bytes; 0xff marks a free entry, bit 7 picks player 2
+ff840c ram_scroll2_layer 0x80   # (0x40c,a5): scroll 2 layer state; +6 (ram_screen_left) and +0xa (ram_screen_y) are copied to ram_scroll2_x/_y (loc_017404); loc_062B00 runs it
 ff8412 ram_screen_left         # (0x412,a5): the camera's left edge (screen_left in beatemup-hitboxes.lua)
 ff8416 ram_screen_y            # (0x416,a5): camera vertical position beside ram_screen_left; object +0xa (depth in bot/bot.lua) minus this gives the screen row (loc_017000)
-ff850c ram_hiscore_ptrs        # (0x50c,a5): five pointers to the entries of ram_hiscore_table, in rank order (hiscore_init)
-ff8520 ram_hiscore_table       # (0x520,a5): five 8-byte entries, 32-bit BCD score then initials (defaults at dat_000CF6)
-ff8568 ram_player1_obj         # 0xc0 byte object slots: players and enemies (mame-rr beatemup-hitboxes.lua)
+ff848c ram_scroll3_layer 0x80   # (0x48c,a5): scroll 3 layer state; +6 and +0xa are copied to ram_scroll3_x/_y; loc_062B98 runs it
+ff850c ram_hiscore_ptrs 0x14    # (0x50c,a5): five pointers to the entries of ram_hiscore_table, in rank order (hiscore_init)
+ff8520 ram_hiscore_table 0x28   # (0x520,a5): five 8-byte entries, 32-bit BCD score then initials (defaults at dat_000CF6)
+ff8568 ram_player1_obj 0xc0     # 0xc0 byte object slots: players and enemies (mame-rr beatemup-hitboxes.lua)
 ff8622 ram_game_phase          # (0x622,a5): game_phase in beatemup-hitboxes.lua (zengfr/romhack CPS1)
-ff8628 ram_player2_obj         # (0x628,a5): object slot after ram_player1_obj; loc_0019E8 takes it for negative d0 and P1 for positive, loc_0028FA queues both
-ff86e8 ram_enemy_obj           # (0x6e8,a5): 13 slots of 0xc0 after the two players, the enemy pool (enemy_pool_init; players/enemies from 0xff8568 in beatemup-hitboxes.lua)
-ff90a8 ram_weapon_obj          # 6 slots of 0xc0: weapons (beatemup-hitboxes.lua, zengfr/romhack CPS1)
-ff9528 ram_boss_obj
-ffb2e8 ram_container_obj       # 16 slots of 0xc0: containers (same source)
-ffbee8 ram_item_obj            # 10 slots of 0xc0: items (same source)
+ff8628 ram_player2_obj 0xc0     # (0x628,a5): object slot after ram_player1_obj; loc_0019E8 takes it for negative d0 and P1 for positive, loc_0028FA queues both
+ff86e8 ram_enemy_obj 0x9c0      # (0x6e8,a5): 13 slots of 0xc0 after the two players, the enemy pool (enemy_pool_init; players/enemies from 0xff8568 in beatemup-hitboxes.lua)
+ff90a8 ram_weapon_obj 0x480     # 6 slots of 0xc0: weapons (beatemup-hitboxes.lua, zengfr/romhack CPS1)
+ff9528 ram_boss_obj 0x600         # 8 slots of 0xc0 (boss_pool_init; bosses at 0xff9528 in beatemup-hitboxes.lua per bot/bot.lua)
+ffb2e8 ram_container_obj 0xc00  # 16 slots of 0xc0: containers (same source)
+ffbee8 ram_item_obj 0x780       # 10 slots of 0xc0: items (same source)
 ffcf10 ram_enemy_pool_count    # (0x4f10,a5): free slots in the enemy pool
 ffcf12 ram_enemy_pool_ptr      # (0x4f12,a5): top of the enemy pool's stack of free slot addresses
 ffcf22 ram_weapon_pool_count   # (0x4f22,a5)
