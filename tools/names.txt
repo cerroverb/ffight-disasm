@@ -1838,4 +1838,4 @@
 036BD4 enemy05_hit_check         # enemy_type_05 unless ram_enemies_die: HP not negative and changed: +0x1a = HP, in the air and hit type not 8: +0x3f = 3; sub-state +3 = 6, +4/+5 = 0 (then loc_036C42); HP negative and +0x9d clear: +0x63 = 1 for hit type 8 (else 0), ...
 03C748 enemy08_y_fall            # enemy_type_08: speed +0x8c plus +0x8e, then y +0xa (16.16) plus it shifted left by 8
 03D2A4 enemy08_hp_change_check   # enemy_type_08: when HP +0x18 differs from +0x1a: +0x63 = 0, enemy08_release_held, +0x1a = HP, then the routine of dat_03D2CC by hit type +0x3f
-03C642 enemy08_held_throw        # enemy_type_08: the object held at +0x4c gets x speed +0x50 = 8 times the x distance to the target +0x86 (0x50 ahead by facing when within 0x50, else to its x plus a word of dat_03C6AA by rng_next & 0x1e), y speed 0x280, gravity 0x68, direction 8
+03C642 enemy08_held_speeds_set   # enemy_type_08: the object held at +0x4c gets x speed +0x50 = 8 times the x distance to the target +0x86 (0x50 ahead by facing when within 0x50, else to its x plus a word of dat_03C6AA by rng_next & 0x1e), y speed 0x280, gravity 0x68, direction 8
