@@ -728,3 +728,8 @@
 002154 big_digits_2              # byte d0 as 2 big BCD digits from a0, 0x100 (2 columns) apart
 002160 big_digits_4              # word d0 as 4 big BCD digits
 00217C big_digit_put             # digit d1 & 0xf as 2 by 2 scroll 1 tiles at a0: tile 0x4400 + the dat_0021B2 word (10 entries, 0-9), the tile 0x10 higher below it, the next tile in the next column
+0066E2 weapon_attack_hits        # weapon_type_N: 0 unless +0x1 and attack box +0x70; ram_hit_x/_y from +0x74/+0x76; weapon_vs_weapons, then on odd frames weapon_hits_by_type, on even frames weapon_hit_by_players
+006714 weapon_body_hits          # weapon_type_N: 0 unless +0x1 and vulnerability box +0x78; ram_hit_x/_y from +0x74/+0x76; weapon_hit_by_players
+006732 weapon_vs_weapons         # the 6 weapon objects with +0x1 set and +0x4a negative, not a1, depth within 9 (when the object at a6 +0x4c has class +0x12 nonzero, only ones whose +0x4c object has class 0): attack_vs_body, a hit goes to loc_006C18
+00678E weapon_hit_by_players     # the +0x16/+0x3c test of hit_target_ready on a6, then the players with state 2, attack box +0x70 and +0x2d not negative (both when the object at +0x4c has class +0x12 nonzero, else the player other than its +0x13), depth within 9: loc_00682E by weapon type +0x13
+0068A2 weapon_hits_by_type       # ram_hit_x/_y from +0x74/+0x76, then by weapon type +0x13 through dat_0068C0 the player, enemy and boss groups (loc_006956)
