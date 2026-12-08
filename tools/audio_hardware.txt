@@ -7,3 +7,11 @@ f004 SOUND_BANK         # bank of the 0x8000 window, 0 at reset
 f006 OKI_PIN7           # written 1 at reset
 f008 SOUND_LATCH        # command byte from the 68000 (SOUND_COMMAND, 0x800180), read by the interrupt
 f00a SOUND_LATCH2       # second byte from the 68000 (SOUND_FADE, 0x800188), read by the interrupt
+# Z80 work RAM (0xd000-0xd7ff, cleared by reset_main)
+d000 ram_latch          # SOUND_LATCH as read by irq_handler
+d001 ram_command        # last command handled; main_loop runs sound_command when ram_latch differs from it
+d002 ram_latch2         # SOUND_LATCH2 as read by irq_handler
+d003 ram_timer_a_count  # irq_handler adds one per timer A interrupt
+d004 ram_voice          # voice or channel number of the loop in progress
+d010 ram_timer_a_seen   # ram_timer_a_count as last handled by main_loop
+d030 ram_timer_b_flag   # 0xff from irq_handler on timer B; timer_b_update clears it

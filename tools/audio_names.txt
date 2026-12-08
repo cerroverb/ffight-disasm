@@ -1,0 +1,35 @@
+# Z80 sound program label names: ADDRESS NAME, applied by tools/genz80.py.
+# YM2151 register numbers below are those of the chip (0x08 key on, 0x0f noise, 0x10-0x11 timer A, 0x12 timer B, 0x14 timer control).
+0000 reset                  # di, im 1, then reset_main
+0014 mul8                   # hl = h * e (shift and add)
+0021 dispatch               # a = index; jumps to entry a of the 16-bit address table right after the call
+0026 read_byte_a_hl         # a = byte at hl + a
+002D read_word_table        # hl = little-endian word a of the table at hl
+0038 irq_handler            # IM 1 interrupt: timer A reloads and counts ram_timer_a_count; timer B reloads, reads both latches, sets ram_timer_b_flag
+0066 nmi_entry              # ret only
+0067 reset_main             # stack 0xd7ff, clears RAM 0xd000-0xd7ff, OKI pin 7 and bank, starts the timers, silences all voices
+0091 main_loop              # handles a new command, the timer B work, and the channel update for each new timer A tick
+0138 ym_timers_off          # register 0x14 = 0
+013E ym_timer_a_reload      # timer A = 0x90/0x00, register 0x14 = 0x1f
+0152 ym_timer_b_reload      # timer B = 0xf5, register 0x14 = 0x2f
+015F delay                  # busy loop, b and c
+0168 ym_write               # d = register, e = data; waits while status bit 7 (busy) is set
+01CF ym_write_di            # ym_write with interrupts off
+0179 sound_silence          # OKI command 0x78, noise off, ym_voice_silence for the eight voices
+0195 ym_voice_silence       # voice ram_voice: the 20 operator registers from 0x60 + voice (values at dat_01BB), then key off
+01BB voice_silence_regs
+01E2 sound_command          # a = command: 0xf0 and up go to sound_command_system, others index sound_table (modulo the count at 0x1000)
+038E sound_command_system   # commands 0xf0-0xff through system_command_table
+0393 system_command_table
+03B3 cmd_f0_stop_all        # clears the channel state at 0xd100 (12 x 0x20 bytes) and 0xd080
+03FA cmd_f1
+043D cmd_f2
+0479 cmd_f3
+0483 cmd_f4
+048E cmd_f5
+049A cmd_f6
+04BF cmd_f7
+0529 cmd_none               # commands 0xf8-0xff: ret
+0768 timer_b_update         # run by main_loop after each timer B interrupt; four channels at 0xd200 and 0xd080, OKI status
+1000 sound_table_count      # 0x60: commands below 0xf0 are taken modulo this
+1003 sound_table            # 96 big-endian pointers to 5-byte sound headers (sound_command swaps the bytes)

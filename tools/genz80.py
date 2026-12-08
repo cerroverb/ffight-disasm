@@ -226,7 +226,7 @@ def resolve(a):
 
     def sub(m):
         v = int(m.group(0), 16)
-        if v in hardware and "(" + m.group(0) + ")" in text:
+        if v in hardware:
             return hardware[v]
         if v >= CODE_END:
             return m.group(0)
