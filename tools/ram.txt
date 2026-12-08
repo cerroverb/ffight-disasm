@@ -55,7 +55,7 @@ ff8002 ram_game_step           # (0x2,a5): word index one level below ram_game_s
 ff8004 ram_game_substep        # (0x4,a5): word index below ram_game_step (dat_005042 in loc_005032)
 ff8006 ram_game_branch         # (0x6,a5): word index into dat_00505E (loc_005052), chosen as 0, 2 or 4 in loc_004F8A from the player counts and ram_stage_players
 ff8008 ram_game_branch_step    # (0x8,a5): word index below ram_game_branch (dat_005070 in loc_005064)
-ff8014 ram_vblank_count        # (0x14,a5): irq2_vblank adds one; loc_002ADA loads it from a table
+ff8014 ram_vblank_count 2      # (0x14,a5): word; irq2_vblank adds one; bit 0 of its low byte (0x15,a5) picks alternate frames in sound_send_queued, loc_0608B0 and loc_0609D2; loc_002ADA loads it from a table
 ff8016 ram_gfx_queue_write     # (0x16,a5): byte offset the next command goes to in ram_gfx_queue (loc_00283A), and 0x3f wraps it
 ff8018 ram_gfx_queue_read      # (0x18,a5): byte offset of the next command loc_004B22 runs
 ff801a ram_sound_queue_write   # (0x1a,a5): index the next queued command goes to; sound_send_queued sends until the read index reaches it
