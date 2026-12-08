@@ -894,3 +894,18 @@
 063F08 scroll2_row_copy_shape    # scroll2_row_copy showing the collision shape, as scroll2_column_copy_shape
 063F3C scroll2_row_next_b        # the code of scroll2_row_next with its own copy of the table (dat_063FA0, the same 0x28 bytes as dat_063110)
 063DBA scroll2_draw_screen_shape # scroll2_draw_screen without the ram_scroll2_x/_y writes, with scroll2_draw_column_shape; a test task draws it instead when a start press toggles its +0x30
+002D9E p1_join_check             # outside the game: player 1 +0x82 bit 7; in the game: free play or credits, and a start press (read_start_edges bit 0) takes a credit and input_rec_p1_or_80; then ram_players_joined bit 0 set and C set; else C clear
+002DDE p2_join_check             # the same for player 2 (+0x82 bit 7, start bit 1, input_rec_p2_or_80, ram_players_joined bit 1)
+05C47E select_p1_join            # select_task: player 1 not in +0xc yet and p1_join_check: ram_plays + 1 in the game, loc_009F74, bit 0 in +0xc, +0 and ram_players_joined, countdown +0xa = 0x258, cursor +0x10 = 0 (moved right when taken); then select_player_input while +0 bit 0 is set
+05C4F6 select_p2_join            # the same for player 2 (bit 1, loc_009F9C, cursor +0x18 = 4)
+05C56E select_player_input       # d7 = player, a4 = its object, a1 = its cursor, a2 = the other cursor: select_cursor_move, select_confirm, select_cursor_draw
+05C57C select_cursor_move        # a new right press (+0x82 bit 0, MAME cps1.cpp) moves the cursor right, left (bit 1) left, past a cursor taken by the other player; select_cursor_erase before, select_cursor_draw and sound_play_39 after
+05C5D0 select_cursor_taken       # C set when both players are in +0xc and the cursor words at a1 and a2 are equal
+05C5F0 select_cursor_right       # cursor word (a1) += 2, above 4 back to 0 (3 characters)
+05C604 select_cursor_left        # cursor word (a1) -= 2, below 0 to 4
+05C614 select_confirm            # a new press of +0x82 bits 4-6, or in the game the player's own start press (read_start_edges, input_rec_p1/p2_or_10): clears bit d7 of +0 (choice made), sound_play_3a
+05C6BA select_cursor_attr        # d6 = 8 when bit d7 of +0 is clear (choice made), else the word of dat_05C6D2 by d7 (1 player 1, 7 player 2)
+05C6D6 select_cursor_draw        # select_cursor_attr, select_frame_draw, then 2 rows of 14 tiles (0x4400 +, 0x80 per column as print_hex_word) from the dat_05C72E table for d7 under the frame, which starts at the scroll 1 address of dat_05C722 by the cursor word; attribute d6
+05C816 select_cursor_erase       # select_frame_erase and the 2 rows of 14 tiles of select_cursor_draw set to 0x4420, attribute 0
+05C660 select_frame_draw         # at a2, attribute d6: a row of 0x4598, 12 x 0x4599, 0x4598 with attribute bit 5 (flip x, MAME cps1_v.cpp); below it 14 rows of 0x459a at the left and 13 columns to the right, the right one with bit 5
+05C850 select_frame_erase        # the same tiles of select_frame_draw set to 0x4420, attribute 0
