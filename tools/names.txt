@@ -1278,8 +1278,26 @@
 00F608 player_outro_jump_start   # player_state_outro code: +0x54 = 0x600, +0x56 = 0x48 (the values player_sub_jump starts with), +0x50/+0x52 from dat_00F64E/dat_00F650 by character (negated with +0x36 set), then loc_00C628 when facing +0x2e equals +0x36, else +0x52 negated and loc_00C646
 0154A8 hiscore_insert            # hiscore_entry_run: d0 = rank (0-2): the first 3 ram_hiscore_ptrs pointers from the rank on move down one, the third one's buffer goes in at the rank and gets the player's score (a4 +0x84) and the long at a6 +0x2e; rank 3 or more only rewrites the third
 01551E p1_task_rejoin            # player1_task: player1_rejoin, a6 +2 and +6 longs cleared, time_reset outside ram_stage_seq_flag
-015554 continue_text_erase       # message 0x34 (spaces over the CONTINUE text), then target_bar_p1_reset or target_bar_p2_reset by a6 +0
-015678 continue_button_check     # outside ram_round_seq: a new press of buttons (+0x82 bits 4-6) sets a6 +0xb = 1 (the next count step at once)
-015696 continue_count_step       # outside ram_round_seq: a6 +0xb minus 1; at 0: with +0xa = 0, +0x4 = 4; else +0xa minus 1, +0xb = 0x4b, continue_digit_draw, sound_play_38
-0156C4 continue_digit_draw       # digit a6 +0xa as 4 tiles of dat_01570A (2 columns of 2 rows) at the first dat_015702 address (0x908d0c), attribute 0x180; ram_round_seq adds 0x2000 to the source a0
+015554 p1_continue_text_erase    # message 0x34 (spaces over the CONTINUE text), then target_bar_p1_reset or target_bar_p2_reset by a6 +0
+015678 p1_continue_button_check  # outside ram_round_seq: a new press of buttons (+0x82 bits 4-6) sets a6 +0xb = 1 (the next count step at once)
+015696 p1_continue_count_step    # outside ram_round_seq: a6 +0xb minus 1; at 0: with +0xa = 0, +0x4 = 4; else +0xa minus 1, +0xb = 0x4b, p1_continue_digit_draw, sound_play_38
+0156C4 p1_continue_digit_draw    # digit a6 +0xa as 4 tiles of dat_01570A (2 columns of 2 rows) at the first dat_015702 address (0x908d0c), attribute 0x180; ram_round_seq adds 0x2000 to the source a0
 015752 p_task_clear              # the 16 longs at a6 to 0
+015AA8 p1_char_input             # new press of +0x82 bit 1: sound_play_39, p1_char_prev (again when p1_task_char_same); bit 0: the same with p1_char_next
+015AE4 p1_char_prev              # +0x81 minus 1, 2 after 0
+015B30 p1_char_portrait_draw     # 6 columns of 6 rows of tile words (+0x4400) with attribute words (| 0x180) from ROM 0xca270, 0xca300 or 0xca390 by +0x81 at 0x908b0c (+0x2000 in ram_round_seq)
+015BD4 p1_char_confirm_check     # not in game: a new press of +0x82 bits 4-7 sets a6 +0x4 = 4; in game: bits 4-6, or start 1 (read_start_edges, then input_rec_p1_or_80 or input_rec_p2_or_80 and sound_play_3a)
+015C2A p1_select_count_step      # a6 +0xb minus 1; at 0: +0xa = 0 sets +0x4 = 4, else +0xa minus 1, +0xb = 0x3b, p1_select_digit_draw
+015C4E p1_select_digit_draw      # digit a6 +0xa as 4 tiles of dat_01570A at 0x90899c (+0x2000 in ram_round_seq), attribute 0x180 (loc_0156E2)
+015D92 p2_task_rejoin            # p1_task_rejoin for player2_task, with player2_rejoin
+015DC8 p2_continue_text_erase    # message 0x35 (spaces over player 2's CONTINUE text), then target_bar_p1_reset or target_bar_p2_reset by a6 +0
+015EEC p2_continue_button_check  # same bytes as p1_continue_button_check
+015F0A p2_continue_count_step    # same bytes as p1_continue_count_step, calling p2_continue_digit_draw
+015F38 p2_continue_digit_draw    # p1_continue_digit_draw at the first dat_015F7A address (0x909a8c)
+015FC6 p_task_clear_b            # same bytes as p_task_clear
+016316 p2_char_input             # same bytes as p1_char_input, calling the p2 routines
+016352 p2_char_prev              # same bytes as p1_char_prev
+01639E p2_char_portrait_draw     # p1_char_portrait_draw at 0x90988c (dat_0163F0 entry 1)
+016442 p2_char_confirm_check     # p1_char_confirm_check with one byte changed (offset 0x2f, 0 to 1)
+016498 p2_select_count_step      # same bytes as p1_select_count_step, calling p2_select_digit_draw
+0164BC p2_select_digit_draw      # p1_select_digit_draw at 0x90971c (dat_016502)
