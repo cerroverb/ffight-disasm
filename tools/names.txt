@@ -502,8 +502,8 @@
 01FB5C handler_type_24
 01FBD8 handler_type_25
 01FC1A handler_type_26
-01FD0C handler_type_27
-01FED2 handler_type_28
+01FD0C handler_type_27           # WINNER bonus: messages 0x15/0x16 "WINNER" and 0x1b/0x1c "20000" by +0x14 (player 1 or 2), then 20000 (BCD +0x84) moved in steps of 500 (+0x80) every second frame into the winner's bonus (winner_bonus_take, winner_bonus_add)
+01FED2 handler_type_28           # PERFECT bonus: messages 0x14 "PERFECT" and 0x1a "20000", then 20000 (BCD +0x84) moved in steps of 500 (+0x80) every second frame into the bonus of player +0x14 (perfect_bonus_take, perfect_bonus_add)
 02004C handler_type_29
 02013E handler_type_2a
 02029C handler_type_2b
@@ -1433,3 +1433,16 @@
 071D2A exc_hex_4                 # not reached: exc_hex_digits of 4 digits
 071D32 exc_hex_digits            # not reached: d5 + 1 nibbles of d0, lowest first, as tile 0x4400 + nibble at a0, each 0x80 bytes (one column) to the left
 071D50 exc_bin_16                # not reached: 16 bits of d0, lowest first, as tile 0x4400 + bit at a0, each one column to the left
+01FE28 winner_bonus_take         # handler_type_27: BCD +0x84 minus +0x80; d0 = 0, Z set while it lasts; when it borrows: +0x84 = 0, step +2 plus 2, a handler_type_26 object (bonus flash, +0x14 from this one, 2 when the other player is in), +0x1e = 0xb4, Z clear
+01FE80 winner_bonus_add          # same bytes as bonus_bcd_add: the 4 BCD bytes at +0x80 added to the 4 bytes before a0
+01FE92 bonus_left_draw           # handler_type_27: the BCD bonus left (+0x84 word with big_digits_1, byte +0x86 with big_digits_2) at a0
+01FFBA perfect_bonus_take        # handler_type_28: the same as winner_bonus_take (+0x1e = 0xb4 set before the handler_type_26 object)
+020014 perfect_bonus_add         # same bytes as bonus_bcd_add
+00553A difficulty_hex_4          # difficulty_print: 4 hex digits of d1 from tile 0x4400, lowest at scroll 1 address a0, the others one column (0x80) to the left each
+0514E0 boss7_pick_right_player   # boss_type_7: a0 = player 2 when its x is greater than player 1's (boss7_player_x, a player not in use counts as 0xffff), else player 1
+051502 boss7_player_x            # d0 = x +6 of the player a0 when in use (+0 set), else 0xffff
+051512 boss7_move_to_82          # boss_type_7: obj_move_by_table, obj_anim_step, then flags of +0x82 compared with x +6
+051524 boss7_move_to_82_43       # the same, with +0x43 = byte 1 of the animation frame +0x24 before the compare
+00E8CE player_outro_sub6_start   # player_outro_run sub-state +3 = 6, +4 = 0 (dat_00E8C8 entry 0)
+00E8DA player_outro_sub8_start   # sub-state +3 = 8, +4 = 0 (dat_00E8C8 entry 1)
+00E8E6 player_outro_suba_start   # sub-state +3 = 0xa, +4 = 0 (dat_00E8C8 entry 2)
