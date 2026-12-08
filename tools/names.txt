@@ -773,3 +773,14 @@
 006C3C container_body_hits       # flying_body_hits limited to the container group (hit_box_build, ram_hit_x/_y, loc_006CB0)
 009FC4 target_bar_p1_reset       # ram_target_bar_p1 +0 cleared (long), +0x88 = 0, +0x3c = 0; ram_target_queue_p1 and its read/write offsets to 0
 009FEC target_bar_p2_reset       # the same for player 2 (+0x88 = 1)
+00371E obj_draw_list_0         # a6 into depth list 0 of ram_draw_lists with key +0xe - +0x5a when it has room (loc_003726 with key d1: the obj_draw_queue entry)
+00373E obj_draw_list_1         # the same for depth list 1
+00375E obj_draw_list_2         # the same for depth list 2
+00377E obj_draw_list_3         # the same for depth list 3
+00379E obj_draw_list_4         # the same for depth list 4
+0037BE obj_draw_list_5         # the same for depth list 5
+0037DE obj_draw_list_6         # the same for depth list 6
+0037FE obj_draw_list_7         # the same for depth list 7
+00381E obj_draw_list_8         # the same for depth list 8
+003AA0 child_free                # child_type_N: obj_clear_work, +0x12 = 0xe (child_objs_clear value), the word at the address in +0x38 (child header count) minus 1
+003AB4 obj_clear_work            # +0x0 to +0x37 of a6 to 0 (a6 is left at the object)
