@@ -232,7 +232,7 @@ ffd6a8 ram_spot_p1             # (0x56a8,a5): set every 4 frames by handler_type
 ffd6a9 ram_spot_p2             # (0x56a9,a5): the same for player 2 (attacker +0x13 nonzero)
 ffd6aa ram_near_p1             # (0x56aa,a5): set by handler_type_2e with +0x14 nonzero (loc_020BDA) while player 1's x is within 0x78 of the handler; no reader in the code
 ffd6ab ram_near_p2             # (0x56ab,a5): the same for player 2
-ffd6ac ram_demo_play           # (0x56ac,a5): 1 while the attract demo plays the game task (loc_017AD8, loc_017C10, loc_018B9E); loc_002B42 then reads the recorded inputs (loc_002CF4)
+ffd6ac ram_demo_play           # (0x56ac,a5): 1 while a demo plays the game task (loc_017AD8, loc_017C10, loc_017D48 in attract_guy/_cody/_haggar_demo, loc_018B9E); "Is set during the character bio gameplay demos" with the same write addresses in zengfr/romhack ffight FinalFightAE known_addresses; the demo number goes to the player's +0x81 and +0x14 (loc_00A084); loc_002B42 then reads the recorded inputs (loc_002CF4)
 ffd6ad ram_demo_number         # (0x56ad,a5): which attract demo (0 to 3); loc_018072 takes the demo's timer, ram_stage and ram_stage_area from dat_0180E4 and dat_0180EA by it
 ffd6b0 ram_scene_signal        # (0x56b0,a5): handshake byte between scripted objects: objects such as loc_05ADFA, loc_05AE8E and loc_05B016 set it to 1, objects such as loc_01C4E8 and loc_01C530 wait for it, set it to 0xff while they act and clear it when done
 ffd6b1 ram_scene_player_go     # (0x56b1,a5): set to 1 by the scripted objects loc_05AE9A and loc_05AFCA once ram_scene_signal is no longer 0xff; player routines loc_00C9F2 and loc_00CA7E then start their next step (cleared there unless +0x91); cleared with ram_scene_player_done

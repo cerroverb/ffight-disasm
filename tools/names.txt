@@ -357,6 +357,9 @@
 005606 game_over_wait_task      # task 0x50 from game_start: waits until ram_players_joined is 0 (a player task clears its bit after message_print 6 GAME OVER, loc_015CA8), then starts game_over_task
 00936A game_over_task           # task 0x40: stops the player tasks 0x20 and 0x30, sound 0x51 unless ram_game_complete_b, fades the palettes (loc_00943A), waits, then starts start_task and attract_task
 017032 attract_task             # task 0x00: clears the mode and demo state, then the states of dat_0170CC; started by boot_task and game_over_task
+017ABE attract_guy_demo         # attract state 6: demo play with ram_demo_number 0 (player character +0x14 = 0, Guy in zengfr FinalFightAE known_addresses "1P Player ID"; that file names these the character bio demos)
+017BF6 attract_cody_demo        # attract state 7: ram_demo_number 1 (Cody)
+017D2E attract_haggar_demo      # attract state 8: ram_demo_number 2 (Haggar)
 00562A obj_groups_run           # every object group once per frame in game: enemies_run, bosses_run, items_run, weapons_run, containers_run, handler_objs_run, obj40s_run and others
 005FE8 area_spawner_run          # ram_area_spawner by +0x2, then loc_027F80 (not while ram_enemies_die)
 005AAC scroll_spawner_run        # ram_scroll_spawner by +0x2
