@@ -1870,3 +1870,5 @@
 00DA32 player_grip_b_button1     # grip of character 2: the same through dat_00DA6C, except that no direction gives sub-state 0xa (+0xa2 plus 2), toward the facing +0x98 = 0 and away from it +0x98 = 1 (sub-state 8)
 00D9D4 player_grip_b_button2     # grip of character 2: button 2 newly pressed: sub-state +3 = 0xc, +4 = 0
 00D9F0 player_grip_b_c_button1   # grip of character 2, sub-state 0xc: once (+0xa5) while the +0x1e count runs: button 1 newly pressed: +0xa5 = -1, obj_anim_start 0x13d0e, +0x43 from its frame, obj_sound_0b
+00CC72 player_held_move_to       # player_state_held code: obj_anim_step, player_held_move_set; unless within 3, x (16.16) steps toward +0x9c by +0x50 << 8 with facing +0x2e set to the side; else y and depth toward +0x9e by +0x54 << 8 (as player_outro_move_to)
+00CC42 player_held_at_target     # d0 = 0 and +0xa6 cleared when x is within 3 of +0x9c and depth within 3 of +0x9e, else d0 = 1
