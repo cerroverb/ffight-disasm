@@ -13,16 +13,50 @@ ff8016 ram_gfx_queue_write     # (0x16,a5): byte offset the next command goes to
 ff8018 ram_gfx_queue_read      # (0x18,a5): byte offset of the next command loc_004B22 runs
 ff801a ram_sound_queue_write   # (0x1a,a5): index the next queued command goes to; sound_send_queued sends until the read index reaches it
 ff801c ram_sound_queue_read    # (0x1c,a5): index of the next command sound_send_queued sends
+ff8022 ram_scroll1_x           # (0x22,a5): scroll 1 X; vblank_write_video_regs copies it to ram_scroll1_x_vbl, which goes to CPSA_SCROLL1_X one frame later
+ff8024 ram_scroll1_y           # (0x24,a5): scroll 1 Y, through ram_scroll1_y_vbl to CPSA_SCROLL1_Y
+ff8026 ram_scroll1_x_vbl       # (0x26,a5): value written to CPSA_SCROLL1_X at vblank
+ff8028 ram_scroll1_y_vbl       # (0x28,a5): value written to CPSA_SCROLL1_Y at vblank
+ff802a ram_scroll2_x           # (0x2a,a5): scroll 2 X, through ram_scroll2_x_vbl; the register gets the value minus 0x40
+ff802c ram_scroll2_y           # (0x2c,a5): scroll 2 Y, through ram_scroll2_y_vbl; the register gets 0x300 minus the value
+ff802e ram_scroll2_x_vbl       # (0x2e,a5)
+ff8030 ram_scroll2_y_vbl       # (0x30,a5)
+ff8032 ram_scroll3_x           # (0x32,a5): scroll 3 X, through ram_scroll3_x_vbl; the register gets the value minus 0x40
+ff8034 ram_scroll3_y           # (0x34,a5): scroll 3 Y, through ram_scroll3_y_vbl; the register gets 0x700 minus the value
+ff8036 ram_scroll3_x_vbl       # (0x36,a5)
+ff8038 ram_scroll3_y_vbl       # (0x38,a5)
+ff803a ram_stars1_x            # (0x3a,a5): through ram_stars1_x_vbl to CPSA_STARS1_X (eori 0x1e0 when ram_flip_screen is set)
+ff803c ram_stars1_y            # (0x3c,a5): through ram_stars1_y_vbl; the register gets 0x100 minus the value
+ff803e ram_stars1_x_vbl        # (0x3e,a5)
+ff8040 ram_stars1_y_vbl        # (0x40,a5)
+ff8042 ram_stars2_x            # (0x42,a5): through ram_stars2_x_vbl; the ROM writes it to 0x800118 (CPSA_STARS1_X) as well, not 0x80011c (ROM bytes at 0x64A)
+ff8044 ram_stars2_y            # (0x44,a5): through ram_stars2_y_vbl to CPSA_STARS2_Y, 0x100 minus the value
+ff8046 ram_stars2_x_vbl        # (0x46,a5)
+ff8048 ram_stars2_y_vbl        # (0x48,a5)
+ff804a ram_rowscroll_offs      # (0x4a,a5): written to CPSA_ROWSCROLL_OFFS at vblank
 ff804c ram_credits             # (0x4c,a5): word, the coin routine adds one and stops at 9
 ff805c ram_p1_input            # (0x5c,a5): IN1 low byte (player 1 in MAME cps1.cpp cps1_3b), inverted; 0x5d the frame before
 ff805e ram_p2_input            # (0x5e,a5): IN1 high byte, inverted; 0x5f the frame before
 ff8064 ram_dsw_b               # (0x64,a5): DSWB inverted, copied by read_system_inputs (difficulty, bonus life)
 ff8065 ram_dsw_a               # (0x65,a5): DSWA inverted (coinage, 2 coins to start)
 ff8067 ram_dsw_c               # (0x67,a5): DSWC inverted (lives bits 0-1, free play bit 2; MAME cps1.cpp ffight ports)
+ff806a ram_coin_control        # (0x6a,a5): written to COIN_CONTROL at vblank; the coin routines set its bits
+ff806b ram_coin_control_low    # (0x6b,a5): written to COIN_CONTROL_LOW at vblank
+ff806c ram_video_control       # (0x6c,a5): ORed into CPSA_VIDEOCONTROL at vblank, 0xe at start-up (loc_000488)
+ff806e ram_layer_control       # (0x6e,a5): layer control value; irq2_vblank copies it to ram_layer_control_vbl
+ff8070 ram_layer_control_vbl   # (0x70,a5): written to CPSB_LAYER_CONTROL at vblank, one frame after ram_layer_control
+ff8072 ram_priority0           # (0x72,a5): written to CPSB_PRIORITY0 at vblank
+ff8074 ram_priority1           # (0x74,a5): CPSB_PRIORITY1
+ff8076 ram_priority2           # (0x76,a5): CPSB_PRIORITY2
+ff8078 ram_priority3           # (0x78,a5): CPSB_PRIORITY3
 ff807e ram_free_play           # (0x7e,a5): free play DIP, decoded once at start-up (loc_000D46)
+ff8082 ram_in_game             # (0x82,a5): 1 from game start, after the credits are taken (loc_00117A, loc_018B7A); 0 in the attract mode states (loc_0170F2, loc_0182D6); sounds always queue while it is set
+ff8083 ram_flip_screen         # (0x83,a5): DSWC bit 4, set by dsw_c_update; vblank_write_video_regs flips the stars and video control with it
 ff8085 ram_lives_dip           # (0x85,a5): lives a credit, from the DIP table at dat_000E3E
+ff8088 ram_demo_sounds_off     # (0x88,a5): 1 when DSWC bit 5 (demo sounds) is off, set by dsw_c_update; loc_0009EC drops sounds while ram_in_game is 0
 ff8089 ram_continue_dip        # (0x89,a5): continue allowed, decoded at start-up
 ff808d ram_gfx_busy            # (0x8d,a5): set to 1 before queueing a command; cleared by command 0x07 (loc_002652), the task of command 0x01 (loc_001380) and loc_002210; mode steps wait while it is set
+ff809e ram_obj_base            # (0x9e,a5): written to CPSA_OBJ_BASE at vblank; 0x9000 or 0x9040, loc_01661A switches between the two
 ff80a6 ram_frame_count         # (0xa6,a5): word, the running mode's loop adds one each frame (loc_004C74 after task_wait_frames 1, loc_018310); saved and restored with ram_vblank_count (loc_002ADA)
 ff80a7 ram_frame_count_lo      # (0xa7,a5): low byte of ram_frame_count, only read; and.b #1 picks even or odd frames
 ff80be ram_stage               # (0xbe,a5): stage number, indexes per stage tables (areas at dat_005482, scroll data in loc_0624B8, loc_062512); taken in the order of dat_0054FC
@@ -31,7 +65,7 @@ ff80c1 ram_stage_seq_index     # (0xc1,a5): index into the stage order at dat_00
 ff8144 ram_gfx_queue           # (0x144,a5): 32 word commands; high byte picks the routine in dat_004B6C (text, scroll layer fills, palettes), low byte is its argument
 ff8184 ram_sound_queue         # (0x184,a5): sound command words, indexed by ram_sound_queue_read and _write
 ff8412 ram_screen_left         # (0x412,a5): the camera's left edge (screen_left in beatemup-hitboxes.lua)
-ff8416 ram_screen_y            # (0x416,a5): camera vertical position beside ram_screen_left; object y (+0xa) minus this gives the screen row (loc_017000)
+ff8416 ram_screen_y            # (0x416,a5): camera vertical position beside ram_screen_left; object +0xa (depth in bot/bot.lua) minus this gives the screen row (loc_017000)
 ff8568 ram_player1_obj         # 0xc0 byte object slots: players and enemies (mame-rr beatemup-hitboxes.lua)
 ff8622 ram_game_phase          # (0x622,a5): game_phase in beatemup-hitboxes.lua (zengfr/romhack CPS1)
 ff8628 ram_player2_obj         # (0x628,a5): object slot after ram_player1_obj; loc_0019E8 takes it for negative d0 and P1 for positive, loc_0028FA queues both
