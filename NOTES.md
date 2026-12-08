@@ -25,7 +25,7 @@ State so far
 Open questions
 - What collision result 3 in +0x58 means (enemy04_collide3_timer and enemy06_collide3_timer count frames while it lasts).
 - The animation-start wrappers (`obj_anim_start_n` with a table, the +0x13 dispatchers at 0x026ECA-0x026F94, and 0x026F08, 0x02F7DC, 0x04B096, 0x03F270) stay unnamed because no source says which animation each one starts.
-- The result codes the collision routines leave in object +0x58. A negative one makes `player_fall_check` set player +0x3 to 4 (`player_sub_fall`), and `loc_007C0E` loops forever on a negative +0x58.
+- The result codes the collision routines leave in object +0x58. A negative one makes `player_fall_check` set player +0x3 to 4 (`player_sub_fall`), and `collide_hang` (0x007C0E) loops forever on a negative result; the results are set by `collide_result_0` to `_4` and `collide_result_neg`.
 - Work RAM 0x123 (`ram_players_held`) beyond its visible effect. (0xa,a5) and (0xc,a5) are the page index of `test_task_b2`, and (0xa,a5) is also the boot warning timer.
 - Player play sub-states 0x16, 0x1a, 0x1c, 0x1e and 0x20 of the table at 0x00A762.
 - Palette fade helpers sit in bytes that neither recursive descent nor the traces reach (0x2468, 0x2498, 0x24BE-0x24EE, 0x2504-0x252E). They need entry points in `tools/entry_points.txt` once a caller or a reason is found.

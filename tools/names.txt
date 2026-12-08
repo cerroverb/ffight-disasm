@@ -1792,3 +1792,10 @@
 05039E boss5_restart             # +0x80 = 1, +4 word cleared, obj_face_x86, +0x91 = facing; with +0xb6 set sub-state +3 = 0x10, +4 = 4, facing 1 (loc_0503E0 otherwise)
 0316D8 enemy04_collide3_timer    # enemy_type_04: while the collision result +0x58 is 3, +0xa4 plus a word of dat_031708 by rng_next & 0x1e (1 to 4); reaching 0xb4: +0xa4 = 0, d0 = 1; any other +0x58 clears +0xa4; else d0 = 0
 038E08 enemy06_collide3_timer    # the same for enemy_type_06 with dat_038E38
+007C0E collide_hang              # an endless loop: obj_collide_at_dx (second pass) and obj_stage_collide_step_dx (twice) branch here on a negative collision result
+007C10 collide_result_0          # d5 = 0 (free)
+007C14 collide_result_1          # d5 = 1
+007C18 collide_result_2          # d5 = 2
+007C1C collide_result_3          # d5 = 3 (container_point_hit and the map shapes use it with d0 = 0x19 or 0x20)
+007C20 collide_result_4          # d5 = 4
+007C24 collide_result_neg        # d5 = -1
