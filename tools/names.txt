@@ -214,6 +214,8 @@
 046A3E obj_face_x86              # faces the x position at +0x86; d0 = 1 when the facing changed
 04FF16 obj_clamp_screen_x        # x back inside ram_screen_left .. +0x140; d0 = 1 when it was moved
 00302E obj_nearest_player        # a6 = object; a0 = the active player nearer in x (d3 = 0 player 1, 1 player 2), the only active one when one is missing
+002F68 obj_difficulty_hp_load    # a6 = object; from the table at +0x5c indexed by +0x60 (spawn entry byte or ram_difficulty_lo, loc_005EE2): word into +0x18 (HP), +0x1a, +0x1c, byte at +0x40 into +0x37; then advances +0x5c
+002F9A obj_difficulty_skip        # the same without the HP words
 00322A obj_check_on_screen       # sets +1 and carry when x is within ram_screen_left-0x30..+0x1b0 and y within ram_screen_y-0x80..+0x100
 003070 obj_move_accel            # y speed +0x54 minus +0x56, x speed +0x50 minus +0x52, both added to the position
 00309A obj_move_gravity          # x += speed +0x50; y speed +0x54 minus +0x56, added to y
@@ -479,3 +481,8 @@
 00A5F8 player_state_intro       # jmp loc_00DBC4 (routine by ram_stage and ram_stage_area)
 00A5FE player_state_outro       # jmp loc_00E8A4
 00A604 player_state_held        # jmp loc_00C7FC
+00BF58 player_face_from_input    # +0x82 (input, zengfr FinalFightAE "1P Input, current frame") bit 1 left or bit 0 right sets +0x2e facing, and +0x36 to 8
+00BF82 player_dir_from_input     # +0x36 = input_dir_table[+0x82 & 0xf], +0x2e from dat_00BFE8 unless the entry is 0xff; Z set when +0x36 is 8 (no direction)
+00BFD2 player_dir_from_input_only # the same without the facing
+00BFC2 input_dir_table           # CPS1 input bits (0 right, 1 left, 2 down, 3 up; MAME cps1.cpp) to the direction codes of +0x36: 0 up clockwise to 7 up/left, 8 none (zengfr FinalFightAE "Movement direction")
+00BFE8 dir_facing_table          # direction code to +0x2e: 0 for 1-3, 1 for 5-7, 0xff (no change) for 0, 4, 8
