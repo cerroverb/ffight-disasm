@@ -245,3 +245,8 @@
 008436 obj_keep_on_screen        # x outside ram_screen_left-0x60..+0x1e0: pushed back (loc_007C20) by the overflow within its 16-pixel cell; d5 = 0 when inside
 008470 obj_container_block       # checks the active containers in state 2 (loc_0084A4); +0x66 = the one that blocks, else 0
 007C28 obj_shift                 # adds d1 to x (+6), d2 to +0xe and +0xa; d6 nonzero when x or +0xe crossed a 16-pixel boundary
+003AD6 obj_anim_start_n          # a1 = table of word offsets, d0 = entry (byte); obj_anim_start with that script
+0036A2 obj_draw_queue            # adds the object to one of 9 draw lists picked by (+0xe - +0x5a) / 8 (+0xe / 16 while ram_stage_seq_flag is set); not when +0x40 is negative
+003268 obj_draw_if_on_screen     # obj_check_on_screen, then obj_draw_queue when on screen
+003270 obj_update_draw           # loc_003348, then obj_draw_if_on_screen
+003B76 obj_cull_far              # x outside ram_screen_left-0x80..+0x200 or y outside ram_screen_y-0x80..+0x180: state +2 = 6
