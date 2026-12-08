@@ -1858,6 +1858,6 @@
 02DCC8 enemy03_speeds_to_target  # target +0x80 in use and alive, within 0x100 in x and 0x20 in depth (else loc_02D4BE): x speed +0x96 and depth speed +0x98 = 4 times the distances; +0xa8/+0xaa = the target's x and depth
 02DD20 enemy03_speeds_track      # with +0xa6 clear, every 4th frame (with slot d7): target in use, alive and in the air: +0x96 and +0x98 corrected by 4 times how far it moved from +0xa8/+0xaa (within 0x10 in x and 8 in depth)
 02E494 enemy03_side_dist_pick    # enemy_type_03: +0x8a (distance kept from the target's side) by mode +0x94 (dat_02E4A2): 0: 0x50 when target +0x80 is within 0x60 in x, else 0x80; 2: 0x50; 4 and 6: 0x50 or 0x80 by rng_next & 0xf in dat_02E4E6 / dat_02E506
-02EDDC enemy03_grip_escape_count # enemy_type_03 gripped by the player at +0x44, while +0xa3 is set: a direction pressed after none, and on every 4th frame each new button 1 or button 2 press, lower +0xa3; at 0 +0x40 is cleared (the grip ends)
-02EE96 enemy03_grip_escape_set   # +0xa3 = the byte of dat_02EEC0 by rng_next & 0xf plus the byte at +0x14 * 0x20 + +0x60 of the table at a0, at least 1
+02EDDC enemy03_grip_input_count # enemy_type_03 gripped by the player at +0x44, while +0xa3 is set: a direction pressed after none, and on every 4th frame each new button 1 or button 2 press, lower +0xa3; at 0 +0x40 is cleared (the grip ends)
+02EE96 enemy03_grip_input_set    # +0xa3 = the byte of dat_02EEC0 by rng_next & 0xf plus the byte at +0x14 * 0x20 + +0x60 of the table at a0, at least 1
 02ECA4 enemy03_speeds_to_other   # the player other than the one at +0x44: in use with a body box and within 0x100 in x and 0x40 in depth: +0x96/+0x98 = 4 times the distances; else +0x96 = 0x100 (negated with facing 1), +0x98 = 0
