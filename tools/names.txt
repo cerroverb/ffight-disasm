@@ -17,6 +17,11 @@
 000852 trap1_handler      # vector 33
 
 # Routines, named from what they do (see the hardware symbols they use)
+064504 stage_palettes_load       # palette RAM from the per stage tables by ram_stage: 0x914000 (32 palettes), 0x914400 (16, dat_0C2800), 0x914600 (16), 0x914800 (32), 0x914c00 (32), and 0x915000/0x915400 filled with one palette
+064508 stage_palettes_load_rest  # stage_palettes_load without the 0x914000 block
+064686 palette_copy_16           # a0 -> a1, 16 palettes of 0x20 bytes
+06468C palette_copy_32           # a0 -> a1, 32 palettes of 0x20 bytes
+06464E palette_fill_32           # 32 copies of the palette at dat_064666 from a1
 00050E debug_char_column         # test mode with DSWB bit 6 (and (0x8e,a5) clear): tile 0x4400+d0 in 32 rows at 0x908500; called with 0x53, 0x43, 0x54 at points of the frame (irq2_vblank, the game loop loc_004E08)
 0005E8 vblank_write_video_regs   # scroll, stars, rowscroll, video control, coin control from RAM copies
 0006EE read_system_inputs        # DSW_SYSTEM and the three dip switch banks, inverted, into RAM
@@ -188,6 +193,10 @@
 004180 grip_follow               # a6 held by the object at +0x44: takes its position, faces the other way, adds the offsets of entry +0x43 of the holder from the table at +0x46; d0 = 1 with no holder
 
 # Object motion (a6 = object; +0x06 x and +0x0a y as 16.16 longs, speeds are added shifted left by 8)
+02E370 obj_face_obj_80           # faces (+0x2e: 0 right, 1 left; zengfr FinalFightAE known_addresses) the object whose pointer is at +0x80
+046A34 obj_face_x86_every_32     # every 0x20 frames obj_face_x86
+046A3E obj_face_x86              # faces the x position at +0x86; d0 = 1 when the facing changed
+04FF16 obj_clamp_screen_x        # x back inside ram_screen_left .. +0x140; d0 = 1 when it was moved
 00302E obj_nearest_player        # a6 = object; a0 = the active player nearer in x (d3 = 0 player 1, 1 player 2), the only active one when one is missing
 00322A obj_check_on_screen       # sets +1 and carry when x is within ram_screen_left-0x30..+0x1b0 and y within ram_screen_y-0x80..+0x100
 003070 obj_move_accel            # y speed +0x54 minus +0x56, x speed +0x50 minus +0x52, both added to the position
