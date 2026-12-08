@@ -1549,3 +1549,7 @@
 01B344 handler02_sign_b_draw     # the same with dat_01B3A4 (tiles 0x194-0x1c7), sound_play 0x3b
 01B352 handler02_sign_erase      # handler02_block_put of dat_01B3C4 (tile 0x20)
 01B356 handler02_block_put       # unless ram_round_seq: 4 columns of 4 tiles 0x4400 + the words at a1, attribute 2, from scroll 1 0x909528
+05C8F4 round_seq_step            # round_seq_task each frame, a6 = ram_round_seq_work: step +2 (dat_05C902): 0 waits for a round start (ram_round_intro, in game or ram_debug_switch) or a stage clear, sets ram_round_seq and ram_seq_busy; 2 and 4 run the sequence
+05D42A round_seq_mask_paint_5    # round_seq_mask_paint with d6 = 1, d1 = 5
+05D434 round_seq_mask_paint_4    # round_seq_mask_paint with d6 = 1, d1 = 4
+05D060 round_seq_rows_copy       # 7 rows of 0x30 scroll 1 tiles from 0x908408 copied 0x2000 higher (the page message_print and time_draw use while ram_round_seq is set)
