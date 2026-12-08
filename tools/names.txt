@@ -1700,3 +1700,11 @@
 04FE9E boss5_container_12_put    # a container object (container_alloc) of type 0x12 at the position of a6, facing of a6, depth high byte plus 1
 04FEE0 boss5_follower_start      # a handler_type_1e object (list_pop_a4) with +0x80 = a6, x, and y and depth from depth; ram_boss_follower_show = 1
 04FF12 boss5_clamp_screen        # boss5_clamp_y, then obj_clamp_screen_x
+03F25E boss0_box_table_set       # boss_type_0: +0x38 (box table) = 0x4047e
+03ED0C boss0_hit_check           # boss_type_0: HP +0x18 not negative and changed from +0x1a: +0x1a = HP; in the air (y not depth) and hit type +0x3f not 8: +0x3f = 3; sub-state +3 = 4, +4/+5 = 0 (HP negative: loc_03ED44)
+0406A6 boss0_rng_chance          # Z clear when bit rng_next & 0x1f is set in the long at +0x60 of dat_03ED9E (dat_03EE9E with ram_stage_players 3, 0x80 further with +0x94 set)
+0407D0 boss0_anim_step_dir_3     # obj_anim_step when +0x36 >> 3 equals facing +0x2e, else obj_anim_step_back
+0407D8 boss0_anim_step_dir_4     # the same with +0x36 >> 4 (as boss1_anim_step_dir)
+040A7C boss0_player_near_50      # d0 = 1 when player a0 is within 0x50 in x and 0x20 in y of a6, else 0
+040AB6 boss0_clamp_depth_y       # boss0_clamp_area_y code: depth +0xe kept in 0x10-0x3f (y +0xa set with it), d6 plus 1 when moved
+040B1E boss0_clamp_depth         # depth +0xe kept in 0x10-0x3f (y not changed), d6 plus 1 when moved
