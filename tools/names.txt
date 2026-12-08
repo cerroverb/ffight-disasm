@@ -972,3 +972,7 @@
 0181AC attract_panels_fill       # attract_task: two areas of scroll 1 (from 0x908418 and 0x909818), 8 columns of 14 tiles each, set to tile 0x4414 attribute 2; d0 = 0
 01DD2E scroll3_frame_put_80      # handler_type_13: scroll3_frame_put with the word +0x80 as the index
 01DD3E scroll2_frame_put_80      # handler_type_13: the same with scroll2_block_put_flip
+028E30 enemy01_follow_fixed      # enemy_type_01: +0x98 and +0x9c (longs) from dat_028E46 / dat_028E4A at the byte offset +0x29, then enemy_follow_offset without enemy_follow_speed_ease (loc_027D36)
+02AF44 enemy_aa_roll             # enemy_type_01 and 02: +0xab cleared; +0xaa = -1 when the word +0x2 is 0x21c; else +0xaa = -1 when the byte of dat_02AF70 by rng_next & 0x1f (0 to 0x1f, each once) is below +0xa8, else 0
+02DBB8 enemy03_move_table_set    # enemy_type_03: +0xa4 = 0xd1ab4; +0x96 and +0x98 = the two words of entry +0x36 of the table at +0x32
+02E1D8 enemy03_dir_to_point      # enemy_type_03: +0x36 = (obj_angle_to +0x84, +0x86) + 4 >> 3, 0x20 steps a turn (as boss3_dir_to_point)
