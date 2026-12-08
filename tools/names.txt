@@ -564,8 +564,8 @@
 00A60A player_state_play
 00A56C player_state_dead
 00A5EA player_state_off         # clears the slot byte, +1 and +0x2c
-00A5F8 player_state_intro       # jmp loc_00DBC4 (routine by ram_stage and ram_stage_area)
-00A5FE player_state_outro       # jmp loc_00E8A4
+00A5F8 player_state_intro       # jmp player_intro_run
+00A5FE player_state_outro       # jmp player_outro_run
 00A604 player_state_held        # jmp loc_00C7FC
 00BF58 player_face_from_input    # +0x82 (input, zengfr FinalFightAE "1P Input, current frame") bit 1 left or bit 0 right sets +0x2e facing, and +0x36 to 8
 00BF82 player_dir_from_input     # +0x36 = input_dir_table[+0x82 & 0xf], +0x2e from dat_00BFE8 unless the entry is 0xff; Z set when +0x36 is 8 (no direction)
@@ -833,7 +833,9 @@
 027994 enemy_die_check           # enemy_type_00: once ram_enemies_die is set and HP +0x18 is not negative: +0x81 = 1, +0x18 and +0x1a = 0xffff, +0x3f = 3 (enemy03_die_check with +0x81)
 01F9A4 type21_walk_step          # handler_type_21: obj_move_by_table, obj_anim_step, then flags of the target x +0x80 minus x
 01F9B6 type21_walk_step_back     # the same with obj_anim_step_back
-00F690 player_outro_walk_step    # player_state_outro code (loc_00E8A4 on): obj_move_by_table, obj_anim_step, then flags of the target x +0x9c minus x
+00F690 player_outro_walk_step    # player_outro_run code: obj_move_by_table, obj_anim_step, then flags of the target x +0x9c minus x
 00F6A2 player_outro_fade         # player_state_outro code: unless +0x91 is set: +0xa6 = 1, palette_fade_8e_start
 00F3DE player_outro_move_set     # player_state_outro code: +0x32 = the table of dat_00F3FE by +0x14 (character); +0x50 = its word +0x20, +0x54 its word +2
 020C08 type2e_near_x             # handler_type_2e: d0 = 0 when a0 x minus d5 is in -8..8, else 1
+00E8A4 player_outro_run          # player_state_outro: the routine of dat_00E8B4 by +0x3, then obj_draw_if_on_screen
+00DBC4 player_intro_run          # player_state_intro: the routine for ram_stage and ram_stage_area (dat_00DBE6 tables), then obj_draw_if_on_screen
