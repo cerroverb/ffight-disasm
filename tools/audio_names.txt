@@ -50,3 +50,25 @@
 0B51 note_length_table      # 3, 6, 0x0c, 0x18, 0x30, 0x60, 0xc0 (length index 1-7)
 0B58 note_length_table_2    # 2, 4, 8, 0x10, 0x20, 0x40, 0x80 (+3 bit 5)
 0B5F note_length_table_3    # 0, 9, 0x12, 0x24, 0x48, 0x90 (+3 bit 4)
+0AB4 chan_cmd_04_mode       # +3 bits 3, 5, 6 from the next byte (the other bits kept)
+08F5 chan_cmd_05_tempo      # next two bytes (high, low) become the tempo word of the channel's set (ram_tempo_a or ram_tempo_b)
+0914 chan_cmd_06            # +5 = next byte
+091B chan_cmd_07_volume     # +19 = 0x7f minus the next byte (YM2151 channels, then fm_volume_update unless set A holds the voice) or 8 minus it (OKI)
+093B chan_cmd_08_instrument # YM2151: +16/+17 = instrument_table + next byte * 0x20, loaded by fm_instrument_load unless set A holds the voice; OKI: +31 = next byte | 0x80
+0965 fm_instrument_load     # hl = instrument; registers 0x1b, 0x18, 0x19 (twice), 0x38 + voice, 0x20 + voice and the operator registers 0x40-0xff + voice; keeps the 0x60-0x78 values in +21..+24
+09E7 fm_volume_update       # adds +19 to the 0x60, 0x68, 0x70, 0x78 + voice values (+21, +23, +22, +24) when the connection (+18 bits 0-2) is at least 7, 5, 4, 0, limited to 0x7f
+0A27 chan_cmd_09_octave     # +7 = next byte * 0x0c, added to each note number
+0A34 chan_cmd_0a_set_shift  # next byte added to the note numbers of every channel of the set (0xd01a set A, 0xd01f set B)
+0A46 chan_cmd_0b            # +8 = next byte, added to the note number
+0A4D chan_cmd_0c            # +9 = next byte, signed, used in the note frequency calculation after the note number
+0A54 chan_cmd_0d            # +13 = next byte, the step of the frequency slide toward +14
+0A5B chan_cmd_0e_repeat     # commands 0x0e-0x11 use counters +25..+28 (0x12-0x15 the same counters): count byte, then a jump address taken until the counter runs out
+0A60 chan_cmd_0f_repeat
+0A65 chan_cmd_10_repeat
+0A6A chan_cmd_11_repeat
+0A95 chan_cmd_16_jump       # next two bytes (high, low) become the data pointer
+0AC2 chan_cmd_17_end        # clears the data pointer; set A: frees the channel in the masks, marks the set B channel for reload (+0 = 0xff), clears ram_priority_a when no channel is left; set B: silences the voice unless set A holds it
+0B12 chan_cmd_18            # +18 bits 6-7 from the next byte, written to register 0x20 + voice unless set A holds it
+0B2E chan_cmd_19            # skips one byte
+1001 instrument_table_ptr   # big-endian word 0x10c3: the instrument table
+10C3 instrument_table       # 0x20 bytes per instrument (chan_cmd_08_instrument)

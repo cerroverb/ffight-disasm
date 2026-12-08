@@ -213,6 +213,9 @@ for table, targets in dispatch_tables.items():
     want_label(table)
     for t in targets:
         want_label(t)
+# every address named in audio_names.txt gets its label, data tables included
+for a in names:
+    want_label(a)
 
 
 def resolve(a):
