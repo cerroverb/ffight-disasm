@@ -23,7 +23,7 @@ State so far
 - The Z80 has no MAME trace yet, so its coverage rests on recursive descent alone.
 
 Open questions
-- Unnamed two-caller routines that were looked at without a clear meaning: 0x04CCB0 and 0x0501A2 (boss 4 and 5 every-fourth-frame check with `obj_x_near_screen`), 0x048AEC, 0x038E08 and 0x0316D8 (+0x58 = 3 timer), 0x02DB52, 0x02800A, 0x05B502.
+- What collision result 3 in +0x58 means (enemy04_collide3_timer and enemy06_collide3_timer count frames while it lasts).
 - The animation-start wrappers (`obj_anim_start_n` with a table, the +0x13 dispatchers at 0x026ECA-0x026F94, and 0x026F08, 0x02F7DC, 0x04B096, 0x03F270) stay unnamed because no source says which animation each one starts.
 - The result codes the collision routines leave in object +0x58. A negative one makes `player_fall_check` set player +0x3 to 4 (`player_sub_fall`), and `loc_007C0E` loops forever on a negative +0x58.
 - Work RAM 0x123 (`ram_players_held`) beyond its visible effect. (0xa,a5) and (0xc,a5) are the page index of `test_task_b2`, and (0xa,a5) is also the boot warning timer.

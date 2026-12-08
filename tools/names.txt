@@ -1790,3 +1790,5 @@
 0501A2 boss5_far_reset           # the same for boss_type_5 without clearing +0x63 (obj_anim_start 0x50bf4, boss5_restart)
 04CEB0 boss4_sub2_start          # +0x80 = 1, sub-state +3 = 2, +4/+5 = 0; +4 = 4 unless +0x88 is within 0x18 of y (loc_04CEF0)
 05039E boss5_restart             # +0x80 = 1, +4 word cleared, obj_face_x86, +0x91 = facing; with +0xb6 set sub-state +3 = 0x10, +4 = 4, facing 1 (loc_0503E0 otherwise)
+0316D8 enemy04_collide3_timer    # enemy_type_04: while the collision result +0x58 is 3, +0xa4 plus a word of dat_031708 by rng_next & 0x1e (1 to 4); reaching 0xb4: +0xa4 = 0, d0 = 1; any other +0x58 clears +0xa4; else d0 = 0
+038E08 enemy06_collide3_timer    # the same for enemy_type_06 with dat_038E38
