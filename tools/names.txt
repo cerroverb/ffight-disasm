@@ -107,3 +107,65 @@
 004A20 bonus_life_check          # a6 = player; adds a life (+0x80, BCD) when the score reaches the next bonus life score
 004A72 bonus_life_next           # adds the ram_bonus_life_table step to the next bonus life score
 018072 demo_setup                # saves ram_rng, clears difficulty, takes timer, stage and area of ram_demo_number
+
+# Sound command stubs at 0x000A10-0x000BE2: move.w #N,d0 then a branch to one of the sound queue entries
+0009E4 sound_play                # d0 = command; queued in game, otherwise only when 0x56b3 is set or ram_demo_sounds_off is clear
+0009DE obj_sound                 # a6 = object; sound_play only while the object's on screen flag (+1, obj_check_on_screen) is set
+0009D0 sound_play_not_demo       # sound_play, dropped while ram_demo_play is set
+000A10 sound_put_f0
+000A16 sound_put_f7
+000A22 sound_put_f2
+000A2E sound_put_f4
+000A34 sound_put_f5
+000A42 sound_put_5f
+000A4E obj_sound_01
+000A54 obj_sound_02
+000A5A obj_sound_03
+000A62 obj_sound_04
+000A6A obj_sound_05
+000A72 obj_sound_06
+000A7A obj_sound_07
+000A92 obj_sound_0a
+000A9A obj_sound_0b
+000AA2 obj_sound_0c
+000AAA obj_sound_0d
+000AB2 obj_sound_0e
+000ABA obj_sound_0f
+000AC2 obj_sound_10
+000ACA obj_sound_11
+000AD2 obj_sound_12
+000AE2 obj_sound_14
+000AEA obj_sound_16
+000AF2 obj_sound_15
+000AFA obj_sound_17
+000B02 obj_sound_18
+000B0A obj_sound_19
+000B1A obj_sound_1c
+000B22 obj_sound_1d
+000B2A obj_sound_1e
+000B3A obj_sound_20
+000B42 obj_sound_21
+000B4A obj_sound_22
+000B52 obj_sound_23
+000B5A obj_sound_24
+000B62 obj_sound_25
+000B6A obj_sound_26
+000B72 obj_sound_29
+000B82 obj_sound_2b
+000B8A obj_sound_2c
+000B92 obj_sound_2d
+000BA2 obj_sound_2f
+000BAA obj_sound_3d
+000BB2 sound_play_38
+000BBA sound_play_39
+000BC2 sound_play_3a
+000BCA obj_sound_3c
+000BDA obj_sound_3e
+000BE2 obj_sound_3f
+
+# Object motion (a6 = object; +0x06 x and +0x0a y as 16.16 longs, speeds are added shifted left by 8)
+00322A obj_check_on_screen       # sets +1 and carry when x is within ram_screen_left-0x30..+0x1b0 and y within ram_screen_y-0x80..+0x100
+003070 obj_move_accel            # y speed +0x54 minus +0x56, x speed +0x50 minus +0x52, both added to the position
+00309A obj_move_gravity          # x += speed +0x50; y speed +0x54 minus +0x56, added to y
+003122 obj_move_x_friction       # x speed +0x50 reduced by +0x52, stops at zero instead of changing sign; Z clear while moving
+003146 obj_move_by_table         # adds the x, y word pair at entry +0x36 of the table at +0x32
