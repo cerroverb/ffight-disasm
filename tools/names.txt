@@ -1180,3 +1180,13 @@
 032E3E enemy04_anim_by_dir       # the code of enemy06_anim_by_dir
 032F10 enemy04_side_dist_pick    # the code of enemy06_side_dist_pick
 032F2E enemy04_side_point_retry  # the code of enemy06_side_point_retry
+0221E2 enemy00_palette_load      # enemy_type_00: 0x20 bytes from the dat_022212 table of +0x14 (entry +0x1e) to its palette RAM address (0x914240 + 0x20 per +0x14)
+02CCFA enemy03_palette_set       # enemy_type_03: +0x2f = dat_02CD08 by +0x14
+02CD48 enemy03_table_set         # enemy_type_03: +0x5c = 0x310e8, 0x31208 when ram_stage_players is 3
+02DA92 enemy03_target_down       # enemy_type_03: d0 = 1 when the object at +0x80 has HP +0x18 or +0x40 negative, else 0
+02DAAA enemy03_timer_pick        # enemy_type_03: +0xa0 word = dat_02DABA by rng_next & 0x3e (0x78 to 0x140)
+02E340 enemy03_obj_near_80       # enemy_type_03: a0 within 0x80 in x and 0x40 in y: +0x80 = a0, d0 = 0; else d0 = 1
+02E516 enemy03_side_point_retry  # enemy06_side_point_retry for enemy_type_03 with +0x8a switched between 0x50 and 0x80
+02E6F6 enemy03_script_next       # enemy_type_03: next byte of the list at +0x9a: not negative: +0x3 = 4, +0x4 = it, +0x5 = 0, +0x9a + 1; negative or no list: +0x9a cleared, a new list from loc_02E724 and its first byte
+02E85E enemy03_target_point_check # enemy_type_03: d0 = 0 when the object at +0x80 has +0x5a nonzero or +0x89 or +0x8c set, else enemy03_near_point
+02ED76 enemy03_jump_step         # enemy_type_03: +0x54 - +0x56 (+0x54 + +0x98 kept at -0x800 or more); y +0xa += +0x54 << 8, x +6 += +0x96 << 8, y and depth +0xe += +0x98 << 8
