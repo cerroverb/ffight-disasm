@@ -18,12 +18,12 @@ Rules the existing names follow
 
 State so far
 - The 68000 generator output has 57239 instructions. All 32854 program counters seen in the traces in `traces/` are assembled instructions. 459 instructions that GNU as encodes differently are kept as raw words with the instruction in a comment.
-- `tools/names.txt` has about 1720 names and `tools/ram.txt` about 330. Covered areas include the task scheduler and traps, the game, mode and attract state machines, the gfx command queue and all 13 commands, text and messages, palettes and fades, scroll layers and stage maps, the object pools and run loops, hit boxes and damage, player states, character select, continue, high score entry, DIP and coin handling, test mode and its viewers (menu, colour, DIP switch, I/O, dot cross, character, OBJ PATTERN TEST and scroll tests), the unreached exception screen, the dynamite scene, sound commands, the status bar and the ending.
+- `tools/names.txt` has about 1800 names and `tools/ram.txt` about 330. Covered areas include the task scheduler and traps, the game, mode and attract state machines, the gfx command queue and all 13 commands, text and messages, palettes and fades, scroll layers and stage maps, the object pools and run loops, hit boxes and damage, player states, character select, continue, high score entry, DIP and coin handling, test mode and its viewers (menu, colour, DIP switch, I/O, dot cross, character, OBJ PATTERN TEST and scroll tests), the unreached exception screen, the dynamite scene, sound commands, the status bar and the ending.
 - Every Z80 call target is named. The remaining Z80 `loc_` labels are loop and branch targets. The sound header format, the channel layout (12 channels of 0x20 bytes, 0-7 YM2151 and 8-11 OKI), the note format and all 26 channel commands are documented in `tools/audio_hardware.txt` and `tools/audio_names.txt`.
 - The Z80 has no MAME trace yet, so its coverage rests on recursive descent alone.
 
 Open questions
-- What collision result 3 in +0x58 means (enemy04_collide3_timer and enemy06_collide3_timer count frames while it lasts).
+- What collision result 3 in +0x58 means (enemy04_collide3_timer, enemy06_collide3_timer and enemy03_walk_to_point count frames while it lasts; enemy03_b2_limit_check acts on the enemy 03 count).
 - The animation-start wrappers (`obj_anim_start_n` with a table, the +0x13 dispatchers at 0x026ECA-0x026F94, and 0x026F08, 0x02F7DC, 0x04B096, 0x03F270) stay unnamed because no source says which animation each one starts.
 - The result codes the collision routines leave in object +0x58. A negative one makes `player_fall_check` set player +0x3 to 4 (`player_sub_fall`), and `collide_hang` (0x007C0E) loops forever on a negative result; the results are set by `collide_result_0` to `_4` and `collide_result_neg`.
 - Work RAM 0x123 (`ram_players_held`) beyond its visible effect. (0xa,a5) and (0xc,a5) are the page index of `test_task_b2`, and (0xa,a5) is also the boot warning timer.
@@ -34,7 +34,7 @@ Open questions
 - The other sets (`ffightu`, `ffightj` and so on) were not compared. The word at ROM 0x072600 (`region_word`) is 4 in `ffight`.
 
 Next steps
-1. Routine names for the 170 call targets that are still `loc_` (`grep -oE '(jsr|bsr)\S*\s+\(?loc_[0-9A-F]+' src/ffight.s | grep -oE 'loc_[0-9A-F]+' | sort | uniq -c | sort -rn`). About 70 of them are animation-start wrappers (see the open question above). Most of the rest are the player grip and attack code (0x00C000-0x00E000, `+0x82`/`+0x83` input edges by character), enemy and boss behaviour steps, and the round sequence wipes (0x05D092-0x05D246).
+1. Routine names for the 114 call targets that are still `loc_` (`grep -oE '(jsr|bsr)\S*\s+\(?loc_[0-9A-F]+' src/ffight.s | grep -oE 'loc_[0-9A-F]+' | sort | uniq -c | sort -rn`). About 70 of them are animation-start wrappers (see the open question above). Most of the rest are the player grip and attack code (0x00C000-0x00E000, `+0x82`/`+0x83` input edges by character), enemy and boss behaviour steps, and the round sequence wipes (0x05D092-0x05D246).
 2. Every `(d16,a5)` operand outside the self test has a name. The common fields of the 0xc0-byte objects are listed with their evidence in `tools/object_fields.txt` (reference only; the generator does not use it because the same offsets also address other work areas). Next: the type-specific fields above +0x80, and a safe way to let the generator name object fields (for example only inside routines whose a6 is known to be an object).
 3. A Z80 trace from MAME, so the coverage check covers the sound program too.
 4. More gameplay traces with `tools/trace_bot.sh` (later stages, bosses, two players) to find code that recursive descent misses.
