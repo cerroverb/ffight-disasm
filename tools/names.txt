@@ -1208,3 +1208,13 @@
 001396 typed_text_run            # typed_text_task: string slot +1 of typed_strings: first byte to ram_typed_text_delay, second the mode (dat_0013BE: 0 one tile, 1 tile and tile + 0x10 in the next row (not for tiles 0x49e6, 0x49e7, 0x442d), 2 tiles +0, +0x10, +1, +0x11 as 2 columns of 2 rows); words: scroll 1 offset, attribute, then tiles (+0x4400) one every ram_typed_text_delay frames, a negative word starts a new offset and attribute, 0 ends
 001500 message_char_put_80       # message_print for ids with bit 7: message_char_put with the routines of dat_00151E (loc_001878, loc_0018A0)
 0018B8 credits_draw              # text_print 0x1c "CREDIT =" (0x21 "  COIN =" with ram_two_coins_start) and the low digit of ram_credits at 0x9096f0
+001950 hiscore_initials_put      # hiscore_draw: the 3 initials at a1 + 4 (tile + 0x4400, attribute d5) from a3 one column apart (+0x80)
+001976 hiscore_entry_skip_byte   # hiscore_draw: a1 + 1, a3 and a4 one column on (+0x80)
+001A2E top_score_draw            # the initials of the first hiscore entry at 0x908d08 (attribute 0x180) when its score is at least ram_top_score, else 3 tiles 0x4420; then ram_top_score by draw_number at 0x908f08; a2 + 0x2000 in ram_round_seq
+002190 big_digit_column          # big_digit_put: tile d1 at a1 and d1 + 0x10 below it (attribute 0), then d1 - 0xf, a1 + 0x80 (the next column)
+00241E layers_disable_c          # ram_layer_control bits 2-3 (0xc) cleared (layers_disable clears 0xe)
+00260A obj_buffer_clear          # obj_ram_clear: 0x200 longs at a0 to 0
+00314A obj_move_by_entry         # a1 = table: entry +0x36 (words dx, dy): x +6 += dx << 8, y +0xa += dy << 8
+003DCE enemy_counts_reset        # ram_enemy_counts (5 bytes), ram_shake_live, ram_enemy_flag88_count, ram_p1_probe and ram_p2_probe (4 words each), ram_enemy03_sides to ram_enemy06_sides (4 bytes each) to 0
+004702 obj_child_spawn_offset    # obj_child_alloc; a4 +0 = 1, +0x13 = 0, +0x14 = 0, facing +0x2e, x + d1 (- d1 facing left), y + d2 from a6
+0049FA bonus_life_update         # a6 = player, in game with score word +0x84 below 0x100: +0x90 = 0: bonus_life_check, on a life bonus_life_next and +0x90 = 2; +0x90 = 2: while word 2 of ram_bonus_life_table is not 0, bonus_life_check and bonus_life_next on a life
