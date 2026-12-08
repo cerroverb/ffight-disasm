@@ -4,6 +4,7 @@ export CROSS
 AS      = $(CROSS)as -m68000 --register-prefix-optional
 LD      = $(CROSS)ld
 OBJCOPY = $(CROSS)objcopy
+CROSS_Z80 ?= z80-unknown-coff-
 
 all: verify
 
@@ -15,11 +16,17 @@ build/ffight.bin: build/ffight.o
 	$(LD) -n -Ttext=0 -e 0 -o build/ffight.elf $<
 	$(OBJCOPY) -O binary -j .text build/ffight.elf $@
 
-verify: build/ffight.bin
+build/audio.bin: src/audio.s
+	@mkdir -p build
+	$(CROSS_Z80)as -al=build/audio.lst -o build/audio.o $<
+	$(CROSS_Z80)objcopy -O binary build/audio.o $@
+
+verify: build/ffight.bin build/audio.bin
 	python3 -I verify/verify_maincpu.py build/ffight.bin
 	python3 -I verify/check_coverage.py build/ffight.lst traces/*.txt
+	python3 -I verify/verify_audiocpu.py build/audio.bin
 
 clean:
-	rm -rf build/ffight.*
+	rm -rf build/ffight.* build/audio.*
 
 .PHONY: all verify clean

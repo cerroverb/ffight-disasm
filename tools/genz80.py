@@ -1,0 +1,328 @@
+#!/usr/bin/env python3
+"""Generate src/audio.s, the Z80 sound program, from ff_09.12b in the MAME ffight set.
+
+Instructions are decoded by GNU objdump (binutils-z80, -m z80); this script only
+follows the control flow. The Z80 sees the first 32 KiB of the chip at 0x0000; the
+second half (the bank window at 0x8000, MAME cps1.cpp) is all 0xff in this set and
+is emitted as data. Code is found by recursive descent from the reset, interrupt
+and NMI entries and through the inline jump tables of the dispatcher at 0x0021
+(`call 0x0021` followed by 16-bit targets, index in a). Every instruction is
+round-trip checked through the assembler, as tools/gen.py does for the 68000 code.
+
+usage: genz80.py ff_09.12b OUT.s
+"""
+import os, re, subprocess, sys, tempfile
+
+CROSS = os.environ.get("CROSS_Z80", "z80-unknown-coff-")
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+rom = open(sys.argv[1], "rb").read()
+OUT = sys.argv[2]
+CODE_END = 0x8000            # fixed ROM window of the Z80
+STRIDE = 8                   # see decode_all
+DISPATCH = 0x0021            # pop hl; call 0x002d; jp (hl): jumps to entry a of the table after the call
+
+
+def decode_all():
+    """objdump decodes a copy of the ROM in which every address starts its own 8-byte
+    chunk: the 4 bytes from that address (the longest Z80 instruction) and 4 zero
+    bytes (nop). Whatever the first instruction leaves undecoded ends by chunk offset
+    7, so the next chunk always starts on an instruction. Returns {addr: (length, text)}."""
+    blob = bytearray()
+    for a in range(CODE_END):
+        blob += rom[a:a + 4].ljust(4, b"\0") + b"\0" * 4
+    with tempfile.TemporaryDirectory() as td:
+        path = os.path.join(td, "chunks.bin")
+        open(path, "wb").write(blob)
+        out = subprocess.run([CROSS + "objdump", "-D", "-b", "binary", "-m", "z80", path],
+                             capture_output=True, text=True, check=True).stdout
+    table = {}
+    for line in out.split("\n"):
+        m = re.match(r"\s*([0-9a-f]+):\t((?:[0-9a-f]{2} )+)\s*\t(.*)$", line)
+        if not m:
+            continue
+        off = int(m.group(1), 16)
+        if off % STRIDE:
+            continue
+        a = off // STRIDE
+        n = len(m.group(2).split())
+        text = m.group(3).strip()
+        if text.startswith("defb") or a + n > CODE_END:
+            continue
+        table[a] = (n, text)
+    return table
+
+
+DEC = decode_all()
+COND_JP = {0xC2, 0xCA, 0xD2, 0xDA, 0xE2, 0xEA, 0xF2, 0xFA}
+COND_CALL = {0xC4, 0xCC, 0xD4, 0xDC, 0xE4, 0xEC, 0xF4, 0xFC}
+COND_JR = {0x20, 0x28, 0x30, 0x38, 0x10}
+COND_RET = {0xC0, 0xC8, 0xD0, 0xD8, 0xE0, 0xE8, 0xF0, 0xF8}
+RST = {0xC7, 0xCF, 0xD7, 0xDF, 0xE7, 0xEF, 0xF7, 0xFF}
+RETN = {0x45, 0x4D, 0x55, 0x5D, 0x65, 0x6D, 0x75, 0x7D}
+
+
+def s8(v):
+    return v - 0x100 if v & 0x80 else v
+
+
+def flow(a):
+    """(targets, falls_through, relative) for the instruction at a."""
+    b = rom[a]
+    nn = rom[a + 1] | rom[a + 2] << 8 if a + 2 < len(rom) else None
+    if b == 0xC3:
+        return [nn], False, False
+    if b == 0x18:
+        return [a + 2 + s8(rom[a + 1])], False, True
+    if b in COND_JR:
+        return [a + 2 + s8(rom[a + 1])], True, True
+    if b in COND_JP:
+        return [nn], True, False
+    if b == 0xCD:
+        return [nn], nn != DISPATCH, False
+    if b in COND_CALL:
+        return [nn], True, False
+    if b in RST:
+        return [b & 0x38], True, False
+    if b in (0xC9, 0xE9) or (b in (0xDD, 0xFD) and rom[a + 1] == 0xE9):
+        return [], False, False
+    if b == 0xED and rom[a + 1] in RETN:
+        return [], False, False
+    return [], True, False
+
+
+owner = [None] * CODE_END
+ins_at = {}
+bad_paths = []
+dispatch_tables = {}          # table address -> targets
+
+
+def plausible_code(t):
+    """True when t starts known code, or decodes as a few instructions in a row."""
+    a = t
+    for _ in range(4):
+        if a >= CODE_END:
+            return False
+        if owner[a] is not None:
+            return owner[a] == a
+        if a not in DEC:
+            return False
+        targets, falls, _ = flow(a)
+        if not falls:
+            return True
+        a += DEC[a][0]
+    return True
+
+
+def discover(work):
+    while work:
+        a = work.pop()
+        while True:
+            if a >= CODE_END or a in ins_at:
+                break
+            if owner[a] is not None or a not in DEC or any(owner[b] is not None for b in range(a, a + DEC[a][0])):
+                bad_paths.append(a)
+                break
+            n = DEC[a][0]
+            ins_at[a] = n
+            for b in range(a, a + n):
+                owner[b] = a
+            targets, falls, _ = flow(a)
+            work += [t for t in targets if t is not None]
+            if rom[a] == 0xCD and targets[0] == DISPATCH:
+                dispatch_tables.setdefault(a + 3, None)
+            if not falls:
+                break
+            a += n
+
+
+def read_dispatch_tables(referenced):
+    """Entries of each inline dispatch table: 16-bit little-endian code addresses up to
+    the first entry that is not plausible code, the next referenced address, or the
+    lowest target above the table."""
+    found = []
+    for table in sorted(dispatch_tables):
+        if dispatch_tables[table] is not None:
+            continue
+        targets = []
+        end = min([CODE_END] + [r for r in referenced if r > table])
+        a = table
+        while a + 1 < end and len(targets) < 128:
+            if owner[a] is not None or owner[a + 1] is not None:
+                break
+            t = rom[a] | rom[a + 1] << 8
+            if t >= CODE_END or not plausible_code(t):
+                break
+            targets.append(t)
+            if t > table:
+                end = min(end, t)
+            a += 2
+        dispatch_tables[table] = targets
+        for k in range(table, a):
+            owner[k] = -1          # table bytes, not code
+        found += targets
+    return found
+
+
+def referenced_addresses():
+    refs = set()
+    for a in ins_at:
+        targets, _, _ = flow(a)
+        refs |= {t for t in targets if t is not None}
+        refs |= {int(x, 16) for x in re.findall(r"0x([0-9a-f]{4})\b", DEC[a][1]) if int(x, 16) < CODE_END}
+    for targets in dispatch_tables.values():
+        refs |= set(targets or [])
+    return refs | set(dispatch_tables)
+
+
+ENTRIES = [0x0000, 0x0038, 0x0066]
+discover(list(ENTRIES))
+while True:
+    new = read_dispatch_tables(referenced_addresses())
+    if not new:
+        break
+    discover(new)
+
+
+def read_table(name):
+    path = os.path.join(ROOT, "tools", name)
+    table = {}
+    if os.path.exists(path):
+        for line in open(path):
+            parts = line.split("#")[0].split()
+            if len(parts) >= 2:
+                table[int(parts[0], 16)] = parts[1]
+    return table
+
+
+names = read_table("audio_names.txt")
+hardware = read_table("audio_hardware.txt")      # addresses outside the ROM window, emitted as .equ
+labels = {}
+
+
+def want_label(addr):
+    if addr >= CODE_END or (owner[addr] is not None and owner[addr] not in (addr, -1)):
+        return None
+    if addr not in labels:
+        labels[addr] = names.get(addr) or (f"loc_{addr:04X}" if addr in ins_at else f"dat_{addr:04X}")
+    return labels[addr]
+
+
+for a in ENTRIES:
+    want_label(a)
+for table, targets in dispatch_tables.items():
+    want_label(table)
+    for t in targets:
+        want_label(t)
+
+
+def resolve(a):
+    n, text = DEC[a]
+    targets, _, relative = flow(a)
+    if rom[a] in RST:
+        return text
+    if relative:
+        lab = want_label(targets[0])
+        return re.sub(r"0x[0-9a-f]+$", lab, text)
+
+    def sub(m):
+        v = int(m.group(0), 16)
+        if v in hardware and "(" + m.group(0) + ")" in text:
+            return hardware[v]
+        if v >= CODE_END:
+            return m.group(0)
+        # jump and call targets become labels; other 16-bit operands (counts such as
+        # ld bc,0x0020, or table pointers) only when tools/audio_names.txt names them
+        if targets and v == targets[0] or v in names:
+            lab = want_label(v)
+            if lab:
+                return lab
+        return m.group(0)
+    return re.sub(r"0x[0-9a-f]{4}\b", sub, text)
+
+
+texts = {a: resolve(a) for a in sorted(ins_at)}
+fallback = set()
+
+
+def emit(check):
+    out = ["; Final Fight (World, MAME set ffight) Z80 sound program, ff_09.12b",
+           "; generated by tools/genz80.py, instructions decoded by GNU objdump (binutils-z80)", ""]
+    out += [f"\t.equ\t{name},0x{addr:x}" for addr, name in sorted(hardware.items())]
+    out += ["", "\t.text", ""]
+    pending = []
+
+    def flush():
+        while pending:
+            chunk = pending[:16]
+            del pending[:16]
+            out.append("\t.byte\t" + ",".join(f"0x{b:02x}" for b in chunk))
+    a = 0
+    while a < len(rom):
+        if a in labels and a not in ins_at:
+            flush()
+            out.append(f"{labels[a]}:")
+        if dispatch_tables.get(a):
+            flush()
+            for t in dispatch_tables[a]:
+                out.append(f"\t.word\t{labels[t]}")
+            a += 2 * len(dispatch_tables[a])
+            continue
+        if a in ins_at:
+            flush()
+            if check:
+                out.append(f"\t.org\t0x{a:x}")
+            if a in labels:
+                out.append(f"{labels[a]}:")
+            n = ins_at[a]
+            if a in fallback:
+                out.append("\t.byte\t" + ",".join(f"0x{rom[b]:02x}" for b in range(a, a + n)) + f"\t; {texts[a]}  [raw: assembler re-encodes]")
+            else:
+                out.append(f"\t{texts[a]}")
+            a += n
+        else:
+            pending.append(rom[a])
+            a += 1
+    flush()
+    return "\n".join(out) + "\n"
+
+
+def build(src_text, td):
+    s, o, b = (os.path.join(td, x) for x in ("x.s", "x.o", "x.bin"))
+    open(s, "w").write(src_text)
+    p = subprocess.run([CROSS + "as", "-o", o, s], capture_output=True, text=True)
+    if p.returncode:
+        return p, None
+    subprocess.run([CROSS + "objcopy", "-O", "binary", o, b], check=True)
+    return p, open(b, "rb").read()
+
+
+with tempfile.TemporaryDirectory() as td:
+    for it in range(10):
+        src = emit(check=True)
+        p, built = build(src, td)
+        lines = src.split("\n")
+        new_fb = set()
+        if built is None:
+            for m in re.finditer(r":(\d+): Error", p.stderr):
+                for k in range(int(m.group(1)) - 1, -1, -1):
+                    mm = re.match(r"\t\.org\t0x([0-9a-f]+)", lines[k])
+                    if mm:
+                        new_fb.add(int(mm.group(1), 16))
+                        break
+            if not new_fb:
+                sys.exit("assembler failed:\n" + p.stderr[:3000])
+        else:
+            new_fb = {a for a, n in ins_at.items() if a not in fallback and built[a:a + n] != rom[a:a + n]}
+        new_fb -= fallback
+        print(f"check pass {it}: {len(new_fb)} instructions need raw fallback")
+        if not new_fb and built is not None:
+            break
+        fallback |= new_fb
+    else:
+        sys.exit("round-trip check did not converge:\n" + p.stderr[:3000])
+
+os.makedirs(os.path.dirname(OUT) or ".", exist_ok=True)
+open(OUT, "w").write(emit(check=False))
+code = sum(ins_at.values())
+print(f"instructions: {len(ins_at)}  code bytes: {code} ({100 * code / CODE_END:.1f}% of 32 KiB)  dispatch tables: {len(dispatch_tables)}")
+print(f"raw fallback instructions: {len(fallback)}  labels: {len(labels)}  paths stopped at invalid/overlapping code: {len(set(bad_paths))}")

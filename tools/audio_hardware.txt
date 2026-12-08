@@ -1,0 +1,9 @@
+# Z80 sound CPU addresses outside the ROM window: ADDRESS NAME, emitted as .equ by tools/genz80.py.
+# The map is the CPS1 sound map of MAME cps1.cpp (sub_map), checked here only against how the program uses it.
+f000 YM2151_ADDRESS     # register number; loc_0168 writes it after waiting for status bit 7 (busy) to clear
+f001 YM2151_DATA        # data writes; reads return the status (bit 7 busy, bits 0-1 timer flags tested by the interrupt at 0x0038)
+f002 OKI6295            # command writes, status reads (channel busy bits, loc_078E)
+f004 SOUND_BANK         # bank of the 0x8000 window, 0 at reset
+f006 OKI_PIN7           # written 1 at reset
+f008 SOUND_LATCH        # command byte from the 68000 (SOUND_COMMAND, 0x800180), read by the interrupt
+f00a SOUND_LATCH2       # second byte from the 68000 (SOUND_FADE, 0x800188), read by the interrupt

@@ -5,15 +5,16 @@ This repository contains no ROM data and no Capcom code. The disassembly source 
 Status
 - the generated source rebuilds all five 68000 program ROM chips byte-identically (checked by SHA-1)
 - code is found by recursive descent from the vector table, from MAME execution traces (attract mode and bot gameplay runs in `traces/`), from `tools/entry_points.txt` and through jump tables of the form `move.w (T,pc,d0.w),d0; jmp (T,pc,d0.w)` (a table ends at its lowest target or at the next referenced address) and through pointer tables of the form `movea.l (T,pc,d0.w),a0; jmp (a0)` (32-bit entries, ending at the first entry that does not decode as code, at the next referenced address or at known code), and from routines handed to the task system (`movea.l #X,a0` followed by a call to `task_start`)
-- Z80 sound program, names and comments are not started
+- the Z80 sound program (`ff_09.12b`) is generated into `src/audio.s` by `tools/genz80.py` and rebuilds byte-identically (checked by SHA-1). Its code is found by recursive descent only: there are no Z80 traces yet, so the coverage check covers the 68000 code alone
+- names and comments are in progress (`tools/names.txt`, `tools/ram.txt`)
 
-Requirements: m68k cross binutils, MAME, Python 3, make and gcc. On Ubuntu 24.04:
+Requirements: m68k and Z80 cross binutils, MAME, Python 3, make and gcc. On Ubuntu 24.04:
 
 ```bash
-sudo apt install binutils-m68k-linux-gnu mame python3 make gcc
+sudo apt install binutils-m68k-linux-gnu binutils-z80 mame python3 make gcc
 ```
 
-If your cross binutils use another prefix, set it, e.g. `export CROSS=m68k-elf-`.
+If your cross binutils use another prefix, set it, e.g. `export CROSS=m68k-elf-` (Z80: `CROSS_Z80`, default `z80-unknown-coff-`).
 
 Build and verify:
 
@@ -22,17 +23,20 @@ mkdir -p rom
 cp /path/to/ffight.zip rom/
 python3 tools/combine_rom.py rom/ffight.zip rom/maincpu.bin
 python3 tools/gen.py rom/maincpu.bin src/ffight.s
+python3 -c "import zipfile; open('rom/audio.bin','wb').write(zipfile.ZipFile('rom/ffight.zip').read('ff_09.12b'))"
+python3 tools/genz80.py rom/audio.bin src/audio.s
 make verify
 ./verify/mutation_test.sh
 ```
 
-`make verify` must print `OK` for all five chips and `NOT covered by an instruction (FAIL): 0`. The build (`make`) reads only `src/`, never the ROM.
+`make verify` must print `OK` for all five 68000 chips and `ff_09.12b`, and `NOT covered by an instruction (FAIL): 0`. The build (`make`) reads only `src/`, never the ROM.
 
 The checks:
 - `verify/verify_maincpu.py` compares the SHA-1 of each rebuilt program chip with the values in MAME `cps1.cpp`, `ROM_START( ffight )`, so any byte difference fails
 - `verify/check_coverage.py` reads the assembler's own listing and fails if any address executed in a MAME trace is not the start of an assembled instruction, so code cannot be left as `.byte` data or copied in as raw bytes
 - `tools/gen.py` assembles every instruction at its address and compares the bytes. Instructions GNU as re-encodes (e.g. `(0,a0)` becomes `(a0)`) are emitted as raw words with the instruction in a comment and listed in `build/fallback.txt`
-- `verify/mutation_test.sh` makes five broken copies of the source and checks that each one fails
+- `verify/verify_audiocpu.py` compares the SHA-1 of the rebuilt sound ROM with the `ff_09.12b` of the set
+- `verify/mutation_test.sh` makes six broken copies of the source and checks that each one fails
 
 Gameplay traces come from `bot/bot.lua`, a MAME Lua bot that walks to the nearest enemy, attacks and keeps continuing (object layout from the mame-rr `beatemup-hitboxes.lua` script). `tools/trace_bot.sh NAME CHAR SECONDS` runs it under the MAME debugger `trace` command and writes `traces/NAME.txt` and a replay in `build/mame/inp/`. Traced runs are slow.
 
@@ -42,6 +46,8 @@ Files:
 - `tools/names.txt` label names (exception vectors, interrupt handlers, self test, named routines), applied by the generator
 - `tools/ram.txt` work RAM variable names, used for absolute operands and, outside the power-on self test, for `(d16,a5)` operands (the game keeps a5 at 0xffff8000)
 - `tools/hardware.txt` CPS1 hardware addresses, emitted as `.equ` and used for absolute operands; from MAME `cps1.cpp`, `cps1.h` and `cps1_v.cpp`
+- `tools/genz80.py` Z80 source generator; GNU objdump (binutils-z80) decodes the instructions, the script follows the control flow and the inline jump tables of the dispatcher at 0x0021
+- `tools/audio_hardware.txt` Z80 sound hardware addresses (CPS1 sound map of MAME `cps1.cpp`), emitted as `.equ`
 - `tools/combine_rom.py` builds the 1 MiB 68000 image from the MAME set
 - `tools/collect_pcs.c`, `tools/collect_pcs.py` reduce a MAME trace to the set of executed PCs
 - `traces/` executed-PC lists from MAME runs (addresses only)

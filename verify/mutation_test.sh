@@ -9,12 +9,12 @@ cp rom/maincpu.bin "$T/rom/"
 pass=0; fail=0
 run() {   # name, then a command that mutates $T/src/ffight.s
   local name="$1"; shift
-  cp src/ffight.s "$T/src/ffight.s"
+  cp src/ffight.s src/audio.s "$T/src/"
   "$@"
   if make -s -C "$T" verify >"$T/out.txt" 2>&1; then
     echo "MUTATION NOT CAUGHT: $name"; fail=$((fail+1))
   else
-    echo "caught: $name -> $(grep -E 'FAIL' "$T/out.txt" | head -1)"; pass=$((pass+1))
+    echo "caught: $name -> $(grep -E '^FAIL|FAIL\): [1-9]' "$T/out.txt" | head -1)"; pass=$((pass+1))
   fi
 }
 # 1: change one immediate in an executed instruction
@@ -27,13 +27,16 @@ m3() { printf '\t.text\n\t.incbin\t"rom/maincpu.bin"\n' > "$T/src/ffight.s"; }
 m4() { sed -i 's/\[raw: assembler re-encodes\]//' "$T/src/ffight.s"; }
 # 5: disguise data as a raw-word "instruction" (two words that objdump does not decode as one instruction)
 m5() { python3 -I verify/m5.py "$T/src/ffight.s"; }
+# 6: change the stack pointer the Z80 sound program sets at reset
+m6() { sed -i '0,/^\tld sp,0xd7ff$/s//\tld sp,0xd7fe/' "$T/src/audio.s"; }
 run "one immediate changed"          m1
 run "instruction replaced by .byte"  m2
 run "whole ROM via .incbin"          m3
 run "raw fallback tags removed"      m4
 run "data disguised as raw instruction" m5
+run "Z80 immediate changed"          m6
 # sanity: unmodified source must PASS
-cp src/ffight.s "$T/src/ffight.s"
+cp src/ffight.s src/audio.s "$T/src/"
 if make -s -C "$T" verify >/dev/null 2>&1; then echo "unmodified source: PASS"; else echo "unmodified source: FAIL"; fail=$((fail+1)); fi
-echo "caught $pass of 5 mutations, problems: $fail"
+echo "caught $pass of 6 mutations, problems: $fail"
 [ "$fail" -eq 0 ]
