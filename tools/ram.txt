@@ -1,11 +1,16 @@
 # Work RAM variables (0xff0000-0xffffff): ADDRESS NAME. Used for absolute long operands and, in game code, for
 # (d16,a5) operands (a5 = 0xffff8000, so ADDRESS = 0xff8000 + d16).
+ff1288 ram_mode_state          # (-0x6d78,a5): word index into the task 0 mode's state table (dat_0170CC in loc_017032, dat_0182B4 in loc_018272); a state advances it with addq.w #2 and clears ram_mode_step
 ff128a ram_mode_step           # (-0x6d76,a5): word index into the running routine table, addq.w #2 steps it, clr.w restarts it (e.g. loc_018310 via dat_018346)
+ff128c ram_mode_substep        # (-0x6d74,a5): word index one level below ram_mode_step (dat_019D0A in loc_019CFE)
+ff1290 ram_mode_timer          # (-0x6d70,a5): word countdown for mode steps; set to a frame count, every subq.w #1 is followed by bne (e.g. loc_01720E)
 ff12a4 ram_demo_input_ptr       # (-0x6d5c,a5): pointer into the attract demo's recorded input list
 ff1514 ram_select_screen       # 1 while the character select screen is up (found by RAM diff, bot/dump_select.lua)
 ff1525 ram_select_cursor       # 0 Guy, 2 Cody, 4 Haggar
 ff167e ram_exception_code      # set by the exception vector handlers (0xff bus error ... 0x500 trapv)
 ff8014 ram_vblank_count        # (0x14,a5): irq2_vblank adds one; loc_002ADA loads it from a table
+ff8016 ram_gfx_queue_write     # (0x16,a5): byte offset the next command goes to in ram_gfx_queue (loc_00283A), and 0x3f wraps it
+ff8018 ram_gfx_queue_read      # (0x18,a5): byte offset of the next command loc_004B22 runs
 ff801a ram_sound_queue_write   # (0x1a,a5): index the next queued command goes to; sound_send_queued sends until the read index reaches it
 ff801c ram_sound_queue_read    # (0x1c,a5): index of the next command sound_send_queued sends
 ff804c ram_credits             # (0x4c,a5): word, the coin routine adds one and stops at 9
@@ -17,12 +22,19 @@ ff8067 ram_dsw_c               # (0x67,a5): DSWC inverted (lives bits 0-1, free 
 ff807e ram_free_play           # (0x7e,a5): free play DIP, decoded once at start-up (loc_000D46)
 ff8085 ram_lives_dip           # (0x85,a5): lives a credit, from the DIP table at dat_000E3E
 ff8089 ram_continue_dip        # (0x89,a5): continue allowed, decoded at start-up
+ff808d ram_gfx_busy            # (0x8d,a5): set to 1 before queueing a command; cleared by command 0x07 (loc_002652), the task of command 0x01 (loc_001380) and loc_002210; mode steps wait while it is set
 ff80a6 ram_frame_count         # (0xa6,a5): word, the running mode's loop adds one each frame (loc_004C74 after task_wait_frames 1, loc_018310); saved and restored with ram_vblank_count (loc_002ADA)
 ff80a7 ram_frame_count_lo      # (0xa7,a5): low byte of ram_frame_count, only read; and.b #1 picks even or odd frames
+ff80be ram_stage               # (0xbe,a5): stage number, indexes per stage tables (areas at dat_005482, scroll data in loc_0624B8, loc_062512); taken in the order of dat_0054FC
+ff80bf ram_stage_area          # (0xbf,a5): area within ram_stage; loc_004E70 adds one and compares with the area count from loc_005476
+ff80c1 ram_stage_seq_index     # (0xc1,a5): index into the stage order at dat_0054FC (stage, flag byte pairs), loc_0054BA adds one
+ff8144 ram_gfx_queue           # (0x144,a5): 32 word commands; high byte picks the routine in dat_004B6C (text, scroll layer fills, palettes), low byte is its argument
 ff8184 ram_sound_queue         # (0x184,a5): sound command words, indexed by ram_sound_queue_read and _write
 ff8412 ram_screen_left         # (0x412,a5): the camera's left edge (screen_left in beatemup-hitboxes.lua)
+ff8416 ram_screen_y            # (0x416,a5): camera vertical position beside ram_screen_left; object y (+0xa) minus this gives the screen row (loc_017000)
 ff8568 ram_player1_obj         # 0xc0 byte object slots: players and enemies (mame-rr beatemup-hitboxes.lua)
 ff8622 ram_game_phase          # (0x622,a5): game_phase in beatemup-hitboxes.lua (zengfr/romhack CPS1)
+ff8628 ram_player2_obj         # (0x628,a5): object slot after ram_player1_obj; loc_0019E8 takes it for negative d0 and P1 for positive, loc_0028FA queues both
 ff90a8 ram_weapon_obj          # 6 slots of 0xc0: weapons (beatemup-hitboxes.lua, zengfr/romhack CPS1)
 ff9528 ram_boss_obj
 ffb2e8 ram_container_obj       # 16 slots of 0xc0: containers (same source)
