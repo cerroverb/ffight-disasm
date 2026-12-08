@@ -653,3 +653,9 @@
 007E36 obj_stage_collide_step    # obj_stage_collide without obj_keep_on_screen, with collide_step_up tried for shapes 2 and above (ram_collide_step)
 007E3E obj_stage_collide_step_dx # the same at x + ram_collide_dx
 007DDE obj_stage_collide_moving  # d0 = distance ahead in the direction of the x speed +0x50: obj_stage_collide_step_dx there
+0044E4 obj_debris_spawn          # a6 = container (and others): obj_debris_spawn_entry with the entry of dat_004542 by +0x13
+0044EA obj_debris_spawn_entry    # d5 = entry of dat_004542 (8 bytes: word piece count - 1, word y offset, byte 5 piece variant): obj40 type 0 pieces at a6 x, y + offset, +0xe, with +0x14 variant, +0x15 piece number, +0x36 = a6 +0x3e, +0x3c = rng_next & 3
+00DB42 obj_anim_step_grip        # obj_anim_step, then +0x43 (grip offset entry, grip_follow) from byte 1 of the frame at +0x24
+0208E4 type2c_fall_step          # handler_type_2c: +0x80 += +0x82, then y +0xa (16.16) += +0x80 << 8
+0208FA type2c_move_x             # handler_type_2c: x +0x6 (16.16) += +0x84 << 8
+02E592 enemy03_target_nearest    # enemy_type_03: +0x80 = obj_nearest_player, +0x88 = its number (d3), +0x89 = 0
