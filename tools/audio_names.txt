@@ -72,3 +72,7 @@
 0B2E chan_cmd_19            # skips one byte
 1001 instrument_table_ptr   # big-endian word 0x10c3: the instrument table
 10C3 instrument_table       # 0x20 bytes per instrument (chan_cmd_08_instrument)
+0128 chan_a_masks_invert    # ram_chan_a_fm_mask ^= 0xff, ram_chan_a_oki_mask = high byte ^ 0x0f
+05E2 fm_freq_write          # h = note value (1 and up), l = fraction; register 0x28 + voice = key_code_table[h - 1], 0x30 + voice = l
+06E4 fm_key_on              # register 0x08 = voice | first instrument byte; when the third instrument byte has bit 7 set, register 0x01 = 2 then 0
+0707 key_code_table         # note value to YM2151 key code: 12 codes per 16, the codes ending in 3, 7, 0xb and 0xf left out
