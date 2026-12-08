@@ -264,3 +264,5 @@
 002556 palette_fade_9f_start
 002566 palette_fade_9e_start
 002660 palette_fade_run          # palette_fade_task's steps in the calling task, then layer_disable for a fade out
+0031BA obj_angle_to              # d6 = direction from the object (x +6, depth +0xe) to (d0, d1), 0x40 per quarter turn (dat_00320C, dat_0031B6)
+003214 div32                     # d3 = d3 / d2, d0 = remainder (unsigned, 32 shift-subtract steps)
