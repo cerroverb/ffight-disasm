@@ -670,3 +670,7 @@
 00C47A player_anim_base          # obj_anim_start with the animation of dat_00C492 by +0x14 (character), dat_00C4B0 while ram_ending is set
 004630 obj_debris_spawn_at       # d3 = x, d4 = y, d2 = +0x36: dat_004562 count + 1 obj40 type 0 variant 0 pieces there, +0x3c = rng_next & 3
 007AD2 hit_sound_play            # sound_play with the word at +0xc of a2 (the attack data the hit code reads at a2)
+00E64E player_intro_place        # player_state_intro routines: x = ram_screen_left, y and +0xe = ram_screen_y (longs), +0x36 = 8, facing right, walk table +0x32 from dat_00E67E by +0x14 (character)
+00E63C player_intro_walk         # obj_anim_step and obj_move_by_table, then flags of the target x +0x9c minus x
+00E6DA player_intro_offset       # d1 = +0x13; with the other player absent d1 = 0 and the x, y offset comes from dat_00E774 by ram_stage and ram_stage_area (0xe898 for player 2 in stage 6), else from dat_00E7E0 (second pair when d1 is nonzero); adds it to x and y, +0xe = y, +0x91 = d1 (0 leader, zengfr AE), flags of d1
+00E6D0 player_intro_offset_swap  # the same with d1 = +0x13 ^ 1
