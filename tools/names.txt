@@ -237,3 +237,4 @@
 00295E read_start_edges          # d0 bit 0 / bit 1 when DSW_SYSTEM bit 4 / bit 5 went active this frame (history in (0x5a,a5))
 0154DA player1_task              # task 0x20, a4 = ram_player1_obj, state at (-0x6dfc,a5)
 015D4E player2_task              # task 0x30, a4 = ram_player2_obj, state at (-0x6dbc,a5)
+0165BC obj_list_build            # fills the OBJ buffer not on display (0x900000 or 0x904000), clears the entries the last build of that buffer used beyond this one, then flips ram_obj_base
