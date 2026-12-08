@@ -1831,3 +1831,11 @@
 032E1E enemy04_turn_to_point     # every second frame: obj_angle_to the point +0x84/+0x86, then the turn and move of enemy04_walk_to_point (loc_032D90); other frames only the move (loc_032DB2)
 03A686 enemy06_walk_to_point     # enemy04_walk_to_point for enemy_type_06 with enemy06_target_near_28_10 and +0x8e, and an obj_x_near_screen check on one path
 03A73C enemy06_turn_to_point     # every second frame: obj_angle_to the point +0x84/+0x86; near the screen (obj_x_near_screen 0) the one-step turn of enemy06_walk_to_point (loc_03A6AE), far from it +0x36 set straight to that direction; then the move (loc_03A6D0)
+03A79C enemy06_target_nearest    # enemy_type_06: +0x80 = obj_nearest_player, +0x88 = its number (d3), +0x89 = 0
+0364F4 enemy05_die_check         # enemy_type_05 every 8th frame (counted with its slot d7): with ram_enemies_die: +0x63 = 0, state +2 = 4, sub-states cleared, obj_sound_2c
+036522 enemy05_engage_check      # enemy_type_05: enemy05_player_pick gave 0 and target +0x88 is within 4 in depth of y: with +0x9f set the +0x9e countdown first; then with the bit (rng_next & 0xf) set in the dat_03658A word for +0x14 and +0x60: enemy05_script_pick
+03698C enemy05_turn_to_point     # every second frame: obj_angle_to the point +0x80/+0x84; outside enemy05_target_near_28 direction +0x36 one step toward it (loc_0369E0 when near)
+036BD4 enemy05_hit_check         # enemy_type_05 unless ram_enemies_die: HP not negative and changed: +0x1a = HP, in the air and hit type not 8: +0x3f = 3; sub-state +3 = 6, +4/+5 = 0 (then loc_036C42); HP negative and +0x9d clear: +0x63 = 1 for hit type 8 (else 0), ...
+03C748 enemy08_y_fall            # enemy_type_08: speed +0x8c plus +0x8e, then y +0xa (16.16) plus it shifted left by 8
+03D2A4 enemy08_hp_change_check   # enemy_type_08: when HP +0x18 differs from +0x1a: +0x63 = 0, enemy08_release_held, +0x1a = HP, then the routine of dat_03D2CC by hit type +0x3f
+03C642 enemy08_held_throw        # enemy_type_08: the object held at +0x4c gets x speed +0x50 = 8 times the x distance to the target +0x86 (0x50 ahead by facing when within 0x50, else to its x plus a word of dat_03C6AA by rng_next & 0x1e), y speed 0x280, gravity 0x68, direction 8
