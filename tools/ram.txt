@@ -1,5 +1,6 @@
 # Work RAM variables (0xff0000-0xffffff): ADDRESS NAME. Used for absolute long operands and, in game code, for
 # (d16,a5) operands (a5 = 0xffff8000, so ADDRESS = 0xff8000 + d16).
+ff128a ram_mode_step           # (-0x6d76,a5): word index into the running routine table, addq.w #2 steps it, clr.w restarts it (e.g. loc_018310 via dat_018346)
 ff12a4 ram_demo_input_ptr       # (-0x6d5c,a5): pointer into the attract demo's recorded input list
 ff1514 ram_select_screen       # 1 while the character select screen is up (found by RAM diff, bot/dump_select.lua)
 ff1525 ram_select_cursor       # 0 Guy, 2 Cody, 4 Haggar
@@ -16,9 +17,12 @@ ff8067 ram_dsw_c               # (0x67,a5): DSWC inverted (lives bits 0-1, free 
 ff807e ram_free_play           # (0x7e,a5): free play DIP, decoded once at start-up (loc_000D46)
 ff8085 ram_lives_dip           # (0x85,a5): lives a credit, from the DIP table at dat_000E3E
 ff8089 ram_continue_dip        # (0x89,a5): continue allowed, decoded at start-up
+ff80a6 ram_frame_count         # (0xa6,a5): word, the running mode's loop adds one each frame (loc_004C74 after task_wait_frames 1, loc_018310); saved and restored with ram_vblank_count (loc_002ADA)
+ff80a7 ram_frame_count_lo      # (0xa7,a5): low byte of ram_frame_count, only read; and.b #1 picks even or odd frames
 ff8184 ram_sound_queue         # (0x184,a5): sound command words, indexed by ram_sound_queue_read and _write
 ff8412 ram_screen_left         # (0x412,a5): the camera's left edge (screen_left in beatemup-hitboxes.lua)
 ff8568 ram_player1_obj         # 0xc0 byte object slots: players and enemies (mame-rr beatemup-hitboxes.lua)
+ff8622 ram_game_phase          # (0x622,a5): game_phase in beatemup-hitboxes.lua (zengfr/romhack CPS1)
 ff90a8 ram_weapon_obj          # 6 slots of 0xc0: weapons (beatemup-hitboxes.lua, zengfr/romhack CPS1)
 ff9528 ram_boss_obj
 ffb2e8 ram_container_obj       # 16 slots of 0xc0: containers (same source)
