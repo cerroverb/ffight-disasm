@@ -178,7 +178,7 @@
 00211E bonus_draw_p1
 002136 bonus_draw_p2
 004A20 bonus_life_check          # a6 = player; adds a life (+0x80, BCD) when the score reaches the next bonus life score
-004A72 bonus_life_next           # adds the ram_bonus_life_table step to the next bonus life score
+004A72 bonus_life_next           # adds the 2-byte BCD step of ram_bonus_life_table (its bytes 2-3) to the next bonus life score, word +0x92
 018072 demo_setup                # saves ram_rng, clears difficulty, takes timer, stage and area of ram_demo_number
 
 # Sound command stubs at 0x000A10-0x000BE2: move.w #N,d0 then a branch to one of the sound queue entries
@@ -896,8 +896,8 @@
 063DBA scroll2_draw_screen_shape # scroll2_draw_screen without the ram_scroll2_x/_y writes, with scroll2_draw_column_shape; a test task draws it instead when a start press toggles its +0x30
 002D9E p1_join_check             # outside the game: player 1 +0x82 bit 7; in the game: free play or credits, and a start press (read_start_edges bit 0) takes a credit and input_rec_p1_or_80; then ram_players_joined bit 0 set and C set; else C clear
 002DDE p2_join_check             # the same for player 2 (+0x82 bit 7, start bit 1, input_rec_p2_or_80, ram_players_joined bit 1)
-05C47E select_p1_join            # select_task: player 1 not in +0xc yet and p1_join_check: ram_plays + 1 in the game, loc_009F74, bit 0 in +0xc, +0 and ram_players_joined, countdown +0xa = 0x258, cursor +0x10 = 0 (moved right when taken); then select_player_input while +0 bit 0 is set
-05C4F6 select_p2_join            # the same for player 2 (bit 1, loc_009F9C, cursor +0x18 = 4)
+05C47E select_p1_join            # select_task: player 1 not in +0xc yet and p1_join_check: ram_plays + 1 in the game, player1_join_init, bit 0 in +0xc, +0 and ram_players_joined, countdown +0xa = 0x258, cursor +0x10 = 0 (moved right when taken); then select_player_input while +0 bit 0 is set
+05C4F6 select_p2_join            # the same for player 2 (bit 1, player2_join_init, cursor +0x18 = 4)
 05C56E select_player_input       # d7 = player, a4 = its object, a1 = its cursor, a2 = the other cursor: select_cursor_move, select_confirm, select_cursor_draw
 05C57C select_cursor_move        # a new right press (+0x82 bit 0, MAME cps1.cpp) moves the cursor right, left (bit 1) left, past a cursor taken by the other player; select_cursor_erase before, select_cursor_draw and sound_play_39 after
 05C5D0 select_cursor_taken       # C set when both players are in +0xc and the cursor words at a1 and a2 are equal
@@ -946,3 +946,7 @@
 027EE4 enemy_92_next             # +0x92 = byte (rng_next & 0xf) of row +0x92 of dat_027F00 (16 bytes a row) when it is not negative (rows 3 and 7 are all 0xff)
 028084 enemy_nearest_player_x    # enemy_type_00 to 02: d0 = -1 during ram_round_intro or ram_area_clear; else a0 = the player in state 2 with the smaller x distance (player_x_dist; player 2 on a tie), d0 = 1 or 2; d0 = 0 when neither
 0280D6 player_x_dist             # d0 = the x distance between a6 and a0 when a0 is in use with +0x2 = 2, else -1
+009F74 player1_join_init         # target_bar_p1_reset, player_obj_clear on player 1, lives +0x80 = ram_lives_dip, slot byte 1, +0x13 = 0, next bonus life score +0x92 = the first word of ram_bonus_life_table
+009F9C player2_join_init         # the same for player 2 (+0x13 = 1)
+00996E addr_stack_fill           # pool setup: d7 + 1 addresses from a1 (d2 apart) pushed at -(a6), d1 counts them
+0097E2 clear_words_down_b        # the code of clear_words_down again
