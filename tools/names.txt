@@ -1022,3 +1022,17 @@
 00A46E player_ending_clear       # +0x2 long, lives +0x80, slot +0x1 and +0x94 cleared, player_score_reset
 00A482 ending_players_place      # ending_task: ram_ending_joined = ram_players_joined; both players set up as characters 0 and 1 at ram_ending_p1/_p2 x and y (ending_player_setup), facing right and left
 00A4E6 ending_player_setup       # inputs +0x82/+0x83 cleared, +0x81 = +0x14, player_tables_set, player_hp_full, lives = ram_lives_dip, slot byte 1, +0x13 = 0 (for both players), +0x2 long 0x2000000, player_state_clear
+0150AA hiscore_entry_run         # player tasks: initials entry: +0x20/+0x24 cleared, +0x28 = 1; each frame (waiting while ram_round_seq is set) hiscore_entry_step until +0x28 is 0
+0150E2 hiscore_entry_step        # the routine of dat_0150EE by +0x20: rank check and start (0x384 frames, initials "   "), letter input, a 0x78 frame wait (ended by a button), end (+0x28 = 0)
+01548E score_extremes_update     # ram_score_highest / ram_score_lowest raised / lowered to the player's score +0x84
+015468 hiscore_rank              # d0 = 4 minus the number of the top three entries (ram_hiscore_ptrs, third first) whose score is at most +0x84: 1 to 3 is the rank, 4 no initials entry
+0151B0 hiscore_rank_erase        # 9 scroll 1 tiles at the address of dat_015204 by the player (+0 of a6) set to 0x4420
+0151D4 hiscore_rank_draw         # "1ST." to "5TH." (dat_01520C by +0x29 - 1) as 8 characters (loc_001522) at the address of dat_015204 by the player, attribute 0x186
+015234 hiscore_letter_blink      # by +0x22: hiscore_letter_draw, wait +0x2c frames, hiscore_letter_alt, wait +0x2c frames
+015288 hiscore_blink_rate        # +0x2c = the byte of dat_01529A by (+0x2a >> 7) & 7: 8, 0xa, 0x12 or 0x14 frames, shorter as the entry timer +0x2a runs down
+0152A2 hiscore_letter_alt        # the current letter (dat_015300 by +0x32) at slot +0x34 (0x100 apart) from the address of dat_0152F8 by the player, attribute 0x186, through loc_001500 (the message_print bit 7 path)
+0152CC hiscore_letter_draw       # the same through loc_001522 (the message_print character path)
+01531E hiscore_letter_move       # a held left (+0x82 bit 1) or right (bit 0) steps +0x32 through the 0x1e characters of dat_015300 ("A"-"Z", " ", ".", 0x5e, 0x5f), at once on a new press, then 10 frames later and every 7 frames while held (+0x2d); with 3 letters entered only 0x1c and 0x1d
+0153BC hiscore_letter_enter      # a new press of +0x82 bits 4-6: character 0x1c ends the entry; 0x1d blanks the slot and steps back; others are stored (hiscore_letter_store) and the slot advances, after the third to character 0x1c
+01543A hiscore_letter_store      # initials byte +0x2e + slot +0x34 = the character of dat_015300 at +0x32
+015456 hiscore_letter_blank      # initials byte +0x2e + slot +0x34 = " "
