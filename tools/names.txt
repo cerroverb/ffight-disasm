@@ -124,6 +124,8 @@
 062B98 scroll3_draw_screen       # a6 = scroll 3 layer: ram_scroll3_x/_y, then 0x16 columns of 32 pixels from x - 0xa0
 062C9E scroll2_tile_addr         # d5 = x, d6 = y (inverted): a0 = its tile in the scroll 2 tilemap at 0x90c000
 062CC4 scroll3_tile_addr         # the same for scroll 3 at 0x910000
+004748 scroll2_tile_addr_xy      # a0 = scroll2_tile_addr for x d0 and y d1 (y inverted here)
+004740 obj_scroll2_tile_addr     # the same for the object's x (+6) and y (+0xa)
 004774 scroll3_tile_addr_xy      # a0 = scroll3_tile_addr for x d0 and y d1 (y inverted here)
 00476C obj_scroll3_tile_addr     # the same for the object's x (+6) and y (+0xa)
 004796 scroll3_tiles_put_8       # 8 longs from a1 into the tilemap at a0, keeping bits 12-15 of each word already there; d0 = 0
@@ -438,7 +440,7 @@
 051160 boss_type_6
 0513AC boss_type_7
 01A1AC handler_type_00
-01AA18 handler_type_01
+01AA18 handler_type_01          # tilemap change number +0x14: waits for its ram_scenery_flags byte, then draws block dat_01AAD0[+0x14] at dat_01ABBC[+0x14] through dat_01AB74
 01B2A8 handler_type_02
 01B434 handler_type_03
 01B588 handler_type_04
