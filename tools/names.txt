@@ -800,3 +800,5 @@
 0418D0 boss1_weapon_check        # boss_type_1, a0 = one of its weapons (+0xa8, +0xac, +0xb0; boss1_weapon_spawn): d0 = 0 when in use, type +0x13 1, +0x40 and +0x4a clear; else 1
 040B60 boss0_move_dir            # boss_type_0: x (16.16) += word 0 << 8 and depth +0xe and y +0xa += word 2 << 8 of the 4-byte entry +0x36 of the table at +0x32
 03E830 boss0_move_xy             # boss_type_0: x (16.16) += +0x50 << 8, y +0xa and depth +0xe += +0x54 << 8
+041810 boss1_weapon_pick         # boss_type_1: d3 bit 0 when weapon +0xa8 is missing or fails boss1_weapon_check, bit 1 the same for +0xac; both bad: d0 = 1; one good: +0xb0 = it, +0xb4 = 0 (+0xa8) or 1 (+0xac); both good: boss1_nearer_obj picks; d0 = 0
+041888 boss1_nearer_obj          # d1 = (a0 x - a6 x)^2 + (a0 +0xe - a6 +0xa)^2, d2 = (a1 x - a0 x)^2 + (a1 +0xe - a6 +0xa)^2 (a0 x, not a6 x, in the second); d1 lower: d3 = 0, else d3 = 1 and a0 = a1
