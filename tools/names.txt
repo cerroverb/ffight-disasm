@@ -439,7 +439,7 @@
 02013E handler_type_2a
 02029C handler_type_2b
 020358 handler_type_2c
-020A64 handler_type_2d
+020A64 handler_type_2d          # adds a path of dx, dy, frames entries (dat_020ACE by +0x14) to ram_ride_dx/_dy
 020B66 handler_type_2e
 020C3A handler_type_2f
 020CA2 handler_type_30
@@ -475,7 +475,7 @@
 052CF2 container_type_08
 052F38 container_type_09
 05363E container_type_0a
-053F1C container_type_0b
+053F1C container_type_0b        # the moving floor: ram_ride_obj; starts handler_type_2d path 2 when loc_0541AC returns 0 for a player, path 5 when loc_0541C4 then returns 0
 0541F0 container_type_0c
 0543BE container_type_0d
 054590 container_type_0e
