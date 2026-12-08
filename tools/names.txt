@@ -153,7 +153,7 @@
 # Game task and stages
 004C84 game_state_run            # jump table dat_004C90 by ram_game_state
 004CA0 game_state_0_start       # difficulty_init, input_rec_init; outside demo play starts select_task (task 0x60), then player1_task, player2_task and round_seq_task; then state 2
-004D08 game_state_2_stage       # stage setup (loc_009592, loc_0052CE), ram_stage_area 0 in game outside test mode; then state 4
+004D08 game_state_2_stage       # stage setup (loc_009592, stage_byte_12c_set), ram_stage_area 0 in game outside test mode; then state 4
 004D36 game_state_4_area        # area start: ram_round_intro set, ram_area_clear and the per area state cleared; then state 6
 004DFC game_state_6_play        # every frame of play (zengfr FinalFightAE known_addresses: "6 game play"); dynamite_scene while ram_no_players is set
 004E70 game_state_8_next_area   # ram_stage_area + 1: state 4 again, or state 0xa after the last area of the stage
@@ -911,7 +911,7 @@
 05C850 select_frame_erase        # the same tiles of select_frame_draw set to 0x4420, attribute 0
 05D398 round_clear_msg           # round_seq_task: unless ram_stage_seq_flag, message_print 0x1f + ram_stage (dat_05D3DA): "ROUNDn CLEAR!", attribute 8
 05D3AE round_clear_msg_alt       # the same with message 0x27 + ram_stage (dat_05D3E2): the same text and position, attribute 0xf; round_seq_task alternates the two every 6 frames
-05D3C2 round_clear_msg_80        # the same with message 0x1f + ram_stage ORed with 0x80 (message_print's loc_0017CE path, characters through loc_001500)
+05D3C2 round_clear_msg_80        # the same with message 0x1f + ram_stage ORed with 0x80 (message_print's loc_0017CE path, characters through message_char_put_80)
 05D43E round_seq_mask_paint      # table at +0x16 (long scroll 1 address, word rows - 1, word columns - 1, then one byte per tile): sets the attribute word to d1 for each tile whose byte equals d6 (0x80 per column, 4 per row)
 05D406 round_seq_mask_paint_a    # round_seq_mask_paint with d6 = 1, d1 = 3 (5 with ram_stage_seq_flag)
 05D418 round_seq_mask_paint_b    # round_seq_mask_paint with d6 = 1, d1 = 4
@@ -1030,7 +1030,7 @@
 0151D4 hiscore_rank_draw         # "1ST." to "5TH." (dat_01520C by +0x29 - 1) as 8 characters (message_char_put) at the address of dat_015204 by the player, attribute 0x186
 015234 hiscore_letter_blink      # by +0x22: hiscore_letter_draw, wait +0x2c frames, hiscore_letter_alt, wait +0x2c frames
 015288 hiscore_blink_rate        # +0x2c = the byte of dat_01529A by (+0x2a >> 7) & 7: 8, 0xa, 0x12 or 0x14 frames, shorter as the entry timer +0x2a runs down
-0152A2 hiscore_letter_alt        # the current letter (dat_015300 by +0x32) at slot +0x34 (0x100 apart) from the address of dat_0152F8 by the player, attribute 0x186, through loc_001500 (the message_print bit 7 path)
+0152A2 hiscore_letter_alt        # the current letter (dat_015300 by +0x32) at slot +0x34 (0x100 apart) from the address of dat_0152F8 by the player, attribute 0x186, through message_char_put_80 (the message_print bit 7 path)
 0152CC hiscore_letter_draw       # the same through message_char_put (the message_print character path)
 01531E hiscore_letter_move       # a held left (+0x82 bit 1) or right (bit 0) steps +0x32 through the 0x1e characters of dat_015300 ("A"-"Z", " ", ".", 0x5e, 0x5f), at once on a new press, then 10 frames later and every 7 frames while held (+0x2d); with 3 letters entered only 0x1c and 0x1d
 0153BC hiscore_letter_enter      # a new press of +0x82 bits 4-6: character 0x1c ends the entry; 0x1d blanks the slot and steps back; others are stored (hiscore_letter_store) and the slot advances, after the third to character 0x1c
@@ -1193,7 +1193,7 @@
 009B4A player_item_effect        # a0 = item: by its +0x14 through dat_009B5A: player_item_heal with score entry d0 and HP d1 (0x80, 0x40, 0x20, 0x10; 0x40 with entry 0x20), player_item_score with d0 4 to 7, or nothing
 009C06 player_item_heal          # HP +0x18 below 0x90: +0x18 and +0x1a = HP + d1, at most 0x90; at 0x90 or more: player_item_score
 009C26 player_item_score         # score_queue_put of d0 (+ 0x80 for player 2, +0x13 set)
-0011D4 tasks_stop_0_to_60        # task_stop2 of slots 0, 0x10, 0x20, 0x30, 0x50 and 0x60 (not 0x40), then gfx_reset (loc_0010D8 of start_task, and game_start)
+0011D4 tasks_stop_0_to_60        # task_stop2 of slots 0, 0x10, 0x20, 0x30, 0x50 and 0x60 (not 0x40), then gfx_reset (credit_screen_show of start_task, and game_start)
 002210 gfx_reset                 # gfx_queue_clear, task_stop2 of the task_start_gfx slots 0xc0-0xf0, ram_typed_text_delay, ram_gfx_busy and ram_fade_busy cleared
 00DBAC player_intro_end          # +0x2 long = 0x2000000 (state play, sub-state stand), then player_intro_release
 00DBB4 player_intro_release      # with +0x91 clear: ram_camera_hold and ram_round_intro cleared
@@ -1218,3 +1218,18 @@
 003DCE enemy_counts_reset        # ram_enemy_counts (5 bytes), ram_shake_live, ram_enemy_flag88_count, ram_p1_probe and ram_p2_probe (4 words each), ram_enemy03_sides to ram_enemy06_sides (4 bytes each) to 0
 004702 obj_child_spawn_offset    # obj_child_alloc; a4 +0 = 1, +0x13 = 0, +0x14 = 0, facing +0x2e, x + d1 (- d1 facing left), y + d2 from a6
 0049FA bonus_life_update         # a6 = player, in game with score word +0x84 below 0x100: +0x90 = 0: bonus_life_check, on a life bonus_life_next and +0x90 = 2; +0x90 = 2: while word 2 of ram_bonus_life_table is not 0, bonus_life_check and bonus_life_next on a life
+004E5E no_players_check          # ram_no_players = 1 when neither player object is in use
+0052CE stage_byte_12c_set        # ram_stage_byte_12c = the dat_0052DE byte at ram_stage * 2
+0052E8 difficulty_run            # test mode: difficulty_print; then difficulty_tick
+005344 difficulty_stage_drop     # game_state_a_next_stage: ram_difficulty_timer cleared; outside ram_stage_seq_flag ram_difficulty minus dat_00536C by ram_difficulty_rate (2, 1, 1, 0), at least ram_difficulty_min
+005374 difficulty_death_drop     # player_state_dead when +0x1e runs out: ram_difficulty_timer cleared, ram_difficulty minus dat_005396 by ram_difficulty_rate (3, 2, 1, 1), at least ram_difficulty_min
+005586 time_digit_put            # time_draw: digit d1 & 0xf as 4 tiles of dat_0055B6 (2 columns of 2 rows) at a0, attribute 0x186
+0057D6 enemy_type_run            # the enemy_type_NN routine of dat_0057E6 by +0x13
+005A04 boss_type_run             # the boss_type_N routine of dat_005A14 by +0x13
+005D68 spawn_retry_run           # scroll spawner, every 16 frames: one entry from ram_spawn_retry_ptr through scroll_spawn_place; with none left wave_done_check
+005D8C wave_done_check           # every 8 frames (0x80a7 & 7): d0 = 0 when the number of ram_wave_ptr objects whose slot byte is clear equals spawner +0xc
+005DF8 scroll_spawn_place        # a3 = entry: scroll_spawn_alloc; placed: spawn_obj_place, and with entry +2, spawner +0xc and fewer than 10 the object goes on the ram_wave_ptr stack; 1 (retry): the entry onto the ram_spawn_retry_ptr stack (loc_005E28)
+005EA8 spawn_obj_place           # a4 +0 = 1; x +6 and y +0xa from entry +4/+6 (a negative word: - 0x8000 plus rng_next & 0x1f - 0xf); +0x12 long from entry +8, +0x36 from +0xc, +0x62 from +0xd, +0x60 from +0xe (ram_difficulty_lo when negative)
+005F60 scroll_spawner_rewind     # ram_scroll_spawner +0x16 clear: +6 = its list (+0x18) + 4, +3, +4, +5 cleared; +0x16 cleared either way
+005FFE area_spawner_step         # area_spawner_run: by +0x2 (dat_00600C); step 0 sets 2, area_spawn_all, then the 0x62e0 list (dat_006308 when region_word is nonzero)
+00601E area_spawn_all            # every entry (0xe bytes, ends at a negative word) of the 0x6330 list for ram_stage and ram_stage_area through spawn_entry
