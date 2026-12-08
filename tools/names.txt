@@ -317,6 +317,12 @@
 00936A game_over_task           # task 0x40: stops the player tasks 0x20 and 0x30, sound 0x51 unless ram_game_complete_b, fades the palettes (loc_00943A), waits, then starts start_task and attract_task
 017032 attract_task             # task 0x00: clears the mode and demo state, then the states of dat_0170CC; started by boot_task and game_over_task
 00562A obj_groups_run           # every object group once per frame in game: enemies_run, bosses_run, items_run, weapons_run, containers_run, handler_objs_run, obj40s_run and others
+005FE8 area_spawner_run          # ram_area_spawner by +0x2, then loc_027F80 (not while ram_enemies_die)
+005AAC scroll_spawner_run        # ram_scroll_spawner by +0x2
+05AC88 unique_obj_run            # ram_unique_obj through dat_05AC9E by +0x13 when its slot byte is set
+00614C spawn_list_for_area       # a3 = list table: a3 = the list for ram_stage (long table) and ram_stage_area (word offsets)
+00616A spawn_entry               # a3 = spawn entry: through dat_006178 by entry +6: 2 enemy (count limited by loc_003E4E unless entry +0xb), 4 boss, 6 weapon, 8 handler object, 0xa container, 0xc ram_unique_obj, 0x10 ram_scroll_spawner, 0x12 item, 0x14 obj40
+003E4E enemy_count_take          # d0 = spawn group: d0 = 0 and one more in ram_enemy_counts when under the difficulty limit, else 1; groups 7 and above are not counted
 
 # Hit boxes. Box data (from the table at object +0x38): +0 x offset, +2 y offset, +4 x radius, +6 y radius
 # (box layout and the attack/vulnerability split as in zengfr/romhack CPS1/beatemup-hitboxes.lua, ffight profile).
