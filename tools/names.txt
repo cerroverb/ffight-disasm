@@ -184,6 +184,7 @@
 000BE2 obj_sound_3f
 
 # Object motion (a6 = object; +0x06 x and +0x0a y as 16.16 longs, speeds are added shifted left by 8)
+00302E obj_nearest_player        # a6 = object; a0 = the active player nearer in x (d3 = 0 player 1, 1 player 2), the only active one when one is missing
 00322A obj_check_on_screen       # sets +1 and carry when x is within ram_screen_left-0x30..+0x1b0 and y within ram_screen_y-0x80..+0x100
 003070 obj_move_accel            # y speed +0x54 minus +0x56, x speed +0x50 minus +0x52, both added to the position
 00309A obj_move_gravity          # x += speed +0x50; y speed +0x54 minus +0x56, added to y
@@ -215,6 +216,9 @@
 009950 obj40_pool_init           # 30 slots of 0x40 at 0xffc668
 003A18 obj_child_alloc           # a4 = a free one of the six 0x40-byte child objects of a6 (block at +0x4e, loc_009992), d0 = 1 when all are in use
 003A5C obj_child_alloc_a3        # the same for the object in a3
+
+0602DE print_off_on              # d0 = 0 "OFF ", 1 "ON  " at scroll 1 address a2, 4 tiles to the right (+0x80 a column, tilemap0_scan in MAME cps1_v.cpp)
+06031A print_off_on_down         # the same text written in consecutive tiles (one column, downwards)
 
 # gfx command handlers that write scroll 1 (tile = 0x4400 + code); with argument bit 7 set they erase instead
 001258 text_print                # command 0x00: string d0 of text_strings; column, row, attribute bytes, then text, 0x5c starts a new position, 0 ends
@@ -270,6 +274,11 @@
 0078EE hit_box_vs_body           # ram_hit_box against the vulnerability box of a3; d0 = -1 when they overlap
 0078F4 attack_vs_body            # attack box of a1 against the vulnerability box of a3; d0 = -1 when they overlap, ram_hit_dx/_dy set
 007946 attack_vs_attack          # attack box of a1 against the attack box of a3; d0 = -1 when they overlap
+007ADA hit_child_0               # child object type 0 (obj_child_alloc_a3) with +0x14 = 0 and a1's facing, placed by hit_child_place
+007AF2 hit_child_3               # the same with +0x14 = 3
+007B0A hit_child_1               # the same with +0x14 = 1
+007B22 hit_child_2               # the same with +0x14 = 2, facing not copied
+007B34 hit_child_place           # a4 at ram_hit_x/_y plus half of ram_hit_dx/_dy (the middle between the two box centres), type 0
 
 # Target bars: queues of objects whose name and HP the status bar shows for each player (ram_target_queue_p1, _p2)
 002884 target_queue_put          # a6 = player, a3 = target; into the queue of the player number at +0x13
