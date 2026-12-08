@@ -857,3 +857,20 @@
 0630AC scroll2_row_next          # scroll2_draw_row: a0 back one column and on to the next tilemap block; +0x1e (map block index) stepped by the dat_063110 masks for +0x14; a1 = that map block plus +0x24 (the y offset in the block from scroll2_map_addr)
 063138 scroll3_row_next          # the same for scroll 3
 0631D4 scroll3_row_copy          # scroll3_draw_row: d0 + 1 map words from a1 (4 apart) to a0 (0x20 apart), tile + 0x980
+00A91E player_sub_stand          # player_state_play +0x3 = 0 (table dat_00A762, run by loc_00A786): player_anim_base; a direction from player_dir_from_input gives +0x3 = 0xa
+00AA0A player_sub_fall           # +0x3 = 4, set by player_fall_check: y and x speeds 0, gravity +0x56 0x48; obj_move_accel until y +0xa is not above depth +0xe, then +0x3 = 0x12
+00AC9E player_sub_hurt           # +0x3 = 6, set by loc_00A838 when HP +0x18 differs from +0x1a (also loc_00A71C)
+00AACE player_sub_walk           # +0x3 = 0xa: moves by the direction of player_dir_from_input (loc_00BFF2, loc_00C024); no direction gives +0x3 = 0xc
+00AB16 player_sub_stop           # +0x3 = 0xc: player_anim_base after 6 frames (+0xa6); a direction gives +0x3 = 0xa
+00AB72 player_sub_jump           # +0x3 = 0xe, set by player_button2_edge: y speed +0x54 0x600, gravity +0x56 0x48
+00B216 player_sub_both_buttons   # +0x3 = 0x10, set by player_both_buttons: waits while +0x17 is set, then the routine of dat_00B232 by +0x14 (character)
+00B352 player_sub_land           # +0x3 = 0x12, set when y +0xa comes down to depth +0xe (player_sub_fall, loc_00A9D4 and others): +0x3 = 0 at the end of the animation or on a left or right input
+00B3A4 player_sub_attack         # +0x3 = 0x14, set by player_attack_start: waits while +0x17 is set, then the routine of dat_00B3C0 by +0x14 (character)
+00B810 player_sub_pick_up        # +0x3 = 0x18, set by player_button1_edge after player_item_take or player_weapon_take: +0x3 = 0 at the end of the animation, +0x61 at least 0xa
+00BBF2 player_button1_edge       # player_both_buttons first; on a new press of button 1 (+0x82 bit 4, MAME cps1.cpp): player_item_take, else player_weapon_take (not while +0x96), both give +0x3 = 0x18 (+0x96 = 0x23 for a weapon); else player_weapon_attack_start; else +0xa2 cleared (+0xa0 0) or += 2, +0xa0 cleared, player_attack_start
+00BE08 player_attack_start       # +0xa2 against the word of dat_00BE4E by +0x14 (+3 words on ram_stage 6): below: start; above: +0xa2 cleared, start; equal: loc_00BE5A first. Start: +0xa4 = 1, +0x3 = 0x14, +0x4 = +0xa3
+00BA3A player_attack_count_timer # loc_00A786 each frame: while +0xa4 is clear, +0xa0 counts down and clears the count +0xa2 when it reaches 0
+00BA52 player_fall_check         # obj_stage_collide_ahead (d0 0x10) negative: +0x98 cleared, +0x3 = 4 (player_sub_fall), N set from +0x58
+009AD6 player_item_take          # not while +0x5a is set: the first of the 10 ram_item_obj objects with +0x2 = 2 within 0x16 in x, 0xb in depth and height (+0xa - +0xe) at most 0x18: its +0x2 long = 0x4000000, loc_009B4A, target_queue_put, d0 = 0; else d0 = 1
+009C34 player_weapon_take        # not while +0x5a is set: the first of the 6 ram_weapon_obj objects with +0x40 and +0x4a clear within 0x16 in x and 0xb in depth: player +0x4a = 1, +0x4c = weapon, weapon +0x40 = -1, +0x4c = player, d0 = 0; else d0 = 1
+00BC5A player_weapon_attack_start # +0x4a set and +0x4c nonzero: +0x3 = 0x1e when the object's +0x13 is 0 (and not character 1 with loc_00BD18 nonzero), else 0x20; d0 = 0. +0x4c zero clears +0x4a; d0 = 1 when +0x4a is clear
