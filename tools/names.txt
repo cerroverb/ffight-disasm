@@ -431,3 +431,35 @@
 021920 handler_type_39
 02199A handler_type_3a
 021B98 handler_type_3b
+005924 weapons_run               # each used slot of ram_weapon_obj through dat_00594E by +0x13 (weapon_type_N)
+005966 containers_run            # each used slot of ram_container_obj through dat_005990 by +0x13 (container_type_NN)
+005F88 items_run                 # each used slot of ram_item_obj through dat_005FB2 by +0x13 (item_type_N)
+005FB6 obj40s_run                # each used 0x40-byte slot from 0xffc668 through dat_005FE0 by +0x13 (obj40_type_N)
+057A22 weapon_type_0
+05823A weapon_type_1
+058AC8 weapon_type_2
+05930A weapon_type_3
+059526 weapon_type_4
+059ADA weapon_type_5
+05155A container_type_00
+05176A container_type_01
+051BB0 container_type_02
+051FCC container_type_03
+05229A container_type_04
+05242A container_type_05
+0526A8 container_type_06
+052940 container_type_07
+052CF2 container_type_08
+052F38 container_type_09
+05363E container_type_0a
+053F1C container_type_0b
+0541F0 container_type_0c
+0543BE container_type_0d
+054590 container_type_0e
+05472E container_type_0f
+054AFE container_type_10
+054DAC container_type_11
+055196 container_type_12
+05A506 item_type_0
+056388 obj40_type_0
+056DF0 obj40_type_1
