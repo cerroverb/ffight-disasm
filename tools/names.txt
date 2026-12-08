@@ -350,3 +350,84 @@
 0031BA obj_angle_to              # d6 = direction from the object (x +6, depth +0xe) to (d0, d1), 0x40 per quarter turn (dat_00320C, dat_0031B6)
 003214 div32                     # d3 = d3 / d2, d0 = remainder (unsigned, 32 shift-subtract steps)
 01796A typed_text_pick           # d1 = entry; queues typed text (gfx command 0x01) with the string number from dat_017986 when the word at dat_072600 is nonzero, else from dat_0179A1
+
+# Object types: the routines the run loops call by +0x13 (enemy, boss and handler slots)
+0057B4 enemies_run               # each used slot of ram_enemy_obj through dat_0057E6 by +0x13 (enemy_type_NN); a negative slot byte only loses bit 7
+0059DC bosses_run                # the same for ram_boss_obj through dat_005A14 (boss_type_N)
+021CA8 enemy_type_00             # class 00 of the "ENEMY ID STRUCTURE" in zengfr/romhack ffight FinalFightAE known_addresses: Bred, Dug, Jake, Simons (that list is not checked against +0x13 here)
+0280F6 enemy_type_01             # class 01 of the "ENEMY ID STRUCTURE" in zengfr/romhack ffight FinalFightAE known_addresses: J, Two.P (that list is not checked against +0x13 here)
+02A2CC enemy_type_02             # class 02 of the "ENEMY ID STRUCTURE" in zengfr/romhack ffight FinalFightAE known_addresses: Axl, Slash (that list is not checked against +0x13 here)
+02CC68 enemy_type_03             # class 03 of the "ENEMY ID STRUCTURE" in zengfr/romhack ffight FinalFightAE known_addresses: Andore Jr, Andore, G.Andore, U.Andore, F.Andore (that list is not checked against +0x13 here)
+031328 enemy_type_04             # class 04 of the "ENEMY ID STRUCTURE" in zengfr/romhack ffight FinalFightAE known_addresses: G.Oriber, Bill Bull, Wong Who (that list is not checked against +0x13 here)
+035108 enemy_type_05             # class 05 of the "ENEMY ID STRUCTURE" in zengfr/romhack ffight FinalFightAE known_addresses: Holly Wood, El Gado (that list is not checked against +0x13 here)
+03896C enemy_type_06             # class 06 of the "ENEMY ID STRUCTURE" in zengfr/romhack ffight FinalFightAE known_addresses: Roxy, Poison (that list is not checked against +0x13 here)
+03C3FA enemy_type_07            
+03C442 enemy_type_08            
+03D38A boss_type_0
+040C22 boss_type_1
+045F40 boss_type_2
+048A2A boss_type_3
+04BE1A boss_type_4
+04E9F4 boss_type_5
+051160 boss_type_6
+0513AC boss_type_7
+01A1AC handler_type_00
+01AA18 handler_type_01
+01B2A8 handler_type_02
+01B434 handler_type_03
+01B588 handler_type_04
+01B600 handler_type_05
+01B6C8 handler_type_06
+01B802 handler_type_07
+01B90C handler_type_08
+01BA22 handler_type_09
+01BC6C handler_type_0a
+01BD2E handler_type_0b
+01BE5E handler_type_0c
+01C48C handler_type_0d
+01CF0C handler_type_0e
+01D0AE handler_type_0f
+01D34E handler_type_10
+01D54C handler_type_11
+01D656 handler_type_12
+01D8E6 handler_type_13
+01E0C8 handler_type_14
+01E178 handler_type_15
+01E264 handler_type_16
+01E4DC handler_type_17
+01ECB4 handler_type_18
+01EF1A handler_type_19
+01F11A handler_type_1a
+01F160 handler_type_1b
+01F214 handler_type_1c
+01F288 handler_type_1d
+01F2EA handler_type_1e
+01F36C handler_type_1f
+01F48E handler_type_20
+01F51E handler_type_21
+01FA16 handler_type_22
+01FAB2 handler_type_23
+01FB5C handler_type_24
+01FBD8 handler_type_25
+01FC1A handler_type_26
+01FD0C handler_type_27
+01FED2 handler_type_28
+02004C handler_type_29
+02013E handler_type_2a
+02029C handler_type_2b
+020358 handler_type_2c
+020A64 handler_type_2d
+020B66 handler_type_2e
+020C3A handler_type_2f
+020CA2 handler_type_30
+020D46 handler_type_31
+020DE4 handler_type_32
+020E82 handler_type_33
+020F0A handler_type_34
+020F7C handler_type_35
+02163A handler_type_36
+0216C6 handler_type_37
+02188C handler_type_38
+021920 handler_type_39
+02199A handler_type_3a
+021B98 handler_type_3b
