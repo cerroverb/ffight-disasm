@@ -1592,3 +1592,7 @@
 059E3A weapon5_speed_from_table  # weapon_type_5: +0x84 and +0x88 = the x and y words of entry +0x36 of the table at +0x32, each as a 16.16 value shifted right by 8
 059E64 weapon5_move              # x +6 plus +0x84; y +0xa and depth +0xe plus +0x88
 059E7A weapon5_fall              # y speed +0x54 minus +0x56, not below 0xf800, added to y +0xa shifted left by 8
+056914 obj40_0_anim_step_facing  # obj40_type_0: obj_anim_step when facing +0x2e is 0, else obj_anim_step_back
+0571A0 obj40_1_anim_step_facing  # same bytes as obj40_0_anim_step_facing
+057090 obj40_1_place             # obj40_type_1: x +6, y +0xa and depth +0xe from the word pair of entry +0x15 in the table of dat_0570BC by +0x14
+05A884 item0_flash               # item_type_0 with +0x84 = 2: palette +0x2f 7 for +0x86 frames (1, or 5 for item +0x14 0x23 and up), then 0 for +0x87 frames (5, or 0x32 for 0x23 and up), in turn
