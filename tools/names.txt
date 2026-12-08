@@ -647,3 +647,9 @@
 0040F0 grip_enter                # +0x42 already set: d0 = 0; else when +0x40 (grip state) is set and the object at +0x44 still has +0x40: +0x42 = 2, +0x17, +0x3, +0x4 cleared, d0 = 0; otherwise +0x40 cleared, d0 = 1
 00412C grip_pair_valid           # d0 = 1 when the object at +0x44 has the opposite +0x40 sign (gripping against gripped), +0x42 set and its +0x44 pointing back to a6; else +0x40 cleared, d0 = 0
 0041FA grip_table_set            # a6 held by the object at +0x44: +0x46 = offset table from dat_00423A by the holder's +0x14 (character), then by a6 +0x12 (class) and +0x13 (type); +0x69 = holder +0x13; d0 = 0; no holder: d0 = 1
+007F5C collide_screen_and_map    # d3 = x, d4 = y: obj_keep_on_screen, then collide_containers_map unless it hit
+007F64 collide_containers_map    # obj_container_block, then the stage map part of point_collide (loc_007F96) unless it hit
+007F3C collide_step_up           # +0xe + ram_collide_tmp above +0xa: blocked (d5 = 1); else +0x5a = ram_collide_tmp, +0xe raised by it, d5 = 0
+007E36 obj_stage_collide_step    # obj_stage_collide without obj_keep_on_screen, with collide_step_up tried for shapes 2 and above (ram_collide_step)
+007E3E obj_stage_collide_step_dx # the same at x + ram_collide_dx
+007DDE obj_stage_collide_moving  # d0 = distance ahead in the direction of the x speed +0x50: obj_stage_collide_step_dx there
