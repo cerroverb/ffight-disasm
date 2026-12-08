@@ -36,7 +36,7 @@ Open questions
 - The other sets (`ffightu`, `ffightj` and so on) were not compared. The word at ROM 0x072600 (`region_word`) is 4 in `ffight`.
 
 Next steps
-0. About 1100 dispatch-table entries are still `loc_`: their dispatch does not follow the selector pattern of the generator (see Rules), or their owner is unnamed. Naming an owner names its subtree.
+0. About 1020 dispatch-table entries are still `loc_`: their dispatch does not follow the selector pattern of the generator (see Rules), or their owner is unnamed. Naming an owner names its subtree.
 1. Routine names for the 78 call targets that are still `loc_` (`grep -oE '(jsr|bsr)\S*\s+\(?loc_[0-9A-F]+' src/ffight.s | grep -oE 'loc_[0-9A-F]+' | sort | uniq -c | sort -rn`). About 70 of them are animation-start wrappers (see the open question above). Most of the rest are the player grip and attack code (0x00C000-0x00E000, `+0x82`/`+0x83` input edges by character), enemy and boss behaviour steps, and the round sequence wipes (0x05D092-0x05D246).
 2. Every `(d16,a5)` operand outside the self test has a name. The common fields of the 0xc0-byte objects are listed with their evidence in `tools/object_fields.txt` (reference only; the generator does not use it because the same offsets also address other work areas). Next: the type-specific fields above +0x80, and a safe way to let the generator name object fields (for example only inside routines whose a6 is known to be an object).
 3. Done: Z80 traces from MAME are in `traces/z80/` and checked by `make verify`.

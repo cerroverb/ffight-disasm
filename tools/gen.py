@@ -319,14 +319,18 @@ for table, targets in ptr_tables.items():
 # "(V-RAM_A5_BASE,a5)" (in its (d16,a5) form), optionally followed by "add.b/add.w d0,d0" (each doubles the
 # offset), then "move.w (T,pc,d0.w),dX" and a jmp/jsr through T. Entry i then belongs to the value
 # 2 * i (i with one doubling). The owner is the named label reached from the selector by falling back
-# through straight-line code (no label of another name, no jump or return in between). An unnamed entry
+# through straight-line code (past branch-target labels, but not past another dispatch entry, a jump or a
+# return). An unnamed entry
 # becomes OWNER_N_VV (N the field offset or the RAM name, VV the value, hex). Repeated until no new name
 # appears, so the entries of entries are named too. Names from tools/names.txt always win.
-SEL_LOAD = re.compile(r"move\.[bw]\t\((0x[0-9a-f]+),a6\),d0$|move\.[bw]\t\((-?0x[0-9a-f]+),a5\),d0$")
+SEL_LOAD = re.compile(r"move\.[bw]\t\((0x[0-9a-f]+),(a[0-46])\),d0$|move\.[bw]\t\((-?0x[0-9a-f]+),a5\),d0$")
 
 
 def prev_ins(a):
     return ins_at.get(owner[a - 2]) if a >= 2 and owner[a - 2] is not None else None
+
+
+table_entries = {t for targets in jump_tables.values() for t in targets}
 
 
 def dispatch_selectors():
@@ -345,15 +349,18 @@ def dispatch_selectors():
             continue
         if sm.group(1):
             field_name = f"{int(sm.group(1), 16):x}"
+            if sm.group(2) != "a6":
+                field_name = f"{sm.group(2)}_{field_name}"
         else:
             if p.pc in A5_NOT_BASE:
                 continue
-            v = ram_name((RAM_A5_BASE + int(sm.group(2), 16)) & 0xFFFFFF)
+            v = ram_name((RAM_A5_BASE + int(sm.group(3), 16)) & 0xFFFFFF)
             if v is None or "+" in v:
                 continue
             field_name = v[4:] if v.startswith("ram_") else v
         start, q, n = p.pc, p, 0
-        while start not in labels and n < 24:
+        while not (start in labels and (start in table_entries or not labels[start].startswith(("loc_", "dat_")))) \
+                and n < 32:
             q = prev_ins(start)
             if q is None or q.flow in ("stop", "jump"):
                 start = None
