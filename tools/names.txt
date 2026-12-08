@@ -248,6 +248,21 @@
 009950 obj40_pool_init           # 30 slots of 0x40 at 0xffc668
 003A18 obj_child_alloc           # a4 = a free one of the six 0x40-byte child objects of a6 (block at +0x4e, loc_009992), d0 = 1 when all are in use
 003A5C obj_child_alloc_a3        # the same for the object in a3
+005A34 children_run              # each header of ram_child_headers with children in use: children_run_block on its block
+005A68 children_run_block        # a6 = block, d7 = count; each used child through dat_005A90 by +0x13 (child_type_N)
+009992 child_block_link          # a3 = header, a2 = block, a1 = owner: header +2 = a2, owner +0x4e = a3, each child +0x38 = a3; a3 to the next header
+0099B0 child_headers_clear       # all 0x2d headers to 0xffff, 0
+0099C4 child_objs_clear          # all of ram_child_obj to 0, +0x12 = 0xe
+00A022 player1_children_init     # links child block 0 to ram_player1_obj
+00A032 player2_children_init     # links child block 1 to ram_player2_obj
+0554EE child_type_0
+05569A child_type_1             # follows the x, y offsets of a path table from its start point, x mirrored by +0x36
+004496 child_type_1_spawn       # a child of type 1 at the object x -0x10 (facing left) or +0x30, +0x14 = 1 when +0x63 is set, +0x36 = the facing; called from 73 places
+0558D8 child_type_2
+055B32 child_type_3
+055D98 child_type_4
+0560CE child_type_5
+056146 child_type_6
 
 0602DE print_off_on              # d0 = 0 "OFF ", 1 "ON  " at scroll 1 address a2, 4 tiles to the right (+0x80 a column, tilemap0_scan in MAME cps1_v.cpp)
 06031A print_off_on_down         # the same text written in consecutive tiles (one column, downwards)

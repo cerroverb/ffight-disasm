@@ -28,6 +28,7 @@ ff1514 ram_select_screen       # 1 while the character select screen is up (foun
 ff1525 ram_select_cursor       # 0 Guy, 2 Cody, 4 Haggar
 ff1676 ram_test_box 8          # (-0x698a,a5): a box (+0 x offset, +2 y offset, +4 x radius, +6 y radius, the layout of the box data) copied from entry +0x2c of the object's box table (loc_06097A) or cleared, then moved by player 2's directions (loc_0609D2; with input bit 4 held the radii change instead)
 ff167e ram_exception_code      # set by the exception vector handlers (0xff bus error ... 0x500 trapv)
+ff3000 ram_child_obj 0x4380 # (-0x5000,a5): 0x10e child objects of 0x40 bytes, six per block; block 0 belongs to ram_player1_obj, block 1 (ff3180) to ram_player2_obj (loc_00A022, loc_00A032); loc_0099C4 clears them and sets +0x12 to 0xe; each child's +0x38 points back to its header in ram_child_headers
 ff8000 ram_game_state          # (0x0,a5): word index into the game task's state table (dat_004C90 in loc_004C84, task loc_004BDC); also the state of the task at loc_0606C8 (dat_060728)
 ff8002 ram_game_step           # (0x2,a5): word index one level below ram_game_state (dat_004F48 in loc_004F3C)
 ff8004 ram_game_substep        # (0x4,a5): word index below ram_game_step (dat_005042 in loc_005032)
@@ -154,6 +155,7 @@ ff9528 ram_boss_obj 0x600         # 8 slots of 0xc0 (boss_pool_init; bosses at 0
 ff9b28 ram_handler_obj 0x1680  # (0x1b28,a5): 30 slots of 0xc0, the pool of list_pop_a4 (list_pool_init); handler_objs_run runs each used slot by its type +0x13 (dat_005834), e.g. 0x25 created at time over (time_count), 0x27 by loc_0050D0 with +0x14 from comparing ram_bonus_p1 and ram_bonus_p2 ("Different game play handlers memory, such as perfect bonus draw or bonus winner draw handlers" in zengfr/romhack ffight FinalFightAE known_addresses)
 ffb2e8 ram_container_obj 0xc00  # 16 slots of 0xc0: containers (same source)
 ffbee8 ram_item_obj 0x780       # 10 slots of 0xc0: items (same source)
+ffcde8 ram_child_headers 0x10e # (0x4de8,a5): 0x2d headers of 6 bytes, one per child block: word, number of children in use minus 1 (0xffff none; obj_child_alloc adds one), long, address of the block's first child; an object's +0x4e holds its header address; "Large table for keeping track of available RAM slots" (guesswork) at FFCDE8 in zengfr/romhack ffight FinalFightAE known_addresses
 ffcf10 ram_enemy_pool_count    # (0x4f10,a5): free slots in the enemy pool
 ffcf12 ram_enemy_pool_ptr      # (0x4f12,a5): top of the enemy pool's stack of free slot addresses
 ffcf22 ram_weapon_pool_count   # (0x4f22,a5)
