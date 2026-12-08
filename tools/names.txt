@@ -622,7 +622,7 @@
 004676 parts_debris_spawn        # a6 = container 0x0c-0x0e, d5 = 0-2: parts_debris_spawn_d4 with d4 = its +0x13
 00467A parts_debris_spawn_d4     # d4 = container type 0x0c-0x0e, d5 = 0-2: index (d4 - 0xc) * 3 + d5; spawns dat_0046DC[index] + 1 obj40 type 1 pieces (none for a negative count) with +0x14 index, +0x15 piece number, +0x3c rng_next & 3, then plays sound dat_0046EE[index]
 06091A test_p2_buttons           # test mode: player 2 button 1 edge sets ram_game_substep 2 and returns -1, button 2 edge clears it and returns 1, else 0
-027ABC enemy_close_player_take   # the first player in use (1, then 2) within x -0x30..0x30 and y -9..9 of a6: sets +0x88 as enemy_flag88_take does but without its limit (loc_027BC4), +0x90 = player number, +0x94 = player address low word, d0 = 1; none: d0 = 0
+027ABC enemy_close_player_take   # the first player in use (1, then 2) within x -0x30..0x30 and y -9..9 of a6: sets +0x88 as enemy_flag88_take does but without its limit (enemy_flag88_force), +0x90 = player number, +0x94 = player address low word, d0 = 1; none: d0 = 0
 027AE6 obj_a0_close              # a0 = object in use within x -0x30..0x30 and y -9..9 of a6: d0 = -1, else 0
 027C98 obj_face_a4               # +0x2e = 0 (right) when the object at a4 is at or right of a6, else 1
 02E554 enemy03_side_take         # +0x8c = 1, one more in ram_enemy03_sides at enemy03_side_ptr
@@ -809,7 +809,7 @@
 036ADC enemy05_side_point        # enemy_type_05: enemy05_face_88_side_take (face target +0x88, enemy05_side_take); +0x80 = its x plus +0x9a (minus when facing right, +0x2e 0), +0x84 = its depth +0xe
 03585C enemy05_accel_y           # enemy_type_05: +0x92 += +0x94, then y +0xa (16.16) += +0x92 << 8
 035872 enemy05_accel_x           # enemy_type_05: +0x8e += +0x90, then x (16.16) += +0x8e << 8
-027D32 enemy_follow_offset       # enemy_type_00-02, a4 = target: enemy_follow_speed_ease, then (loc_027D36) toward the target plus the x, y offset words of entry +0x92 of the table at 0x28040: x by +0x98 (16.16) unless within 8 (+0x36 = 0 right, 1 left), y and depth by +0x9c unless within 4; +0xae = 1 when x moved; when it moved, obj_anim_step (facing +0x2e equal to +0x36) or obj_anim_step_back
+027D32 enemy_follow_offset       # enemy_type_00-02, a4 = target: enemy_follow_speed_ease, then (enemy_move_to_probe_point) toward the target plus the x, y offset words of entry +0x92 of the table at 0x28040: x by +0x98 (16.16) unless within 8 (+0x36 = 0 right, 1 left), y and depth by +0x9c unless within 4; +0xae = 1 when x moved; when it moved, obj_anim_step (facing +0x2e equal to +0x36) or obj_anim_step_back
 027DC8 enemy_follow_speed_ease   # +0x98 / +0x9c: when +0x98 is 0 they start at +0xa0 / +0xa4 divided by 4; otherwise they step by 0xc00 / 0x600 toward +0xa0 / +0xa4 (compared above bit 12)
 02F724 enemy03_die_check         # enemy_type_03: once ram_enemies_die is set and HP +0x18 is not negative: +0xb0 = 1, +0x18 and +0x1a = 0xffff, +0x3f = 3
 001A9E score_add                 # d0 = score entry (bit 7 set: player 2): the 4 BCD bytes of entry d0 & 0x7f of dat_001AEC added to the player's score +0x84 (long, at most 0x09999999); a2 = its scroll 1 address (0x90888c, 0x90958c), d5 = 0x180
@@ -972,7 +972,7 @@
 0181AC attract_panels_fill       # attract_task: two areas of scroll 1 (from 0x908418 and 0x909818), 8 columns of 14 tiles each, set to tile 0x4414 attribute 2; d0 = 0
 01DD2E scroll3_frame_put_80      # handler_type_13: scroll3_frame_put with the word +0x80 as the index
 01DD3E scroll2_frame_put_80      # handler_type_13: the same with scroll2_block_put_flip
-028E30 enemy01_follow_fixed      # enemy_type_01: +0x98 and +0x9c (longs) from dat_028E46 / dat_028E4A at the byte offset +0x29, then enemy_follow_offset without enemy_follow_speed_ease (loc_027D36)
+028E30 enemy01_follow_fixed      # enemy_type_01: +0x98 and +0x9c (longs) from dat_028E46 / dat_028E4A at the byte offset +0x29, then enemy_follow_offset without enemy_follow_speed_ease (enemy_move_to_probe_point)
 02AF44 enemy_aa_roll             # enemy_type_01 and 02: +0xab cleared; +0xaa = -1 when the word +0x2 is 0x21c; else +0xaa = -1 when the byte of dat_02AF70 by rng_next & 0x1f (0 to 0x1f, each once) is below +0xa8, else 0
 02DBB8 enemy03_move_table_set    # enemy_type_03: +0xa4 = 0xd1ab4; +0x96 and +0x98 = the two words of entry +0x36 of the table at +0x32
 02E1D8 enemy03_dir_to_point      # enemy_type_03: +0x36 = (obj_angle_to +0x84, +0x86) + 4 >> 3, 0x20 steps a turn (as boss3_dir_to_point)
@@ -1370,3 +1370,8 @@
 022C68 enemy00_script_pick       # +0x8a = the list of dat_022C98 picked by rng_next & 0x1f in the group of +0x14 (dat_022C90)
 022DBC enemy00_anim_a_start      # +0x89 cleared, obj_anim_start_n of dat_022DCE by +0x14
 022DD6 enemy00_anim_b_start      # +0x89 = 1, obj_anim_start_n of dat_022DEA by +0x14
+026FD6 enemy_hp_change_check     # code after the enemy_type_00 label (loc_026FB0): when HP +0x18 differs from +0x1a: +0x1a = it; with +0x40 not negative, or by +0x3f when it is negative (0-2 only with HP negative, 4 never, 5-6 after y +0xa = +0xe, 3 and 7-9 always): +0x40 and +0x42 cleared, substate +3 = 4, +4/+5 = 0, obj_sound_2c when HP is negative
+02729A enemy_grip_release_check  # code after the enemy_type_00 label: when grip_pair_valid gives 0: +0x40 and +0x42 cleared, state long +2 = 0x02160000 when y +0xa is above depth +0xe, else 0x02180000
+027BC4 enemy_flag88_force        # enemy_flag88_take without the limit: +0x88 = 1, +0x8a cleared and ram_enemy_flag88_count + 1 when +0x88 was clear; d0 = 1
+027CB2 enemy_target_8a_read      # d0 = the target a4 +0x8a when +0x90 is set, else 0
+027D36 enemy_move_to_probe_point # toward probe point +0x92 (dat_028040) of the player a4: outside x -8..8 x +6 plus or minus +0x98 with direction +0x36 (0 right, 1 left); outside y -4..4 y +0xa plus or minus +0x9c, +0xe = y; +0xae = 1 when x moved; when either moved obj_anim_step, or obj_anim_step_back when +0x36 differs from facing +0x2e
