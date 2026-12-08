@@ -196,6 +196,8 @@ ffd68e ram_bonus_p2            # (0x568e,a5): long, the same for player 2; p2_bo
 ffd692 ram_bonus_broken_p1     # (0x5692,a5): objects player 1 broke in a ram_stage_seq_flag stage (loc_0530FA, loc_05433C add one at +player index); p1_bonus_items_destroyed in zengfr/romhack ffight FinalFightAE known_addresses
 ffd693 ram_bonus_broken_p2     # (0x5693,a5): the same for player 2; loc_004F8A picks ram_game_branch from the two counts; p2_bonus_items_destroyed in zengfr/romhack ffight FinalFightAE known_addresses
 ffd695 ram_bonus_broken        # (0x5695,a5): objects broken in a ram_stage_seq_flag stage; at 9 (game step 0) or 0x10 (game step 1) the game task sets ram_area_clear
+ffd696 ram_stage_loop_sound    # (0x5696,a5): word, sound command a stage object started (0x1a in loc_01B632, 0x31 in loc_05AD62, 0x34 in loc_06170C and loc_061828) and cleared when it ends (loc_05AD7A, loc_06179A, loc_061854); loc_05DA8A plays it again after ram_stage_music
+ffd698 ram_stage_music         # (0x5698,a5): word, the last sound command a stage script entry played (loc_00919E); loc_05DA8A plays it again when it puts ram_stage back (0xf7 when 0)
 ffd6ac ram_demo_play           # (0x56ac,a5): 1 while the attract demo plays the game task (loc_017AD8, loc_017C10, loc_018B9E); loc_002B42 then reads the recorded inputs (loc_002CF4)
 ffd6ad ram_demo_number         # (0x56ad,a5): which attract demo (0 to 3); loc_018072 takes the demo's timer, ram_stage and ram_stage_area from dat_0180E4 and dat_0180EA by it
 ffd6b0 ram_scene_signal        # (0x56b0,a5): handshake byte between scripted objects: objects such as loc_05ADFA, loc_05AE8E and loc_05B016 set it to 1, objects such as loc_01C4E8 and loc_01C530 wait for it, set it to 0xff while they act and clear it when done
