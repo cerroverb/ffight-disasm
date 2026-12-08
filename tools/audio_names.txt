@@ -38,3 +38,15 @@
 031B oki_play_direct        # header bit 7 set: one OKI sample (0x80 | number, then channel bits 4-7 and volume bits 0-3) on the channel of the mask byte, by priority
 052A fm_channel_update      # ix = channel 0-7 of a set
 07CC oki_channel_update     # ix = channel 8-11 of a set
+# Channel data: bytes 0x20 and up are notes (bits 5-7 length index 1-7 into a length table, bits 0-4 note, 0 = rest);
+# bytes below 0x20 are commands run through chan_command_table. Channel field +3 holds the mode bits the commands toggle.
+0B32 chan_read_byte         # ix = channel; next byte at the data pointer (+1 low, +2 high), 0xc000 and up read from bank 1 at 0x8000 (SOUND_BANK), else bank 0
+089D chan_command           # a = command byte below 0x20, through chan_command_table
+08A1 chan_command_table
+08D5 chan_cmd_00            # toggles +3 bit 5: note lengths from note_length_table_2
+08DE chan_cmd_01            # toggles +3 bit 6
+08E7 chan_cmd_02            # sets +3 bit 4: the next note's length from note_length_table_3 (the bit is cleared when used)
+08EC chan_cmd_03            # toggles +3 bit 3: 0x18 added to the note number
+0B51 note_length_table      # 3, 6, 0x0c, 0x18, 0x30, 0x60, 0xc0 (length index 1-7)
+0B58 note_length_table_2    # 2, 4, 8, 0x10, 0x20, 0x40, 0x80 (+3 bit 5)
+0B5F note_length_table_3    # 0, 9, 0x12, 0x24, 0x48, 0x90 (+3 bit 4)
