@@ -6,7 +6,7 @@ How to work
 1. Build and verify once as the README describes. Generating the 68000 source takes about 45 s, and the Z80 source under 1 s.
 2. Pick an unnamed routine or RAM address (see "Next steps" below). Read every reader and writer of it in `src/ffight.s` or `src/audio.s` before naming it.
 3. Add the name to `tools/names.txt` (code and data labels, `ADDRESS NAME  # comment`), `tools/ram.txt` (work RAM, optional size field), `tools/audio_names.txt` or `tools/audio_hardware.txt` (Z80).
-4. Regenerate, then run `make verify` and `./verify/mutation_test.sh`. All chips must print OK, the uncovered count must be 0 and the mutation test must catch 6 of 6. Commit one batch of names at a time.
+4. Regenerate, then run `make verify` and `./verify/mutation_test.sh`. All chips must print OK, the uncovered count must be 0 and the mutation test must catch 7 of 7. Commit one batch of names at a time.
 
 Rules the existing names follow
 - A name says what the code does, checked against all of its readers and writers. Nothing is named from a guess. When the meaning is unclear the address stays unnamed and goes into the open questions below.
@@ -20,7 +20,7 @@ State so far
 - The 68000 generator output has 57024 instructions. All 32854 program counters seen in the traces in `traces/` are assembled instructions. 458 instructions that GNU as encodes differently are kept as raw words with the instruction in a comment.
 - `tools/names.txt` has about 1360 names and `tools/ram.txt` about 330. Covered areas include the task scheduler and traps, the game, mode and attract state machines, the gfx command queue and all 13 commands, text and messages, palettes and fades, scroll layers and stage maps, the object pools and run loops, hit boxes and damage, player states, character select, continue, high score entry, DIP and coin handling, test mode and its viewers, sound commands, the status bar and the ending.
 - Every Z80 call target is named. The remaining Z80 `loc_` labels are loop and branch targets. The sound header format, the channel layout (12 channels of 0x20 bytes, 0-7 YM2151 and 8-11 OKI), the note format and all 26 channel commands are documented in `tools/audio_hardware.txt` and `tools/audio_names.txt`.
-- The Z80 has no MAME trace yet, so its coverage rests on recursive descent alone.
+- The Z80 traces in `traces/z80/` (all 256 sound commands and a Haggar gameplay run) hit 1249 program counters, all of them assembled instructions found by recursive descent.
 
 Open questions
 - Unnamed two-caller routines that were looked at without a clear meaning: 0x04CCB0 and 0x0501A2 (boss 4 and 5 every-fourth-frame check with `obj_x_near_screen`), 0x048AEC, 0x038E08 and 0x0316D8 (+0x58 = 3 timer), 0x02DB52, 0x02800A, 0x05B502.
@@ -34,7 +34,7 @@ Open questions
 Next steps
 1. Routine names for the 483 call targets that are still `loc_` (`grep -oE '(jsr|bsr)\S*\s+\(?loc_[0-9A-F]+' src/ffight.s | sort | uniq -c | sort -rn`). Every one has 6 callers or fewer. The top ones are the animation wrappers listed above.
 2. Every `(d16,a5)` operand outside the self test has a name. The next RAM work is the fields of the object structures (offsets from a0, a4 and a6 into the object tables), which are named only in comments so far.
-3. A Z80 trace from MAME, so the coverage check covers the sound program too.
+3. Done: Z80 traces from MAME are in `traces/z80/` and checked by `make verify`.
 4. More gameplay traces with `tools/trace_bot.sh` (later stages, bosses, two players) to find code that recursive descent misses.
 
 Other tools in this repository
