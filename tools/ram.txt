@@ -25,6 +25,7 @@ ff12a2 ram_rng_saved_flag      # (-0x6d5e,a5): word, 1 while ram_rng_saved holds
 ff12a4 ram_demo_input_ptr       # (-0x6d5c,a5): pointer into the attract demo's recorded input list
 ff1514 ram_select_screen       # 1 while the character select screen is up (found by RAM diff, bot/dump_select.lua)
 ff1525 ram_select_cursor       # 0 Guy, 2 Cody, 4 Haggar
+ff1676 ram_test_box 8          # (-0x698a,a5): a box (+0 x offset, +2 y offset, +4 x radius, +6 y radius, the layout of the box data) copied from entry +0x2c of the object's box table (loc_06097A) or cleared, then moved by player 2's directions (loc_0609D2; with input bit 4 held the radii change instead)
 ff167e ram_exception_code      # set by the exception vector handlers (0xff bus error ... 0x500 trapv)
 ff8000 ram_game_state          # (0x0,a5): word index into the game task's state table (dat_004C90 in loc_004C84, task loc_004BDC); also the state of the task at loc_0606C8 (dat_060728)
 ff8002 ram_game_step           # (0x2,a5): word index one level below ram_game_state (dat_004F48 in loc_004F3C)
