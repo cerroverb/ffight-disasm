@@ -36,7 +36,9 @@ ff8048 ram_stars2_y_vbl        # (0x48,a5)
 ff804a ram_rowscroll_offs      # (0x4a,a5): written to CPSA_ROWSCROLL_OFFS at vblank
 ff804c ram_credits             # (0x4c,a5): word, the coin routine adds one and stops at 9
 ff805c ram_p1_input            # (0x5c,a5): IN1 low byte (player 1 in MAME cps1.cpp cps1_3b), inverted; 0x5d the frame before
+ff805d ram_p1_input_prev       # (0x5d,a5): ram_p1_input of the frame before (read_player_inputs shifts the long at 0x5c right by 8)
 ff805e ram_p2_input            # (0x5e,a5): IN1 high byte, inverted; 0x5f the frame before
+ff805f ram_p2_input_prev       # (0x5f,a5): ram_p2_input of the frame before
 ff8064 ram_dsw_b               # (0x64,a5): DSWB inverted, copied by read_system_inputs (difficulty, bonus life)
 ff8065 ram_dsw_a               # (0x65,a5): DSWA inverted (coinage, 2 coins to start)
 ff8067 ram_dsw_c               # (0x67,a5): DSWC inverted (lives bits 0-1, free play bit 2; MAME cps1.cpp ffight ports)
@@ -50,18 +52,29 @@ ff8074 ram_priority1           # (0x74,a5): CPSB_PRIORITY1
 ff8076 ram_priority2           # (0x76,a5): CPSB_PRIORITY2
 ff8078 ram_priority3           # (0x78,a5): CPSB_PRIORITY3
 ff807e ram_free_play           # (0x7e,a5): free play DIP, decoded once at start-up (loc_000D46)
+ff807f ram_players_joined      # (0x7f,a5): bit 0 player 1, bit 1 player 2 in the game; loc_0011B0 sets 1 or 3 at start, loc_002DAE and loc_002DEE set a bit when a player joins
 ff8082 ram_in_game             # (0x82,a5): 1 from game start, after the credits are taken (loc_00117A, loc_018B7A); 0 in the attract mode states (loc_0170F2, loc_0182D6); sounds always queue while it is set
 ff8083 ram_flip_screen         # (0x83,a5): DSWC bit 4, set by dsw_c_update; vblank_write_video_regs flips the stars and video control with it
+ff8084 ram_test_mode           # (0x84,a5): DSW_SYSTEM bit 6 or DSWC bit 7, read once at start-up (loc_000BEA); while set loc_00548C takes ram_stage and ram_stage_area from DSWA. The MAME port names for these bits were not rechecked
 ff8085 ram_lives_dip           # (0x85,a5): lives a credit, from the DIP table at dat_000E3E
+ff8086 ram_difficulty_dip      # (0x86,a5): DSWB bits 0-2 through dat_000DE6 (loc_000DB0); loc_005410 starts ram_difficulty from it
+ff8087 ram_difficulty_rate_dip # (0x87,a5): DSWB bits 3-4 through dat_000DEE; loc_005410 copies it to ram_difficulty_rate
 ff8088 ram_demo_sounds_off     # (0x88,a5): 1 when DSWC bit 5 (demo sounds) is off, set by dsw_c_update; loc_0009EC drops sounds while ram_in_game is 0
 ff8089 ram_continue_dip        # (0x89,a5): continue allowed, decoded at start-up
 ff808d ram_gfx_busy            # (0x8d,a5): set to 1 before queueing a command; cleared by command 0x07 (loc_002652), the task of command 0x01 (loc_001380) and loc_002210; mode steps wait while it is set
 ff809e ram_obj_base            # (0x9e,a5): written to CPSA_OBJ_BASE at vblank; 0x9000 or 0x9040, loc_01661A switches between the two
 ff80a6 ram_frame_count         # (0xa6,a5): word, the running mode's loop adds one each frame (loc_004C74 after task_wait_frames 1, loc_018310); saved and restored with ram_vblank_count (loc_002ADA)
 ff80a7 ram_frame_count_lo      # (0xa7,a5): low byte of ram_frame_count, only read; and.b #1 picks even or odd frames
+ff80a8 ram_difficulty          # (0xa8,a5): word; loc_0052F2 adds one each time ram_difficulty_timer reaches the dat_00532C value, up to dat_005334; loc_005344, loc_005374, loc_00539E lower it, not below ram_difficulty_min
+ff80aa ram_difficulty_start    # (0xaa,a5): the start value loc_005410 sets with ram_difficulty
+ff80ac ram_difficulty_rate     # (0xac,a5): word index into the step tables of ram_difficulty (dat_00532C, dat_005334, dat_00536C, dat_005396)
+ff80b6 ram_bonus_life_table    # (0xb6,a5): pointer picked by DSWB bits 5-6 (loc_000DB0); loc_004A72 adds its BCD step to a player's next bonus life score (+0x94), loc_004A20 adds a life (+0x80) when the score (+0x84) reaches it
+ff80bc ram_difficulty_min      # (0xbc,a5): lower bound of ram_difficulty, set with it in loc_005410
 ff80be ram_stage               # (0xbe,a5): stage number, indexes per stage tables (areas at dat_005482, scroll data in loc_0624B8, loc_062512); taken in the order of dat_0054FC
 ff80bf ram_stage_area          # (0xbf,a5): area within ram_stage; loc_004E70 adds one and compares with the area count from loc_005476
 ff80c1 ram_stage_seq_index     # (0xc1,a5): index into the stage order at dat_0054FC (stage, flag byte pairs), loc_0054BA adds one
+ff8114 ram_difficulty_timer    # (0x114,a5): word, loc_0052F2 counts it up and clears it when ram_difficulty steps
+ff8122 ram_stage_seq_flag      # (0x122,a5): flag byte of the dat_0054FC entry (1 for stages 6 and 7); while set loc_0028FA queues no player positions and loc_005344 leaves ram_difficulty alone
 ff8144 ram_gfx_queue           # (0x144,a5): 32 word commands; high byte picks the routine in dat_004B6C (text, scroll layer fills, palettes), low byte is its argument
 ff8184 ram_sound_queue         # (0x184,a5): sound command words, indexed by ram_sound_queue_read and _write
 ff8412 ram_screen_left         # (0x412,a5): the camera's left edge (screen_left in beatemup-hitboxes.lua)
@@ -70,6 +83,7 @@ ff8568 ram_player1_obj         # 0xc0 byte object slots: players and enemies (ma
 ff8622 ram_game_phase          # (0x622,a5): game_phase in beatemup-hitboxes.lua (zengfr/romhack CPS1)
 ff8628 ram_player2_obj         # (0x628,a5): object slot after ram_player1_obj; loc_0019E8 takes it for negative d0 and P1 for positive, loc_0028FA queues both
 ff90a8 ram_weapon_obj          # 6 slots of 0xc0: weapons (beatemup-hitboxes.lua, zengfr/romhack CPS1)
+ff946a ram_stage_players       # (0x546a,a5): bit 0 player 1 object active, bit 1 player 2, taken by loc_061D56 at stage start; its readers compare it with 3 (both players)
 ff9528 ram_boss_obj
 ffb2e8 ram_container_obj       # 16 slots of 0xc0: containers (same source)
 ffbee8 ram_item_obj            # 10 slots of 0xc0: items (same source)
