@@ -238,3 +238,4 @@
 0154DA player1_task              # task 0x20, a4 = ram_player1_obj, state at (-0x6dfc,a5)
 015D4E player2_task              # task 0x30, a4 = ram_player2_obj, state at (-0x6dbc,a5)
 0165BC obj_list_build            # fills the OBJ buffer not on display (0x900000 or 0x904000), clears the entries the last build of that buffer used beyond this one, then flips ram_obj_base
+00539E difficulty_on_join        # a player bought in during the game: lowers ram_difficulty by dat_0053D0[ram_join_count], then counts ram_join_count up to 0x1f

@@ -95,6 +95,7 @@ ff80a7 ram_frame_count_lo      # (0xa7,a5): low byte of ram_frame_count, only re
 ff80a8 ram_difficulty          # (0xa8,a5): word; loc_0052F2 adds one each time ram_difficulty_timer reaches the dat_00532C value, up to dat_005334; loc_005344, loc_005374, loc_00539E lower it, not below ram_difficulty_min
 ff80aa ram_difficulty_start    # (0xaa,a5): the start value loc_005410 sets with ram_difficulty
 ff80ac ram_difficulty_rate     # (0xac,a5): word index into the step tables of ram_difficulty (dat_00532C, dat_005334, dat_00536C, dat_005396)
+ff80b4 ram_join_count          # (0xb4,a5): buy-ins during this game, up to 0x1f (difficulty_on_join), cleared by the game task; indexes dat_003C2C (loc_003C4C, bosses) and dat_003CF0 (loc_003D10, enemies)
 ff80b6 ram_bonus_life_table    # (0xb6,a5): pointer picked by DSWB bits 5-6 (loc_000DB0); loc_004A72 adds its BCD step to a player's next bonus life score (+0x94), loc_004A20 adds a life (+0x80) when the score (+0x84) reaches it
 ff80bc ram_difficulty_min      # (0xbc,a5): lower bound of ram_difficulty, set with it in loc_005410
 ff80be ram_stage               # (0xbe,a5): stage number, indexes per stage tables (areas at dat_005482, scroll data in loc_0624B8, loc_062512); taken in the order of dat_0054FC
@@ -133,7 +134,12 @@ ffcfba ram_item_pool_count     # (0x4fba,a5)
 ffcfbc ram_item_pool_ptr       # (0x4fbc,a5)
 ffcffc ram_obj40_pool_count    # (0x4ffc,a5)
 ffcffe ram_obj40_pool_ptr      # (0x4ffe,a5)
+ffd3a8 ram_no_players          # (0x53a8,a5): set by loc_004E5E when neither player object is active (also written by loc_05D9F4)
 ffd46a ram_stage_players       # (0x546a,a5): bit 0 player 1 object active, bit 1 player 2, taken by loc_061D56 at stage start; its readers compare it with 3 (both players)
+ffd46c ram_play_frames         # (0x546c,a5): long; irq2_vblank adds one each frame while ram_play_timer_on is set; set to 0 only by game_init
+ffd470 ram_plays               # (0x5470,a5): word; game start adds 1 or 2 (loc_0011B0), each buy-in in game adds one; set to 0 only by game_init
+ffd47c ram_join_total          # (0x547c,a5): word; one per buy-in in game (player tasks, after loc_002D8C takes a credit); set to 0 only by game_init
+ffd47e ram_play_timer_on       # (0x547e,a5): set by the game task when ram_in_game, cleared by task loc_00936A
 ffd480 ram_two_coins_start     # (0x5480,a5): DSWA bit 6, decoded by loc_000D52; start_check then takes twice the credits
 ffd6ac ram_demo_play           # (0x56ac,a5): 1 while the attract demo plays the game task (loc_017AD8, loc_017C10, loc_018B9E); loc_002B42 then reads the recorded inputs (loc_002CF4)
 ffd6ad ram_demo_number         # (0x56ad,a5): which attract demo (0 to 3); loc_018072 takes the demo's timer, ram_stage and ram_stage_area from dat_0180E4 and dat_0180EA by it
