@@ -19,6 +19,7 @@ ff11f2 ram_collide_dx          # (-0x6e0e,a5): x offset added to the object's x 
 ff11f4 ram_collide_first_58    # (-0x6e0c,a5): loc_007C96 keeps +0x58 of the first probe here, put back when dat_007CFE says so
 ff11f5 ram_collide_first_59    # (-0x6e0b,a5): the same for +0x59
 ff11f6 ram_collide_first_66    # (-0x6e0a,a5): the same for the word at +0x66
+ff1202 ram_scene_leader_done   # (-0x6dfe,a5): set to 1 by the leading player (+0x91 clear; zengfr FinalFightAE "1P intro/outro demo leader state (00 = leader, !0 = follower)") with ram_scene_player_done (loc_00CA4E, loc_00CB0E); the follower waits for it and clears it (loc_00CA6C, loc_00CB2A); cleared by loc_00C826 and loc_00C9D4
 ff1284 ram_obj_x_origin        # (-0x6d7c,a5): ram_screen_left minus 0x40, set by obj_list_build; object x minus this is the OBJ x
 ff1286 ram_obj_x_origin2       # (-0x6d7a,a5): ram_obj_x_origin plus 0x10
 ff1288 ram_mode_state          # (-0x6d78,a5): word index into the task 0 mode's state table (dat_0170CC in attract_task, dat_0182B4 in ending_task); a state advances it with addq.w #2 and clears ram_mode_step
@@ -29,6 +30,7 @@ ff129e ram_rng_saved           # (-0x6d62,a5): ram_rng saved by the attract demo
 ff12a0 ram_rng_feedback_saved  # (-0x6d60,a5): ram_rng_feedback saved with ram_rng_saved
 ff12a2 ram_rng_saved_flag      # (-0x6d5e,a5): word, 1 while ram_rng_saved holds a saved state (set by loc_018072, cleared on restore)
 ff12a4 ram_demo_input_ptr       # (-0x6d5c,a5): pointer into the attract demo's recorded input list
+ff12da ram_mode_scroll1_y      # (-0x6d26,a5): long, 16.16 y of scroll 1 in the task 0 mode state of loc_019E06: cleared by loc_019E2A, 0x8000 added a frame in loc_019E6C to loc_019F02 while scroll 3 y goes down by the same; loc_019E06 copies its high word to ram_scroll1_y
 ff1514 ram_select_screen       # 1 while the character select screen is up (found by RAM diff, bot/dump_select.lua)
 ff1525 ram_select_cursor       # 0 Guy, 2 Cody, 4 Haggar
 ff1676 ram_test_box 8          # (-0x698a,a5): a box (+0 x offset, +2 y offset, +4 x radius, +6 y radius, the layout of the box data) copied from entry +0x2c of the object's box table (loc_06097A) or cleared, then moved by player 2's directions (loc_0609D2; with input bit 4 held the radii change instead)
