@@ -314,6 +314,74 @@ for table, targets in ptr_tables.items():
         want_label(t)
         ptr_entry[table + 4 * i] = t
 
+# Entries of a state dispatch get names from the routine that dispatches and the state value, so that the
+# state machines read as a tree. The selector is "move.b/move.w (N,a6),d0" or a work RAM variable
+# "(V-RAM_A5_BASE,a5)" (in its (d16,a5) form), optionally followed by "add.b/add.w d0,d0" (each doubles the
+# offset), then "move.w (T,pc,d0.w),dX" and a jmp/jsr through T. Entry i then belongs to the value
+# 2 * i (i with one doubling). The owner is the named label reached from the selector by falling back
+# through straight-line code (no label of another name, no jump or return in between). An unnamed entry
+# becomes OWNER_N_VV (N the field offset or the RAM name, VV the value, hex). Repeated until no new name
+# appears, so the entries of entries are named too. Names from tools/names.txt always win.
+SEL_LOAD = re.compile(r"move\.[bw]\t\((0x[0-9a-f]+),a6\),d0$|move\.[bw]\t\((-?0x[0-9a-f]+),a5\),d0$")
+
+
+def prev_ins(a):
+    return ins_at.get(owner[a - 2]) if a >= 2 and owner[a - 2] is not None else None
+
+
+def dispatch_selectors():
+    """(owner address, field name, step, table) for each jump table loaded in the pattern above."""
+    found = []
+    for a, ins in sorted(ins_at.items()):
+        m = JT_LOAD.match(ins.text)
+        if not m or m.group(2) != "d0" or int(m.group(1), 16) not in jump_tables:
+            continue
+        step, p = 2, prev_ins(a)
+        while p is not None and p.text in ("add.b\td0,d0", "add.w\td0,d0") and step > 0:
+            step //= 2
+            p = prev_ins(p.pc)
+        sm = SEL_LOAD.match(p.text) if p is not None else None
+        if not sm or step == 0:
+            continue
+        if sm.group(1):
+            field_name = f"{int(sm.group(1), 16):x}"
+        else:
+            if p.pc in A5_NOT_BASE:
+                continue
+            v = ram_name((RAM_A5_BASE + int(sm.group(2), 16)) & 0xFFFFFF)
+            if v is None or "+" in v:
+                continue
+            field_name = v[4:] if v.startswith("ram_") else v
+        start, q, n = p.pc, p, 0
+        while start not in labels and n < 24:
+            q = prev_ins(start)
+            if q is None or q.flow in ("stop", "jump"):
+                start = None
+                break
+            start, n = q.pc, n + 1
+        if start is not None and start in labels:
+            found.append((start, field_name, step, int(m.group(1), 16)))
+    return found
+
+
+named_by_file = set(read_table("names.txt"))
+auto_names = set(labels.values())
+selectors = dispatch_selectors()
+changed = True
+while changed:
+    changed = False
+    for start, field_name, step, table in selectors:
+        own = labels.get(start)
+        if own is None or own.startswith(("loc_", "dat_")):
+            continue
+        for i, t in enumerate(jump_tables[table]):
+            name = f"{own}_{field_name}_{step * i:02x}"
+            if t in named_by_file or not labels.get(t, "").startswith("loc_") or name in auto_names:
+                continue
+            labels[t] = name
+            auto_names.add(name)
+            changed = True
+
 absolute_refs = []   # placeholders that could not become labels
 
 
