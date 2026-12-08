@@ -1341,3 +1341,8 @@
 01FCD4 bonus_p1_blank            # message 0x8f
 01FCDC bonus_p2_show             # message 0x13, then ram_bonus_p2 +1 as big_digits_2 at 0x909514 and +2 as big_digits_4 at 0x909714
 01FD00 bonus_p2_blank            # message 0x90
+01E128 handler14_tiles_swap      # handler_type_14: +0x84 toggles 0/2; when obj_near_scroll3_view gives Z: 2 tile words (no attributes) of dat_01E16C entry +0x84 at obj_scroll3_tile_addr (0x980 not added); d0 = 0
+0200D0 time_bonus_add_p1         # handler_type_29, a0 = player 1: when +0 is set, bonus_bcd_add into ram_bonus_p1, bonus_draw_p1, score_draw 0x10
+0200E8 time_bonus_add_p2         # the same for player 2 (ram_bonus_p2, bonus_draw_p2, score_draw 0x90)
+020102 time_bonus_tick           # handler_type_29: ram_time_bcd minus 1 (BCD) and time_draw; at a borrow +2 plus 2 instead
+02011C bonus_bcd_add             # a0 = end of a 4 byte BCD number: plus the 4 BCD bytes at +0x80 (abcd from the low byte)
