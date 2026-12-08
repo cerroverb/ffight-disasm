@@ -1886,3 +1886,5 @@
 04C9D8 boss4_side_point_check    # boss_type_4: x within 8 of +0x86 + 0x50 (- 0x50 when +0x85 is set) and y within 8 of +0x88: the boss4_target_89 step of boss4_point_reach_check (loc_04C92A); else d0 = 0 (as boss2_side_point_check)
 05180A container01_by_80         # container_type_01: by +0x80 (dat_051818): 0-6 nothing, 7 the sub-state routine of dat_051836 by +0x3
 0566EC obj40_0_by_variant        # obj40_type_0: the routine of dat_0566FC by variant +0x14 (0-3 loc_056756, 4 loc_056746, 5 loc_056736, 6 loc_056726, 7 loc_05670C)
+036CE0 enemy05_hp_change_check   # enemy_type_05 when HP +0x18 differs from +0x1a: a held weapon (+0x4a) is let go with hit direction +0x3e passed to it (+0x4a cleared); +0x1a = HP, then the routine of dat_036D14 by hit type +0x3f
+02E4F6 enemy03_side_dist_random  # enemy03_side_dist_pick mode 6: +0x8a = 0x50 or 0x80 by the byte of dat_02E506 at rng_next & 0xf
