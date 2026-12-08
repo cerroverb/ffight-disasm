@@ -1375,3 +1375,12 @@
 027BC4 enemy_flag88_force        # enemy_flag88_take without the limit: +0x88 = 1, +0x8a cleared and ram_enemy_flag88_count + 1 when +0x88 was clear; d0 = 1
 027CB2 enemy_target_8a_read      # d0 = the target a4 +0x8a when +0x90 is set, else 0
 027D36 enemy_move_to_probe_point # toward probe point +0x92 (dat_028040) of the player a4: outside x -8..8 x +6 plus or minus +0x98 with direction +0x36 (0 right, 1 left); outside y -4..4 y +0xa plus or minus +0x9c, +0xe = y; +0xae = 1 when x moved; when either moved obj_anim_step, or obj_anim_step_back when +0x36 differs from facing +0x2e
+028060 point_on_screen_d5        # d5 = 0 when (d3, d4) is within x 0..0x180 of ram_screen_left and y 0..0x100 of ram_screen_y, else 4 (the ram_p1_probe value)
+028196 enemy01_8e_8f_a9_set      # enemy_type_01: +0x8e = dat_0281C0 entry +0x14 at +0x60, +0x8f the byte 0x20 later, +0xa9 the byte 0x40 later
+028B98 enemy01_face_66           # same bytes as enemy00_face_66
+028BB6 enemy01_p2_face_sub8      # enemy01_target_p2 with obj_face_a4, then enemy01_sub8_start
+028BD2 enemy01_sub8_start        # enemy_type_01: +0x89 = 0, substate +3 = 8, +4/+5 = 0, obj_anim_start_n of dat_028F3E by +0x14
+028BE6 enemy01_sub8_enter        # enemy01_sub8_start when +0x89 is set; else only substate 8
+028BF8 enemy01_target_p2         # same bytes as enemy00_target_p2
+028C12 enemy01_suba_start        # enemy01_sub8_start with substate 0xa
+028CDC enemy01_hp_check          # same bytes as enemy00_hp_check
