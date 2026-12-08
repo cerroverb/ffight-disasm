@@ -1268,3 +1268,11 @@
 00E51E palette_rgb_put_e5c8      # palette_rgb_put of dat_00E5C8 at offset 0x3e0 (dat_00E566)
 00E528 palette_rgb_put_e568      # palette_rgb_put of dat_00E568 at the 3 offsets of dat_00E560 (0x240, 0x260, 0x280)
 00E536 palette_rgb_put           # offset (a2)+: 16 colours from a0 into palette RAM 0x914000 + offset, brightness nibbles kept
+00E91E player_weapon_let_go_score # player_state_outro code: holding a weapon (+0x4a): its +0x3e = the player's facing ^ 1, +0x4a cleared, score_queue_put of dat_00E952 by its type +0x13 (+0x80 for player 2)
+00F0BE player_outro_scenery_8    # player_state_outro code: ram_scenery_flags +8 clear and x at least 0x119d: it is set, obj_debris_spawn_at x 0x11cd, y 0x5a and 0x60 (d2 = 1), obj_sound_17
+00F0F8 player_outro_sound_05    # player_state_outro code: once (+0xa7) when +0x54 is at most 0x300: loc_00C664 and obj_sound_05
+00F1C8 players_42_any            # d0 = 1 when player 1 or player 2 is in use with +0x42 set (player_42_check), else 0
+00F1DC player_42_check           # a0 = player: d0 = 1 when in use with +0x42 set, else 0
+00F40A player_outro_target_set   # player_state_outro code: +0x9c/+0x9e from dat_00F444 by ram_stage and ram_stage_area (8 bytes, the second 4 with +0x91 set); a negative first word takes loc_00F43A
+00F4F8 player_outro_side_set     # player_state_outro code: the other player in use with a different character: +0x91 = dat_00F53E by its +0x14 * 4 + own +0x14; else loc_00F528
+00F608 player_outro_jump_start   # player_state_outro code: +0x54 = 0x600, +0x56 = 0x48 (the values player_sub_jump starts with), +0x50/+0x52 from dat_00F64E/dat_00F650 by character (negated with +0x36 set), then loc_00C628 when facing +0x2e equals +0x36, else +0x52 negated and loc_00C646
