@@ -167,6 +167,9 @@ ffcfba ram_item_pool_count     # (0x4fba,a5)
 ffcfbc ram_item_pool_ptr       # (0x4fbc,a5)
 ffcffc ram_obj40_pool_count    # (0x4ffc,a5)
 ffcffe ram_obj40_pool_ptr      # (0x4ffe,a5)
+ffd03e ram_draw_lists 0x214    # (0x503e,a5): the 9 depth lists of obj_draw_queue, 0x42 apart: count of free entries (word, 0xf when empty), then a pointer that steps down by 2 for each object (word addresses below the count); draw_lists_init sets them, draw_lists_run empties them after drawing
+ffd290 ram_draw_list_first 6   # (0x5290,a5): the same for up to 0x1e objects pushed by obj_draw_first; draw_lists_run draws it before the depth lists
+ffd2d2 ram_draw_list_last 6    # (0x52d2,a5): up to 0x1e objects pushed by obj_draw_last, drawn after the depth lists
 ffd3a8 ram_no_players          # (0x53a8,a5): set by loc_004E5E when neither player object is active (also written by loc_05D9F4)
 ffd3a9 ram_round_seq           # (0x53a9,a5): 1 while task loc_05C8DA runs a round start or stage clear sequence (loc_05C908, loc_05C96E); message_print and time_draw then write 0x2000 higher (0x90a000 for message_print)
 ffd46a ram_stage_players       # (0x546a,a5): bit 0 player 1 object active, bit 1 player 2, taken by loc_061D56 at stage start; its readers compare it with 3 (both players)

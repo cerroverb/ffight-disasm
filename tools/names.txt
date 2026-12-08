@@ -17,6 +17,7 @@
 000852 trap1_handler      # vector 33
 
 # Routines, named from what they do (see the hardware symbols they use)
+063D68 print_hex_word            # d0 as 4 digits from tile 0x4400 at scroll 1 address a0, left to right
 064504 stage_palettes_load       # palette RAM from the per stage tables by ram_stage: 0x914000 (32 palettes), 0x914400 (16, dat_0C2800), 0x914600 (16), 0x914800 (32), 0x914c00 (32), and 0x915000/0x915400 filled with one palette
 064508 stage_palettes_load_rest  # stage_palettes_load without the 0x914000 block
 064686 palette_copy_16           # a0 -> a1, 16 palettes of 0x20 bytes
@@ -309,6 +310,10 @@
 007C28 obj_shift                 # adds d1 to x (+6), d2 to +0xe and +0xa; d6 nonzero when x or +0xe crossed a 16-pixel boundary
 003AD6 obj_anim_start_n          # a1 = table of word offsets, d0 = entry (byte); obj_anim_start with that script
 0036A2 obj_draw_queue            # adds the object to one of 9 draw lists picked by (+0xe - +0x5a) / 8 (+0xe / 16 while ram_stage_seq_flag is set); not when +0x40 is negative
+003676 obj_draw_first            # a6 into ram_draw_list_first when it has room
+00368C obj_draw_last             # a6 into ram_draw_list_last when it has room
+009634 draw_lists_init           # counts and pointers of ram_draw_list_first, ram_draw_list_last and the 9 ram_draw_lists, entries cleared
+016638 draw_lists_run            # called by obj_list_build: draws the objects of ram_draw_list_first, the depth lists, then ram_draw_list_last, and resets each list
 003268 obj_draw_if_on_screen     # obj_check_on_screen, then obj_draw_queue when on screen
 003270 obj_update_draw           # loc_003348, then obj_draw_if_on_screen
 003B76 obj_cull_far              # x outside ram_screen_left-0x80..+0x200 or y outside ram_screen_y-0x80..+0x180: state +2 = 6
