@@ -1198,3 +1198,13 @@
 00DBAC player_intro_end          # +0x2 long = 0x2000000 (state play, sub-state stand), then player_intro_release
 00DBB4 player_intro_release      # with +0x91 clear: ram_camera_hold and ram_round_intro cleared
 018240 tasks_stop_10_to_60       # task_stop2 of slots 0x10, 0x60, 0x20, 0x30, 0x40 and 0x50
+0008B2 task_yield                # trap 4 with all registers saved
+0008BE trap4_handler             # the running task's slot to state 4 with its usp, sr and pc saved; the scheduler resumes it on its next pass over the slots
+0008E6 trap5_handler             # slot d0, when in use, to state 2 (waiting for task_wake) with +1 cleared; reached only from the unreached bytes before it (trap 5 with a4 saved)
+0008FE task_wake                 # trap 6 with all registers saved
+00090A trap6_handler             # slot d0 in state 2 (task_wait_frames with d0 = 0) to state 4 with +1 = d1
+0010D8 credit_screen_show        # start_task once there are credits: tasks_stop_0_to_60, palette_fade_9f_wait, gfx_clear_all, loc_018114 (credit_prompt_task and the screen), palette_fade_1f_wait, sound_put_f2, sound_put_f7
+0011B0 start_players_set         # game_start, d0 = start edges: bit 1 (player 2 start) ram_players_joined 3 and ram_plays + 2; bit 0 ram_players_joined 1 and ram_plays + 1
+001396 typed_text_run            # typed_text_task: string slot +1 of typed_strings: first byte to ram_typed_text_delay, second the mode (dat_0013BE: 0 one tile, 1 tile and tile + 0x10 in the next row (not for tiles 0x49e6, 0x49e7, 0x442d), 2 tiles +0, +0x10, +1, +0x11 as 2 columns of 2 rows); words: scroll 1 offset, attribute, then tiles (+0x4400) one every ram_typed_text_delay frames, a negative word starts a new offset and attribute, 0 ends
+001500 message_char_put_80       # message_print for ids with bit 7: message_char_put with the routines of dat_00151E (loc_001878, loc_0018A0)
+0018B8 credits_draw              # text_print 0x1c "CREDIT =" (0x21 "  COIN =" with ram_two_coins_start) and the low digit of ram_credits at 0x9096f0
