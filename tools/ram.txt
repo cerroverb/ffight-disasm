@@ -82,6 +82,7 @@ ff8086 ram_difficulty_dip      # (0x86,a5): DSWB bits 0-2 through dat_000DE6 (lo
 ff8087 ram_difficulty_rate_dip # (0x87,a5): DSWB bits 3-4 through dat_000DEE; loc_005410 copies it to ram_difficulty_rate
 ff8088 ram_demo_sounds_off     # (0x88,a5): 1 when DSWC bit 5 (demo sounds) is off, set by dsw_c_update; loc_0009EC drops sounds while ram_in_game is 0
 ff8089 ram_continue_dip        # (0x89,a5): continue allowed, decoded at start-up
+ff808b ram_seq_busy            # (0x8b,a5): 1 while task 0x60 runs select_task (loc_05C330 until its wait ends) or a round_seq_task sequence (cleared with ram_round_seq); loc_01583A and loc_0160AE wait while it is set
 ff808c ram_fade_busy           # (0x8c,a5): palette banks being faded (bits 0-3, palette_fade_reserve and palette_fade_release)
 ff808d ram_gfx_busy            # (0x8d,a5): set to 1 before queueing a command; cleared by command 0x07 (loc_002652), the task of command 0x01 (loc_001380) and loc_002210; mode steps wait while it is set
 ff8090 ram_obj_free            # (0x90,a5): OBJ entries left of 0x100 while obj_list_build fills a buffer
@@ -107,6 +108,7 @@ ff80bf ram_stage_area          # (0xbf,a5): area within ram_stage; loc_004E70 ad
 ff80c1 ram_stage_seq_index     # (0xc1,a5): index into the stage order at dat_0054FC (stage, flag byte pairs), loc_0054BA adds one
 ff8114 ram_difficulty_timer    # (0x114,a5): word, loc_0052F2 counts it up and clears it when ram_difficulty steps
 ff8122 ram_stage_seq_flag      # (0x122,a5): flag byte of the dat_0054FC entry (1 for stages 6 and 7); while set loc_0028FA queues no player positions and loc_005344 leaves ram_difficulty alone
+ff8123 ram_players_held        # (0x123,a5): set by loc_005D00 and container type 1 (loc_051666), cleared by loc_05B04E; stops the time count; loc_009CA2 then puts each player on the ground into state 0xc (loc_00C7FC), which sets ram_enemies_die and waits in loc_00CB48 until it is clear
 ff8129 ram_area_clear          # (0x129,a5): 1 when the area's end is reached (boss death states such as loc_03ECAE and loc_03ECE4, bonus stage end in loc_004F52, loc_004FC2, loc_0052B4, loc_005CE8); -1 once the exit fade is done (loc_00ED14); stops the time count; with the last area loc_05C96E starts the stage clear sequence
 ff812a ram_round_intro         # (0x12a,a5): set by the game task when a round starts (loc_004D36, with sound_put_f0); cleared after the READY and START messages (0x18, 0x19 of message_strings, loc_05CD30) or by loc_00DBB4; stops the time count
 ff812b ram_enemies_die         # (0x12b,a5): set by the boss death states (loc_03EC76, loc_0425FC, loc_0476CA, loc_04A242, loc_04D404, loc_04F9B2) and by player state loc_00C826; while set enemy states set their HP (+0x18) to 0xffff (e.g. loc_027994, loc_0222E0) and loc_003C1E, loc_005AAC, loc_005FE8 do nothing; cleared by loc_004D08
@@ -151,3 +153,5 @@ ffd47e ram_play_timer_on       # (0x547e,a5): set by the game task when ram_in_g
 ffd480 ram_two_coins_start     # (0x5480,a5): DSWA bit 6, decoded by loc_000D52; start_check then takes twice the credits
 ffd6ac ram_demo_play           # (0x56ac,a5): 1 while the attract demo plays the game task (loc_017AD8, loc_017C10, loc_018B9E); loc_002B42 then reads the recorded inputs (loc_002CF4)
 ffd6ad ram_demo_number         # (0x56ad,a5): which attract demo (0 to 3); loc_018072 takes the demo's timer, ram_stage and ram_stage_area from dat_0180E4 and dat_0180EA by it
+ffd6b0 ram_scene_signal        # (0x56b0,a5): handshake byte between scripted objects: objects such as loc_05ADFA, loc_05AE8E and loc_05B016 set it to 1, objects such as loc_01C4E8 and loc_01C530 wait for it, set it to 0xff while they act and clear it when done
+ffd6b3 ram_ending              # (0x56b3,a5): 1 while ending_task runs (set in loc_0182D6, cleared in loc_018B7A); sound_play queues sounds and message_print and text_print_page write the base page while it is set

@@ -244,6 +244,9 @@
 015D4E player2_task              # task 0x30, a4 = ram_player2_obj, state at (-0x6dbc,a5)
 0165BC obj_list_build            # fills the OBJ buffer not on display (0x900000 or 0x904000), clears the entries the last build of that buffer used beyond this one, then flips ram_obj_base
 00539E difficulty_on_join        # a player bought in during the game: lowers ram_difficulty by dat_0053D0[ram_join_count], then counts ram_join_count up to 0x1f
+05C330 select_task              # task 0x60 from the game task: sets ram_seq_busy, runs the screen at ram_select_screen, then ram_stage and ram_stage_area from it
+05C8DA round_seq_task           # task 0x60: the sequences at round start (while ram_round_intro is set) and stage clear (ram_area_clear in the last area), with ram_round_seq and ram_seq_busy set
+018272 ending_task              # task 0x00 started by the game task after the last entry of the stage order (loc_004F04); ram_ending while it runs
 
 # Object against the stage (a6 = object)
 007D2E obj_stage_collide         # screen bounds, containers and the stage map (or loc_0082AA while +0x5a is nonzero); results in +0x58 (d5) and +0x59 (d0)
