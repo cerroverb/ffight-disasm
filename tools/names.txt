@@ -750,3 +750,8 @@
 018D90 ending_scroll3_update     # the same for scroll 3 with bit 5 (ram_scroll3_x/_y, scroll3 routines)
 04C560 boss4_palette_set         # boss_type_4: the 0x20 bytes of dat_04C58E entry +0x9d to palette RAM 0x9143e0
 04FF38 boss5_clamp_y             # boss_type_5: y +0xa kept in 0x810-0x83f; d0 = 1 when it was moved, else 0
+042B80 boss1_anim_step_dir       # boss_type_1: obj_anim_step when +0x36 (direction) >> 4 equals facing +0x2e, else obj_anim_step_back
+0429FE boss1_weapon_spawn        # boss_type_1: while +0x97 is nonzero and weapon_alloc gives one: weapon type 1 variant 1 at its x and y, +0x3e the opposite of its facing; +0x97 minus 1; the first goes to +0xa8 (+0xb5 = 1), the next to +0xac (+0xb6 = 1)
+040C02 boss0_point_in_area       # boss_type_0: d0 = 0 when d3 is in 0xab4-0xbf3 and d4 in 0x10-0x3f (the area of boss0_clamp_area), else 1
+03D086 enemy07_release_held      # enemy_type_07: when +0x4a is set: cleared; the object at +0x4c gets +0x3e and +0x69 from it, +0x54 0x800, +0x56 0x48, +0x50 0x100 (-0x100 when facing left, +0x2e 1)
+036B18 enemy05_at_point          # enemy_type_05: d0 = 1 when +0x80 minus x is in -4..4 and +0x84 minus y +0xa in -4..3, else 0
