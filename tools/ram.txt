@@ -47,7 +47,7 @@ ff1286 ram_obj_x_origin2       # (-0x6d7a,a5): ram_obj_x_origin plus 0x10
 ff1288 ram_mode_state          # (-0x6d78,a5): word index into the task 0 mode's state table (dat_0170CC in attract_task, dat_0182B4 in ending_task); a state advances it with addq.w #2 and clears ram_mode_step
 ff128a ram_mode_step           # (-0x6d76,a5): word index into the running routine table, addq.w #2 steps it, clr.w restarts it (e.g. loc_018310 via dat_018346)
 ff128c ram_mode_substep        # (-0x6d74,a5): word index one level below ram_mode_step (dat_019D0A in loc_019CFE)
-ff128e ram_mode_unread_8e      # (-0x6d72,a5): word cleared with ram_mode_state at the start of attract_task and ending_task; no instruction reads it
+ff128e ram_mode_unread_8e      # (-0x6d72,a5): word cleared with ram_mode_state at the start of attract_task and ending_task; no instruction reads it by address
 ff1290 ram_mode_timer          # (-0x6d70,a5): word countdown for mode steps; set to a frame count, every subq.w #1 is followed by bne (e.g. loc_01720E)
 ff1292 ram_mode_unread_92      # (-0x6d6e,a5): the same
 ff1294 ram_mode_unread_94      # (-0x6d6c,a5): the same
@@ -125,9 +125,9 @@ ff8006 ram_game_branch         # (0x6,a5): word index into dat_00505E (loc_00505
 ff8008 ram_game_branch_step    # (0x8,a5): word index below ram_game_branch (dat_005070 in loc_005064)
 ff800a ram_warning_timer       # (0xa,a5): word; frames left on the boot screen of region_warning_screen (from 0x258, cleared at the end or kept when a player input ends it; "Frame counter for Region Warning Screen" at FF800A in zengfr/romhack ffight FinalFightAE known_addresses); also reused as the timer of game task branch loc_00517A (0x64, counted down by loc_00507E and loc_00512E) and as a menu index by loc_060C96
 ff800c ram_test_b2_view        # (0xc,a5): word, test_task_b2 (loc_060C70): 0, 2, 4, stepped by a new player 1 bit 1 press; by dat_060CBA it sets ram_layer_control 0x21ce, 0x21ce or 0x6ce and fills 8 by 8 scroll 2 tiles from 0x90f20c with tile 0x3000, 0x3005, 0x3005; cleared by start_task and at test_task_b2 start
-ff800e ram_unread_0e           # (0xe,a5): word cleared by start_task; no instruction reads it
-ff8010 ram_unread_10           # (0x10,a5): word cleared by start_task; no instruction reads it
-ff8012 ram_unread_12           # (0x12,a5): word cleared by start_task; no instruction reads it
+ff800e ram_unread_0e           # (0xe,a5): word cleared by start_task; no instruction reads it by address
+ff8010 ram_unread_10           # (0x10,a5): word cleared by start_task; no instruction reads it by address
+ff8012 ram_unread_12           # (0x12,a5): word cleared by start_task; no instruction reads it by address
 ff8014 ram_vblank_count 2      # (0x14,a5): word; irq2_vblank adds one; bit 0 of its low byte (0x15,a5) picks alternate frames in sound_send_queued, loc_0608B0 and loc_0609D2; loc_002ADA loads it from a table
 ff8016 ram_gfx_queue_write     # (0x16,a5): byte offset the next command goes to in ram_gfx_queue (loc_00283A), and 0x3f wraps it
 ff8018 ram_gfx_queue_read      # (0x18,a5): byte offset of the next command loc_004B22 runs
@@ -157,9 +157,9 @@ ff8046 ram_stars2_x_vbl        # (0x46,a5)
 ff8048 ram_stars2_y_vbl        # (0x48,a5)
 ff804a ram_rowscroll_offs      # (0x4a,a5): written to CPSA_ROWSCROLL_OFFS at vblank
 ff804c ram_credits             # (0x4c,a5): word, the coin routine adds one and stops at 9
-ff8050 ram_unread_50           # (0x50,a5): word cleared by start_task; no instruction reads it
+ff8050 ram_unread_50           # (0x50,a5): word cleared by start_task; no instruction reads it by address
 ff8054 ram_system_first        # (0x54,a5): DSW_SYSTEM inverted, the first of the two reads in read_system_inputs; its value of the frame before goes to 0x55; no other reader
-ff8055 ram_system_first_prev   # (0x55,a5): ram_system_first of the frame before, written by read_system_inputs; no instruction reads it
+ff8055 ram_system_first_prev   # (0x55,a5): ram_system_first of the frame before, written by read_system_inputs; no instruction reads it by address
 ff8056 ram_system_inputs 4     # (0x56,a5): DSW_SYSTEM inverted, this frame in +0 and the three frames before in +1..+3 (read_system_inputs shifts the long right by 8); coin_edge_detect reads +2 and +3
 ff805a ram_start_inputs        # (0x5a,a5): DSW_SYSTEM bits 4-7 (start buttons in bits 0-1) as bits 0-3, from read_system_inputs; ram_start_inputs_prev the frame before
 ff805b ram_start_inputs_prev   # (0x5b,a5): ram_start_inputs of the frame before (read_system_inputs keeps the word); the test mode menus take new presses as ram_start_inputs and not this
@@ -170,7 +170,7 @@ ff805f ram_p2_input_prev       # (0x5f,a5): ram_p2_input of the frame before
 ff8064 ram_dsw_b               # (0x64,a5): DSWB inverted, copied by read_system_inputs (difficulty, bonus life)
 ff8065 ram_dsw_a               # (0x65,a5): DSWA inverted (coinage, 2 coins to start)
 ff8067 ram_dsw_c               # (0x67,a5): DSWC inverted (lives bits 0-1, free play bit 2; MAME cps1.cpp ffight ports)
-ff8068 ram_flip_screen_xor     # (0x68,a5): XORed with ram_flip_screen; bit 0 of the result goes to CPSA_VIDEOCONTROL bit 15 (flip screen, MAME cps1_v.cpp) in vblank_write_video_regs; no instruction writes it
+ff8068 ram_flip_screen_xor     # (0x68,a5): XORed with ram_flip_screen; bit 0 of the result goes to CPSA_VIDEOCONTROL bit 15 (flip screen, MAME cps1_v.cpp) in vblank_write_video_regs; no instruction writes it by address
 ff806a ram_coin_control        # (0x6a,a5): written to COIN_CONTROL at vblank; the coin routines set its bits
 ff806b ram_coin_control_low    # (0x6b,a5): written to COIN_CONTROL_LOW at vblank
 ff806c ram_video_control       # (0x6c,a5): ORed into CPSA_VIDEOCONTROL at vblank, 0xe at start-up (loc_000488)
@@ -217,7 +217,7 @@ ff80ba ram_time_start          # (0xba,a5): word, the ram_time value time_init s
 ff80bc ram_difficulty_min      # (0xbc,a5): lower bound of ram_difficulty, set with it in loc_005410
 ff80be ram_stage               # (0xbe,a5): stage number, indexes per stage tables (areas at dat_005482, scroll data in loc_0624B8, loc_062512); taken in the order of dat_0054FC; ffight.xml "Go to Final Stage Now!" writes 5 to 0xFF80BE
 ff80bf ram_stage_area          # (0xbf,a5): area within ram_stage; loc_004E70 adds one and compares with the area count from loc_005476
-ff80c0 ram_unread_c0           # (0xc0,a5): set to 1 by game_state_0_start, cleared by loc_004BDC; no instruction reads it
+ff80c0 ram_unread_c0           # (0xc0,a5): set to 1 by game_state_0_start, cleared by loc_004BDC; no instruction reads it by address
 ff80c1 ram_stage_seq_index     # (0xc1,a5): index into the stage order at dat_0054FC (stage, flag byte pairs), loc_0054BA adds one
 ff80e0 ram_rec_header          # (0xe0,a5): pointer to the input recording header: 0x91c000 in game (input_rec_start stores ram_vblank_count, ram_frame_count, ram_rng, ram_players_joined, ram_stage, ram_stage_area, ram_difficulty there), otherwise one of the ROM recordings of dat_0029DE (loc_00298C) or 0x91c000 again while (0x7ffe,a5) is set; input_rec_restore loads the state back from it
 ff80e4 ram_rec_p1 0x10         # (0xe4,a5): player 1 input recording: +0 pointer to the current (count, input) byte pair (0x920000 when recording starts), +4 word bytes left (0x7ffe at start), +6 word recording limit in test mode with DSWA bit 6 (0x5dc from input_rec_init), its high byte also counts the frames left of the pair being played back
@@ -225,16 +225,16 @@ ff80f4 ram_rec_p2 0x10         # (0xf4,a5): the same for player 2 (0x928000 when
 ff8114 ram_difficulty_timer    # (0x114,a5): word, loc_0052F2 counts it up and clears it when ram_difficulty steps
 ff8116 ram_camera_hold         # (0x116,a5): while set loc_061E0A does not move the camera after the players (loc_061F2C scrolls up to 4 pixels a frame when a player is 0xd0 right of the camera's left edge) and loc_061416 skips its check; set by loc_005DC0 (script word 0) and by routines of player state 8 (loc_00DBC4 picks one by ram_stage and ram_stage_area), cleared by the game task, loc_005D00 and loc_00DBB4; "Player scrolling enabled/disabled" in zengfr/romhack ffight FinalFightAE known_addresses
 ff8117 ram_unique0_active      # (0x117,a5): set to 1 by ram_unique_obj type 0 at its start (loc_05ACBE), cleared at area start (game_state_4_area); while set stage_map_type skips to loc_0089EA, and tile_block_draw draws block 0x83 in loc_05D2B8 (ram_stage 3), 3 in loc_05DAD4 and 0x83 in loc_05E080 (both when +0x40 of a6 is 3)
-ff8118 ram_unread_118          # (0x118,a5): long cleared by game_state_4_area and by ram_unique_obj type 0 (loc_05ACBE, loc_05ADA2); no instruction reads it
+ff8118 ram_unread_118          # (0x118,a5): long cleared by game_state_4_area and by ram_unique_obj type 0 (loc_05ACBE, loc_05ADA2); no instruction reads it by address
 ff811c ram_layer_y_step        # (0x11c,a5): long, 16.16 step that loc_062260 adds to a scroll layer +0x50 (state +0x33 = 2), limited by +0x2e (positive) or +0x30 (negative); ram_unique_obj type 0 sets 0x10000 (loc_05AD20), clears it at loc_05ACBE, loc_05AD3E and loc_05ADA2 (with the long at 0x118); loc_0615F2 waits for it to be nonzero; cleared at area start
 ff8120 ram_collide_step        # (0x120,a5): word set per stage by loc_007BEA from dat_007BFA (0x40, 0x20 for ram_stage 1); collide_step_up adds it to +0xe and stores it in +0x5a unless +0xe would pass +0xa
 ff8122 ram_stage_seq_flag      # (0x122,a5): flag byte of the dat_0054FC entry (1 for stages 6 and 7); while set no target bar entries are queued (target_queue_p1_put, target_queue_p2_put, target_queue_players) and loc_005344 leaves ram_difficulty alone
 ff8123 ram_players_held        # (0x123,a5): set by loc_005D00 and container type 1 (loc_051666), cleared by loc_05B04E; stops the time count; loc_009CA2 then puts each player on the ground into state 0xc (loc_00C7FC), which sets ram_enemies_die and waits in loc_00CB48 until it is clear
-ff8128 ram_byte_128_cleared    # (0x128,a5): only cleared (game_state_2_stage); no instruction reads it
+ff8128 ram_byte_128_cleared    # (0x128,a5): only cleared (game_state_2_stage); no instruction reads it by address
 ff8129 ram_area_clear          # (0x129,a5): ("Clear this Scene Now!" cheat in zengfr/romhack ffight/ffight.xml writes 1 here); 1 when the area's end is reached (boss death states such as loc_03ECAE and loc_03ECE4, bonus stage end in loc_004F52, loc_004FC2, loc_0052B4, loc_005CE8); -1 once the exit fade is done (loc_00ED14); stops the time count; with the last area loc_05C96E starts the stage clear sequence; "Gameplay demo switch, sublevel outro" (FF = demo end) in zengfr/romhack ffight FinalFightAE known_addresses
 ff812a ram_round_intro         # (0x12a,a5): set by the game task when a round starts (loc_004D36, with sound_put_f0); cleared after the READY and START messages (0x18, 0x19 of message_strings, loc_05CD30) or by loc_00DBB4; stops the time count; "Gameplay demo switch, sublevel intro" in zengfr/romhack ffight FinalFightAE known_addresses
 ff812b ram_enemies_die         # (0x12b,a5): set by the boss death states (loc_03EC76, loc_0425FC, loc_0476CA, loc_04A242, loc_04D404, loc_04F9B2) and by player state loc_00C826; while set enemy states set their HP (+0x18) to 0xffff (e.g. loc_027994, loc_0222E0) and loc_003C1E, loc_005AAC, loc_005FE8 do nothing; cleared by loc_004D08; "A flag used during the Uptown elevator demo" in zengfr/romhack ffight FinalFightAE known_addresses
-ff812c ram_stage_byte_12c      # (0x12c,a5): written by loc_0052CE from dat_0052DE by ram_stage (1 for stages 0-4) at game_state_2_stage; no instruction reads it
+ff812c ram_stage_byte_12c      # (0x12c,a5): written by loc_0052CE from dat_0052DE by ram_stage (1 for stages 0-4) at game_state_2_stage; no instruction reads it by address
 ff812e ram_boss_current        # (0x12e,a5): word, low address of the boss object, stored by each boss type's first state (loc_03D3B2, loc_040CF4, loc_045F74, loc_048A58, loc_04BE50, loc_04EA30); loc_05B1D8 draws its HP (+0x18) at 0x908598 while ram_player1_obj+0x42 is clear (otherwise the object at ram_player1_obj+0x44), loc_006434 checks it; cleared by loc_004D08 and by loc_05B1D8 once ram_area_clear is set; "Memory location of active boss" in zengfr/romhack ffight FinalFightAE known_addresses
 ff8144 ram_gfx_queue 0x40       # (0x144,a5): 32 word commands; high byte picks the routine in dat_004B6C (text, scroll layer fills, palettes), low byte is its argument
 ff8184 ram_sound_queue 0x80     # (0x184,a5): sound command words, indexed by ram_sound_queue_read and _write
@@ -326,6 +326,6 @@ ffd6b0 ram_scene_signal        # (0x56b0,a5): handshake byte between scripted ob
 ffd6b1 ram_scene_player_go     # (0x56b1,a5): set to 1 by the scripted objects loc_05AE9A and loc_05AFCA once ram_scene_signal is no longer 0xff; player routines loc_00C9F2 and loc_00CA7E then start their next step (cleared there unless +0x91); cleared with ram_scene_player_done
 ffd6b2 ram_scene_player_done   # (0x56b2,a5): set to 1 by the player routines loc_00CA4E and loc_00CB0E; loc_05AEAC and loc_05AFDC then clear it and ram_scene_player_go and set ram_scene_signal to 1
 ffd6b3 ram_ending              # (0x56b3,a5): 1 while ending_task runs (set in loc_0182D6, cleared in loc_018B7A); sound_play queues sounds and message_print and text_print_page write the base page while it is set
-ffd6b4 ram_unread_56b4         # (0x56b4,a5): byte cleared by game_state_4_area; no instruction reads it
+ffd6b4 ram_unread_56b4         # (0x56b4,a5): byte cleared by game_state_4_area; no instruction reads it by address
 ffd6b5 ram_ending_scene_go     # (0x56b5,a5): ending_task sets 1 (loc_0185AE) once the fade ends, with ram_mode_timer 0x19d, and clears it at loc_0182D6 and when the timer runs out (loc_0185CC); loc_05CF60 waits for it
 fffffe ram_debug_switch        # (0x7ffe,a5): only reset_entry writes it (clr.b (0xfffe).w); no instruction sets it, so these paths never run in this ROM: input_rec_select (takes players and recording from 0x91c000), loc_002A94 (restores the recording at 0x91c000), loc_004EB4 (after the last stage goes to state 0xc without ram_game_complete and ending_task), loc_01711A (two extra ram_mode_state steps, then 0x12), loc_017E66, round_seq_task (loc_05C908, loc_05CEFE); the name is inference from these effects
