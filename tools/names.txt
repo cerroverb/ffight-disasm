@@ -195,3 +195,14 @@
 009950 obj40_pool_init           # 30 slots of 0x40 at 0xffc668
 003A18 obj_child_alloc           # a4 = a free one of the six 0x40-byte child objects of a6 (block at +0x4e, loc_009992), d0 = 1 when all are in use
 003A5C obj_child_alloc_a3        # the same for the object in a3
+
+# gfx command handlers that write scroll 1 (tile = 0x4400 + code); with argument bit 7 set they erase instead
+001258 text_print                # command 0x00: string d0 of text_strings; column, row, attribute bytes, then text, 0x5c starts a new position, 0 ends
+0012AE text_erase                # the same strings written as tile 0x4420
+065E7E text_strings              # word offsets to the strings (test mode menu, ...)
+001308 tile_list_print           # command 0x0a: tile word list d0 of tile_lists (offset, attribute, tile words, negative = new offset, 0 ends)
+001350 tile_list_erase
+067082 tile_lists
+0014AE message_print             # command 0x0b: string d0 of message_strings ("SELECT PLAYER", "GAME OVER", "INSERT COIN", ...), each character through loc_001522
+0680F4 message_strings
+009E6C text_print_page           # command 0x0c: text_strings like text_print with attribute ORed with 0x180, written 0x2000 higher while 0x53a9 is set and 0x56b3 is clear
