@@ -27,3 +27,10 @@ d01d ram_tempo_b        # word, 0x0199 at sound start
 d080 ram_oki_state      # four OKI channels, fields interleaved 4 bytes apart (+0 flags, +4 priority, +8 and +12 the command bytes)
 d100 ram_chan_a         # set A: 12 channels of 0x20 bytes, 0-7 YM2151 voices, 8-11 OKI (0xd200)
 d280 ram_chan_b         # set B: the same layout
+# Channel fields (ix = channel, from fm_channel_update and the chan_cmd_* routines): +0 reload flag (0xff: load instrument,
+# frequency and volume again, set by chan_cmd_17_end and cmd_f1_stop_a in the set B channel), +1/+2 data pointer (low, high),
+# +3 mode bits (bit 0 rest, 3/4/5/6 from chan_cmd_00..04), +4 frames left of the note (note_length_table values added),
+# +5 chan_cmd_06 value, +6 frames to key off (register 0x08), +7 chan_cmd_09_octave offset, +8 chan_cmd_0b offset,
+# +9 chan_cmd_0c value, +10/+11 frequency (high, low), +12 slide on, +13 slide step, +14/+15 slide target,
+# +16/+17 instrument pointer, +18 register 0x20 value, +19 volume attenuation, +21..+24 operator 0x60/0x70/0x68/0x78 values,
+# +25..+28 repeat counters, +31 OKI sample (0x80 | number).
