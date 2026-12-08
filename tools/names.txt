@@ -454,7 +454,6 @@
 031328 enemy_type_04             # class 04 of the "ENEMY ID STRUCTURE" in zengfr/romhack ffight FinalFightAE known_addresses: G.Oriber, Bill Bull, Wong Who (that list is not checked against +0x13 here)
 035108 enemy_type_05             # class 05 of the "ENEMY ID STRUCTURE" in zengfr/romhack ffight FinalFightAE known_addresses: Holly Wood, El Gado (that list is not checked against +0x13 here)
 03896C enemy_type_06             # class 06 of the "ENEMY ID STRUCTURE" in zengfr/romhack ffight FinalFightAE known_addresses: Roxy, Poison (that list is not checked against +0x13 here)
-03C3FA enemy_type_07            
 03C442 enemy_type_08            
 03D38A boss_type_0
 040C22 boss_type_1
@@ -694,9 +693,9 @@
 006E34 hit_box_build             # ram_hit_box for a6 from dat_006E86 by class +0x12 and type +0x13: +0 box data pointer, +4 x (+6 plus box +0, minus it when +0x2e is set), +6 y (+0xa plus box +2)
 02E450 enemy03_side_point        # enemy_type_03: +0x84 = x of target +0x80 plus +0x8a (minus it when +0x89 is 0), +0x86 = target +0xe minus +0x5a; d0 = 1 when +0x84 is not 0-0x180 right of ram_screen_left, else point_collide at it
 036B44 enemy05_side_refresh      # enemy_type_05: enemy05_side_drop, then (loc_036B48) facing +0x2e = 1 unless target +0x88 is right of it, enemy05_side_take
-036EE8 enemy05_07_anim_base      # obj_anim_start_n from dat_036EF4 by +0x14; called by enemy_type_05 and enemy_type_07
-036EF8 enemy05_07_anim_n         # enemy_type_05 and enemy_type_07: obj_anim_start_n with entry +0x43 of the table dat_036F10 selects by +0x14
-036F2C enemy05_07_anim_alt       # enemy_type_05 and enemy_type_07: obj_anim_start_n from dat_036F38 by +0x14
+036EE8 enemy05_08_anim_base      # obj_anim_start_n from dat_036EF4 by +0x14; called by enemy_type_05 and enemy_type_08
+036EF8 enemy05_08_anim_n         # enemy_type_05 and enemy_type_08: obj_anim_start_n with entry +0x43 of the table dat_036F10 selects by +0x14
+036F2C enemy05_08_anim_alt       # enemy_type_05 and enemy_type_08: obj_anim_start_n from dat_036F38 by +0x14
 04A634 boss3_trail_start         # boss_type_3: +0xa4 = 6 (y step), +0xa5 = 6 (copies left), +0xa6 = 4 (frames to the next), +0x61 = 0xff
 04A64E boss3_trail_run           # boss_type_3: nothing while +0xa5 is 0; +0x36 8 or 0x18: loc_04A70A (boss3_trail_put with +0xa4 added to the copy's y, then +0xa4 minus 1), else loc_04A694 (boss3_trail_put), each when the +0xa6 countdown ends
 04A66C boss3_trail_run_2         # the same with boss3_trail_tick_y and boss3_trail_tick
@@ -752,7 +751,7 @@
 042B80 boss1_anim_step_dir       # boss_type_1: obj_anim_step when +0x36 (direction) >> 4 equals facing +0x2e, else obj_anim_step_back
 0429FE boss1_weapon_spawn        # boss_type_1: while +0x97 is nonzero and weapon_alloc gives one: weapon type 1 variant 1 at its x and y, +0x3e the opposite of its facing; +0x97 minus 1; the first goes to +0xa8 (+0xb5 = 1), the next to +0xac (+0xb6 = 1)
 040C02 boss0_point_in_area       # boss_type_0: d0 = 0 when d3 is in 0xab4-0xbf3 and d4 in 0x10-0x3f (the area of boss0_clamp_area), else 1
-03D086 enemy07_release_held      # enemy_type_07: when +0x4a is set: cleared; the object at +0x4c gets +0x3e and +0x69 from it, +0x54 0x800, +0x56 0x48, +0x50 0x100 (-0x100 when facing left, +0x2e 1)
+03D086 enemy08_release_held      # enemy_type_08: when +0x4a is set: cleared; the object at +0x4c gets +0x3e and +0x69 from it, +0x54 0x800, +0x56 0x48, +0x50 0x100 (-0x100 when facing left, +0x2e 1)
 036B18 enemy05_at_point          # enemy_type_05: d0 = 1 when +0x80 minus x is in -4..4 and +0x84 minus y +0xa in -4..3, else 0
 05A862 obj_move_gravity_b        # item_type_0: the same effect as obj_move_gravity (y first)
 062B38 scroll2_draw_screen_at    # scroll2_draw_screen from x itself (no - 0x90), 0x30 columns
@@ -877,3 +876,14 @@
 00A968 player_sub_drop_in        # +0x3 = 2, set by player_state_init when +0x8e is set (y 0x100 above depth, +0x61 0xb4): y speed +0x54 -0x600, gravity 0x48; at depth +0x3 = 0x12 and a child object of type 0x1b with +0x80 = this player
 00AA5E player_sub_hurt_end       # +0x3 = 8, set at the end of player_sub_hurt when at depth with HP +0x18 not negative: a new direction or button sets +0x28 = 1; +0x3 = 0 at the end of the animation
 00B9AC player_sub_grip_end       # +0x3 = 0x22, set by the grip code (loc_00CE42, +0x40 and +0x42 cleared) when grip_pair_valid fails or on a new press of +0x82 bit 6: falls to depth, then +0x3 = 0 at the end of the animation; a new button press sets +0x28 = 1
+03C3FA enemy_type_07             # +0x1e from dat_03C422 by rng_next & 0x1f, counted down, then enemy_free; the table has 16 bytes (10 to 40), so indices 16-31 read the code bytes after it
+03D0C0 obj_face_obj_86           # enemy_type_08: the same as obj_face_obj_80 for the long pointer at +0x86 (obj_nearest_player at spawn)
+03D164 obj_face_obj_86_b         # bra obj_face_obj_86
+03D0DA enemy08_offscreen_free    # enemy_type_08: on one frame of 8 (frame + d7), +0x2 = 6 (enemy_free) when x is outside ram_screen_left to ram_screen_left + 0x180
+03D104 enemy08_face_from_center  # enemy_type_08: x at most ram_screen_left + 0xc0: +0x2e = 1, +0x36 = 0x18; else +0x2e = 0, +0x36 = 8
+03D12E enemy08_weapon_spawn      # enemy_type_08: weapon_alloc; weapon +0x13 (type) 4 at its x and y, enemy +0x4a = 1 and +0x4c = weapon, weapon +0x40 = -1 and +0x4c = enemy, d0 = 0; d0 nonzero when none is free
+03D16A enemy08_hp_check          # enemy_type_08, not while ram_enemies_die: HP +0x18 changed and not negative: +0x1a = HP, +0x3f = 3 (unless at depth or +0x3f is 8), +0x3 = 6; HP negative with +0x82 clear: +0x2 = 4, +0x63 = 1 when +0x3f is 8, obj_sound_2c; both then enemy08_release_held
+040840 boss0_hp_step             # boss_type_0 (HP 0x12c, 0x1c2 with ram_stage_players 3, kept in +0xa3): step +0xa5 0: HP at most 0x12c (0xc8 unless +0xa3 is 3) gives +0xa5 = 2 and +0xa4 = 1; step 2: HP at most 0x64 gives +0xa5 = 4, +0xa4 = 1, +0x94 = 1
+0408A0 boss0_hp_step_b           # boss_type_0: step +0xa9 0: HP at most 0x4b (0x70 unless +0xa3 is 3) gives +0xa9 = 2 and +0x94 = 1
+0408D6 boss0_pick_player         # boss_type_0: a0 = player 2 and d3 = 1 when the rng_next bit (0-15) in 0xaaaa is set, else player 1 and d3 = 0
+00997E child_blocks_link         # child pool setup: d7 + 1 blocks from a1, a1 += d2 each: child_block_link, a1 pushed at -(a6), d1 counts
