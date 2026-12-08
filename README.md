@@ -44,7 +44,7 @@ The checks:
 - `verify/verify_audiocpu.py` compares the SHA-1 of the rebuilt sound ROM with the `ff_09.12b` of the set
 - `verify/mutation_test.sh` makes seven broken copies of the source and checks that each one fails
 
-Gameplay traces come from `bot/bot.lua`, a MAME Lua bot that walks to the nearest enemy, attacks and keeps continuing (object layout from the mame-rr `beatemup-hitboxes.lua` script). `tools/trace_bot.sh NAME CHAR SECONDS` runs it under the MAME debugger `trace` command and writes `traces/NAME.txt` (68000), `traces/z80/NAME.txt` (Z80) and a replay in `build/mame/inp/`. `CPUS` picks the traced CPUs and `SCRIPT` another autoboot script, e.g. `CPUS=audiocpu SCRIPT=bot/sound_cmds.lua tools/trace_bot.sh sound_cmds 0 900`. Traced runs are slow.
+Gameplay traces come from `bot/bot.lua`, a MAME Lua bot that walks to the nearest enemy, attacks and keeps continuing (object layout from the mame-rr `beatemup-hitboxes.lua` script). `tools/trace_bot.sh NAME CHAR SECONDS` runs it under the MAME debugger `trace` command and writes `traces/NAME.txt` (68000), `traces/z80/NAME.txt` (Z80) and a replay in `build/mame/inp/`. `CPUS` picks the traced CPUs, `SCRIPT` another autoboot script and `CFG` a MAME config with DIP switch settings from `bot/cfg/`, e.g. `CPUS=audiocpu SCRIPT=bot/sound_cmds.lua tools/trace_bot.sh sound_cmds 0 900`. With `BOT_PLAYERS=2` the bot plays player 2 too (`BOT_CHAR2`). `bot/test_mode.lua` with `CFG=bot/cfg/test_mode.cfg` walks the test mode menus (`TEST_HOLD=1` or `2` holds a player 1 button at boot for the scroll and object viewers), and `bot/p2_code.lua` enters the player 2 code of the attract mode. Traced runs are slow.
 
 Files:
 - `tools/dis68k.py` 68000 decoder emitting GNU as Motorola syntax with explicit sizes
@@ -58,7 +58,7 @@ Files:
 - `tools/collect_pcs.c`, `tools/collect_pcs.py` reduce a MAME trace to the set of executed PCs
 - `traces/` executed-PC lists from MAME runs (addresses only)
 - `verify/` verification scripts
-- `bot/` the MAME Lua gameplay bot and small dump scripts (objects, character select, input ports)
+- `bot/` the MAME Lua gameplay bot, the test mode, attract code and sound command scripts, DIP switch configs in `bot/cfg/`, and small dump scripts (objects, character select, input ports)
 - `port-compare/` scripts that compare a native port with MAME frame by frame (see `port-compare/README.md`)
 - `NOTES.md` working notes for continuing the disassembly
 

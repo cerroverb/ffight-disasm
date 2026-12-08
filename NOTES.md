@@ -38,5 +38,5 @@ Next steps
 4. More gameplay traces with `tools/trace_bot.sh` (later stages, bosses, two players) to find code that recursive descent misses.
 
 Other tools in this repository
-- `bot/` holds the MAME Lua bot used for the gameplay traces and small dump scripts for objects, character select and input ports.
+- `bot/` holds the MAME Lua bot used for the gameplay traces (one or two players), scripts for test mode, the attract mode player 2 code and the sound commands, DIP switch configs in `bot/cfg/`, and small dump scripts for objects, character select and input ports.
 - `port-compare/` holds the scripts that compare a native port with MAME frame by frame (work RAM dumps, sound chip writes, audio dropouts). See `port-compare/README.md`.

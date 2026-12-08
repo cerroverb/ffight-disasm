@@ -2,7 +2,8 @@
 # usage: tools/trace_bot.sh NAME BOT_CHAR SECONDS
 # Runs the bot under MAME with execution traces; writes traces/NAME.txt (68000),
 # traces/z80/NAME.txt (Z80 sound CPU) and build/mame/inp/NAME.inp
-# env: CPUS (default "maincpu audiocpu"), SCRIPT (autoboot script, default bot/bot.lua)
+# env: CPUS (default "maincpu audiocpu"), SCRIPT (autoboot script, default bot/bot.lua),
+#      CFG (MAME ffight.cfg with DIP switch settings, e.g. bot/cfg/test_mode.cfg)
 set -e
 cd "$(dirname "$0")/.."
 N=$1; C=$2; T=$3
@@ -11,6 +12,7 @@ SCRIPT=${SCRIPT:-bot/bot.lua}
 MAME=${MAME:-$(command -v mame || echo /usr/games/mame)}
 [ build/collect_pcs -nt tools/collect_pcs.c ] || { mkdir -p build; gcc -O2 -o build/collect_pcs tools/collect_pcs.c; }
 W=build/mame/run_$N; mkdir -p $W build/mame/inp traces/z80
+if [ -n "${CFG:-}" ]; then mkdir -p $W/cfg; cp "$CFG" $W/cfg/ffight.cfg; fi
 : > $W/trace.cmd
 for cpu in $CPUS; do
   case $cpu in
