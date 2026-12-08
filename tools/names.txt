@@ -365,7 +365,7 @@
 05C8DA round_seq_task           # task 0x60: the sequences at round start (while ram_round_intro is set) and stage clear (ram_area_clear in the last area), with ram_round_seq and ram_seq_busy set
 018272 ending_task              # task 0x00 started by the game task after the last entry of the stage order (loc_004F04); ram_ending while it runs
 005606 game_over_wait_task      # task 0x50 from game_start: waits until ram_players_joined is 0 (a player task clears its bit after message_print 6 GAME OVER, loc_015CA8), then starts game_over_task
-00936A game_over_task           # task 0x40: stops the player tasks 0x20 and 0x30, sound 0x51 unless ram_game_complete_b, fades the palettes (loc_00943A), waits, then starts start_task and attract_task
+00936A game_over_task           # task 0x40: stops the player tasks 0x20 and 0x30, sound 0x51 unless ram_game_complete_b, fades the palettes (palettes_gray_out), waits, then starts start_task and attract_task
 017032 attract_task             # task 0x00: clears the mode and demo state, then the states of dat_0170CC; started by boot_task and game_over_task
 017ABE attract_guy_demo         # attract state 6: demo play with ram_demo_number 0 (player character +0x14 = 0, Guy in zengfr FinalFightAE known_addresses "1P Player ID"; that file names these the character bio demos)
 017BF6 attract_cody_demo        # attract state 7: ram_demo_number 1 (Cody)
@@ -677,7 +677,7 @@
 006360 container_attack_hits     # a6 = container with +0x1 set and attack box +0x70: ram_hit_x/_y from +0x74/+0x76, then by +0x13 through dat_00638C (types 2, 0xa, 0xf, 0x10, 0x11; others return) tests enemies with hit_target_ready, a depth window on +0xe and attack_vs_body
 006530 hit_target_ready          # a3 = target: d0 = 0 when in use, +0x1 set, state +0x2 = 2 and vulnerability box +0x78 set, unless +0x16 (attack box +0x2d of the last attacker) and +0x3c (that attacker) are set and the attacker's +0x2d is still nonzero; then +0x16 is cleared; otherwise d0 = 1
 01A646 scroll3_frame_put         # a1 = table of word offsets from a1, indexed by the byte offset in +0x60; scroll3_tiles_put_8 from the entry it selects to a0; handler_type_00 animations
-062AA8 scroll2_edge_xy           # a6 = scroll 2 layer: d5 = x (+6), d6 = y (+0xa) inverted, each plus the word pair dat_062AC4 selects by d0 & 0xf (byte offset): -0x90/0x180, 0x200/0x180, -0x90/-0x90, -0x90/0x180 (loc_062A9C enters after it with +0x4e/+0x50); the start for scroll2_tile_addr, scroll2_map_addr and a column or row draw
+062AA8 scroll2_edge_xy           # a6 = scroll 2 layer: d5 = x (+6), d6 = y (+0xa) inverted, each plus the word pair dat_062AC4 selects by d0 & 0xf (byte offset): -0x90/0x180, 0x200/0x180, -0x90/-0x90, -0x90/0x180 (scroll2_edge_xy_4e enters after it with +0x4e/+0x50); the start for scroll2_tile_addr, scroll2_map_addr and a column or row draw
 062AD4 scroll3_edge_xy           # the same for scroll 3 from dat_062AF0: -0xa0/0x180, 0x200/0x180, -0xa0/-0xa0, -0xa0/0x180
 063042 scroll2_draw_row          # one row of map words from a1 to a0 (0x40 bytes per column), tile + 0x3000, scroll2_row_next between groups of 16; test mode with DSWB bit 5: scroll2_draw_row_shape instead
 06319A scroll3_draw_row          # the same for scroll 3, tile + 0x980, 0x20 bytes per column, groups of 8 (scroll3_row_next)
@@ -730,7 +730,7 @@
 006714 weapon_body_hits          # weapon_type_N: 0 unless +0x1 and vulnerability box +0x78; ram_hit_x/_y from +0x74/+0x76; weapon_hit_by_players
 006732 weapon_vs_weapons         # the 6 weapon objects with +0x1 set and +0x4a negative, not a1, depth within 9 (when the object at a6 +0x4c has class +0x12 nonzero, only ones whose +0x4c object has class 0): attack_vs_body, a hit goes to loc_006C18
 00678E weapon_hit_by_players     # the +0x16/+0x3c test of hit_target_ready on a6, then the players with state 2, attack box +0x70 and +0x2d not negative (both when the object at +0x4c has class +0x12 nonzero, else the player other than its +0x13), depth within 9: loc_00682E by weapon type +0x13
-0068A2 weapon_hits_by_type       # ram_hit_x/_y from +0x74/+0x76, then by weapon type +0x13 through dat_0068C0 the player, enemy and boss groups (loc_006956)
+0068A2 weapon_hits_by_type       # ram_hit_x/_y from +0x74/+0x76, then by weapon type +0x13 through dat_0068C0 the player, enemy and boss groups (weapon_hit_scan)
 00C45C player_anim_floor         # obj_anim_start with the animation of dat_00C46E by +0x14 (character); every caller starts it where y +0xa is not above depth +0xe (after the y check, or after copying one to the other)
 0541AC ride_obj_resting          # container_type_0b: a0 = object; d0 = 0 when +0x5a is nonzero and +0xe equals +0xa, else 1
 00BAB6 player_button2_edge       # a6 = player: on a new button 2 press (+0x82 bit 5, not in +0x83) +0x40 and +0x42 = 0, +0x3 = 0xe, +0x4 = 0
@@ -1080,3 +1080,20 @@
 063B84 test_cursor_move_y        # input d0 bit 3: a2 +0xa + d1, bit 2: - d1; kept within 0 to 0xff
 063CEC test_view_pos_print       # a6 +6 & +0x2c at 0x9098ec and a6 +0xa & +0x2e at 0x9098f0 (print_hex_word)
 063D10 test_cursor_pos_print     # cursor plus view x (a2 +6 + a6 +6, & +0x2c) at 0x90916c and y at 0x909170, plus x 8 and y -7 when a2 +0x24 is set (x 0x10, y -0xf with +0x22 also set)
+05FE82 test_area_blank           # 32 columns of 16 rows of tile 0x4420, attribute 0, from scroll 1 address 0x90889c
+06028C test_row_mark_clear       # tile 0x4420, attribute 0 at 0x9086b0 + a6 +0xa * 4
+060B0A test_values_print_a4      # the 4 words at a4 through test_value_print_0 to _3
+060B2E test_box_values_print     # ram_test_box +4/+6 through test_value_print_2/_3, then (loc_060B3E) +0/+2 through _0/_1
+060C0A test_step_mark_clear      # test_step_mark_put with tile 0x4420
+060C10 test_step_mark_put        # tile d0, attribute 0 at 0x909514 + ram_game_step * 4
+060DBA test_obj_init             # a6 +0 word 0x101, then (loc_060DC0) +0x2 long, +0x12, +0x13, +0x14 and +0x24 long cleared
+061312 test_marker_place         # a6 x (+6) and y (+0xa, +0xe) = player 1 x/y + ram_test_box +0/+2, moved by the radii +4/+6 to the corner chosen by a6 +0x29 (dat_06133E: 0 none, 2 -x +y, 4 +x +y, 6 -x -y, 8 +x -y)
+001D00 bar_name_tiles_put_10     # the target bar version of bar_name_tiles_put: the attribute word always from a0, 4 tiles as 2 columns of 2 rows, then an attribute word and 10 tiles in single rows
+001DC6 bar_name_tiles_erase      # the 14 tiles bar_name_tiles_put_10 writes, from a1, to tile 0x4420 attribute 0 (a1 + 0x2000 in ram_round_seq)
+05B456 target_bar_1_clear        # a6 +0x1 cleared when set
+05B532 target_bar_name_put       # bar_name_tiles_put_10 of the +0x94 tiles at the bar address +0x90
+05B53E target_bar_name_erase     # bar_name_tiles_erase at the bar address +0x90 - 0x104
+05B54A target_bar_attr           # d6 = life bar attribute: 0x181 for a negative +0x18, else dat_05B56C by +0x18 / 8 (at most 0x3f)
+05B5EC target_bar_name_ptr       # +0x94 = tile list from dat_05B62E by class +0x12 and type +0x13, plus +0x14 * 0x20 except for class 0xa
+05DBB0 dynamite_gray_step        # the code of palette_gray_step with the colour from a6 +0x18 and its own copy of dat_009582 (dat_05DC58)
+05DDC6 dynamite_player_setup     # a1 = player, a2 = ram_dynamite_p1 or _p2: +0 = 1, +0x13 from the player, +0x14 = character (+0x81 & 0x7f), +0x1c from dat_05DE1A, +6, +0xa and +0x20 (x + 0x30) from dat_05DE20, +8 = 0xa, +0xc = 7, +0x18 long from dat_05DE2C, all by character
