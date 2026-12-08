@@ -28,7 +28,7 @@ ff11d8 ram_hit_x               # (-0x6e28,a5): word, x of the attack box centre 
 ff11da ram_hit_dx              # (-0x6e26,a5): word, second box centre x minus first, left by the box tests (loc_0078F8, loc_007946)
 ff11dc ram_hit_y               # (-0x6e24,a5): word, y of the same attack box centre (+0x76)
 ff11de ram_hit_dy              # (-0x6e22,a5): word, second box centre y minus first, left by the box tests
-ff11e0 ram_hit_box 8           # (-0x6e20,a5): a box built by loc_006E34 (+0 box data pointer, +4 x, +6 y) for objects without their own attack box, tested by loc_0078EE
+ff11e0 ram_hit_box 8           # (-0x6e20,a5): a box built by hit_box_build (+0 box data pointer, +4 x, +6 y) for objects without their own attack box, tested by loc_0078EE
 ff11f0 ram_collide_tmp         # (-0x6e10,a5): word scratch of the collision code: ram_collide_step for collide_step_up (copied in obj_stage_collide_step_dx, loc_007E86, loc_007EBA, loc_007F02), and limits set by loc_008580, loc_0086BC, loc_00876C, loc_0088F8, loc_00896E
 ff11f2 ram_collide_dx          # (-0x6e0e,a5): x offset added to the object's x (+6) by the stage collision probes (loc_007D36, obj_stage_collide_step_dx); 0 in obj_stage_collide, d0 ahead (mirrored by +0x2e) then behind in loc_007C96
 ff11f4 ram_collide_first_58    # (-0x6e0c,a5): loc_007C96 keeps +0x58 of the first probe here, put back when dat_007CFE says so
