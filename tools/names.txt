@@ -1323,3 +1323,11 @@
 01B6B2 scroll3_y_210_310_toggle  # handler_type_05 (after ram_boss1_started, every +0x92 frames): +0x91 bit 0 toggled; scroll 3 layer +0xa = 0x310 when it becomes 1, else 0x210
 01B872 handler07_tile_put        # handler_type_07: the long (tile + 0x980, attribute) of dat_01B894 entry +0x14 * 2 + +0x84 / 2 to the tile address at +0x80
 01B97C handler08_player_block    # handler_type_08, a0 = player: when +0 is set, +0x8c clear and y +0xe differs from +0xa: inside x +6 plus or minus +0x80 and with y + dat_01B95C[character +0x14] not less than a6 y +0xa: within 4 of the side, x set 1 past that side; else y = a6 y minus the dat_01B95C value; then +0x50, +0x52, +0x54 cleared
+01A268 handler00_palette_step    # handler_type_00 variant 0: +0x60 = dat_01A2E2[+0x36 + +0x1f]; scroll3_frame_put of the 0x1a656 table to palette RAM 0x914940 and 0x914c60; then brightness nibble dat_01A2F2[+0x60] (0xf, 0xc, 0x8) in the 32 palettes at 0x914000
+01CFCC handler0e_block_put       # handler_type_0e: scroll3_block_put_flip of the 4 x 4 block dat_01CFE4 entry +0x80
+01D620 handler11_tile_toggle     # handler_type_11: every 0xe frames (+0x1e) the tile at +0x86 alternates 0xc5 and 0xc4 (+0x980) by +0x84
+01D73A handler12_parts_update    # handler_type_12: redraws the block of ram_part_0c_stage, ram_part_0d_stage or ram_part_0e_stage when it differs from +0x8c, +0x8d or +0x8e and is below 5
+01D78A handler12_parts_draw      # part_0c_block_put, part_0d_block_put, part_0e_block_put with d0
+01D796 part_0c_block_put         # d0 = stage: 3 tiles (+0x980) of dat_01D828 entry d0 at offsets 0, 4 and 0x20 from the tile address in +0x80
+01D7CA part_0d_block_put         # d0 = stage: 3 tiles (+0x980) of dat_01D850 entry d0, 0x20 apart from the tile address in +0x84
+01D7F4 part_0e_block_put         # d0 = stage: 5 rows of 2 tiles (+0x980) of dat_01D878 entry d0 from the tile address in +0x88
