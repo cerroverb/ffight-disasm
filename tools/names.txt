@@ -1483,3 +1483,13 @@
 060200 test_menu_move            # TEST MODE MENU: player 1 up/down (bits 3/2, MAME cps1.cpp) newly pressed move +0xa between 0 and 8 (wrapping), clearing the old mark
 06024A test_menu_select          # TEST MODE MENU: mark tile 0x443f at 0x9086b0 + +0xa * 4; player 1 button 1 newly pressed enters item +0xa (step +0 = 4, +2 = +0xa)
 0602A8 test_exit_check           # test pages: player 1 buttons 1 and 2 newly pressed together ("EXIT AB SHOT"): ram_stage 0, stage_palettes_load, back to step 0
+05F896 test_obj_grid_put         # CHARACTER TEST OBJECT: with +0xe clear, 8 rows of 16 objects at GFXRAM, x from 0x80 and y from 0x38 0x10 apart, codes d1 on (wrapping past 0x2fff to 0), attribute d2; with +0xe set test_obj_grid_put_wide
+05F8EC test_obj_grid_put_wide    # the same, x from 0x40 and y from 0x30, 0x18 apart
+05FEE8 test_scroll1_grid_put     # CHARACTER TEST SCROLL 1: 8 rows of 16 tiles 0x4400 + d1 (d1 wrapping in 0xfff), attribute d2, from 0x90889c, every second column and row
+060054 test_scroll2_grid_put     # CHARACTER TEST SCROLL 2: 8 rows of 16 tiles 0x3000 + d1 (wrapping in 0x1fff), attribute d2, from 0x90f110
+0601C0 test_scroll3_grid_put     # CHARACTER TEST SCROLL 3: 4 rows of 8 tiles 0x980 + d1 (wrapping in 0x1fff), attribute d2, from 0x913848
+05F720 test_char_object          # CHARACTER TEST entry 1 OBJECT (dat_05F718)
+05F774 test_obj_view_draw        # CHARACTER TEST OBJECT: text 9, codes from d1 (test_codes_print_16_2fff), test_palette_print, VFLIP (d2 bit 6) and HFLIP (bit 5) with print_off_on, test_obj_grid_put
+05FD1C test_char_scroll1         # CHARACTER TEST entry 2 SCROLL 1
+05FF24 test_char_scroll2         # CHARACTER TEST entry 3 SCROLL 2
+060090 test_char_scroll3         # CHARACTER TEST entry 4 SCROLL 3
