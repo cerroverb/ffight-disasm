@@ -210,6 +210,16 @@
 
 # Object motion (a6 = object; +0x06 x and +0x0a y as 16.16 longs, speeds are added shifted left by 8)
 02E370 obj_face_obj_80           # faces (+0x2e: 0 right, 1 left; zengfr FinalFightAE known_addresses) the object whose pointer is at +0x80
+021494 obj_face_obj_80_b         # the same code again (a second copy)
+04A8CA obj_face_obj_88           # the same for the object whose pointer is at +0x88
+040B46 obj_face_obj_80_c         # the same code again
+03A900 obj_face_obj_80_d         # the same code again
+042B66 obj_face_obj_80_e         # the same with a0 for the other object
+046ABC obj_clamp_screen_x_8      # x back inside ram_screen_left+8 .. +0x178; d0 = 1 when it was moved
+04C8AA obj_clamp_screen_x_8_b    # the same code again
+003BD2 obj_x_near_screen         # d1 = 0 when x is within ram_screen_left-0x60 .. +0x1e0, else 1
+009754 clear_longs_down          # d7+1 longs below a0 to 0 (predecrement)
+009760 clear_words_down          # d7+1 words below a0 to 0 (predecrement)
 046A34 obj_face_x86_every_32     # every 0x20 frames obj_face_x86
 046A3E obj_face_x86              # faces the x position at +0x86; d0 = 1 when the facing changed
 04FF16 obj_clamp_screen_x        # x back inside ram_screen_left .. +0x140; d0 = 1 when it was moved
