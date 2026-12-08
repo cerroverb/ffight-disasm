@@ -1451,3 +1451,35 @@
 0084A4 container_point_hit       # a0 = container, d3/d4 = point: by type +0x13 (dat_0084BE): types 1 and 3-8 the box of dat_0084E4 (half width, half depth, y offset, height) around its x and y, with d1/d2 the distance out and result 0x19 (loc_007C1C) on a hit; 9-0xb their own tests; others d0 = 0
 008840 container_top_check       # a0 = container, d3/d4 = point: by type +0x13 (dat_00885A): types 1 and 3-8 (0xa while +0x80 is 0) inside the dat_0084E4 box: +0x5a = its height (word 3), result 0x14 (loc_007C10); outside on a side whose bit is set in +0x14: result 0x20 (loc_007C1C); else and other types d0 = -1
 0087F2 container_top_collide     # map_collide_5a: container_top_check on the container at +0x66 when it is in state 2, then on each container in state 2; none: loc_007C24
+05EC24 test_main_step            # test_task_main each frame, a6 = ram_test_work: step +0 (dat_05EC34): 0 menu text 0 ("TEST MODE MENU") through the gfx queue, 2 menu (test_menu_move, test_menu_select), 4 the item +2 (dat_05EC94) then test_exit_check
+05EC9E test_color_page           # menu item 0 "COLOR TEST": text 1, test_color_palettes_load, test_color_bars_draw, once
+05ECE0 test_color_bars_draw      # COLOR TEST: rows of tiles 0x4418-0x441b and 0x4412 from scroll 1 0x908810 and 0x90885c with palettes 0x10 down to 1
+05ED6C test_color_palettes_load  # COLOR TEST: 17 palettes of 16 colours from dat_05ED8A to 0x914400
+05EFAA test_dip_page             # menu item 1 "DIP SWITCH TEST": text 2, then every frame dips_load, dsw_c_update and the DIP A/B/C values (test_dip_bits_print and the per-setting prints)
+05F052 test_coinage_print        # DIP SWITCH TEST: ON/OFF of ram_two_coins_start after "CONTINUE COIN=", then the coins (+6) and credits (+7) of ram_coin_slot1 and ram_coin_slot2 (test_coin_slot_print)
+05F08C test_coin_slot_print      # a3 = coin slot, a1 = screen: +6 and +7 as tiles 0x4400 + value 8 columns apart; spaces with ram_two_coins_start
+05F0D4 test_free_play_print      # DIP SWITCH TEST: "ON " or "OFF" by ram_free_play after "FREE PLAY ="
+05F10E test_level_print          # DIP SWITCH TEST: ram_difficulty_dip + 1 and ram_difficulty_rate_dip + 1 as 2 hex digits each on the "GAME LEVEL=" row
+05F180 test_bonus_print          # DIP SWITCH TEST: text 0xd-0x10 ("1ST= 100000PTS" .. "NON EXTEND") by ram_dsw_b bits 5-6 through the gfx queue
+05F19C test_lives_print          # DIP SWITCH TEST: ram_lives_dip as a digit after "PLAYER="
+05F1B4 test_sound_print          # DIP SWITCH TEST: print_off_on of ram_demo_sounds_off inverted after "SOUND="
+05F1C8 test_continue_print       # DIP SWITCH TEST: print_off_on of ram_continue_dip after "CONTINUE="
+05F1D8 test_flip_print           # DIP SWITCH TEST: print_off_on after "FLIP=" of d5 (ram_dsw_c) & 0x10 shifted right by 7, which is always 0, so it always shows OFF (ram_flip_screen is bit 4)
+05F1EC test_io_page              # menu item 2 "I / O TEST": text 3, then the sub-menu (test_io_menu_move, test_cursor_draw) and its entries 1 INPUT, 2 OUTPUT
+05F234 test_io_menu_move         # I/O TEST: player 1 up/down (bits 3/2) newly pressed move the cursor +0xc between 0 and 2
+05F2CA test_io_item              # I/O TEST entry +6: 0 INPUT TEST (text 4, then test_input_levers_print, test_input_coins_print, test_input_starts_print), 1 OUTPUT TEST (text 6, then test_coin_outputs, test_coin_lock_toggle, test_sound_code)
+05F342 test_input_starts_print   # INPUT TEST: bits 0 and 1 of ram_start_inputs (bit 3 cleared) with print_off_on, 7 columns apart
+05F370 test_input_levers_print   # INPUT TEST: ram_p1_input and ram_p2_input through test_input_bits_print, 7 columns apart
+05F3A6 test_input_bits_print     # INPUT TEST: bits 0-3 of d5 (RIGHT, LEFT, DOWN, UP) then bits 4-5 (SHOT1, SHOT2) with print_off_on down a column
+05F3E4 test_input_coins_print    # INPUT TEST: bits 0 and 1 of ram_system_inputs (COIN 1, 2) with print_off_on
+05F458 test_coin_outputs         # OUTPUT TEST: ram_coin_control bits 0 and 1 (coin counters) follow coin inputs 1 and 2 (ram_system_inputs bits 0 and 1)
+05F48C test_coin_lock_toggle     # OUTPUT TEST: player 1 button 1 newly pressed toggles ram_coin_control bit 2, button 2 bit 3 (COIN LOCK SIDE A and B), shown with 6 characters of dat_05F4EA
+05F524 test_sound_code           # OUTPUT TEST "SOUND CODE=": d4 (0-0xff) changed every 8 frames by player 1 right/left (1) and down/up (0x10), shown by test_sound_code_print; start 1 sends it (SOUND_COMMAND 0xff, a frame, then d4), start 2 writes 0xf0 to SOUND_COMMAND and SOUND_FADE, player 2 button 1 queues 0x80f9
+05F59C test_sound_code_print     # OUTPUT TEST: d4 as 2 hex digits at scroll 1 0x908cc4
+05F628 test_dot_cross_page       # menu item 3 "DOT CROSS": test_dot_cross_fill, text 7 ("EXIT AB SHOT"), once
+05F65E test_dot_cross_fill       # DOT CROSS: 24 scroll 2 columns (0x40 apart) of 14 tiles from 0x90f004 set to tile 0x3004, attribute 0xa
+05F684 test_char_page            # menu item 4 "CHARACTER TEST": text 8, then the sub-menu (test_char_menu_move, test_cursor_draw) and its entries 1 OBJECT, 2-4 SCROLL 1-3 (dat_05F718)
+05F6D0 test_char_menu_move       # CHARACTER TEST: player 1 up/down (bits 3/2) newly pressed move the cursor +0xc between 0 and 6
+060200 test_menu_move            # TEST MODE MENU: player 1 up/down (bits 3/2, MAME cps1.cpp) newly pressed move +0xa between 0 and 8 (wrapping), clearing the old mark
+06024A test_menu_select          # TEST MODE MENU: mark tile 0x443f at 0x9086b0 + +0xa * 4; player 1 button 1 newly pressed enters item +0xa (step +0 = 4, +2 = +0xa)
+0602A8 test_exit_check           # test pages: player 1 buttons 1 and 2 newly pressed together ("EXIT AB SHOT"): ram_stage 0, stage_palettes_load, back to step 0
