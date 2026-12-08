@@ -625,3 +625,6 @@
 004676 parts_debris_spawn        # a6 = container 0x0c-0x0e, d5 = 0-2: parts_debris_spawn_d4 with d4 = its +0x13
 00467A parts_debris_spawn_d4     # d4 = container type 0x0c-0x0e, d5 = 0-2: index (d4 - 0xc) * 3 + d5; spawns dat_0046DC[index] + 1 obj40 type 1 pieces (none for a negative count) with +0x14 index, +0x15 piece number, +0x3c rng_next & 3, then plays sound dat_0046EE[index]
 06091A test_p2_buttons           # test mode: player 2 button 1 edge sets ram_game_substep 2 and returns -1, button 2 edge clears it and returns 1, else 0
+027ABC enemy_close_player_take   # the first player in use (1, then 2) within x -0x30..0x30 and y -9..9 of a6: sets +0x88 as enemy_flag88_take does but without its limit (loc_027BC4), +0x90 = player number, +0x94 = player address low word, d0 = 1; none: d0 = 0
+027AE6 obj_a0_close              # a0 = object in use within x -0x30..0x30 and y -9..9 of a6: d0 = -1, else 0
+027C98 obj_face_a4               # +0x2e = 0 (right) when the object at a4 is at or right of a6, else 1
