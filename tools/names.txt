@@ -746,3 +746,7 @@
 063BBA p2_input_new              # the same for player 2
 063BC6 scroll_layers_clear       # ram_scroll1_layer, ram_scroll2_layer and ram_scroll3_layer (0x180 bytes) to 0
 061D56 scroll_layers_run         # ram_stage_players from bit 0 of the two player slot bytes, then the scroll 2 layer step (loc_061D80, by +2) and the scroll 3 layer step (loc_062350)
+018D04 ending_scroll2_update     # ending_task code, a6 = scroll 2 layer: ram_scroll2_x/_y from +6/+0xa; when bit 4 of the x low byte equals +0x1a bit 4: toggles it, loc_018E02, scroll2_edge_xy (+0x20), a new column; the same with y and +0x1b (+0x21) for a new row
+018D90 ending_scroll3_update     # the same for scroll 3 with bit 5 (ram_scroll3_x/_y, scroll3 routines)
+04C560 boss4_palette_set         # boss_type_4: the 0x20 bytes of dat_04C58E entry +0x9d to palette RAM 0x9143e0
+04FF38 boss5_clamp_y             # boss_type_5: y +0xa kept in 0x810-0x83f; d0 = 1 when it was moved, else 0
