@@ -1,4 +1,5 @@
 # Z80 sound program label names: ADDRESS NAME, applied by tools/genz80.py.
+# OKI6295 commands as in MAME okim6295.cpp: 0abcd000 stops the voices whose bits are set (0x08 voice 0 ... 0x40 voice 3).
 # YM2151 register numbers below are those of the chip (0x08 key on, 0x0f noise, 0x10-0x11 timer A, 0x12 timer B, 0x14 timer control).
 0000 reset                  # di, im 1, then reset_main
 0014 mul8                   # hl = h * e (shift and add)
@@ -22,13 +23,13 @@
 038E sound_command_system   # commands 0xf0-0xff through system_command_table
 0393 system_command_table
 03B3 cmd_f0_stop_all        # clears the channel state at 0xd100 (12 x 0x20 bytes) and 0xd080
-03FA cmd_f1
-043D cmd_f2
-0479 cmd_f3
-0483 cmd_f4
-048E cmd_f5
-049A cmd_f6
-04BF cmd_f7
+03FA cmd_f1_stop_a          # set A: +0 = 0xff in the set B channel (+0x180) of each set A channel in use, then clears set A (0xd100-0xd27f) and its priority, masks and tempo
+043D cmd_f2_oki_stop        # OKI stop command for each OKI channel with a priority (+4) that set A does not hold (ram_chan_a_oki_mask), then clears ram_oki_state
+0479 cmd_f3_oki_stop_0      # the same for OKI channel 0 only (stop bit 0x08)
+0483 cmd_f4_oki_stop_1      # OKI channel 1 (0x10)
+048E cmd_f5_oki_stop_2      # OKI channel 2 (0x20)
+049A cmd_f6_oki_stop_3      # OKI channel 3 (0x40)
+04BF cmd_f7_stop_b          # set B: silences its YM2151 voices and stops its OKI channels where set A does not hold them, then clears set B (0xd280-0xd3ff) and its tempo
 0529 cmd_none               # commands 0xf8-0xff: ret
 0768 timer_b_update         # run by main_loop after each timer B interrupt; four channels at 0xd200 and 0xd080, OKI status
 1000 sound_table_count      # 0x60: commands below 0xf0 are taken modulo this

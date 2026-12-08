@@ -16,6 +16,9 @@ d004 ram_voice          # voice or channel number of the loop in progress
 d010 ram_timer_a_seen   # ram_timer_a_count as last handled by main_loop
 d030 ram_timer_b_flag   # 0xff from irq_handler on timer B; timer_b_update clears it
 d011 ram_priority_a     # first header byte of the set A sound playing; sound_command starts a new one only when it is not lower
+d012 ram_chan_a_fm_mask  # bit per YM2151 channel 0-7 that the set A sound uses (set when sound_command starts it); loc_0128 inverts it for the duration of the set A pass, main_loop rotates it once per channel
+d013 ram_chan_a_oki_mask # the same for OKI channels 8-11 in bits 0-3
+d014 ram_oki_chan_bit    # OKI voice bit of the channel in progress (0x08, 0x10, 0x20, 0x40), rotated left per channel; written alone it is the stop command
 d015 ram_tick_parity    # main_loop adds one per timer A tick; bit 0 picks set B, clear picks set A
 d016 ram_tempo_acc_a    # word: main_loop adds ram_tempo_a on set A ticks; 0xd017 counts the steps
 d018 ram_tempo_a        # word, 0x0199 at sound start
