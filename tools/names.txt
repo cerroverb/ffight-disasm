@@ -1748,3 +1748,9 @@
 02EE34 enemy03_grip_damage_80    # the object gripped at +0x44: HP +0x18 minus byte 0x80 of the attack data table +0x5c
 02EE3A enemy03_grip_damage_a0    # the same with byte 0xa0
 02DDFE enemy03_land_hits         # enemy03_land_hit on player 1 and 2; with +0x68 set screen_shake_start
+002108 life_bar_tile_put_d2      # life_bar_tile_put with d2 already doubled
+0020F0 life_bar_tiles_put        # life_bar_draw: tile word (a1) with attribute d6 at a0 and on down the columns (+0x80 each), d2 + 1 times or until d5 counts below 0 (then N set)
+018114 credit_screen_start       # task 0xf0 credit_prompt_task, then attract_state10_screen
+01B76A handler06_block_put       # handler_type_06: scroll2_block_put at the x/y word pair of dat_01B792 by +0x14, with the block of dat_01B7AE at +0x14 * 4 + +0x70
+01E846 handler17_follow_80       # handler_type_17: the object at +0x80 in use and in state 2 or less: facing the other way from it, x and y from it, depth its depth minus 1, then x (by facing) and y plus the word pair of dat_01E8A8 by its +0x2b; otherwise state +2 = 6
+020236 handler2a_step_next       # handler_type_2a: next byte of the list at +0x80; negative: nothing; else +0x84 = it and loc_04B006, or loc_04B00E when it is 0
