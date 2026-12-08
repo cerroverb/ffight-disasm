@@ -18,6 +18,9 @@
 
 # Routines, named from what they do (see the hardware symbols they use)
 063D68 print_hex_word            # d0 as 4 digits from tile 0x4400 at scroll 1 address a0, left to right
+060F84 print_hex_right_2         # the low 2 hex digits of d1 from tile 0x4400, the last digit at scroll 1 address a0 and the others to its left
+060F8A print_hex_right_4         # the same with 4 digits
+060F90 print_hex_right_5         # the same with 5 digits
 064504 stage_palettes_load       # palette RAM from the per stage tables by ram_stage: 0x914000 (32 palettes), 0x914400 (16, dat_0C2800), 0x914600 (16), 0x914800 (32), 0x914c00 (32), and 0x915000/0x915400 filled with one palette
 064508 stage_palettes_load_rest  # stage_palettes_load without the 0x914000 block
 064686 palette_copy_16           # a0 -> a1, 16 palettes of 0x20 bytes
@@ -117,6 +120,8 @@
 062CE8 scroll2_map_addr          # a1 = map data for d5/d6 in ROM at 0x90000 (0x400 bytes per block, block from layer_map_block); +0x22/+0x24 the offsets in the block
 062D1E scroll3_map_addr          # the same from ROM 0x80000 (0x100 bytes per block)
 062D50 layer_map_block           # d0 = map block for the layer by its routine index +0x14
+0624B8 scroll2_layer_stage      # ram_scroll2_layer +0x14 (routine index) and +0x16 (data pointer) from dat_0624D6 and dat_0624EA by ram_stage
+062512 scroll3_layer_stage      # the same for ram_scroll3_layer (dat_062530, dat_062544)
 062EBA scroll2_draw_column       # one column of map words from a1 to a0, tile + 0x3000 (test mode with DSWB bit 5: loc_063DEA instead)
 062FFA scroll3_draw_column       # the same for scroll 3, tile + 0x980
 0025FC obj_ram_clear             # gfx command 0x05: both object buffers 0x900000 and 0x904000 (ram_obj_base), 2 KiB each
