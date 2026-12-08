@@ -264,7 +264,7 @@
 003146 obj_move_by_table         # adds the x, y word pair at entry +0x36 of the table at +0x32
 
 # Object slot pools: a word count at X and a pointer at X+2 to a stack of free slot addresses below X, filled by
-# loc_00997E/loc_00996E (loc_00987C ... loc_009950). The free routines clear the object (obj_clear) and set +0x12.
+# loc_00997E/loc_00996E (enemy_pool_init ... obj40_pool_init). The free routines clear the object (obj_clear) and set +0x12.
 0039E2 obj_clear                 # a6 = object; clears 0x80 bytes, keeps +0x4e
 00383E enemy_free                # a6 = object back to the enemy pool (+0x12 = 2)
 003858 enemy_alloc               # a4 = free enemy slot, d0 = 0; d0 = 1 when none is free
@@ -287,7 +287,7 @@
 00990C container_pool_init       # 16 slots at ram_container_obj
 009932 item_pool_init            # 10 slots at ram_item_obj
 009950 obj40_pool_init           # 30 slots of 0x40 at 0xffc668
-003A18 obj_child_alloc           # a4 = a free one of the six 0x40-byte child objects of a6 (block at +0x4e, loc_009992), d0 = 1 when all are in use
+003A18 obj_child_alloc           # a4 = a free one of the six 0x40-byte child objects of a6 (block at +0x4e, child_block_link), d0 = 1 when all are in use
 003A5C obj_child_alloc_a3        # the same for the object in a3
 005A34 children_run              # each header of ram_child_headers with children in use: children_run_block on its block
 005A68 children_run_block        # a6 = block, d7 = count; each used child through dat_005A90 by +0x13 (child_type_N)
@@ -370,14 +370,14 @@
 017ABE attract_guy_demo         # attract state 6: demo play with ram_demo_number 0 (player character +0x14 = 0, Guy in zengfr FinalFightAE known_addresses "1P Player ID"; that file names these the character bio demos)
 017BF6 attract_cody_demo        # attract state 7: ram_demo_number 1 (Cody)
 017D2E attract_haggar_demo      # attract state 8: ram_demo_number 2 (Haggar)
-05D9F4 dynamite_scene           # the game task's step while ram_no_players is set (loc_004DFC): first call clears the scene state and sets ram_no_players to 0xff, then runs ram_dynamite_scene by +2 (dat_05DA36) with ram_stage 8; the scene name is from the zengfr FinalFightAE known_addresses work RAM notes
+05D9F4 dynamite_scene           # the game task's step while ram_no_players is set (game_state_6_play): first call clears the scene state and sets ram_no_players to 0xff, then runs ram_dynamite_scene by +2 (dat_05DA36) with ram_stage 8; the scene name is from the zengfr FinalFightAE known_addresses work RAM notes
 00562A obj_groups_run           # every object group once per frame in game: enemies_run, bosses_run, items_run, weapons_run, containers_run, handler_objs_run, obj40s_run and others
-005FE8 area_spawner_run          # ram_area_spawner by +0x2, then loc_027F80 (not while ram_enemies_die)
+005FE8 area_spawner_run          # ram_area_spawner by +0x2, then player_probes_update (not while ram_enemies_die)
 005AAC scroll_spawner_run        # ram_scroll_spawner by +0x2
 005E46 scroll_spawn_alloc        # a3 = entry: a slot by entry +8 (2 enemy after enemy_count_take, 4 boss, 0xa container); d0 = 0 with a4, 1 to retry later, -1 to skip (loc_005F08)
 05AC88 unique_obj_run            # ram_unique_obj through dat_05AC9E by +0x13 when its slot byte is set
 00614C spawn_list_for_area       # a3 = list table: a3 = the list for ram_stage (long table) and ram_stage_area (word offsets)
-00616A spawn_entry               # a3 = spawn entry: through dat_006178 by entry +6: 2 enemy (count limited by loc_003E4E unless entry +0xb), 4 boss, 6 weapon, 8 handler object, 0xa container, 0xc ram_unique_obj, 0x10 ram_scroll_spawner, 0x12 item, 0x14 obj40
+00616A spawn_entry               # a3 = spawn entry: through dat_006178 by entry +6: 2 enemy (count limited by enemy_count_take unless entry +0xb), 4 boss, 6 weapon, 8 handler object, 0xa container, 0xc ram_unique_obj, 0x10 ram_scroll_spawner, 0x12 item, 0x14 obj40
 0062C8 spawn_entry_skip         # d0 = 1 (do not place) when entry +0xd is set and the two player objects are not both active
 003E4E enemy_count_take          # d0 = spawn group: d0 = 0 and one more in ram_enemy_counts when under the difficulty limit, else 1; groups 7 and above are not counted
 027B16 enemy_flag88_take         # d0 = 1 when ram_enemy_flag88_count is under the limit (+0x88 set, count + 1 unless it was already set), else 0
@@ -544,7 +544,7 @@
 052CF2 container_type_08
 052F38 container_type_09
 05363E container_type_0a
-053F1C container_type_0b        # the moving floor: ram_ride_obj; starts handler_type_2d path 2 when ride_obj_resting returns 0 for a player, path 5 when loc_0541C4 then returns 0
+053F1C container_type_0b        # the moving floor: ram_ride_obj; starts handler_type_2d path 2 when ride_obj_resting returns 0 for a player, path 5 when ride_lift_obj then returns 0
 0541F0 container_type_0c
 0543BE container_type_0d
 054590 container_type_0e
