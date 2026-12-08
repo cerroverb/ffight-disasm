@@ -1764,3 +1764,12 @@
 063A1A test_b1_scroll3_follow    # test_task_b1 scroll 3 view: with +0x32 clear, x and y plus the scroll 2 steps (ram_scroll2_layer +0x26/+0x28) shifted right by +0x2a, +0x20/+0x21 copied; with +0x32 set, moved by ram_p2_input (test_view_move_x/_y, step +0x2a)
 05E2BE dynamite_part_frame_next  # a4 = part: +0x24 = the word of the dat_05E2F8 list for +0x14 at +0x22 (a negative word: +0x22 = 2 and that entry); +0x26 = 4 while the scene timer +0x1a is 0
 05E34A dynamite_part_frame_draw  # a4 = part: tile words + 0x3000 from 0xce784 + the dat_05E3A4 offset for +0x14 and frame +0x24, dat_05E3A6 columns of 3 rows, at dynamite_scroll2_addr of x +0x20 and y +0xa
+05D092 round_seq_band_open_step  # round_seq_band_left_shift, then round_seq_band_right_shift
+05D09A round_seq_band_left_shift # with n = +0x1e - 8 (nothing when negative): scroll 1 columns from 0x908408 (7 tiles tall) take the column to their right, over n + 1 columns, and the column after them is set to tile 0x4420
+05D12A round_seq_band_right_shift # the same toward the right from 0x909b88, over +0x1e + 1 columns, ending with tile 0x4420
+05D1A8 round_seq_band_ends_blank # round_seq_band_end_left (6 tiles 0x4420 from 0x90840c), then a 0x4420 tile at 0x909b88
+05D1B0 round_seq_band_end_left   # 6 scroll 1 tiles 0x4420 from 0x90840c down the column
+05D1C2 round_seq_band_close_step # round_seq_band_left_in, then round_seq_band_right_in
+05D1CA round_seq_band_left_in    # with n = 0x15 - +0x1e (nothing when negative): the saved columns from 0x90ae8c (the 0x2000 page) copied back, right to left, into the columns ending n columns right of 0x90840c
+05D246 round_seq_band_right_in   # the same from 0x90ad08 into the columns starting 0x1d - +0x1e columns left of 0x909b88
+05D2B8 round_seq_stage_blocks    # stage 3 with ram_unique0_active: tile_block_draw 0x83; then tile_block_draw of the byte of dat_05D2E0 by ram_stage
