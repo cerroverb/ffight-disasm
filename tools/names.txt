@@ -511,7 +511,6 @@
 020358 handler_type_2c
 020A64 handler_type_2d          # adds a path of dx, dy, frames entries (dat_020ACE by +0x14) to ram_ride_dx/_dy
 020B66 handler_type_2e
-020C3A handler_type_2f
 020CA2 handler_type_30
 020D46 handler_type_31
 020DE4 handler_type_32
@@ -699,3 +698,10 @@
 036EE8 enemy05_07_anim_base      # obj_anim_start_n from dat_036EF4 by +0x14; called by enemy_type_05 and enemy_type_07
 036EF8 enemy05_07_anim_n         # enemy_type_05 and enemy_type_07: obj_anim_start_n with entry +0x43 of the table dat_036F10 selects by +0x14
 036F2C enemy05_07_anim_alt       # enemy_type_05 and enemy_type_07: obj_anim_start_n from dat_036F38 by +0x14
+04A634 boss3_trail_start         # boss_type_3: +0xa4 = 6 (y step), +0xa5 = 6 (copies left), +0xa6 = 4 (frames to the next), +0x61 = 0xff
+04A64E boss3_trail_run           # boss_type_3: nothing while +0xa5 is 0; +0x36 8 or 0x18: loc_04A70A (boss3_trail_put with +0xa4 added to the copy's y, then +0xa4 minus 1), else loc_04A694 (boss3_trail_put), each when the +0xa6 countdown ends
+04A66C boss3_trail_run_2         # the same with boss3_trail_tick_y and boss3_trail_tick
+04A6A0 boss3_trail_put           # a4 (list_pop_a4) = handler_type_2f copy of a6: x, y, depth, animation +0x20/+0x24/+0x28, facing +0x2e, +0x2a, +0x30; +0x61 = 1 on it and 0xff on a6; +0xa6 = 4, +0xa5 minus 1
+04A73C boss3_trail_tick          # boss_type_3: +0xa6 minus 1; at 0 boss3_trail_put, or +0xa6 = 1 when no object is free
+04A754 boss3_trail_tick_y        # the same, the copy's y plus +0xa4, +0xa4 minus 1 (6 less again when it reaches 0)
+020C3A handler_type_2f           # copy of an object (boss3_trail_put): palette +0x2f 9, then dat_020C98 every 3 frames, removed (list_push_a6) after 0x12 frames
