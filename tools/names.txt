@@ -616,3 +616,9 @@
 009862 unique_obj_reset          # unique_obj_clear
 009868 items_reset               # item_objs_clear, item_pool_init
 009872 obj40s_reset              # obj40s_clear, obj40_pool_init
+003F40 held_damage               # a6 held by the object at +0x44 (none: returns): entry of dat_003F9E by the holder's +0x14 (0 the first, else the second; words a, b, c): HP +0x18 at most a sets 0xffff and plays obj_sound dat_003FB0[+0x13] (+9 entries when +0x12 is not 2); at most a + b halves it; else subtracts c
+040B12 boss0_clamp_area          # boss_type_0: +0xe kept in 0x10-0x3f, x in 0xab4-0xbf3; d6 and the flags nonzero when it was moved
+048B90 boss3_fall_step           # boss_type_3: +0x94 += +0x96, then y +0xa (16.16) += +0x94 << 8
+0179BC scroll1_clear_rows_20     # tile word 0 and attribute 0 to 10 tiles from row 20 (0x908450) in each of 48 columns (0x80 apart)
+0179E0 scroll1_clear_rows_22     # the same from row 22 (0x908458)
+0179C2 scroll1_clear_rows        # a0 = start address: the loop of scroll1_clear_rows_20
