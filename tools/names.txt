@@ -736,3 +736,13 @@
 00C45C player_anim_floor         # obj_anim_start with the animation of dat_00C46E by +0x14 (character); every caller starts it where y +0xa is not above depth +0xe (after the y check, or after copying one to the other)
 0541AC ride_obj_resting          # container_type_0b: a0 = object; d0 = 0 when +0x5a is nonzero and +0xe equals +0xa, else 1
 00BAB6 player_button2_edge       # a6 = player: on a new button 2 press (+0x82 bit 5, not in +0x83) +0x40 and +0x42 = 0, +0x3 = 0xe, +0x4 = 0
+060B8E print_signed_hex_2        # d1 as "+" or "-" (tile 0x442b, 0x442d) and the 2 low hex digits of its magnitude (print_hex_right_2, 0x100 to the right) at scroll 1 address a0
+060B6E test_value_print_0        # test_task_b2 (ram_test_box values and the like): print_signed_hex_2 of d1 at 0x909938
+060B76 test_value_print_1        # the same at 0x909940
+060B7E test_value_print_2        # the same at 0x90994c
+060B86 test_value_print_3        # the same at 0x909954
+060B4E test_values_zero          # test_value_print_0 to _3 with 0 (loc_060B5E: only _2 and _3)
+063BAE p1_input_new              # d0 = ram_p1_input bits not in ram_p1_input_prev (new presses)
+063BBA p2_input_new              # the same for player 2
+063BC6 scroll_layers_clear       # ram_scroll1_layer, ram_scroll2_layer and ram_scroll3_layer (0x180 bytes) to 0
+061D56 scroll_layers_run         # ram_stage_players from bit 0 of the two player slot bytes, then the scroll 2 layer step (loc_061D80, by +2) and the scroll 3 layer step (loc_062350)

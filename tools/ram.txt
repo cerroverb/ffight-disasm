@@ -229,7 +229,7 @@ ff8384 ram_target_queue_p1_write # (0x384,a5): byte offset of the next entry in 
 ff8386 ram_target_queue_p1_read # (0x386,a5): byte offset of the next entry loc_05B1D8 takes from ram_target_queue_p1
 ff8388 ram_target_queue_p2_write # (0x388,a5): the same for ram_target_queue_p2
 ff838a ram_target_queue_p2_read # (0x38a,a5): the same for ram_target_queue_p2
-ff838c ram_scroll1_layer 0x80   # (0x38c,a5): scroll 1 layer state, the same layout as ram_scroll2_layer: +6 (ram_screen_left & 0xf) and +0xa are copied to ram_scroll1_x/_y (loc_061EA6); loc_0625F2 clears +6 and +0xa, loc_063BC6 clears it with the scroll 2 and 3 states; also used as a work area by loc_018826, loc_018E2A and loc_063230
+ff838c ram_scroll1_layer 0x80   # (0x38c,a5): scroll 1 layer state, the same layout as ram_scroll2_layer: +6 (ram_screen_left & 0xf) and +0xa are copied to ram_scroll1_x/_y (loc_061EA6); loc_0625F2 clears +6 and +0xa, scroll_layers_clear clears it with the scroll 2 and 3 states; also used as a work area by loc_018826, loc_018E2A and loc_063230
 ff840c ram_scroll2_layer 0x80   # (0x40c,a5): scroll 2 layer state; +6 (ram_screen_left) and +0xa (ram_screen_y) are copied to ram_scroll2_x/_y (loc_017404); loc_062B00 runs it. zengfr/romhack ffight FinalFightAE known_addresses: +2 "Level scroll state0", +0x2a "Level scroll X current limit (for enemy gates, etc)" (loc_061F7E stops +6 there and keeps the step in +0x26), +0x4e/+0x50 "Preserved level scroll X-pos/Y-pos" (loc_061EA6 copies +0x4e and +0x50 of its layer in a6 to ram_scroll2_x and _y)
 ff8412 ram_screen_left         # (0x412,a5): the camera's left edge (screen_left in beatemup-hitboxes.lua)
 ff8416 ram_screen_y            # (0x416,a5): camera vertical position beside ram_screen_left; object +0xa (depth in bot/bot.lua) minus this gives the screen row (loc_017000)
@@ -273,7 +273,7 @@ ffd36a ram_p2_attack_targets 0xe # (0x536a,a5): ram_p1_attack_targets for player
 ffd3a2 ram_p2_attackers 6      # (0x53a2,a5): ram_p1_attackers for player 2
 ffd3a8 ram_no_players          # (0x53a8,a5): set by loc_004E5E when neither player object is active (also written by dynamite_scene)
 ffd3a9 ram_round_seq           # (0x53a9,a5): 1 while task loc_05C8DA runs a round start or stage clear sequence (loc_05C908, loc_05C96E); message_print and time_draw then write 0x2000 higher (0x90a000 for message_print)
-ffd46a ram_stage_players       # (0x546a,a5): bit 0 player 1 object active, bit 1 player 2, taken by loc_061D56 at stage start; its readers compare it with 3 (both players)
+ffd46a ram_stage_players       # (0x546a,a5): bit 0 player 1 object active, bit 1 player 2, set by scroll_layers_run (at game_state_4_area and every frame of the game loop loc_004E08); its readers compare it with 3 (both players)
 ffd46c ram_play_frames         # (0x546c,a5): long; irq2_vblank adds one each frame while ram_play_timer_on is set; set to 0 only by game_init
 ffd470 ram_plays               # (0x5470,a5): word; game start adds 1 or 2 (loc_0011B0), each buy-in in game adds one; set to 0 only by game_init
 ffd472 ram_score_highest       # (0x5472,a5): long, the highest player score (+0x84, zengfr FinalFightAE "1P Score") seen by loc_01548E at the start of high score entry (loc_0150F6); set to 0 only by game_init
