@@ -206,3 +206,21 @@
 0014AE message_print             # command 0x0b: string d0 of message_strings ("SELECT PLAYER", "GAME OVER", "INSERT COIN", ...), each character through loc_001522
 0680F4 message_strings
 009E6C text_print_page           # command 0x0c: text_strings like text_print with attribute ORed with 0x180, written 0x2000 higher while 0x53a9 is set and 0x56b3 is clear
+001BB8 tile_block_draw           # command 0x09: block d0 of tile_blocks (mode, scroll 1 address, columns, rows, attribute, tile source; four modes)
+001C84 tile_block_erase          # the same blocks written as tile 0x4420
+066F3E tile_blocks
+001902 hiscore_draw              # command 0x06: heading (text 0x2c), then score and initials of the top three ram_hiscore_ptrs entries
+
+# gfx commands that run as tasks in slots 0xc0-0xf0 (loc_002210 stops them)
+000938 task_start_gfx            # a0 = routine, d0 = argument (slot +1); first free task slot from 0xc0 to 0xf0, carry when none
+004BAA typed_text_start          # command 0x01
+001380 typed_text_task           # string (slot +1) of typed_strings, one tile every ram_typed_text_delay frames, then clears ram_gfx_busy
+068566 typed_strings             # first byte the delay, second the mode (dat_0013BE)
+004BCE palette_fade_start        # command 0x08
+0026FE palette_fade_task         # argument bits 0-3 palette banks, bits 4-6 speed (dat_0026F6), bit 7 fade out; steps the brightness nibble of each colour
+002688 palette_fade_reserve      # d0 bits 0-3 into ram_fade_busy, carry when one is already set
+0026A8 palette_fade_release
+0027B2 palette_set_brightness    # d2 = brightness nibble (bits 12-15) for the banks in d1: bit 3 0x914000, bit 0 0x914400, bit 1 0x914800, bit 2 0x914c00
+002804 palette_bank_brightness   # a1 = bank; writes d2 into the top nibble of its 512 colours
+002740 layer_enable              # ORs the dat_00276E bits for d1 bits 0-2 into ram_layer_control
+002752 layer_disable             # clears them; d1 bit 3 also runs obj_ram_clear
