@@ -1866,3 +1866,7 @@
 00DB14 grip_hit_damage           # the gripped object a3: HP +0x18 minus the dat_00DB2A word for the character +0x14 and step +0xa2
 00DB52 grip_hit_child_put        # a child object (obj_child_alloc) of type 0, variant 0, facing of a6, at its x and y plus the dat_00DBA0/dat_00DBA2 word pair for the character (x mirrored by facing)
 004246 grip_table_set_player     # player a6 gripping the object at +0x44 (none: d0 = 1): +0x46 = the offset table of dat_004284 by character +0x14, then by that object's class +0x12 and type +0x13; +0x69 = 0; d0 = 0 (the player-side counterpart of grip_table_set)
+00D87A player_grip_a_button1     # grip of characters 0 and 1: button 1 newly pressed, by the held direction relative to the facing (dat_00D8B4): none: sub-state 6 and +0xa2 plus 2 (next step of the hit series); toward the facing: +0x98 = 1, sub-state 8; away from it or down: +0x98 = 0, sub-state 8; up: nothing
+00DA32 player_grip_b_button1     # grip of character 2: the same through dat_00DA6C, where toward the facing gives +0x98 = 0 and away from it +0x98 = 1
+00D9D4 player_grip_b_button2     # grip of character 2: button 2 newly pressed: sub-state +3 = 0xc, +4 = 0
+00D9F0 player_grip_b_c_button1   # grip of character 2, sub-state 0xc: once (+0xa5) while the +0x1e count runs: button 1 newly pressed: +0xa5 = -1, obj_anim_start 0x13d0e, +0x43 from its frame, obj_sound_0b
