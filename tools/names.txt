@@ -463,3 +463,15 @@
 05A506 item_type_0
 056388 obj40_type_0
 056DF0 obj40_type_1
+
+# Player object states (+0x2, dat_00A528). State meanings 0-0xa as in zengfr/romhack ffight FinalFightAE known_addresses
+# ("1P state0": just initialized, normal gameplay, dead, game over/uninit, level intro demo, level outro demo, 0C ?), checked
+# here against the code: 8 runs the per stage and area routines, 0xa is entered when ram_area_clear is set, 0xc when ram_players_held is set.
+00A51A player_run               # a6 = player object; jump table dat_00A528 by +0x2
+00A536 player_state_init
+00A60A player_state_play
+00A56C player_state_dead
+00A5EA player_state_off         # clears the slot byte, +1 and +0x2c
+00A5F8 player_state_intro       # jmp loc_00DBC4 (routine by ram_stage and ram_stage_area)
+00A5FE player_state_outro       # jmp loc_00E8A4
+00A604 player_state_held        # jmp loc_00C7FC
