@@ -343,7 +343,7 @@
 000926 trap7_handler             # vector 39
 000BEA boot_task                 # task 0x00 from game_init: starts tasks 0x70 and 0xb0, high scores, DIP copies; then the test tasks or coin_task and attract_task
 000E64 region_warning_screen     # boot_task when not in test mode: gfx command dat_000EA4[region_word] (0x1a, 0x39, 0x1b), then up to 0x258 frames (ram_warning_timer) or until a player input, calling rng_next each frame
-072600 region_word               # ROM word, 4 in this set: picks the boot screen of region_warning_screen; 25 other reads branch on it being nonzero (text and sound variants, e.g. typed_text_pick)
+072600 region_word               # ROM word, 4 in this set (MAME ffight, "Final Fight (World, set 1)" in cps1.cpp; values of the other sets not checked): picks the boot screen of region_warning_screen; 25 other reads branch on it being nonzero (text and sound variants, e.g. typed_text_pick)
 000EAA coin_task                 # task 0x80: starts start_task, then runs both coin slots every frame
 001096 start_task                # task 0x90: waits for a credit (not with free play), then start_check every frame
 0010F6 start_check               # a start button takes 1 credit for one player, 2 for two (2 and 4 with ram_two_coins_start), then game_start
