@@ -40,6 +40,10 @@ ff129e ram_rng_saved           # (-0x6d62,a5): ram_rng saved by the attract demo
 ff12a0 ram_rng_feedback_saved  # (-0x6d60,a5): ram_rng_feedback saved with ram_rng_saved
 ff12a2 ram_rng_saved_flag      # (-0x6d5e,a5): word, 1 while ram_rng_saved holds a saved state (set by loc_018072, cleared on restore)
 ff12a4 ram_demo_input_ptr       # (-0x6d5c,a5): pointer into the attract demo's recorded input list
+ff12a8 ram_demo_input_end      # (-0x6d58,a5): long, end of the area read_p1_inputs_record may record into (dat_018108 by demo number in loc_0180D6, 0x921ffe in loc_018BEE); used only in test mode with ram_dsw_a bit 6
+ff12ac ram_demo_input_frames   # (-0x6d54,a5): word, frames left of the current ram_demo_input_ptr entry (entry +2); loc_002D08 takes the next entry (input at +1) when it reaches 0
+ff12ae ram_state1_sound_delay  # (-0x6d52,a5): word, the same for attract state 1 (loc_017140) while dat_072600 is 0; loc_017182 sets it to 1
+ff12b0 ram_attract_sound_delay # (-0x6d50,a5): word, set to 0x49c by loc_0170F2; while dat_072600 is nonzero attract_task counts it down each frame and plays sound 0x52 (sound_play_not_demo) at 0, then holds 0xffff
 ff12da ram_mode_scroll1_y      # (-0x6d26,a5): long, 16.16 y of scroll 1 in the task 0 mode state of loc_019E06: cleared by loc_019E2A, 0x8000 added a frame in loc_019E6C to loc_019F02 while scroll 3 y goes down by the same; loc_019E06 copies its high word to ram_scroll1_y
 ff1514 ram_select_screen       # 1 while the character select screen is up (found by RAM diff, bot/dump_select.lua)
 ff1525 ram_select_cursor       # 0 Guy, 2 Cody, 4 Haggar
