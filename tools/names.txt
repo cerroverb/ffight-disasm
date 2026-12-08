@@ -124,6 +124,12 @@
 062B98 scroll3_draw_screen       # a6 = scroll 3 layer: ram_scroll3_x/_y, then 0x16 columns of 32 pixels from x - 0xa0
 062C9E scroll2_tile_addr         # d5 = x, d6 = y (inverted): a0 = its tile in the scroll 2 tilemap at 0x90c000
 062CC4 scroll3_tile_addr         # the same for scroll 3 at 0x910000
+0049A2 obj_near_view             # d1 = 0 when x is within ram_screen_left-0x80 .. +0x200 and y within ram_screen_y-0x80 .. +0x180, else 1
+0049CE obj_near_scroll3_view     # the same against the x and y of ram_scroll3_layer (+6, +0xa)
+0047B0 scroll2_block_put         # at the object position when obj_near_view: d3 columns of d4 tile words from a1, 0x3000 added, attributes kept; d0 = 0
+0047DA scroll2_block_put_attr    # the same with tile and attribute word pairs from a1
+004806 scroll2_block_put_group   # the same writing only attribute bits 7-8 (tile group; MAME cps1_v.cpp get_tile1_info) from a1
+004838 scroll2_block_put_flip    # tile words with 0x3000 added and attribute bits 5-6 (flip x, y; MAME cps1_v.cpp get_tile1_info) from word pairs at a1
 004748 scroll2_tile_addr_xy      # a0 = scroll2_tile_addr for x d0 and y d1 (y inverted here)
 004740 obj_scroll2_tile_addr     # the same for the object's x (+6) and y (+0xa)
 004774 scroll3_tile_addr_xy      # a0 = scroll3_tile_addr for x d0 and y d1 (y inverted here)
