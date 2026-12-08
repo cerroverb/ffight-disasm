@@ -1097,3 +1097,13 @@
 05B5EC target_bar_name_ptr       # +0x94 = tile list from dat_05B62E by class +0x12 and type +0x13, plus +0x14 * 0x20 except for class 0xa
 05DBB0 dynamite_gray_step        # the code of palette_gray_step with the colour from a6 +0x18 and its own copy of dat_009582 (dat_05DC58)
 05DDC6 dynamite_player_setup     # a1 = player, a2 = ram_dynamite_p1 or _p2: +0 = 1, +0x13 from the player, +0x14 = character (+0x81 & 0x7f), +0x1c from dat_05DE1A, +6, +0xa and +0x20 (x + 0x30) from dat_05DE20, +8 = 0xa, +0xc = 7, +0x18 long from dat_05DE2C, all by character
+04FAFA boss5_y_add_ac            # boss_type_5: +0xa long + (+0xac word << 8)
+04FB4A boss5_x_add_aa            # +6 long + (+0xaa word << 8)
+04FB58 boss5_y_arc_step          # +0xa long + (dat_04FB70 word by +0x1e - 1, from -9 up to 9) << 8
+04FBCC boss5_e_add_ac            # +0xe long + (+0xac word << 8)
+04FC9C boss5_target_pick         # one player in ram_stage_players: that one; both: player 2 when player 1 +0x89 is set, player 1 when player 2 +0x89 is set, else the nearer in x (player 1 on a tie)
+04FCEE boss5_target_p2           # +0x93 = 1, +0x86/+0x88 = player 2 +6/+0xe
+04FD02 boss5_target_p1           # +0x93 = 0, +0x86/+0x88 = player 1 +6/+0xe
+04ED62 boss5_near_x_80           # boss_type_5: d0 = 1 when +0x86 is within 0x80 of x, else 0
+04F0EE boss5_target_keep         # +0x93 set and player 2 not in use: boss5_target_p1; +0x93 clear and player 1 not in use: boss5_target_p2
+04F794 boss5_weapon_throw_start_b # boss5_weapon_throw_start without the obj_face_x86
