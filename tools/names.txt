@@ -950,3 +950,10 @@
 009F9C player2_join_init         # the same for player 2 (+0x13 = 1)
 00996E addr_stack_fill           # pool setup: d7 + 1 addresses from a1 (d2 apart) pushed at -(a6), d1 counts them
 0097E2 clear_words_down_b        # the code of clear_words_down again
+00CC1A player_other_held_check   # player_state_held code: d0 = 0 when the other player is not in use, or is in player_state_held (+0x2 = 0xc) while +0xa6 of a6 is clear; else d0 = 1
+00CB58 player_held_move_set      # player_state_held code: +0x32 = the table of dat_00CB78 by +0x14 (character); +0x50 = its word +0x20, +0x54 its word +2 (as player_outro_move_set)
+00D9CA player_collide_ahead_10   # player_state_held code: obj_stage_collide_ahead with d0 = 0x10
+00DE04 copy_8_longs              # 8 longs from a0 to a1 (postincrement)
+00F54A player_outro_at_target    # player_state_outro code: d0 = 0 when x is within 3 of +0x9c and depth +0xe within 3 of +0x9e; else 1
+00F576 player_outro_move_to      # player_state_outro code: player_outro_move_set; unless within 3, x (16.16) steps toward +0x9c by +0x50 << 8 with facing +0x2e set to the side; y +0xa toward +0x9e by +0x54 << 8, depth +0xe = y
+00F65A player_outro_dir_from_66  # player_state_outro code: the object at +0x66 (word), bits 0-1 of its +0x14: bit 0 gives +0x36 = 0x10, bit 1 +0x36 = 0, d0 = 0; none or no object: d0 = 1
