@@ -152,6 +152,14 @@
 
 # Game task and stages
 004C84 game_state_run            # jump table dat_004C90 by ram_game_state
+004CA0 game_state_0_start       # difficulty_init, input_rec_init; outside demo play starts select_task (task 0x60), then player1_task, player2_task and round_seq_task; then state 2
+004D08 game_state_2_stage       # stage setup (loc_009592, loc_0052CE), ram_stage_area 0 in game outside test mode; then state 4
+004D36 game_state_4_area        # area start: ram_round_intro set, ram_area_clear and the per area state cleared; then state 6
+004DFC game_state_6_play        # every frame of play (zengfr FinalFightAE known_addresses: "6 game play"); dynamite_scene while ram_no_players is set
+004E70 game_state_8_next_area   # ram_stage_area + 1: state 4 again, or state 0xa after the last area of the stage
+004E92 game_state_a_next_stage  # once ram_area_clear is clear: stage_seq_next and state 2, or past entry 7 of the stage order ram_game_complete and ending_task (loc_004EB4)
+004F36 game_state_c_inputs      # read_inputs_or_demo only (state set by loc_004F2A and others)
+004F3C game_state_e_steps       # runs ram_game_step (dat_004F48)
 002B42 read_inputs_or_demo       # in game: read_player_inputs_game; in the attract demo: recorded inputs (loc_002CF4)
 000CD6 hiscore_init              # five 8-byte entries from dat_000CF6 into (0x520,a5), pointers at (0x50c,a5), ram_top_score from the first
 005476 stage_area_count          # d0 = number of areas of ram_stage (dat_005482)
