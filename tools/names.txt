@@ -1596,3 +1596,10 @@
 0571A0 obj40_1_anim_step_facing  # same bytes as obj40_0_anim_step_facing
 057090 obj40_1_place             # obj40_type_1: x +6, y +0xa and depth +0xe from the word pair of entry +0x15 in the table of dat_0570BC by +0x14
 05A884 item0_flash               # item_type_0 with +0x84 = 2: palette +0x2f 7 for +0x86 frames (1, or 5 for item +0x14 0x23 and up), then 0 for +0x87 frames (5, or 0x32 for 0x23 and up), in turn
+05433C part0c_broken_count       # container_type_0c: ram_bonus_broken plus 1, and ram_bonus_broken_p1 or _p2 (by +0x69) plus 1
+05450E part0d_broken_count       # same bytes as part0c_broken_count
+0546AC part0e_broken_count       # same bytes as part0c_broken_count
+051D74 container02_x_check       # container_type_02: d0 = 1 when x +6 is at most ram_screen_left + 0x100, else 0
+051D8A container02_on_screen     # container_type_02: +0x1 = 1 and carry set when x is within -0x40 to 0x1c0 of ram_screen_left and y +0xa within -0x80 to 0x100 of ram_screen_y; else +0x1 = 0, carry clear
+051DC2 container02_handler_39    # container_type_02: a handler object (list_pop_a4) of type 0x39 with +0x80 = a6
+053188 container09_anim_start    # container_type_09: obj_anim_start of dat_05319C when +0x85 is 2, else of dat_0531E6
