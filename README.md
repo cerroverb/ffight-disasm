@@ -9,7 +9,7 @@ To continue the work, read `NOTES.md`. It describes how names are checked and ci
 Status
 - the generated source rebuilds all five 68000 program ROM chips byte-identically (checked by SHA-1)
 - code is found by recursive descent from the vector table, from MAME execution traces (attract mode and bot gameplay runs in `traces/`), from `tools/entry_points.txt` and through jump tables of the form `move.w (T,pc,d0.w),d0; jmp (T,pc,d0.w)` (a table ends at its lowest target or at the next referenced address) and through pointer tables of the form `movea.l (T,pc,d0.w),a0; jmp (a0)` (32-bit entries, ending at the first entry that does not decode as code, at the next referenced address or at known code), and from routines handed to the task system (`movea.l #X,a0` followed by a call to `task_start`)
-- the Z80 sound program (`ff_09.12b`) is generated into `src/audio.s` by `tools/genz80.py` and rebuilds byte-identically (checked by SHA-1). Its code is found by recursive descent only: there are no Z80 traces yet, so the coverage check covers the 68000 code alone
+- the Z80 sound program (`ff_09.12b`) is generated into `src/audio.s` by `tools/genz80.py` and rebuilds byte-identically (checked by SHA-1). Its code is found by recursive descent. Z80 execution traces from MAME are in `traces/z80/` (all 256 sound commands sent by `bot/sound_cmds.lua`, and a gameplay run), and the coverage check runs on them too
 - names and comments are in progress (`tools/names.txt`, `tools/ram.txt`)
 
 Requirements: m68k and Z80 cross binutils, MAME, Python 3, make and gcc. On Ubuntu 24.04:
@@ -35,16 +35,16 @@ make verify
 ./verify/mutation_test.sh
 ```
 
-`make verify` must print `OK` for all five 68000 chips and `ff_09.12b`, and `NOT covered by an instruction (FAIL): 0`. The build (`make`) reads only `src/`, never the ROM.
+`make verify` must print `OK` for all five 68000 chips and `ff_09.12b`, and `NOT covered by an instruction (FAIL): 0` for both CPUs. The build (`make`) reads only `src/`, never the ROM.
 
 The checks:
 - `verify/verify_maincpu.py` compares the SHA-1 of each rebuilt program chip with the values in MAME `cps1.cpp`, `ROM_START( ffight )`, so any byte difference fails
 - `verify/check_coverage.py` reads the assembler's own listing and fails if any address executed in a MAME trace is not the start of an assembled instruction, so code cannot be left as `.byte` data or copied in as raw bytes
 - `tools/gen.py` assembles every instruction at its address and compares the bytes. Instructions GNU as re-encodes (e.g. `(0,a0)` becomes `(a0)`) are emitted as raw words with the instruction in a comment and listed in `build/fallback.txt`
 - `verify/verify_audiocpu.py` compares the SHA-1 of the rebuilt sound ROM with the `ff_09.12b` of the set
-- `verify/mutation_test.sh` makes six broken copies of the source and checks that each one fails
+- `verify/mutation_test.sh` makes seven broken copies of the source and checks that each one fails
 
-Gameplay traces come from `bot/bot.lua`, a MAME Lua bot that walks to the nearest enemy, attacks and keeps continuing (object layout from the mame-rr `beatemup-hitboxes.lua` script). `tools/trace_bot.sh NAME CHAR SECONDS` runs it under the MAME debugger `trace` command and writes `traces/NAME.txt` and a replay in `build/mame/inp/`. Traced runs are slow.
+Gameplay traces come from `bot/bot.lua`, a MAME Lua bot that walks to the nearest enemy, attacks and keeps continuing (object layout from the mame-rr `beatemup-hitboxes.lua` script). `tools/trace_bot.sh NAME CHAR SECONDS` runs it under the MAME debugger `trace` command and writes `traces/NAME.txt` (68000), `traces/z80/NAME.txt` (Z80) and a replay in `build/mame/inp/`. `CPUS` picks the traced CPUs, `SCRIPT` another autoboot script and `CFG` a MAME config with DIP switch settings from `bot/cfg/`, e.g. `CPUS=audiocpu SCRIPT=bot/sound_cmds.lua tools/trace_bot.sh sound_cmds 0 900`. With `BOT_PLAYERS=2` the bot plays player 2 too (`BOT_CHAR2`). `bot/test_mode.lua` with `CFG=bot/cfg/test_mode.cfg` walks the test mode menus (`TEST_HOLD=1` or `2` holds a player 1 button at boot for the scroll and object viewers), and `bot/p2_code.lua` enters the player 2 code of the attract mode. Traced runs are slow.
 
 Files:
 - `tools/dis68k.py` 68000 decoder emitting GNU as Motorola syntax with explicit sizes
@@ -58,7 +58,7 @@ Files:
 - `tools/collect_pcs.c`, `tools/collect_pcs.py` reduce a MAME trace to the set of executed PCs
 - `traces/` executed-PC lists from MAME runs (addresses only)
 - `verify/` verification scripts
-- `bot/` the MAME Lua gameplay bot and small dump scripts (objects, character select, input ports)
+- `bot/` the MAME Lua gameplay bot, the test mode, attract code and sound command scripts, DIP switch configs in `bot/cfg/`, and small dump scripts (objects, character select, input ports)
 - `port-compare/` scripts that compare a native port with MAME frame by frame (see `port-compare/README.md`)
 - `NOTES.md` working notes for continuing the disassembly
 

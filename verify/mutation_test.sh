@@ -29,14 +29,17 @@ m4() { sed -i 's/\[raw: assembler re-encodes\]//' "$T/src/ffight.s"; }
 m5() { python3 -I verify/m5.py "$T/src/ffight.s"; }
 # 6: change the stack pointer the Z80 sound program sets at reset
 m6() { sed -i '0,/^\tld sp,0xd7ff$/s//\tld sp,0xd7fe/' "$T/src/audio.s"; }
+# 7: turn the first executed Z80 instruction into a data byte with the same value (fake code)
+m7() { sed -i '0,/^\tdi$/s//\t.byte\t0xf3/' "$T/src/audio.s"; }
 run "one immediate changed"          m1
 run "instruction replaced by .byte"  m2
 run "whole ROM via .incbin"          m3
 run "raw fallback tags removed"      m4
 run "data disguised as raw instruction" m5
 run "Z80 immediate changed"          m6
+run "Z80 instruction replaced by .byte" m7
 # sanity: unmodified source must PASS
 cp src/ffight.s src/audio.s "$T/src/"
 if make -s -C "$T" verify >/dev/null 2>&1; then echo "unmodified source: PASS"; else echo "unmodified source: FAIL"; fail=$((fail+1)); fi
-echo "caught $pass of 6 mutations, problems: $fail"
+echo "caught $pass of 7 mutations, problems: $fail"
 [ "$fail" -eq 0 ]

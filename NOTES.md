@@ -6,7 +6,7 @@ How to work
 1. Build and verify once as the README describes. Generating the 68000 source takes about 45 s, and the Z80 source under 1 s.
 2. Pick an unnamed routine or RAM address (see "Next steps" below). Read every reader and writer of it in `src/ffight.s` or `src/audio.s` before naming it.
 3. Add the name to `tools/names.txt` (code and data labels, `ADDRESS NAME  # comment`), `tools/ram.txt` (work RAM, optional size field), `tools/object_fields.txt` (object fields, reference only), `tools/audio_names.txt` or `tools/audio_hardware.txt` (Z80).
-4. Regenerate, then run `make verify` and `./verify/mutation_test.sh`. All chips must print OK, the uncovered count must be 0 and the mutation test must catch 6 of 6. Commit one batch of names at a time.
+4. Regenerate, then run `make verify` and `./verify/mutation_test.sh`. All chips must print OK, the uncovered count must be 0 and the mutation test must catch 7 of 7. Commit one batch of names at a time.
 
 Rules the existing names follow
 - A name says what the code does, checked against all of its readers and writers. Nothing is named from a guess. When the meaning is unclear the address stays unnamed and goes into the open questions below.
@@ -20,7 +20,8 @@ State so far
 - The 68000 generator output has 57239 instructions. All 32854 program counters seen in the traces in `traces/` are assembled instructions. 459 instructions that GNU as encodes differently are kept as raw words with the instruction in a comment.
 - `tools/names.txt` has about 1800 names and `tools/ram.txt` about 330. Covered areas include the task scheduler and traps, the game, mode and attract state machines, the gfx command queue and all 13 commands, text and messages, palettes and fades, scroll layers and stage maps, the object pools and run loops, hit boxes and damage, player states, character select, continue, high score entry, DIP and coin handling, test mode and its viewers (menu, colour, DIP switch, I/O, dot cross, character, OBJ PATTERN TEST and scroll tests), the unreached exception screen, the dynamite scene, sound commands, the status bar and the ending.
 - Every Z80 call target is named. The remaining Z80 `loc_` labels are loop and branch targets. The sound header format, the channel layout (12 channels of 0x20 bytes, 0-7 YM2151 and 8-11 OKI), the note format and all 26 channel commands are documented in `tools/audio_hardware.txt` and `tools/audio_names.txt`.
-- The Z80 has no MAME trace yet, so its coverage rests on recursive descent alone. The SHA-1 values `make verify` checks for ff_36.11f, ff_42.11h, ff_37.12f, ffe_43.12h, ff-32m.8h and ff_09.12b are the ones in the MAME `ROM_START( ffight )` block copied in zengfr/romhack `ffight/Final+Fight Rom Map.txt` (ff_09.12b CRC32 b8367eb5; MAME loads its second 32 KiB at 0x10000 with ROM_CONTINUE).
+- The Z80 traces in `traces/z80/` (all 256 sound commands and a Haggar gameplay run) hit 1249 program counters, all of them assembled instructions found by recursive descent.
+- The SHA-1 values `make verify` checks for ff_36.11f, ff_42.11h, ff_37.12f, ffe_43.12h, ff-32m.8h and ff_09.12b are the ones in the MAME `ROM_START( ffight )` block copied in zengfr/romhack `ffight/Final+Fight Rom Map.txt` (ff_09.12b CRC32 b8367eb5; MAME loads its second 32 KiB at 0x10000 with ROM_CONTINUE).
 
 Open questions
 - What collision result 3 in +0x58 means (enemy04_collide3_timer, enemy06_collide3_timer and enemy03_walk_to_point count frames while it lasts; enemy03_b2_limit_check acts on the enemy 03 count).
@@ -36,9 +37,9 @@ Open questions
 Next steps
 1. Routine names for the 114 call targets that are still `loc_` (`grep -oE '(jsr|bsr)\S*\s+\(?loc_[0-9A-F]+' src/ffight.s | grep -oE 'loc_[0-9A-F]+' | sort | uniq -c | sort -rn`). About 70 of them are animation-start wrappers (see the open question above). Most of the rest are the player grip and attack code (0x00C000-0x00E000, `+0x82`/`+0x83` input edges by character), enemy and boss behaviour steps, and the round sequence wipes (0x05D092-0x05D246).
 2. Every `(d16,a5)` operand outside the self test has a name. The common fields of the 0xc0-byte objects are listed with their evidence in `tools/object_fields.txt` (reference only; the generator does not use it because the same offsets also address other work areas). Next: the type-specific fields above +0x80, and a safe way to let the generator name object fields (for example only inside routines whose a6 is known to be an object).
-3. A Z80 trace from MAME, so the coverage check covers the sound program too.
+3. Done: Z80 traces from MAME are in `traces/z80/` and checked by `make verify`.
 4. More gameplay traces with `tools/trace_bot.sh` (later stages, bosses, two players) to find code that recursive descent misses.
 
 Other tools in this repository
-- `bot/` holds the MAME Lua bot used for the gameplay traces and small dump scripts for objects, character select and input ports.
+- `bot/` holds the MAME Lua bot used for the gameplay traces (one or two players), scripts for test mode, the attract mode player 2 code and the sound commands, DIP switch configs in `bot/cfg/`, and small dump scripts for objects, character select and input ports.
 - `port-compare/` holds the scripts that compare a native port with MAME frame by frame (work RAM dumps, sound chip writes, audio dropouts). See `port-compare/README.md`.

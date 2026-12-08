@@ -25,6 +25,7 @@ verify: build/ffight.bin build/audio.bin
 	python3 -I verify/verify_maincpu.py build/ffight.bin
 	python3 -I verify/check_coverage.py build/ffight.lst traces/*.txt
 	python3 -I verify/verify_audiocpu.py build/audio.bin
+	python3 -I verify/check_coverage.py --z80 build/audio.lst traces/z80/*.txt
 
 clean:
 	rm -rf build/ffight.* build/audio.*
