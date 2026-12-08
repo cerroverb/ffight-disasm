@@ -77,3 +77,7 @@
 06E4 fm_key_on              # register 0x08 = voice | first instrument byte; when the third instrument byte has bit 7 set, register 0x01 = 2 then 0
 0707 key_code_table         # note value to YM2151 key code: 12 codes per 16, the codes ending in 3, 7, 0xb and 0xf left out
 0A0F fm_level_write         # d = register (0x60, 0x68, 0x70, 0x78), e = value, l = +19, c = connection limit: e + l (0x7f when it passes 0x7f) when the connection (+18 bits 0-2) is at least c, else e; written to register d + ram_voice (ym_write_di)
+0588 fm_key_off             # YM2151 register 0x08 (key on/off) written with ram_voice, unless ram_chan_a_fm_mask bit 0; reached when +6 minus the tick steps reaches 0
+05FD fm_next_event          # reads bytes with chan_read_byte; bytes below 0x20 go to chan_command; the next byte adds a length to +4 (bits 5-7 index note_length_table, _2 or _3 by +3 bits 4-5); bits 0-4 = 0 sets +3 bit 0 and returns
+0827 oki_next_event         # the same byte loop as fm_next_event, for the OKI channels
+080B oki_note_tick          # subtracts ram_tempo_steps_a (ram_tempo_steps_b when ram_tick_parity bit 0) from +4; oki_next_event when it reaches 0 or below
