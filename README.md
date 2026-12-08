@@ -2,6 +2,10 @@ Tools to produce a byte-identical, reassemblable 68000 disassembly of Capcom's F
 
 This repository contains no ROM data and no Capcom code. The disassembly source is generated locally from your own ROM dump.
 
+What it is. The tools read your copy of the arcade ROM and write assembler source for the game's 68000 main program and its Z80 sound program. That source assembles back into the exact original chips. Names and comments for routines, RAM variables and hardware registers live in text files here (`tools/names.txt`, `tools/ram.txt`, `tools/audio_names.txt` and the hardware lists), and the generator puts them into the source. The aim is a fully readable source for study, documentation and ports.
+
+To continue the work, read `NOTES.md`. It describes how names are checked and cited, what is done, the open questions and the next steps.
+
 Status
 - the generated source rebuilds all five 68000 program ROM chips byte-identically (checked by SHA-1)
 - code is found by recursive descent from the vector table, from MAME execution traces (attract mode and bot gameplay runs in `traces/`), from `tools/entry_points.txt` and through jump tables of the form `move.w (T,pc,d0.w),d0; jmp (T,pc,d0.w)` (a table ends at its lowest target or at the next referenced address) and through pointer tables of the form `movea.l (T,pc,d0.w),a0; jmp (a0)` (32-bit entries, ending at the first entry that does not decode as code, at the next referenced address or at known code), and from routines handed to the task system (`movea.l #X,a0` followed by a call to `task_start`)
@@ -13,6 +17,8 @@ Requirements: m68k and Z80 cross binutils, MAME, Python 3, make and gcc. On Ubun
 ```bash
 sudo apt install binutils-m68k-linux-gnu binutils-z80 mame python3 make gcc
 ```
+
+Distributions without packaged m68k or Z80 binutils can build GNU binutils from source (tag `binutils-2_42` of the binutils-gdb repository) with `--target=m68k-linux-gnu` and `--target=z80-unknown-coff`. That is how the checks were run on Arch Linux ARM.
 
 If your cross binutils use another prefix, set it, e.g. `export CROSS=m68k-elf-` (Z80: `CROSS_Z80`, default `z80-unknown-coff-`).
 
@@ -52,5 +58,8 @@ Files:
 - `tools/collect_pcs.c`, `tools/collect_pcs.py` reduce a MAME trace to the set of executed PCs
 - `traces/` executed-PC lists from MAME runs (addresses only)
 - `verify/` verification scripts
+- `bot/` the MAME Lua gameplay bot and small dump scripts (objects, character select, input ports)
+- `port-compare/` scripts that compare a native port with MAME frame by frame (see `port-compare/README.md`)
+- `NOTES.md` working notes for continuing the disassembly
 
 License: GPLv3 (see `LICENSE`). It covers the tools, labels, comments and documentation in this repository only. Final Fight is © Capcom.
