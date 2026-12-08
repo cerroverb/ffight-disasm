@@ -179,6 +179,10 @@ ffcffe ram_obj40_pool_ptr      # (0x4ffe,a5)
 ffd03e ram_draw_lists 0x214    # (0x503e,a5): the 9 depth lists of obj_draw_queue, 0x42 apart: count of free entries (word, 0xf when empty), then a pointer that steps down by 2 for each object (word addresses below the count); draw_lists_init sets them, draw_lists_run empties them after drawing
 ffd290 ram_draw_list_first 6   # (0x5290,a5): the same for up to 0x1e objects pushed by obj_draw_first; draw_lists_run draws it before the depth lists
 ffd2d2 ram_draw_list_last 6    # (0x52d2,a5): up to 0x1e objects pushed by obj_draw_last, drawn after the depth lists
+ffd302 ram_p1_attack_targets 0xe # (0x5302,a5): objects player 1's attack box may hit: +0 free entries (0x15 empty), +2 long stack pointer, object address words pushed downward from 0xffd302 by loc_0033EE; +6/+8 y range and +0xa/+0xc x offset and width (loc_008D32, all 0 while the player is not in state 2); loc_006F2E tests each with loc_007050 and resets the stack (loc_006FA0, loc_00976A)
+ffd33a ram_p1_attackers 6      # (0x533a,a5): the same stack for objects whose attack box may hit player 1 (loc_00353E pushes, loc_006F6A tests each with loc_007526); loc_00976A sets its pointer to 0xffd302, loc_006FA0 to 0xffd33a
+ffd36a ram_p2_attack_targets 0xe # (0x536a,a5): ram_p1_attack_targets for player 2 (loc_006FA0, loc_007032)
+ffd3a2 ram_p2_attackers 6      # (0x53a2,a5): ram_p1_attackers for player 2
 ffd3a8 ram_no_players          # (0x53a8,a5): set by loc_004E5E when neither player object is active (also written by loc_05D9F4)
 ffd3a9 ram_round_seq           # (0x53a9,a5): 1 while task loc_05C8DA runs a round start or stage clear sequence (loc_05C908, loc_05C96E); message_print and time_draw then write 0x2000 higher (0x90a000 for message_print)
 ffd46a ram_stage_players       # (0x546a,a5): bit 0 player 1 object active, bit 1 player 2, taken by loc_061D56 at stage start; its readers compare it with 3 (both players)
