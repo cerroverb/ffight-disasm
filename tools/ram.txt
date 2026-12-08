@@ -155,7 +155,7 @@ ff8067 ram_dsw_c               # (0x67,a5): DSWC inverted (lives bits 0-1, free 
 ff806a ram_coin_control        # (0x6a,a5): written to COIN_CONTROL at vblank; the coin routines set its bits
 ff806b ram_coin_control_low    # (0x6b,a5): written to COIN_CONTROL_LOW at vblank
 ff806c ram_video_control       # (0x6c,a5): ORed into CPSA_VIDEOCONTROL at vblank, 0xe at start-up (loc_000488)
-ff806e ram_layer_control       # (0x6e,a5): layer control value; irq2_vblank copies it to ram_layer_control_vbl
+ff806e ram_layer_control       # (0x6e,a5): layer control value (bits 1, 2, 3 enable scroll 1, 2, 3: layer enable masks 0x02, 0x04, 0x08 of CPS_B_04, the ffight entry in MAME cps1_v.cpp); irq2_vblank copies it to ram_layer_control_vbl
 ff8070 ram_layer_control_vbl   # (0x70,a5): written to CPSB_LAYER_CONTROL at vblank, one frame after ram_layer_control
 ff8072 ram_priority0           # (0x72,a5): written to CPSB_PRIORITY0 at vblank
 ff8074 ram_priority1           # (0x74,a5): CPSB_PRIORITY1

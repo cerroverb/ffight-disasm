@@ -662,3 +662,11 @@
 048B82 boss3_move_x              # boss_type_3: x +0x6 (16.16) += +0x50 << 8
 040AA8 boss0_clamp_area_y        # boss_type_0: like boss0_clamp_area, and +0xa is set with +0xe (0x10 or 0x3f) when that is clamped
 0279FE enemy_af_reload           # +0xaf = dat_027A0E[rng_next & 0xf] (8 to 0x10); enemy_type_00 to 02 count +0xaf down and branch when it reaches 0
+00242E layers_disable            # clears bits 1-3 of ram_layer_control (scroll 1, 2, 3 off)
+0021E4 screen_reset              # layers_disable, obj_ram_clear, stage_palettes_load, palettes_black_all
+002576 palettes_black_all        # brightness nibble 0 in all colours of the banks 0x914400, 0x914000, 0x914800, 0x914c00 (palette_bank_set_top)
+002584 palettes_black_3          # the same for 0x914000, 0x914800, 0x914c00
+0025AC palette_bank_set_top      # a1 = colours, d5 + 1 groups of 8: top nibble of each colour set from d0 (bits 12-15), the rest kept
+00C47A player_anim_base          # obj_anim_start with the animation of dat_00C492 by +0x14 (character), dat_00C4B0 while ram_ending is set
+004630 obj_debris_spawn_at       # d3 = x, d4 = y, d2 = +0x36: dat_004562 count + 1 obj40 type 0 variant 0 pieces there, +0x3c = rng_next & 3
+007AD2 hit_sound_play            # sound_play with the word at +0xc of a2 (the attack data the hit code reads at a2)
