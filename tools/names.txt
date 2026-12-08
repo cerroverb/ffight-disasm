@@ -1311,3 +1311,11 @@
 0181F2 attract_region2_screen    # attract state 5 when region_word is 2: stage 8 palettes, 16 x 16 scroll 1 tiles from dat_0CE874 at 0x908c10 (+0x4400, attribute 0xd), gfx commands 0xa04 and 0x1e
 0184CA ending_layers_scroll_up   # ending_task: ram_screen_y minus 8, scroll 3 layer +0xa minus 2, +0x21 = 8 on both layers, ending_scroll2_update and ending_scroll3_update
 018B9E ending_demo_setup         # ending_task state 5 (loc_01898C): ram_demo_play, ram_demo_number 3, ram_rng saved and cleared, difficulty cleared; ram_demo_input_ptr 0x72500, or 0x920000 to 0x921ffe in test mode with ram_dsw_a bit 6
+018C00 ending_scene_layers_init  # ending_task state 4: scroll2_layer_stage and scroll3_layer_stage, steps +0x34 -0x200 (scroll 2) and 1 (scroll 3), then loc_018C18: camera from dat_018C8C and the scroll 2 limit +0x2c/+0x2a from dat_018CA4 by ram_ending_scene, both screens drawn
+018CB0 ending_layers_pan         # ending_task state 4: ending_scroll2_step, ending_scroll2_update, ending_scroll3_follow, ending_scroll3_update
+018CC8 ending_scroll2_step       # a6 = layer: x +6 (16.16) plus +0x34 << 8, stopped at the limit +0x2c; +0x26 = the step taken, +0x20 = 0xc
+018D7A ending_scroll3_follow     # a6 = scroll 3 layer: x +6 plus half the scroll 2 step (+0x26), +0x20 copied from scroll 2
+018E02 ending_column_attr_clear  # 16 scroll 2 tiles from x ram_screen_left + 0xf8, y 0x8f8 (scroll2_tile_addr_xy): attribute bits 7-8 cleared (tile group, MAME cps1_v.cpp get_tile_info)
+018F14 ending_text_row_blank     # ram_scroll1_layer y +0xa plus 4: 16 scroll 1 tiles (0x80 apart) set to 0x4420 attribute 0
+018F3A ending_text_row_put       # y +0xa minus 4: from the list at +0x70 (0x18f94 from loc_018E44): attribute word (negative ends the list, d0 = 1), then tile words (+0x4400) up to a 0; +0x70 kept past it, d0 = 0
+018F74 ending_text_row_addr      # a0 = scroll 1 address 0x909400 plus the row of y d1 (bits 3-7 / 2, bit 8 as 0x2000)
