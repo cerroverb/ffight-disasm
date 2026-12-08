@@ -78,7 +78,7 @@
 003BEC rng_next                  # 16-bit generator in (-0x6eb0,a5), seeded with 0x2472
 003AE2 obj_anim_start            # a6 = object, a1 = animation script: pointer +0x20, frame counter +0x28
 003B02 obj_anim_step             # next script entry when the frame counter runs out, negative entry loops
-00390C list_pop_a4               # pops a word from the list at (0x4f7c,a5), count (0x4f7a,a5); d0 = 1 when empty
+00390C list_pop_a4               # a4 = free slot from the pool at (0x4f7a,a5) (30 slots of 0xc0 from 0xff9b28, list_pool_init); d0 = 1 when empty
 
 # Command queues run by queue_task
 004A8A queue_task                # task 0xb0: each pass runs the score queue (score_draw) and the gfx queue (gfx_cmd_run)
@@ -169,3 +169,29 @@
 00309A obj_move_gravity          # x += speed +0x50; y speed +0x54 minus +0x56, added to y
 003122 obj_move_x_friction       # x speed +0x50 reduced by +0x52, stops at zero instead of changing sign; Z clear while moving
 003146 obj_move_by_table         # adds the x, y word pair at entry +0x36 of the table at +0x32
+
+# Object slot pools: a word count at X and a pointer at X+2 to a stack of free slot addresses below X, filled by
+# loc_00997E/loc_00996E (loc_00987C ... loc_009950). The free routines clear the object (obj_clear) and set +0x12.
+0039E2 obj_clear                 # a6 = object; clears 0x80 bytes, keeps +0x4e
+00383E enemy_free                # a6 = object back to the enemy pool (+0x12 = 2)
+003858 enemy_alloc               # a4 = free enemy slot, d0 = 0; d0 = 1 when none is free
+00387A weapon_free               # +0x12 = 6
+003894 weapon_alloc
+0038B6 boss_free                 # +0x12 = 4
+0038D0 boss_alloc
+0038F2 list_push_a6              # a6 back to the pool that list_pop_a4 takes from (+0x12 = 8)
+00392E container_free            # +0x12 = 0xa
+003948 container_alloc
+00396A item_free                 # +0x12 = 0x12
+003984 item_alloc
+0039A6 obj40_free                # 0x40 byte objects at 0xffc668, +0x12 = 0x14
+0039C0 obj40_alloc
+00987C enemy_pool_init           # 13 slots of 0xc0 at ram_enemy_obj
+0098A2 weapon_pool_init          # 6 slots at ram_weapon_obj
+0098C8 boss_pool_init            # 8 slots at ram_boss_obj
+0098EE list_pool_init            # 30 slots of 0xc0 at 0xff9b28, the pool of list_pop_a4
+00990C container_pool_init       # 16 slots at ram_container_obj
+009932 item_pool_init            # 10 slots at ram_item_obj
+009950 obj40_pool_init           # 30 slots of 0x40 at 0xffc668
+003A18 obj_child_alloc           # a4 = a free one of the six 0x40-byte child objects of a6 (block at +0x4e, loc_009992), d0 = 1 when all are in use
+003A5C obj_child_alloc_a3        # the same for the object in a3

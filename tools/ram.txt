@@ -98,10 +98,25 @@ ff8520 ram_hiscore_table       # (0x520,a5): five 8-byte entries, 32-bit BCD sco
 ff8568 ram_player1_obj         # 0xc0 byte object slots: players and enemies (mame-rr beatemup-hitboxes.lua)
 ff8622 ram_game_phase          # (0x622,a5): game_phase in beatemup-hitboxes.lua (zengfr/romhack CPS1)
 ff8628 ram_player2_obj         # (0x628,a5): object slot after ram_player1_obj; loc_0019E8 takes it for negative d0 and P1 for positive, loc_0028FA queues both
+ff86e8 ram_enemy_obj           # (0x6e8,a5): 13 slots of 0xc0 after the two players, the enemy pool (enemy_pool_init; players/enemies from 0xff8568 in beatemup-hitboxes.lua)
 ff90a8 ram_weapon_obj          # 6 slots of 0xc0: weapons (beatemup-hitboxes.lua, zengfr/romhack CPS1)
 ff9528 ram_boss_obj
 ffb2e8 ram_container_obj       # 16 slots of 0xc0: containers (same source)
 ffbee8 ram_item_obj            # 10 slots of 0xc0: items (same source)
+ffcf10 ram_enemy_pool_count    # (0x4f10,a5): free slots in the enemy pool
+ffcf12 ram_enemy_pool_ptr      # (0x4f12,a5): top of the enemy pool's stack of free slot addresses
+ffcf22 ram_weapon_pool_count   # (0x4f22,a5)
+ffcf24 ram_weapon_pool_ptr     # (0x4f24,a5)
+ffcf38 ram_boss_pool_count     # (0x4f38,a5)
+ffcf3a ram_boss_pool_ptr       # (0x4f3a,a5)
+ffcf7a ram_list_pool_count     # (0x4f7a,a5): pool of list_pop_a4
+ffcf7c ram_list_pool_ptr       # (0x4f7c,a5)
+ffcfa0 ram_container_pool_count # (0x4fa0,a5)
+ffcfa2 ram_container_pool_ptr  # (0x4fa2,a5)
+ffcfba ram_item_pool_count     # (0x4fba,a5)
+ffcfbc ram_item_pool_ptr       # (0x4fbc,a5)
+ffcffc ram_obj40_pool_count    # (0x4ffc,a5)
+ffcffe ram_obj40_pool_ptr      # (0x4ffe,a5)
 ffd46a ram_stage_players       # (0x546a,a5): bit 0 player 1 object active, bit 1 player 2, taken by loc_061D56 at stage start; its readers compare it with 3 (both players)
 ffd6ac ram_demo_play           # (0x56ac,a5): 1 while the attract demo plays the game task (loc_017AD8, loc_017C10, loc_018B9E); loc_002B42 then reads the recorded inputs (loc_002CF4)
 ffd6ad ram_demo_number         # (0x56ad,a5): which attract demo (0 to 3); loc_018072 takes the demo's timer, ram_stage and ram_stage_area from dat_0180E4 and dat_0180EA by it
