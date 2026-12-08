@@ -659,3 +659,6 @@
 0208E4 type2c_fall_step          # handler_type_2c: +0x80 += +0x82, then y +0xa (16.16) += +0x80 << 8
 0208FA type2c_move_x             # handler_type_2c: x +0x6 (16.16) += +0x84 << 8
 02E592 enemy03_target_nearest    # enemy_type_03: +0x80 = obj_nearest_player, +0x88 = its number (d3), +0x89 = 0
+048B82 boss3_move_x              # boss_type_3: x +0x6 (16.16) += +0x50 << 8
+040AA8 boss0_clamp_area_y        # boss_type_0: like boss0_clamp_area, and +0xa is set with +0xe (0x10 or 0x3f) when that is clamped
+0279FE enemy_af_reload           # +0xaf = dat_027A0E[rng_next & 0xf] (8 to 0x10); enemy_type_00 to 02 count +0xaf down and branch when it reaches 0
