@@ -1806,3 +1806,16 @@
 00D772 player_grip_time_pick     # +0x99 = the byte of dat_00D782 by rng_next & 0x1f (0x1e to 0x82)
 00D7A2 player_97_pick_a          # +0x97 = the byte of dat_00D7B2 by rng_next & 0x1f (0x16 to 0x2e); player_state_play counts +0x97 down and clears a negative attack box +0x2d while it runs
 00D7D2 player_97_pick_b          # the same from dat_00D7E2 (0x22 to 0x3a)
+00CCF8 player_grip_a_sub_0       # player_grip_run_a sub-state 0: +0xa4, +0xa0, +0xa2 cleared; gripped (+0x40 negative): sub-state 4; +0x98 set: sub-state 8; else player_grip_time_pick and sub-state 2
+00CD3E player_grip_a_sub_2       # player_grip_run_a sub-state 2: waits out +0x17, else the step of dat_00CD6C by +0x4; +0x99 countdown (at 0 player_97_pick_a); then player_both_buttons
+00CDBE player_grip_sub_4         # sub-state 4 of both grip tables (dat_00CCE0, dat_00CF74)
+00CE56 player_grip_a_sub_6       # player_grip_run_a sub-state 6
+00CEDC player_grip_a_sub_8       # player_grip_run_a sub-states 8, 0xa and 0xc
+00D3E4 player_grip_sub_e         # sub-state 0xe of both grip tables
+00D596 player_grip_sub_10        # sub-state 0x10 of both grip tables
+00CF86 player_grip_b_sub_0       # player_grip_run_b sub-state 0 (as player_grip_a_sub_0)
+00CFCA player_grip_b_sub_2       # player_grip_run_b sub-state 2
+00D02A player_grip_b_sub_6       # player_grip_run_b sub-state 6
+00D09E player_grip_b_sub_8       # player_grip_run_b sub-state 8
+00D17A player_grip_b_sub_a       # player_grip_run_b sub-state 0xa
+00D200 player_grip_b_sub_c       # player_grip_run_b sub-state 0xc
