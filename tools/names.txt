@@ -384,6 +384,10 @@
 00368C obj_draw_last             # a6 into ram_draw_list_last when it has room
 009634 draw_lists_init           # counts and pointers of ram_draw_list_first, ram_draw_list_last and the 9 ram_draw_lists, entries cleared
 016638 draw_lists_run            # called by obj_list_build: draws the objects of ram_draw_list_first, the depth lists, then ram_draw_list_last, and resets each list
+0167C8 draw_list_sorted          # a3 = end of a depth list, d7 = number of entries: draws them (obj_draw_by_class) from the highest long (sort word, object address word) down, clearing each
+01680C obj_draw_by_class         # a0 = object, through dat_01681A by +0x12 (class); classes 7 and 8 draw nothing
+016894 obj_draw_with_children    # the used children of a0's ram_child_headers block (obj_draw_sprites each), then debug_obj_overlay and obj_draw_sprites for a0
+0168CC obj_draw_sprites          # a0 = object with +1 set: takes the OBJ entry count of its animation frame (+0x24 frame, table 0x646a2) from ram_obj_budget, palette from +0x2f when nonzero
 003268 obj_draw_if_on_screen     # obj_check_on_screen, then obj_draw_queue when on screen
 003270 obj_update_draw           # loc_003348, then obj_draw_if_on_screen
 003B76 obj_cull_far              # x outside ram_screen_left-0x80..+0x200 or y outside ram_screen_y-0x80..+0x180: state +2 = 6
