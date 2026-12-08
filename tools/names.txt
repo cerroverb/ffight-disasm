@@ -1872,3 +1872,6 @@
 00D9F0 player_grip_b_c_button1   # grip of character 2, sub-state 0xc: once (+0xa5) while the +0x1e count runs: button 1 newly pressed: +0xa5 = -1, obj_anim_start 0x13d0e, +0x43 from its frame, obj_sound_0b
 00CC72 player_held_move_to       # player_state_held code: obj_anim_step, player_held_move_set; unless within 3, x (16.16) steps toward +0x9c by +0x50 << 8 with facing +0x2e set to the side; else y and depth toward +0x9e by +0x54 << 8 (as player_outro_move_to)
 00CC42 player_held_at_target     # d0 = 0 and +0xa6 cleared when x is within 3 of +0x9c and depth within 3 of +0x9e, else d0 = 1
+0072BE hit_damage_spot_check     # player_attack_hit: d1 = byte (attack data +8) of the attacker's table +0x5c; with attack data +0xb negative and the attacker's ram_spot_p1 / ram_spot_p2 byte set (by its +0x13): d1 = 0x1e
+053136 container09_hit_depth     # player_attack_hit on a container_type_09 a3 by a1, unless its +0x88 is set: +0x87 = 1 or 2 by the depth side; within 3 in depth d0 = 2, within 7 d0 = 1 (else d0 = 0, return); then +0x80 = a1, +0x84 = a1 +0x13, +0x87 = 0, +0x85 minus d0 (not below 0), d0 = 0; +0x88 set: d0 = 1
+028C84 enemy01_sub12_start       # enemy_type_01: sub-state +3 = 0x12, +4 = 0; +0x88 set: loc_028F54; else once (+0x89 = 1) loc_028F42
