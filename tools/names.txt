@@ -937,3 +937,12 @@
 05FC06 test_code_grid_labels     # the same viewer: 16 columns (0x180 apart) of 8 hex digit tiles (12 bytes apart) at 0x908414, column digits (d1 >> 4) & 0xf + row (mod 16); then the same grid at 0x908494 with the column number
 05F036 test_dip_bits_print       # test mode: the 8 bits of d5 from bit 7 down, each through print_off_on_down at a2, a2 0x80 apart
 05F0EC test_chars_print          # test mode: d6 + 1 bytes from a3 as tiles 0x4400 + byte, attribute 0, at a1 and 0x80 apart
+02797C enemy_y_by_type           # enemy_type_00: y +0xa += the word of dat_02798E by type +0x13 (0x34, 0x3f, 0x34)
+0279C0 enemy_player_near         # enemy_type_00 to 02: d0 = 1 with a0 = player 1, else player 2, when in use within 0x60 in x and 0x80 in depth (enemy_obj_a0_near); else d0 = 0
+0279CE enemy_obj_a0_near         # d0 = 1 when the object at a0 is in use within 0x60 in x and 0x80 in depth of a6, else 0
+027A1E enemy_target_state        # enemy_type_00 to 02, a4 = target player: its +0x2 above 2: enemy_flag88_drop, +0x3 = 0xa, d0 = 1; else a4 +0x88 set: +0x3 = 0xc, +0x4 = 2, d0 = 1; a4 +0x89 set: +0x3 = 0xc, +0x4 = 4, d0 = 1; else d0 = 0
+027A8A enemy_target_x_range      # enemy_type_00 to 02, a4 = target: d0 = 1 when y is within 4 and the x distance is 0x38 to 0x48; otherwise continues into enemy_close_player_take
+027C72 obj_face_a4_far           # obj_face_a4 only when the x distance to a4 is outside -0xa to 9
+027EE4 enemy_92_next             # +0x92 = byte (rng_next & 0xf) of row +0x92 of dat_027F00 (16 bytes a row) when it is not negative (rows 3 and 7 are all 0xff)
+028084 enemy_nearest_player_x    # enemy_type_00 to 02: d0 = -1 during ram_round_intro or ram_area_clear; else a0 = the player in state 2 with the smaller x distance (player_x_dist; player 2 on a tie), d0 = 1 or 2; d0 = 0 when neither
+0280D6 player_x_dist             # d0 = the x distance between a6 and a0 when a0 is in use with +0x2 = 2, else -1
