@@ -153,7 +153,7 @@
 # Game task and stages
 004C84 game_state_run            # jump table dat_004C90 by ram_game_state
 004CA0 game_state_0_start       # difficulty_init, input_rec_init; outside demo play starts select_task (task 0x60), then player1_task, player2_task and round_seq_task; then state 2
-004D08 game_state_2_stage       # stage setup (loc_009592, stage_byte_12c_set), ram_stage_area 0 in game outside test mode; then state 4
+004D08 game_state_2_stage       # stage setup (stage_screen_setup, stage_byte_12c_set), ram_stage_area 0 in game outside test mode; then state 4
 004D36 game_state_4_area        # area start: ram_round_intro set, ram_area_clear and the per area state cleared; then state 6
 004DFC game_state_6_play        # every frame of play (zengfr FinalFightAE known_addresses: "6 game play"); dynamite_scene while ram_no_players is set
 004E70 game_state_8_next_area   # ram_stage_area + 1: state 4 again, or state 0xa after the last area of the stage
@@ -580,7 +580,7 @@
 01A022 scroll3_trail_draw        # d0 = tile long (code, attribute); for each x, y pair of trail_path puts it at scroll3_tile_addr_xy with 0x980 added to the code, 3 frames apart (task_wait_frames), until a negative y; ending_task (loc_019D12, loc_019DA0)
 01A058 scroll3_trail_clear       # sets 10 rows of 4 scroll3 tiles from x 0x330 y 0xb0 to code 0x980, attribute 0
 01A088 trail_path                # 72 x, y word pairs around x 0x310-0x470, y 0x30-0xd0, ended by a negative y
-05B172 target_bars_reset         # ram_target_bars_step = 0 (loc_0095B4)
+05B172 target_bars_reset         # ram_target_bars_step = 0 (area_start_setup)
 05B178 target_bars_run           # through ram_target_bars_step; called by obj_groups_run, obj_groups_run_b and obj_groups_run_c
 0090BC stage_music_cues_run      # ram_music_cues: list entries of a word value and a long; when the compare mode passes, a positive long sets ram_stage_music and plays it (sound_play_not_demo), a negative one sets the compare mode to its low word (byte 1 of the long 0) or waits until ram_round_intro is clear (byte 1 = 2, dat_0091D8); a negative value ends the list (step 6)
 05D846 credit_prompt_task        # task 0xf0 (started by loc_017E80 and loc_018114): picks a text_print string by ram_free_play, ram_two_coins_start and ram_credits (ram_credit_prompt_text), shows it 0x19 frames, erases it for 0xc frames, repeats
@@ -744,7 +744,7 @@
 063BBA p2_input_new              # the same for player 2
 063BC6 scroll_layers_clear       # ram_scroll1_layer, ram_scroll2_layer and ram_scroll3_layer (0x180 bytes) to 0
 061D56 scroll_layers_run         # ram_stage_players from bit 0 of the two player slot bytes, then the scroll 2 layer step (loc_061D80, by +2) and the scroll 3 layer step (loc_062350)
-018D04 ending_scroll2_update     # ending_task code, a6 = scroll 2 layer: ram_scroll2_x/_y from +6/+0xa; when bit 4 of the x low byte equals +0x1a bit 4: toggles it, loc_018E02, scroll2_edge_xy (+0x20), a new column; the same with y and +0x1b (+0x21) for a new row
+018D04 ending_scroll2_update     # ending_task code, a6 = scroll 2 layer: ram_scroll2_x/_y from +6/+0xa; when bit 4 of the x low byte equals +0x1a bit 4: toggles it, ending_column_attr_clear, scroll2_edge_xy (+0x20), a new column; the same with y and +0x1b (+0x21) for a new row
 018D90 ending_scroll3_update     # the same for scroll 3 with bit 5 (ram_scroll3_x/_y, scroll3 routines)
 04C560 boss4_palette_set         # boss_type_4: the 0x20 bytes of dat_04C58E entry +0x9d to palette RAM 0x9143e0
 04FF38 boss5_clamp_y             # boss_type_5: y +0xa kept in 0x810-0x83f; d0 = 1 when it was moved, else 0
@@ -858,7 +858,7 @@
 0631D4 scroll3_row_copy          # scroll3_draw_row: d0 + 1 map words from a1 (4 apart) to a0 (0x20 apart), tile + 0x980
 00A91E player_sub_stand          # player_state_play +0x3 = 0 (table dat_00A762, run by loc_00A786): player_anim_base; a direction from player_dir_from_input gives +0x3 = 0xa
 00AA0A player_sub_fall           # +0x3 = 4, set by player_fall_check: y and x speeds 0, gravity +0x56 0x48; obj_move_accel until y +0xa is not above depth +0xe, then +0x3 = 0x12
-00AC9E player_sub_hurt           # +0x3 = 6, set by loc_00A838 when HP +0x18 differs from +0x1a (also loc_00A71C)
+00AC9E player_sub_hurt           # +0x3 = 6, set by player_hp_change_check_b when HP +0x18 differs from +0x1a (also loc_00A71C)
 00AACE player_sub_walk           # +0x3 = 0xa: moves by the direction of player_dir_from_input (loc_00BFF2, loc_00C024); no direction gives +0x3 = 0xc
 00AB16 player_sub_stop           # +0x3 = 0xc: player_anim_base after 6 frames (+0xa6); a direction gives +0x3 = 0xa
 00AB72 player_sub_jump           # +0x3 = 0xe, set by player_button2_edge: y speed +0x54 0x600, gravity +0x56 0x48
@@ -1319,3 +1319,7 @@
 018F14 ending_text_row_blank     # ram_scroll1_layer y +0xa plus 4: 16 scroll 1 tiles (0x80 apart) set to 0x4420 attribute 0
 018F3A ending_text_row_put       # y +0xa minus 4: from the list at +0x70 (0x18f94 from loc_018E44): attribute word (negative ends the list, d0 = 1), then tile words (+0x4400) up to a 0; +0x70 kept past it, d0 = 0
 018F74 ending_text_row_addr      # a0 = scroll 1 address 0x909400 plus the row of y d1 (bits 3-7 / 2, bit 8 as 0x2000)
+019F60 ending_s7_tiles_put       # ending_task state 7 (loc_018B76, loc_019C62 step 3): 11 scroll 3 tiles from the 8-byte entries of dat_019FCA (x, y, tile + 0x980, attribute); when region_word is nonzero also tiles at x 0x450, y 0x230 (0xbfd) and y 0x170
+01B6B2 scroll3_y_210_310_toggle  # handler_type_05 (after ram_boss1_started, every +0x92 frames): +0x91 bit 0 toggled; scroll 3 layer +0xa = 0x310 when it becomes 1, else 0x210
+01B872 handler07_tile_put        # handler_type_07: the long (tile + 0x980, attribute) of dat_01B894 entry +0x14 * 2 + +0x84 / 2 to the tile address at +0x80
+01B97C handler08_player_block    # handler_type_08, a0 = player: when +0 is set, +0x8c clear and y +0xe differs from +0xa: inside x +6 plus or minus +0x80 and with y + dat_01B95C[character +0x14] not less than a6 y +0xa: within 4 of the side, x set 1 past that side; else y = a6 y minus the dat_01B95C value; then +0x50, +0x52, +0x54 cleared
