@@ -1830,3 +1830,4 @@
 03A362 enemy06_hit_check         # the same for enemy_type_06 with +0x92 and obj_sound_2b
 032E1E enemy04_turn_to_point     # every second frame: obj_angle_to the point +0x84/+0x86, then the turn and move of enemy04_walk_to_point (loc_032D90); other frames only the move (loc_032DB2)
 03A686 enemy06_walk_to_point     # enemy04_walk_to_point for enemy_type_06 with enemy06_target_near_28_10 and +0x8e, and an obj_x_near_screen check on one path
+03A73C enemy06_turn_to_point     # every second frame: obj_angle_to the point +0x84/+0x86; near the screen (obj_x_near_screen 0) the one-step turn of enemy06_walk_to_point (loc_03A6AE), far from it +0x36 set straight to that direction; then the move (loc_03A6D0)
