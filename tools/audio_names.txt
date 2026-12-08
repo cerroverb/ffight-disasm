@@ -76,3 +76,4 @@
 05E2 fm_freq_write          # h = note value (1 and up), l = fraction; register 0x28 + voice = key_code_table[h - 1], 0x30 + voice = l
 06E4 fm_key_on              # register 0x08 = voice | first instrument byte; when the third instrument byte has bit 7 set, register 0x01 = 2 then 0
 0707 key_code_table         # note value to YM2151 key code: 12 codes per 16, the codes ending in 3, 7, 0xb and 0xf left out
+0A0F fm_level_write         # d = register (0x60, 0x68, 0x70, 0x78), e = value, l = +19, c = connection limit: e + l (0x7f when it passes 0x7f) when the connection (+18 bits 0-2) is at least c, else e; written to register d + ram_voice (ym_write_di)
