@@ -108,7 +108,7 @@
 00283A gfx_queue_put             # d0 = command word into ram_gfx_queue, write index ram_gfx_queue_write
 004B5A gfx_cmd_run               # d0 high byte picks the routine in dat_004B6C, low byte is its argument
 002852 score_queue_put           # d0 = byte into the ring at (0x204,a5), write index (0x1e,a5); bit 7 set means player 2
-0019E8 score_draw                # draws a player's score (loc_001982) and raises ram_top_score when the score is higher
+0019E8 score_draw                # score_add, draws the player's score (draw_number) and raises ram_top_score when the score is higher
 001E36 lives_draw                # a4 = player, a1 = scroll 1 address: +0x80 (lives; ffight.xml "P1 Infinite Lives" writes 0xFF85E8) minus 1 in BCD, low digit at a1, high digit above it when nonzero
 001E20 lives_draw_a6             # lives_draw for the player in a6, at 0x90880c (player 1) or 0x90950c (+0x13 nonzero)
 001E90 player_status_draw        # lives_draw, then the player's bar (p1_bar_draw or p2_bar_draw)
@@ -814,3 +814,7 @@
 027D32 enemy_follow_offset       # enemy_type_00-02, a4 = target: enemy_follow_speed_ease, then (loc_027D36) toward the target plus the x, y offset words of entry +0x92 of the table at 0x28040: x by +0x98 (16.16) unless within 8 (+0x36 = 0 right, 1 left), y and depth by +0x9c unless within 4; +0xae = 1 when x moved; when it moved, obj_anim_step (facing +0x2e equal to +0x36) or obj_anim_step_back
 027DC8 enemy_follow_speed_ease   # +0x98 / +0x9c: when +0x98 is 0 they start at +0xa0 / +0xa4 divided by 4; otherwise they step by 0xc00 / 0x600 toward +0xa0 / +0xa4 (compared above bit 12)
 02F724 enemy03_die_check         # enemy_type_03: once ram_enemies_die is set and HP +0x18 is not negative: +0xb0 = 1, +0x18 and +0x1a = 0xffff, +0x3f = 3
+001A9E score_add                 # d0 = score entry (bit 7 set: player 2): the 4 BCD bytes of entry d0 & 0x7f of dat_001AEC added to the player's score +0x84 (long, at most 0x09999999); a2 = its scroll 1 address (0x90888c, 0x90958c), d5 = 0x180
+0019D4 score_add_no_draw         # score_add and the ram_top_score check without drawing
+0030D6 obj40_move_decel          # obj40_type_0 and obj40_type_1: +0x1a -= +0x1c, y (16.16) += +0x1a << 8; +0x16 -= +0x18, x += +0x16 << 8
+003100 child_move_gravity        # child_type_3 and child_type_6: x (16.16) += +0x16 << 8; +0x1a -= +0x1c, y += +0x1a << 8
