@@ -250,3 +250,17 @@
 003268 obj_draw_if_on_screen     # obj_check_on_screen, then obj_draw_queue when on screen
 003270 obj_update_draw           # loc_003348, then obj_draw_if_on_screen
 003B76 obj_cull_far              # x outside ram_screen_left-0x80..+0x200 or y outside ram_screen_y-0x80..+0x180: state +2 = 6
+
+# Palette fade helpers. XX is the palette_fade_task argument (bit 7 out, bits 4-6 speed, bits 0-3 banks):
+# _start queues gfx command 0x08XX when none of the banks is being faded, _wait runs the fade in the calling task
+# after waiting for the banks to be free.
+002446 palette_fade_wait_idle    # waits until ram_fade_busy is clear
+002458 palette_fade_0e_start
+002478 palette_fade_1f_start
+002488 palette_fade_1e_start
+0024AE palette_fade_1f_wait
+0024F4 palette_fade_8e_start
+002530 palette_fade_9f_wait
+002556 palette_fade_9f_start
+002566 palette_fade_9e_start
+002660 palette_fade_run          # palette_fade_task's steps in the calling task, then layer_disable for a fade out
