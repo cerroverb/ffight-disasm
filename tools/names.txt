@@ -829,3 +829,11 @@
 007F96 map_collide               # the stage map part of point_collide: stage_map_type, then the shape routine of dat_007FA8 (d5 result)
 0082AA map_collide_5a            # obj_stage_collide while +0x5a is nonzero: loc_0087F2 (containers) unless it hits or returns type 0x14, then stage_map_type through dat_0082CC
 0072F6 container_hit_sound       # sound_play of the word of dat_00730A by the hit container's type a3 +0x13 (0: none); loc_006E26 uses it for class 0xa targets, obj_sound_0d for others
+00A2BA player_obj_clear          # the 0xc0 bytes (0x30 longs) at a4 to 0; player object setup (loc_009F30, loc_009F74, ...)
+027994 enemy_die_check           # enemy_type_00: once ram_enemies_die is set and HP +0x18 is not negative: +0x81 = 1, +0x18 and +0x1a = 0xffff, +0x3f = 3 (enemy03_die_check with +0x81)
+01F9A4 type21_walk_step          # handler_type_21: obj_move_by_table, obj_anim_step, then flags of the target x +0x80 minus x
+01F9B6 type21_walk_step_back     # the same with obj_anim_step_back
+00F690 player_outro_walk_step    # player_state_outro code (loc_00E8A4 on): obj_move_by_table, obj_anim_step, then flags of the target x +0x9c minus x
+00F6A2 player_outro_fade         # player_state_outro code: unless +0x91 is set: +0xa6 = 1, palette_fade_8e_start
+00F3DE player_outro_move_set     # player_state_outro code: +0x32 = the table of dat_00F3FE by +0x14 (character); +0x50 = its word +0x20, +0x54 its word +2
+020C08 type2e_near_x             # handler_type_2e: d0 = 0 when a0 x minus d5 is in -8..8, else 1
