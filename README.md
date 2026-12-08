@@ -9,6 +9,7 @@ To continue the work, read `NOTES.md`. It describes how names are checked and ci
 Status
 - the generated source rebuilds all five 68000 program ROM chips byte-identically (checked by SHA-1)
 - code is found by recursive descent from the vector table, from MAME execution traces (attract mode and bot gameplay runs in `traces/`), from `tools/entry_points.txt` and through jump tables of the form `move.w (T,pc,d0.w),d0; jmp (T,pc,d0.w)` (a table ends at its lowest target or at the next referenced address) and through pointer tables of the form `movea.l (T,pc,d0.w),a0; jmp (a0)` (32-bit entries, ending at the first entry that does not decode as code, at the next referenced address or at known code), and from routines handed to the task system (`movea.l #X,a0` followed by a call to `task_start`)
+- the entries of state dispatches (`move.b (N,a6),d0` or a work RAM variable, then `move.w (T,pc,d0.w),d1; jmp (T,pc,d1.w)`) inside a named routine are named `OWNER_N_VALUE` by the generator, so nested state machines get readable names from their structure
 - the Z80 sound program (`ff_09.12b`) is generated into `src/audio.s` by `tools/genz80.py` and rebuilds byte-identically (checked by SHA-1). Its code is found by recursive descent. Z80 execution traces from MAME are in `traces/z80/` (all 256 sound commands sent by `bot/sound_cmds.lua`, and a gameplay run), and the coverage check runs on them too
 - names and comments are in progress (`tools/names.txt`, `tools/ram.txt`)
 
