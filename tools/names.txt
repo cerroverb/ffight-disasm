@@ -1346,3 +1346,13 @@
 0200E8 time_bonus_add_p2         # the same for player 2 (ram_bonus_p2, bonus_draw_p2, score_draw 0x90)
 020102 time_bonus_tick           # handler_type_29: ram_time_bcd minus 1 (BCD) and time_draw; at a borrow +2 plus 2 instead
 02011C bonus_bcd_add             # a0 = end of a 4 byte BCD number: plus the 4 BCD bytes at +0x80 (abcd from the low byte)
+020220 handler2a_y_step          # handler_type_2a: y +0xa (16.16) plus +0x54 << 8; +0xe = the y long
+02025A handler2a_child_spawn     # handler_type_2a: list_pop_a4 object of type 0x2c, +0x14 0, at x +6 (minus 0x10 when +0x84 is 0), y +0xa plus 0x50; its +0x36 = +0x84
+02092E handler2c_container_spawn # handler_type_2c: container_alloc object of type 0xf, +0x14 1, at the x, y and depth of a6
+021A24 handler3a_child_spawn     # handler_type_3a: list_pop_a4 object of type 0x3a, +0x14 1, at x and y plus two rng_next entries of dat_021A78; +0xe = y; with no free slot +0x1e = 1
+021B8A handler3a_y_step          # handler_type_3a: y +0xa (16.16) plus +0x54 << 8
+021C0C scroll2_attr_or_block     # handler_type_3b, a0 = scroll 2 tile address, a1 = words: d3 + 1 columns (0x40 apart) of d4 + 1 attributes (4 apart) kept to bits 0-9 and ORed with the next word
+021DF8 enemy00_8e_8f_set         # enemy_type_00: +0x8e = dat_021E1A[+0x14 * 0x40 + +0x60], +0x8f = the byte 0x20 later
+02218A enemy00_palette_black     # enemy_type_00: the 16 colours at palette RAM dat_022216[+0x14] (0x914240 + 0x20 per entry) set to 0xf000
+0221AC enemy00_palette_base_load # enemy_type_00: 16 colours from ROM dat_0221C2[+0x14] (0xc0240 + 0x20 per entry) to palette RAM 0x914240 + 0x20 per entry
+0222CC enemy00_x_step_4          # enemy_type_00: x +6 (16.16) plus 4, minus 4 when facing left (+0x2e set)
