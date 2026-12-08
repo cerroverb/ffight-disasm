@@ -104,6 +104,11 @@
 005410 difficulty_init           # ram_difficulty and its bounds from the DSWB copies
 0052F2 difficulty_tick           # steps ram_difficulty up by ram_difficulty_timer
 005510 difficulty_print          # test mode: ram_difficulty, ram_difficulty_rate and ram_difficulty_timer in hex on scroll 1
+0051A0 time_reset                # ram_time from ram_time_start, then time_draw
+0051AE time_init                 # ram_time and ram_time_start from dat_0051D2 by ram_stage and ram_stage_area
+0051FA time_count                # counts ram_time_bcd down once per 0x1e0 frames; at 0 time_reset and both players' HP to 0xffff
+005278 bonus_time_count          # ram_stage_seq_flag stages (game state 0xe, "BONUS STAGE"): counts ram_time_bcd down once per 0x3c frames (not in test mode); at 0 sets ram_area_clear
+00555C time_draw                 # ram_time as two digits at 0x909014 (0x90b014 while ram_round_seq is set), not in the attract demo
 004A20 bonus_life_check          # a6 = player; adds a life (+0x80, BCD) when the score reaches the next bonus life score
 004A72 bonus_life_next           # adds the ram_bonus_life_table step to the next bonus life score
 018072 demo_setup                # saves ram_rng, clears difficulty, takes timer, stage and area of ram_demo_number

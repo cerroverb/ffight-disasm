@@ -95,14 +95,21 @@ ff80a7 ram_frame_count_lo      # (0xa7,a5): low byte of ram_frame_count, only re
 ff80a8 ram_difficulty          # (0xa8,a5): word; loc_0052F2 adds one each time ram_difficulty_timer reaches the dat_00532C value, up to dat_005334; loc_005344, loc_005374, loc_00539E lower it, not below ram_difficulty_min
 ff80aa ram_difficulty_start    # (0xaa,a5): the start value loc_005410 sets with ram_difficulty
 ff80ac ram_difficulty_rate     # (0xac,a5): word index into the step tables of ram_difficulty (dat_00532C, dat_005334, dat_00536C, dat_005396)
+ff80ae ram_time                # (0xae,a5): word, round time in BCD (low byte ram_time_bcd); time_init takes it from dat_0051D2 by ram_stage and ram_stage_area, time_draw draws it
+ff80af ram_time_bcd            # (0xaf,a5): low byte of ram_time; time_count counts it down once per 0x1e0 frames and at 0 sets both players' HP (+0x18) to 0xffff (loc_005232); bonus_time_count counts it down once per 0x3c frames in the ram_stage_seq_flag stages (game state 0xe) and at 0 sets ram_area_clear; loc_020102 counts it down for the time bonus
+ff80b0 ram_time_frames         # (0xb0,a5): word frame counter of time_count and bonus_time_count between ram_time_bcd steps
 ff80b4 ram_join_count          # (0xb4,a5): buy-ins during this game, up to 0x1f (difficulty_on_join), cleared by the game task; indexes dat_003C2C (loc_003C4C, bosses) and dat_003CF0 (loc_003D10, enemies)
 ff80b6 ram_bonus_life_table    # (0xb6,a5): pointer picked by DSWB bits 5-6 (loc_000DB0); loc_004A72 adds its BCD step to a player's next bonus life score (+0x94), loc_004A20 adds a life (+0x80) when the score (+0x84) reaches it
+ff80ba ram_time_start          # (0xba,a5): word, the ram_time value time_init set; time_reset restores ram_time from it
 ff80bc ram_difficulty_min      # (0xbc,a5): lower bound of ram_difficulty, set with it in loc_005410
 ff80be ram_stage               # (0xbe,a5): stage number, indexes per stage tables (areas at dat_005482, scroll data in loc_0624B8, loc_062512); taken in the order of dat_0054FC
 ff80bf ram_stage_area          # (0xbf,a5): area within ram_stage; loc_004E70 adds one and compares with the area count from loc_005476
 ff80c1 ram_stage_seq_index     # (0xc1,a5): index into the stage order at dat_0054FC (stage, flag byte pairs), loc_0054BA adds one
 ff8114 ram_difficulty_timer    # (0x114,a5): word, loc_0052F2 counts it up and clears it when ram_difficulty steps
 ff8122 ram_stage_seq_flag      # (0x122,a5): flag byte of the dat_0054FC entry (1 for stages 6 and 7); while set loc_0028FA queues no player positions and loc_005344 leaves ram_difficulty alone
+ff8129 ram_area_clear          # (0x129,a5): 1 when the area's end is reached (boss death states such as loc_03ECAE and loc_03ECE4, bonus stage end in loc_004F52, loc_004FC2, loc_0052B4, loc_005CE8); -1 once the exit fade is done (loc_00ED14); stops the time count; with the last area loc_05C96E starts the stage clear sequence
+ff812a ram_round_intro         # (0x12a,a5): set by the game task when a round starts (loc_004D36, with sound_put_f0); cleared after the READY and START messages (0x18, 0x19 of message_strings, loc_05CD30) or by loc_00DBB4; stops the time count
+ff812b ram_enemies_die         # (0x12b,a5): set by the boss death states (loc_03EC76, loc_0425FC, loc_0476CA, loc_04A242, loc_04D404, loc_04F9B2) and by player state loc_00C826; while set enemy states set their HP (+0x18) to 0xffff (e.g. loc_027994, loc_0222E0) and loc_003C1E, loc_005AAC, loc_005FE8 do nothing; cleared by loc_004D08
 ff8144 ram_gfx_queue 0x40       # (0x144,a5): 32 word commands; high byte picks the routine in dat_004B6C (text, scroll layer fills, palettes), low byte is its argument
 ff8184 ram_sound_queue 0x80     # (0x184,a5): sound command words, indexed by ram_sound_queue_read and _write
 ff8204 ram_score_queue 0x80     # (0x204,a5): 128 bytes; 0xff marks a free entry, bit 7 picks player 2
@@ -135,6 +142,7 @@ ffcfbc ram_item_pool_ptr       # (0x4fbc,a5)
 ffcffc ram_obj40_pool_count    # (0x4ffc,a5)
 ffcffe ram_obj40_pool_ptr      # (0x4ffe,a5)
 ffd3a8 ram_no_players          # (0x53a8,a5): set by loc_004E5E when neither player object is active (also written by loc_05D9F4)
+ffd3a9 ram_round_seq           # (0x53a9,a5): 1 while task loc_05C8DA runs a round start or stage clear sequence (loc_05C908, loc_05C96E); message_print and time_draw then write 0x2000 higher (0x90a000 for message_print)
 ffd46a ram_stage_players       # (0x546a,a5): bit 0 player 1 object active, bit 1 player 2, taken by loc_061D56 at stage start; its readers compare it with 3 (both players)
 ffd46c ram_play_frames         # (0x546c,a5): long; irq2_vblank adds one each frame while ram_play_timer_on is set; set to 0 only by game_init
 ffd470 ram_plays               # (0x5470,a5): word; game start adds 1 or 2 (loc_0011B0), each buy-in in game adds one; set to 0 only by game_init
