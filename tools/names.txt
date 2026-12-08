@@ -580,3 +580,6 @@
 05D9CE bcd4_draw                 # the same with the 4 digits of d0
 017F5E p2_code_table             # pairs read at ram_p2_code_step: the input that is held (no change) and the next input; 0xff ends the sequence
 01B3E4 screen_shake_start        # starts a handler_type_03 object (ram_shake_obj, ram_shake_live), or when one exists restarts it (+2 = 0) and takes back its current offset +0x60; called by 10 places
+01A022 scroll3_trail_draw        # d0 = tile long (code, attribute); for each x, y pair of trail_path puts it at scroll3_tile_addr_xy with 0x980 added to the code, 3 frames apart (task_wait_frames), until a negative y; ending_task (loc_019D12, loc_019DA0)
+01A058 scroll3_trail_clear       # sets 10 rows of 4 scroll3 tiles from x 0x330 y 0xb0 to code 0x980, attribute 0
+01A088 trail_path                # 72 x, y word pairs around x 0x310-0x470, y 0x30-0xd0, ended by a negative y

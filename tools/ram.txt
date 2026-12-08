@@ -30,6 +30,7 @@ ff11f2 ram_collide_dx          # (-0x6e0e,a5): x offset added to the object's x 
 ff11f4 ram_collide_first_58    # (-0x6e0c,a5): loc_007C96 keeps +0x58 of the first probe here, put back when dat_007CFE says so
 ff11f5 ram_collide_first_59    # (-0x6e0b,a5): the same for +0x59
 ff11f6 ram_collide_first_66    # (-0x6e0a,a5): the same for the word at +0x66
+ff1200 ram_ending_joined       # (-0x6e00,a5): copy of ram_players_joined made by loc_00A482 (ending_task state 5, loc_01898C); loc_00A44C (loc_0189EC) clears the player objects whose bit (0 player 1, 1 player 2) is clear
 ff1202 ram_scene_leader_done   # (-0x6dfe,a5): set to 1 by the leading player (+0x91 clear; zengfr FinalFightAE "1P intro/outro demo leader state (00 = leader, !0 = follower)") with ram_scene_player_done (loc_00CA4E, loc_00CB0E); the follower waits for it and clears it (loc_00CA6C, loc_00CB2A); cleared by loc_00C826 and loc_00C9D4
 ff1284 ram_obj_x_origin        # (-0x6d7c,a5): ram_screen_left minus 0x40, set by obj_list_build; object x minus this is the OBJ x
 ff1286 ram_obj_x_origin2       # (-0x6d7a,a5): ram_obj_x_origin plus 0x10
@@ -55,7 +56,15 @@ ff12b6 ram_ending_objs_off     # (-0x6d4a,a5): word, set to 1 by loc_018852 and 
 ff12b8 ram_ending_scroll1_off  # (-0x6d48,a5): word, set to 1 by loc_0187A6; handler_type_37 clears it when its +0x80 has come down to 0x100 (loc_02173E); while set loc_018784 skips the scroll1 steps loc_018E2A
 ff12ba ram_ending_scroll1_busy # (-0x6d46,a5): word, set to 1 by loc_0187A6; the scroll1 step loc_018EEA clears it after scroll1_fill; handler_type_37 waits for 0 (loc_02175A)
 ff12bc ram_ending_type35_done  # (-0x6d44,a5): word, cleared by loc_0187A6; handler_type_35 sets 1 when its +0x1e countdown ends (loc_0213B2); loc_0188D2 then advances without its ram_screen_left check
+ff12c2 ram_ending_p1_x         # (-0x6d3e,a5): word, x of handler_type_36 variant 1 (ram_screen_left + 0xb0, loc_0216B2); loc_00A482 places player 1 there
+ff12c4 ram_ending_p1_y         # (-0x6d3c,a5): word, y of handler_type_36 variant 1; loc_00A482 sets player 1 +0xa and +0xe from it
+ff12c6 ram_ending_p2_x         # (-0x6d3a,a5): word, x of handler_type_36 variant 0 (ram_screen_left + 0x60, loc_021692); loc_00A482 places player 2 there
+ff12c8 ram_ending_p2_y         # (-0x6d38,a5): word, y of handler_type_36 variant 0; loc_00A482 sets player 2 +0xa and +0xe from it
+ff12ca ram_ending_obj          # (-0x6d36,a5): long, the handler_type_3a object that ending_task state 1 creates (loc_018354, +0x80 = 0x80); loc_018310 passes it to obj_move_x_friction each frame, loc_018444 lowers its +0x80 by 8
+ff12ce ram_ending_scroll_done  # (-0x6d32,a5): word, cleared by loc_018354; set to 1 by loc_01842A when ram_screen_y is 0x200 or less; while 0 loc_018310 lowers ram_ending_obj +0x80 by 1 every 16 frames
 ff12d0 ram_ending_sound_delay  # (-0x6d30,a5): word, set to 0x384 by ending_task state 3 (loc_018646); while region_word is nonzero loc_01860A counts it down each frame and at 0 plays sound 0x54 and sets 0xffff (done)
+ff12d2 ram_trail_ptr           # (-0x6d2e,a5): long, next x, y word pair of the list at 0x1a088 (trail_path) that scroll3_trail_draw walks
+ff12d6 ram_trail_tile          # (-0x6d2a,a5): long, tile code and attribute (d0 of scroll3_trail_draw) put at each point
 ff12da ram_mode_scroll1_y      # (-0x6d26,a5): long, 16.16 y of scroll 1 in the task 0 mode state of loc_019E06: cleared by loc_019E2A, 0x8000 added a frame in loc_019E6C to loc_019F02 while scroll 3 y goes down by the same; loc_019E06 copies its high word to ram_scroll1_y
 ff12de ram_scenery_flags 0x12  # (-0x6d22,a5): one byte per handler_type_01 number (+0x14): handler_type_01 clears its byte when it starts (loc_01AA3C; again every 4 frames while ram_test_mode_copy) and draws its tilemap change (dat_01AAD0, loc_01AAF4) once the byte is set; set by events (byte 0 by loc_00DD14, 8 by loc_00F0BE and loc_0516F6, 0x10 by loc_0185AE, loc_04FA40 and loc_0516EC, 0x11 by loc_00E10E) and bytes 0-0x10 at once by loc_06350C
 ff12f0 ram_shake_obj           # (-0x6d10,a5): long, the handler_type_03 object that screen_shake_start created
@@ -214,6 +223,7 @@ ffb1e8 ram_scroll_spawner 0x40 # (0x31e8,a5): object of class 0x10 (loc_009A70) 
 ffb228 ram_unique_obj 0xc0     # (0x3228,a5): object of class 0x0c (loc_009A80) run by obj_groups_run through loc_05AC88 by +0x13 (dat_05AC9E); placed by spawn_entry type 6 when free (loc_00627A); "Base address for unique entity class 0C" in zengfr/romhack ffight FinalFightAE known_addresses
 ffb2e8 ram_container_obj 0xc00  # 16 slots of 0xc0: containers (same source)
 ffbee8 ram_item_obj 0x780       # 10 slots of 0xc0: items (same source)
+ffc668 ram_obj40 0x780         # (0x4668,a5): 30 slots of 0x40 (obj40_pool_init), run by obj40s_run; loc_009AAA clears each slot and sets its +0x12 to 0x14
 ffcde8 ram_child_headers 0x10e # (0x4de8,a5): 0x2d headers of 6 bytes, one per child block: word, number of children in use minus 1 (0xffff none; obj_child_alloc adds one), long, address of the block's first child; an object's +0x4e holds its header address; "Large table for keeping track of available RAM slots" (guesswork) at FFCDE8 in zengfr/romhack ffight FinalFightAE known_addresses
 ffcf10 ram_enemy_pool_count    # (0x4f10,a5): free slots in the enemy pool
 ffcf12 ram_enemy_pool_ptr      # (0x4f12,a5): top of the enemy pool's stack of free slot addresses
