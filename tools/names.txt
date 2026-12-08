@@ -844,3 +844,6 @@
 04A4F0 boss3_depth_speed_40      # boss_type_3: +0xb2 = 0x40, +0x54 = (0x40 - depth +0xe) * 8
 04A504 boss3_depth_speed_target  # boss_type_3: +0xb2 = depth +0xe of the object at +0x88, +0x54 = (it - own depth) * 8
 036310 enemy05_type34_spawn      # enemy_type_05: a4 (list_pop_a4) = handler_type_34 with +0x80 = a6
+00A0FE player_char_set           # a4 = player: +0x14 (character) = +0x81, then player_tables_set
+00A0CC player_tables_set         # a4 = player: +0x5c (attack data table, read by hit_damage_apply) and +0x38 (box table, obj_boxes_update) from dat_00A0E6 by +0x14, then player_difficulty_load
+00A294 player_difficulty_load    # a4 = player: with d0 = ram_difficulty: +0x37 = the byte at +0x5c table + d0 + 0x40, +0x1c = its word at + 2 * d0; +0x5c moved on by d0 + 0x60
