@@ -1583,3 +1583,12 @@
 057D46 weapon0_release_check     # weapon_type_0 with +0x42 set: weapon_hold_valid 0: nothing; 1: +0x42, +0x40, +0x2f cleared, y +0xa from +0xe, weapon0_x_clamp_player, sub-state 0 and loc_057C0E; -1: the same flags cleared, sub-state 2
 057D7A weapon0_x_clamp_player    # with a holder at +0x4c of class +0x12 0 (player): x +6 moved inside ram_screen_left + 0x18 to + 0x168
 057DC4 weapon0_face_from_hit     # facing +0x2e = hit direction +0x3e inverted; 0 when x is left of ram_screen_left + 0x72, 1 when right of ram_screen_left + 0x10e
+0584E4 weapon1_release_check     # weapon_type_1: weapon0_release_check without clearing the palette +0x2f (weapon1_x_clamp_player, loc_058394; -1: loc_058546)
+058514 weapon1_x_clamp_player    # same bytes as weapon0_x_clamp_player
+058D76 weapon2_release_check     # weapon_type_2: the same as weapon1_release_check (weapon2_x_clamp_player, loc_058C0E; -1: loc_058DD8)
+058DA6 weapon2_x_clamp_player    # same bytes as weapon0_x_clamp_player
+0597B6 weapon4_release_check     # weapon_type_4 with +0x42 set: weapon_hold_valid nonzero clears +0x42 and +0x40 and sets sub-state 2
+0597D8 weapon4_follow_holder     # weapon_type_4: the steps of weapon_follow_holder (holder +0x4c: x, y, depth, facing copied; +0x2b 0: y + 0x40, d0 = 1; else the entry (+0x2b & 0x7f) * 8 of the table at +0x46: x +/- word 0 by facing, y + word 1, obj_anim_start_n of dat_05985C by word 2 with +0x80; d0 = -1 when +0x2b is negative, else 0); no holder: d0 = 1
+059E3A weapon5_speed_from_table  # weapon_type_5: +0x84 and +0x88 = the x and y words of entry +0x36 of the table at +0x32, each as a 16.16 value shifted right by 8
+059E64 weapon5_move              # x +6 plus +0x84; y +0xa and depth +0xe plus +0x88
+059E7A weapon5_fall              # y speed +0x54 minus +0x56, not below 0xf800, added to y +0xa shifted left by 8
