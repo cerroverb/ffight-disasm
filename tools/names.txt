@@ -224,3 +224,16 @@
 002804 palette_bank_brightness   # a1 = bank; writes d2 into the top nibble of its 512 colours
 002740 layer_enable              # ORs the dat_00276E bits for d1 bits 0-2 into ram_layer_control
 002752 layer_disable             # clears them; d1 bit 3 also runs obj_ram_clear
+
+# Task scheduler and the tasks started at boot
+000752 task_scheduler            # runs each of the 16 task slots whose state is 4 or more (jump table at 0x7e0 by state), then waits a frame
+000924 task_switch               # trap 7: the running task continues with routine a0 in its own slot
+000926 trap7_handler             # vector 39
+000BEA boot_task                 # task 0x00 from game_init: starts tasks 0x70 and 0xb0, high scores, DIP copies; then the test tasks or coin_task and the attract mode (loc_017032)
+000EAA coin_task                 # task 0x80: starts start_task, then runs both coin slots every frame
+001096 start_task                # task 0x90: waits for a credit (not with free play), then start_check every frame
+0010F6 start_check               # a start button takes 1 credit for one player, 2 for two (2 and 4 with ram_two_coins_start), then game_start
+001168 game_start                # restores ram_rng if the attract demo saved it, sets ram_players_joined and ram_in_game, starts the game task
+00295E read_start_edges          # d0 bit 0 / bit 1 when DSW_SYSTEM bit 4 / bit 5 went active this frame (history in (0x5a,a5))
+0154DA player1_task              # task 0x20, a4 = ram_player1_obj, state at (-0x6dfc,a5)
+015D4E player2_task              # task 0x30, a4 = ram_player2_obj, state at (-0x6dbc,a5)
