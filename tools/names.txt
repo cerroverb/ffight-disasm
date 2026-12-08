@@ -1134,3 +1134,14 @@
 0427F4 boss1_p2_near_48          # the same as boss1_p2_near_58 with x within 0x48 and y within 9 (loc_0427F8: a0 = player)
 04290C boss1_move_table_step     # boss_type_1: long entry +0x36 of the table at +0x32: +0x50 = its x word, x +6 += it << 8; +0x54 = its y word, y +0xa += it << 8
 042978 boss1_side_point_pick     # boss_type_1: point 0xa0 right of the object at +0x80 (left with +0x92 set), depth -0x16 or + 0x16 (rng_next, +0x93 = 0 or 1); point_collide hits: the other depth; both hit: d0 = 1; else +0x84/+0x86 = the point, d0 = 0
+0406DC boss0_pick_near_48        # the code of boss1_pick_near_48 for boss_type_0
+04070E boss0_p1_near_48          # the code of boss1_p1_near_48
+040714 boss0_p2_near_48          # the code of boss1_p2_near_48 (loc_040718: a0 = player)
+040756 boss0_pick_near_58        # boss1_pick_near_58 for boss_type_0 without its own d3 writes: d3 stays as boss0_p1_near_58 and boss0_p2_near_58 left it (1 after both ran)
+040784 boss0_p1_near_58          # d3 = 0, boss0_p2_near_58 for player 1
+04078C boss0_p2_near_58          # d3 = 1 (loc_040792: a0 = player): the test of boss1_p2_near_58
+040960 boss0_area_dir_list       # boss_type_0: boss0_clamp_area_y, depth +0xe = y; a0 = 16 directions (dat_0409B0) by the dat_0409A0 cell of column (x - 0xab4) >> 6 & 7 and row (+0xe - 0x10) >> 4, 5 cells a row
+040A40 boss0_table_set           # boss_type_0: +0x5c = 0x40526, 0x405e6 when ram_stage_players is 3
+040A5A boss0_player_close        # boss_type_0: d0 = 1 with a0 and d3 (0 or 1) for the first player in use within 0x50 in x and 0x20 in y (loc_040A7C), else 0
+040AEE boss0_clamp_x             # boss_type_0: x kept in 0xab4-0xbf3, d6 + 1 when moved
+040B8E boss0_at_point            # boss_type_0: d0 = 1 when x is within 9 of +0x84 and y within 9 of +0x86, else 0
