@@ -110,6 +110,15 @@
 00261C scroll1_fill              # gfx command 0x02: 0x908000 (scroll 1 base, video_set_scroll_bases) with tile 0x4420
 00262A scroll2_fill              # gfx command 0x03: 0x90c000
 002638 scroll3_fill              # gfx command 0x04: 0x910000
+062B00 scroll2_draw_screen       # a6 = scroll 2 layer: ram_scroll2_x/_y from +6/+0xa, then 0x2a columns of 16 pixels from x - 0x90
+062B98 scroll3_draw_screen       # a6 = scroll 3 layer: ram_scroll3_x/_y, then 0x16 columns of 32 pixels from x - 0xa0
+062C9E scroll2_tile_addr         # d5 = x, d6 = y (inverted): a0 = its tile in the scroll 2 tilemap at 0x90c000
+062CC4 scroll3_tile_addr         # the same for scroll 3 at 0x910000
+062CE8 scroll2_map_addr          # a1 = map data for d5/d6 in ROM at 0x90000 (0x400 bytes per block, block from layer_map_block); +0x22/+0x24 the offsets in the block
+062D1E scroll3_map_addr          # the same from ROM 0x80000 (0x100 bytes per block)
+062D50 layer_map_block           # d0 = map block for the layer by its routine index +0x14
+062EBA scroll2_draw_column       # one column of map words from a1 to a0, tile + 0x3000 (test mode with DSWB bit 5: loc_063DEA instead)
+062FFA scroll3_draw_column       # the same for scroll 3, tile + 0x980
 0025FC obj_ram_clear             # gfx command 0x05: both object buffers 0x900000 and 0x904000 (ram_obj_base), 2 KiB each
 002652 gfx_clear_all             # gfx command 0x07: the three scroll fills and obj_ram_clear, then clears ram_gfx_busy
 
