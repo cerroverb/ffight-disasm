@@ -104,7 +104,14 @@ ff15f6 ram_dynamite_p1 0x30    # (-0x6a0a,a5): player 1 part of dynamite_scene (
 ff1626 ram_dynamite_p2 0x30    # (-0x69da,a5): the same for player 2 (FF1626 in the same file)
 ff1656 ram_test_work 0x20    # (-0x69aa,a5): work area (a6) of test_task_main: word +0 step (dat_05EC34), words +2 to +0xa and +0x12 cleared at its start
 ff1676 ram_test_box 8          # (-0x698a,a5): a box (+0 x offset, +2 y offset, +4 x radius, +6 y radius, the layout of the box data) copied from entry +0x2c of the object's box table (loc_06097A) or cleared, then moved by player 2's directions (loc_0609D2; with input bit 4 held the radii change instead)
-ff167e ram_exception_code      # set by the exception vector handlers (0xff bus error ... 0x500 trapv)
+ff167e ram_exception_code      # set by the exception vector handlers (0xff bus error, 0x1ff address error, 0x200 illegal ... 0x900 line f, 0xa00 traps 9-15); base (a6) of the error screen code after exc_save, which is not reached: +2 step, +4 page, +6 sub step, +0x18 vblank count, +0x1a long 0xff8000
+ff1688 ram_exc_sr              # (-0x6978,a5): word, status register from the exception stack frame (exc_save)
+ff168a ram_exc_pc              # (-0x6976,a5): long, program counter from the exception stack frame (exc_save)
+ff168e ram_exc_access          # (-0x6972,a5): long, access address of a bus or address error (exc_save_group0; frame layout from the MC68000 user's manual)
+ff1692 ram_exc_ir              # (-0x696e,a5): word, instruction register of a bus or address error (exc_save_group0)
+ff1694 ram_exc_ssw             # (-0x696c,a5): word, first word of a bus or address error frame (R/W, I/N, function code) (exc_save_group0)
+ff169e ram_exc_regs 0x40       # (-0x6962,a5): d0-d7/a0-a7 at the exception (exc_save)
+ff16de ram_exc_usp             # (-0x6922,a5): long, user stack pointer at the exception (exc_save)
 ff3000 ram_child_obj 0x4380 # (-0x5000,a5): 0x10e child objects of 0x40 bytes, six per block; block 0 belongs to ram_player1_obj, block 1 (ff3180) to ram_player2_obj (loc_00A022, loc_00A032); loc_0099C4 clears them and sets +0x12 to 0xe; each child's +0x38 points back to its header in ram_child_headers
 ff8000 ram_game_state          # (0x0,a5): word index into the game task's state table (dat_004C90 in loc_004C84, task loc_004BDC); also the state of the task at loc_0606C8 (dat_060728)
 ff8002 ram_game_step           # (0x2,a5): word index one level below ram_game_state (dat_004F48 in loc_004F3C)

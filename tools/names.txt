@@ -709,3 +709,9 @@
 04A85A boss3_pick_player         # with ram_stage_players 3: a0 = player 2 (d3 = 2) when the rng_next bit in 0xaea2 is set, else player 1 (d3 = 1), Z clear; otherwise d0 = 0, Z set
 04A886 boss3_dir_to_point        # +0x36 = (obj_angle_to +0x80, +0x84) + 4 >> 3, 0x20 steps a turn
 04A8A2 boss3_dir_to_nearest      # +0x88 = obj_nearest_player; +0x36 = (obj_angle_to its x +6 and y +0xa) + 4 >> 3
+071940 exc_trap_9_15             # vectors 41-47 (trap 9-15): ram_exception_code 0xa00
+07194A exc_save_group0           # bus and address error: ram_exc_ssw, ram_exc_access, ram_exc_ir from the frame, then exc_save
+07195C exc_save                  # ram_exc_sr, ram_exc_pc, ram_exc_regs, ram_exc_usp, then restart_trap8; the error screen code after it (loc_07199C) is not reached
+000978 restart_trap8             # trap #8 (vector 40, trap8_restart)
+00097A trap8_restart             # vector 40: SR 0x2600, jmp post_start
+071D72 exc_text_print            # not reached (exception screen): text d0 of the word offset table at 0x71dd2: column, row, attribute, then characters as tile 0x4400 + code at 0x918000 + column * 0x80 + row * 4, 0x5c a new column/row/attribute, 0 the end
