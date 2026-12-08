@@ -932,3 +932,8 @@
 06262C scroll2_area_limits_set   # ram_scroll2_layer +0x2c, +0x2a (current x limit, zengfr), +0x30 and +0x2e from the dat_06278E entry for ram_stage and ram_stage_area
 0625C0 scroll_area_bytes_set     # ram_scroll2_layer +0x32/+0x33 and ram_scroll3_layer +0x32/+0x33 from the dat_06270A entry for ram_stage and ram_stage_area
 0021C6 stage3_area1_extra        # stage_layers_start in stage 3 area 1: the 16 colours at 0x9147e0 with brightness bits 12-15 cleared (MAME cps1_v.cpp palette format), then tile_block_draw 3
+0609D2 test_box_move             # on even ram_vblank_count: the player 2 direction (ram_p2_input & 0xf, dx/dy words of dat_0608DA) added to ram_test_box +0/+2; with input bit 4 held to the radii +4/+6 instead, kept at 0 or more
+05FBA4 test_code_page_print      # test mode object viewer with +0xe set: bits 12-15 and 8-11 of d1 as hex digit tiles at 0x908410 and 0x80 on, then tiles 0x4458, 0x4458, 0x4448
+05FC06 test_code_grid_labels     # the same viewer: 16 columns (0x180 apart) of 8 hex digit tiles (12 bytes apart) at 0x908414, column digits (d1 >> 4) & 0xf + row (mod 16); then the same grid at 0x908494 with the column number
+05F036 test_dip_bits_print       # test mode: the 8 bits of d5 from bit 7 down, each through print_off_on_down at a2, a2 0x80 apart
+05F0EC test_chars_print          # test mode: d6 + 1 bytes from a3 as tiles 0x4400 + byte, attribute 0, at a1 and 0x80 apart

@@ -108,7 +108,7 @@ ff1576 ram_dynamite_scene 0x80 # (-0x6a8a,a5): work area (a6) of dynamite_scene:
 ff15f6 ram_dynamite_p1 0x30    # (-0x6a0a,a5): player 1 part of dynamite_scene (loc_05DB30, loc_05DD78, loc_05E164); "dynamite scene p1 draw handler work ram ($30 bytes)" at FF15F6 in the same file
 ff1626 ram_dynamite_p2 0x30    # (-0x69da,a5): the same for player 2 (FF1626 in the same file)
 ff1656 ram_test_work 0x20    # (-0x69aa,a5): work area (a6) of test_task_main: word +0 step (dat_05EC34), words +2 to +0xa and +0x12 cleared at its start
-ff1676 ram_test_box 8          # (-0x698a,a5): a box (+0 x offset, +2 y offset, +4 x radius, +6 y radius, the layout of the box data) copied from entry +0x2c of the object's box table (loc_06097A) or cleared, then moved by player 2's directions (loc_0609D2; with input bit 4 held the radii change instead)
+ff1676 ram_test_box 8          # (-0x698a,a5): a box (+0 x offset, +2 y offset, +4 x radius, +6 y radius, the layout of the box data) copied from entry +0x2c of the object's box table (loc_06097A) or cleared, then moved by player 2's directions (test_box_move; with input bit 4 held the radii change instead)
 ff167e ram_exception_code      # set by the exception vector handlers (0xff bus error, 0x1ff address error, 0x200 illegal ... 0x900 line f, 0xa00 traps 9-15); base (a6) of the error screen code after exc_save, which is not reached: +2 step, +4 page, +6 sub step, +0x18 vblank count, +0x1a long 0xff8000
 ff1688 ram_exc_sr              # (-0x6978,a5): word, status register from the exception stack frame (exc_save)
 ff168a ram_exc_pc              # (-0x6976,a5): long, program counter from the exception stack frame (exc_save)
@@ -128,7 +128,7 @@ ff800c ram_test_b2_view        # (0xc,a5): word, test_task_b2 (loc_060C70): 0, 2
 ff800e ram_unread_0e           # (0xe,a5): word cleared by start_task; no instruction reads it by address
 ff8010 ram_unread_10           # (0x10,a5): word cleared by start_task; no instruction reads it by address
 ff8012 ram_unread_12           # (0x12,a5): word cleared by start_task; no instruction reads it by address
-ff8014 ram_vblank_count 2      # (0x14,a5): word; irq2_vblank adds one; bit 0 of its low byte (0x15,a5) picks alternate frames in sound_send_queued, loc_0608B0 and loc_0609D2; input_rec_restore loads it from a table
+ff8014 ram_vblank_count 2      # (0x14,a5): word; irq2_vblank adds one; bit 0 of its low byte (0x15,a5) picks alternate frames in sound_send_queued, loc_0608B0 and test_box_move; input_rec_restore loads it from a table
 ff8016 ram_gfx_queue_write     # (0x16,a5): byte offset the next command goes to in ram_gfx_queue (gfx_queue_put), and 0x3f wraps it
 ff8018 ram_gfx_queue_read      # (0x18,a5): byte offset of the next command loc_004B22 runs
 ff801a ram_sound_queue_write   # (0x1a,a5): index the next queued command goes to; sound_send_queued sends until the read index reaches it
