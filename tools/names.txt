@@ -334,6 +334,8 @@
 000924 task_switch               # trap 7: the running task continues with routine a0 in its own slot
 000926 trap7_handler             # vector 39
 000BEA boot_task                 # task 0x00 from game_init: starts tasks 0x70 and 0xb0, high scores, DIP copies; then the test tasks or coin_task and attract_task
+000E64 region_warning_screen     # boot_task when not in test mode: gfx command dat_000EA4[region_word] (0x1a, 0x39, 0x1b), then up to 0x258 frames (ram_warning_timer) or until a player input, calling rng_next each frame
+072600 region_word               # ROM word, 4 in this set: picks the boot screen of region_warning_screen; 25 other reads branch on it being nonzero (text and sound variants, e.g. typed_text_pick)
 000EAA coin_task                 # task 0x80: starts start_task, then runs both coin slots every frame
 001096 start_task                # task 0x90: waits for a credit (not with free play), then start_check every frame
 0010F6 start_check               # a start button takes 1 credit for one player, 2 for two (2 and 4 with ram_two_coins_start), then game_start
@@ -431,7 +433,7 @@
 002660 palette_fade_run          # palette_fade_task's steps in the calling task, then layer_disable for a fade out
 0031BA obj_angle_to              # d6 = direction from the object (x +6, depth +0xe) to (d0, d1), 0x40 per quarter turn (dat_00320C, dat_0031B6)
 003214 div32                     # d3 = d3 / d2, d0 = remainder (unsigned, 32 shift-subtract steps)
-01796A typed_text_pick           # d1 = entry; queues typed text (gfx command 0x01) with the string number from dat_017986 when the word at dat_072600 is nonzero, else from dat_0179A1
+01796A typed_text_pick           # d1 = entry; queues typed text (gfx command 0x01) with the string number from dat_017986 when region_word is nonzero, else from dat_0179A1
 
 # Object types: the routines the run loops call by +0x13 (enemy, boss and handler slots)
 0057B4 enemies_run               # each used slot of ram_enemy_obj through dat_0057E6 by +0x13 (enemy_type_NN); a negative slot byte only loses bit 7
