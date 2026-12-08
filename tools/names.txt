@@ -1687,3 +1687,16 @@
 04C8D0 boss4_clamp_y             # y +0xa kept within 0x10 to 0x3f; d0 = 1 when moved, else 0
 04CA58 boss4_table_set           # boss_type_4: +0x5c = 0x4e7b4, 0x4e8d4 when ram_stage_players is 3; then obj_difficulty_skip (as boss2_table_set)
 04C6FE boss4_move_toward         # boss_type_4: x not within 8 of +0x86: boss4_move_x_table_c; y within 9 of +0x88: return, else loc_04C74E
+04ECDE boss5_dir_to_point_set    # boss_type_5: direction +0x36 = 8 and +0x91 = 0 when the point +0x86 is left of x, else 0x18 and 2; then boss5_dir_y_adjust
+04ED00 boss5_dir_y_adjust        # +0x91 plus 1 when +0x88 is above y +0xa; +0x92 = the byte of dat_04ED1C by +0x91
+04ED20 boss5_dir_turn            # every 4th frame: direction +0x36 moved one step toward +0x92, down or up by the byte of dat_04ED5E for +0x91
+04F1AE boss5_wait_pick           # +0x1e = the byte of dat_04F1BE by rng_next & 3
+04FB08 boss5_player_near_30      # d0 = 1 when player 2 (only with ram_stage_players 3) or player 1 is within boss5_point_near_30 of its x and depth, else 0
+04FB26 boss5_point_near_30       # d0 = 1 when the point d0 (x), d1 (y) is within 0x30 in x and 0xc in y of a6, else 0
+04FBB0 boss5_depth_add_table     # depth +0xe plus the y word of entry +0x36 of the table +0x32, shifted left by 8
+04FC80 boss5_table_set           # boss_type_5: +0x5c = 0x510a0, 0x51100 when ram_stage_players is 3; then obj_difficulty_skip
+04FE06 boss5_weapon_put_2        # a weapon object (weapon_alloc) of type 5, +0x15 = 2, holder +0x4c = a6, facing of a6, at its x and y + 0x59; obj_sound_1e
+04FE52 boss5_weapon_put_4        # the same with +0x15 = 4, x 0x24 ahead (behind when facing is set), y + 0x20
+04FE9E boss5_container_12_put    # a container object (container_alloc) of type 0x12 at the position of a6, facing of a6, depth high byte plus 1
+04FEE0 boss5_follower_start      # a handler_type_1e object (list_pop_a4) with +0x80 = a6, x, and y and depth from depth; ram_boss_follower_show = 1
+04FF12 boss5_clamp_screen        # boss5_clamp_y, then obj_clamp_screen_x
