@@ -145,7 +145,7 @@
 062D50 layer_map_block           # d0 = map block for the layer by its routine index +0x14
 0624B8 scroll2_layer_stage      # ram_scroll2_layer +0x14 (routine index) and +0x16 (data pointer) from dat_0624D6 and dat_0624EA by ram_stage
 062512 scroll3_layer_stage      # the same for ram_scroll3_layer (dat_062530, dat_062544)
-062EBA scroll2_draw_column       # one column of map words from a1 to a0, tile + 0x3000 (test mode with DSWB bit 5: loc_063DEA instead)
+062EBA scroll2_draw_column       # one column of map words from a1 to a0, tile + 0x3000 (test mode with DSWB bit 5: scroll2_draw_column_shape instead)
 062FFA scroll3_draw_column       # the same for scroll 3, tile + 0x980
 0025FC obj_ram_clear             # gfx command 0x05: both object buffers 0x900000 and 0x904000 (ram_obj_base), 2 KiB each
 002652 gfx_clear_all             # gfx command 0x07: the three scroll fills and obj_ram_clear, then clears ram_gfx_busy
@@ -264,7 +264,7 @@
 003146 obj_move_by_table         # adds the x, y word pair at entry +0x36 of the table at +0x32
 
 # Object slot pools: a word count at X and a pointer at X+2 to a stack of free slot addresses below X, filled by
-# loc_00997E/loc_00996E (enemy_pool_init ... obj40_pool_init). The free routines clear the object (obj_clear) and set +0x12.
+# child_blocks_link/loc_00996E (enemy_pool_init ... obj40_pool_init). The free routines clear the object (obj_clear) and set +0x12.
 0039E2 obj_clear                 # a6 = object; clears 0x80 bytes, keeps +0x4e
 00383E enemy_free                # a6 = object back to the enemy pool (+0x12 = 2)
 003858 enemy_alloc               # a4 = free enemy slot, d0 = 0; d0 = 1 when none is free
@@ -679,7 +679,7 @@
 01A646 scroll3_frame_put         # a1 = table of word offsets from a1, indexed by the byte offset in +0x60; scroll3_tiles_put_8 from the entry it selects to a0; handler_type_00 animations
 062AA8 scroll2_edge_xy           # a6 = scroll 2 layer: d5 = x (+6), d6 = y (+0xa) inverted, each plus the word pair dat_062AC4 selects by d0 & 0xf (byte offset): -0x90/0x180, 0x200/0x180, -0x90/-0x90, -0x90/0x180 (loc_062A9C enters after it with +0x4e/+0x50); the start for scroll2_tile_addr, scroll2_map_addr and a column or row draw
 062AD4 scroll3_edge_xy           # the same for scroll 3 from dat_062AF0: -0xa0/0x180, 0x200/0x180, -0xa0/-0xa0, -0xa0/0x180
-063042 scroll2_draw_row          # one row of map words from a1 to a0 (0x40 bytes per column), tile + 0x3000, scroll2_row_next between groups of 16; test mode with DSWB bit 5: loc_063ED0 instead
+063042 scroll2_draw_row          # one row of map words from a1 to a0 (0x40 bytes per column), tile + 0x3000, scroll2_row_next between groups of 16; test mode with DSWB bit 5: scroll2_draw_row_shape instead
 06319A scroll3_draw_row          # the same for scroll 3, tile + 0x980, 0x20 bytes per column, groups of 8 (scroll3_row_next)
 05F7C6 test_codes_print_16       # test mode: d5 + 1 lines of 4 hex digits (print layout as print_hex_right_4, last digit at a2) from d1, 0x10 apart and masked 0x1fff, a2 8 bytes (2 rows) apart
 05F80A test_codes_print_8        # the same with codes 8 apart, wrapping to 0 past 0x2fff, lines 0x10 bytes apart
@@ -927,3 +927,8 @@
 002E1E player_join_check_2c      # (a6) = player index: p1_join_check_2c or p2_join_check_2c
 002E30 p1_join_check_2c          # p1_join_check, except that with ram_two_coins_start set the start press needs 2 credits and takes 2
 002E82 p2_join_check_2c          # the same for player 2
+06256C stage_layers_start        # ram_music_cues cleared; scroll2/3_layer_stage with their +0x40, +2 and +0x52 cleared; stage_view_start, scroll3_area_words_set, scroll2_area_limits_set, scroll_area_bytes_set; stage 3 area 1 also stage3_area1_extra
+06265C scroll3_area_words_set    # ram_scroll3_layer +0x34 and +0x36 from the dat_062686 entry for ram_stage and ram_stage_area
+06262C scroll2_area_limits_set   # ram_scroll2_layer +0x2c, +0x2a (current x limit, zengfr), +0x30 and +0x2e from the dat_06278E entry for ram_stage and ram_stage_area
+0625C0 scroll_area_bytes_set     # ram_scroll2_layer +0x32/+0x33 and ram_scroll3_layer +0x32/+0x33 from the dat_06270A entry for ram_stage and ram_stage_area
+0021C6 stage3_area1_extra        # stage_layers_start in stage 3 area 1: the 16 colours at 0x9147e0 with brightness bits 12-15 cleared (MAME cps1_v.cpp palette format), then tile_block_draw 3
