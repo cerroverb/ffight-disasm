@@ -467,7 +467,7 @@
 01A1AC handler_type_00
 01AA18 handler_type_01          # tilemap change number +0x14: waits for its ram_scenery_flags byte, then draws block dat_01AAD0[+0x14] at dat_01ABBC[+0x14] through dat_01AB74
 01B2A8 handler_type_02
-01B434 handler_type_03
+01B434 handler_type_03           # vertical screen shake: +0x60 offset alternating in sign, 4 frames each, starting at 4, then from dat_01B518 by the count +0x1e (7 down to 1: 3, 2, 2, 2, 1, 1); +0x14 picks what moves (dat_01B512): ram_screen_y, also ram_scroll3_layer +0xa, or ram_scroll1_layer +0xa, ram_scroll2_layer +0x50 and ram_screen_y; +0x14 from dat_01B54E by ram_stage and ram_stage_area (stage 2 by ram_screen_left)
 01B588 handler_type_04
 01B600 handler_type_05
 01B6C8 handler_type_06
@@ -579,3 +579,4 @@
 05D9C0 bcd2_draw                 # the low byte of d0 as 2 digits from tile 0x4400 at scroll 1 address a0, attribute d5, a0 advanced by 0x80 per digit
 05D9CE bcd4_draw                 # the same with the 4 digits of d0
 017F5E p2_code_table             # pairs read at ram_p2_code_step: the input that is held (no change) and the next input; 0xff ends the sequence
+01B3E4 screen_shake_start        # starts a handler_type_03 object (ram_shake_obj, ram_shake_live), or when one exists restarts it (+2 = 0) and takes back its current offset +0x60; called by 10 places
