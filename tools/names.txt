@@ -424,7 +424,7 @@
 016894 obj_draw_with_children    # the used children of a0's ram_child_headers block (obj_draw_sprites each), then debug_obj_overlay and obj_draw_sprites for a0
 0168CC obj_draw_sprites          # a0 = object with +1 set: takes the OBJ entry count of its animation frame (+0x24 frame, table 0x646a2) from ram_obj_budget, palette from +0x2f when nonzero
 003268 obj_draw_if_on_screen     # obj_check_on_screen, then obj_draw_queue when on screen
-003270 obj_update_draw           # loc_003348, then obj_draw_if_on_screen
+003270 obj_update_draw           # obj_hit_lists_update, then obj_draw_if_on_screen
 003B76 obj_cull_far              # x outside ram_screen_left-0x80..+0x200 or y outside ram_screen_y-0x80..+0x180: state +2 = 6
 
 # Palette fade helpers. XX is the palette_fade_task argument (bit 7 out, bits 4-6 speed, bits 0-3 banks):
@@ -766,3 +766,10 @@
 05F28C test_cursor_draw          # tile 0x443f at the same place; a new player 1 button 1 press sets +4 = 4, +6 = +0xc, +8 = 0
 028EA6 enemy01_press_react       # enemy_type_01: when the player at +0x94 (enemy_close_player_take) has a new button 1 press (+0x82 bit 4, not in +0x83) and its +0xa4, +0xa5 or +0xa9 is set, and rng_next & 0x1f is below +0xa9 of a6: +0xa8 = 1, d0 = 1; otherwise Z from +0xa8
 027BF0 enemy_target_check        # enemy_type_00-02, a4 = target player (+0x94): d0 = -1 while ram_enemies_die; 0 with no player in use; 1 when a4 is not in use or either player's +0x8e is set; 0 while +0x96 is set; on one frame of 8 (frame + d7) 1 when the other player is in state 2 within 0x50 in x and 0x20 in y; else 0. With a4 = player 1 the branch skips the lea of player 2 (the 4 bytes at 0x027C30), so a0 keeps its earlier value
+003348 obj_hit_lists_update      # a6 = object: obj_boxes_update; while +0x16 is set and the object at +0x3c is in use with +0x2d set, nothing more (else +0x16 cleared); then obj_hit_lists_push for player 1 and player 2
+00338A obj_hit_lists_push        # a0 = player, a1/a2 = its ram_pN_attack_targets / ram_pN_attackers: only while a1 +8 is set; player +0x2d and a6 +0x2c set, a6 +0x61 clear: loc_0033B8 (a1, by class +0x12); player +0x2c and a6 +0x2d set: loc_00353E (a2)
+00327C obj_update_queue          # obj_hit_lists_update, then obj_draw_queue
+003284 obj_update_check          # obj_hit_lists_update, then obj_check_on_screen (carry set when on screen)
+006C3C container_body_hits       # flying_body_hits limited to the container group (hit_box_build, ram_hit_x/_y, loc_006CB0)
+009FC4 target_bar_p1_reset       # ram_target_bar_p1 +0 cleared (long), +0x88 = 0, +0x3c = 0; ram_target_queue_p1 and its read/write offsets to 0
+009FEC target_bar_p2_reset       # the same for player 2 (+0x88 = 1)
