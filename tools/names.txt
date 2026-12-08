@@ -811,3 +811,6 @@
 036ADC enemy05_side_point        # enemy_type_05: loc_036B48 (face target +0x88, enemy05_side_take); +0x80 = its x plus +0x9a (minus when facing right, +0x2e 0), +0x84 = its depth +0xe
 03585C enemy05_accel_y           # enemy_type_05: +0x92 += +0x94, then y +0xa (16.16) += +0x92 << 8
 035872 enemy05_accel_x           # enemy_type_05: +0x8e += +0x90, then x (16.16) += +0x8e << 8
+027D32 enemy_follow_offset       # enemy_type_00-02, a4 = target: enemy_follow_speed_ease, then (loc_027D36) toward the target plus the x, y offset words of entry +0x92 of the table at 0x28040: x by +0x98 (16.16) unless within 8 (+0x36 = 0 right, 1 left), y and depth by +0x9c unless within 4; +0xae = 1 when x moved; when it moved, obj_anim_step (facing +0x2e equal to +0x36) or obj_anim_step_back
+027DC8 enemy_follow_speed_ease   # +0x98 / +0x9c: when +0x98 is 0 they start at +0xa0 / +0xa4 divided by 4; otherwise they step by 0xc00 / 0x600 toward +0xa0 / +0xa4 (compared above bit 12)
+02F724 enemy03_die_check         # enemy_type_03: once ram_enemies_die is set and HP +0x18 is not negative: +0xb0 = 1, +0x18 and +0x1a = 0xffff, +0x3f = 3
