@@ -784,3 +784,16 @@
 00381E obj_draw_list_8         # the same for depth list 8
 003AA0 child_free                # child_type_N: obj_clear_work, +0x12 = 0xe (child_objs_clear value), the word at the address in +0x38 (child header count) minus 1
 003AB4 obj_clear_work            # +0x0 to +0x37 of a6 to 0 (a6 is left at the object)
+05311C bcd4_add                  # the 4 BCD bytes before a1 added (abcd, X cleared first) to the 4 bytes before a0; container_type_09
+054370 bcd4_add_b                # the same code again (container_type_0c)
+054542 bcd4_add_c                # the same code again (container_type_0d)
+0546E0 bcd4_add_d                # the same code again (container_type_0e)
+054352 part0c_bonus_add          # container_type_0c: the 4 BCD bytes before a1 into ram_bonus_p1 (+0x69 0) or ram_bonus_p2 (d0 bit 7 set); score_queue_put of d0; bonus_draw
+054524 part0d_bonus_add          # the same code for container_type_0d
+0546C2 part0e_bonus_add          # the same code for container_type_0e
+04A524 boss3_depth_step_max     # boss_type_3: depth +0xe (16.16) += +0x54 << 8 (loc_04A528: d0 instead), at most +0xb2
+04A540 boss3_depth_step_min     # the same, at least +0xb2 (loc_04A544: d0 instead)
+04FD14 boss5_near_y              # boss_type_5: d0 = 1 when +0xa8 minus y +0xa is in -8..8, else 0
+046AE2 boss2_clamp_y             # boss_type_2: y +0xa kept in 0x10-0x40; d0 = 1 when it was moved, else 0
+046994 boss2_random_1e           # boss_type_2: +0x1e = a random word of dat_0469A4 (rng_next & 0x3e)
+0469E4 boss2_random_80           # boss_type_2: +0x80 = a random word of dat_0469F4
