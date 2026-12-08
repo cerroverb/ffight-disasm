@@ -586,3 +586,8 @@
 05B172 target_bars_reset         # ram_target_bars_step = 0 (loc_0095B4)
 05B178 target_bars_run           # through ram_target_bars_step; called by obj_groups_run, loc_005676 and loc_0056D0
 0090BC stage_music_cues_run      # ram_music_cues: list entries of a word value and a long; when the compare mode passes, a positive long sets ram_stage_music and plays it (sound_play_not_demo), a negative one sets the compare mode to its low word (byte 1 of the long 0) or waits until ram_round_intro is clear (byte 1 = 2, dat_0091D8); a negative value ends the list (step 6)
+05D846 credit_prompt_task        # task 0xf0 (started by loc_017E80 and loc_018114): picks a text_print string by ram_free_play, ram_two_coins_start and ram_credits (ram_credit_prompt_text), shows it 0x19 frames, erases it for 0xc frames, repeats
+000C86 test_mode_start           # boot_task in test mode: ram_test_mode_copy = 1, then task 0x10 by player 1 buttons held (0x800001 inverted, MAME cps1.cpp IN1): button 1 test_task_b1, button 2 test_task_b2, else test_task_main
+05EBAE test_task_main            # test mode task when no player 1 button is held at boot (ram_test_work)
+0631EE test_task_b1              # test mode task when player 1 button 1 is held at boot
+0606C8 test_task_b2              # test mode task when player 1 button 2 is held at boot
