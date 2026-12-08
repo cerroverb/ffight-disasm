@@ -585,3 +585,4 @@
 01A088 trail_path                # 72 x, y word pairs around x 0x310-0x470, y 0x30-0xd0, ended by a negative y
 05B172 target_bars_reset         # ram_target_bars_step = 0 (loc_0095B4)
 05B178 target_bars_run           # through ram_target_bars_step; called by obj_groups_run, loc_005676 and loc_0056D0
+0090BC stage_music_cues_run      # ram_music_cues: list entries of a word value and a long; when the compare mode passes, a positive long sets ram_stage_music and plays it (sound_play_not_demo), a negative one sets the compare mode to its low word (byte 1 of the long 0) or waits until ram_round_intro is clear (byte 1 = 2, dat_0091D8); a negative value ends the list (step 6)

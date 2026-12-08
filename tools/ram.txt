@@ -127,6 +127,7 @@ ff8046 ram_stars2_x_vbl        # (0x46,a5)
 ff8048 ram_stars2_y_vbl        # (0x48,a5)
 ff804a ram_rowscroll_offs      # (0x4a,a5): written to CPSA_ROWSCROLL_OFFS at vblank
 ff804c ram_credits             # (0x4c,a5): word, the coin routine adds one and stops at 9
+ff8054 ram_system_first        # (0x54,a5): DSW_SYSTEM inverted, the first of the two reads in read_system_inputs; its value of the frame before goes to 0x55; no other reader
 ff8056 ram_system_inputs 4     # (0x56,a5): DSW_SYSTEM inverted, this frame in +0 and the three frames before in +1..+3 (read_system_inputs shifts the long right by 8); coin_edge_detect reads +2 and +3
 ff805a ram_start_inputs        # (0x5a,a5): DSW_SYSTEM bits 4-7 (start buttons in bits 0-1) as bits 0-3, from read_system_inputs; ram_start_inputs_prev the frame before
 ff805b ram_start_inputs_prev   # (0x5b,a5): ram_start_inputs of the frame before (read_system_inputs keeps the word); the test mode menus take new presses as ram_start_inputs and not this
@@ -259,7 +260,10 @@ ffd476 ram_score_lowest        # (0x5476,a5): long, the lowest such score; set t
 ffd47a ram_plays_buyin         # (0x547a,a5): word; adds one with ram_plays at each buy-in in game (loc_0157E2, loc_015CDC for player 1, loc_016056, loc_01654A for player 2), not at game start; set to 0 only by game_init
 ffd47c ram_join_total          # (0x547c,a5): word; one per buy-in in game (player tasks, after loc_002D8C takes a credit); set to 0 only by game_init
 ffd47e ram_play_timer_on       # (0x547e,a5): set by the game task when ram_in_game, cleared by game_over_task
+ffd47f ram_difficulty_init_count # (0x547f,a5): counted up by difficulty_init (loc_005468); when its low 4 bits are 0, rng_next & 0x1f picking bit 13 or 23 of 0x802000 sets ram_difficulty, ram_difficulty_start and ram_difficulty_min to 0
 ffd480 ram_two_coins_start     # (0x5480,a5): DSWA bit 6, decoded by loc_000D52; start_check then takes twice the credits
+ffd482 ram_music_cues 8        # (0x5482,a5): work area (a6) of stage_music_cues_run: +0 step, +2 compare mode (0 ram_screen_y at least the value, ram_scroll2_layer +0x50 in stage 3 area 1; 2 ram_screen_left at least; 4 ram_screen_y at most; 6 ram_screen_left at most), +4 pointer into the list from dat_0091EA by ram_stage and ram_stage_area; cleared by loc_06256C
+ffd48a ram_dynamite_objs 0x200 # (0x548a,a5): 4 objects of 0x80 of dynamite_scene, whose first longs it clears; loc_05E3D4 runs them (loc_05E400, loc_05E444, loc_05E53C, loc_05E464) and queues each for drawing (loc_00371E); loc_05E5A0 and loc_05E5F8 compare byte +3 of the fourth with 6
 ffd68a ram_bonus_p1            # (0x568a,a5): long, BCD points of player 1 for the bonus count, cleared by the game task (loc_004D36); the bonus stage objects (loc_053014, loc_05309E) and the time bonus (loc_0200D0) add to it, bonus_draw shows it, loc_0050D0 compares it with ram_bonus_p2; p1_bonus_score_start in zengfr/romhack ffight FinalFightAE known_addresses
 ffd68e ram_bonus_p2            # (0x568e,a5): long, the same for player 2; p2_bonus_score_start in zengfr/romhack ffight FinalFightAE known_addresses
 ffd692 ram_bonus_broken_p1     # (0x5692,a5): objects player 1 broke in a ram_stage_seq_flag stage (loc_0530FA, loc_05433C add one at +player index); p1_bonus_items_destroyed in zengfr/romhack ffight FinalFightAE known_addresses
