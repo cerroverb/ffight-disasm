@@ -1125,3 +1125,12 @@
 046CA4 boss_near_x_30            # d0 = 1 when d0 is within 0x30 of x +6, else 0
 046CBA boss_near_y_30            # d0 = 1 when d0 is within 0x30 of y +0xa, else 0
 046CD0 boss2_table_set           # boss_type_2: +0x5c = 0x4890a, 0x4898a when ram_stage_players is 3; then obj_difficulty_skip
+0420C4 boss1_held_damage         # boss_type_1: +0x3f = 0xe, held_damage, +0x9a = 1, target_queue_put_self, +0x1a = HP +0x18; HP negative: +0x98 = 1 and obj_sound_2d
+042742 boss1_pick_near_58        # boss_type_1: boss1_p1_near_58 and boss1_p2_near_58: neither d0 = 1; one: a0 = it, d3 = 0 or 1, d0 = 0; both: player 2 when player 1's x distance d1 is the smaller, else player 1
+042774 boss1_p1_near_58          # boss1_player_near_58 for player 1
+04277A boss1_p2_near_58          # boss1_player_near_58 for player 2 (loc_04277E: a0 = player): d0 = 0 when it is in use, +0x89 clear, x within 0x58 and y within 0x18, d1 = x distance; else d0 = 1
+0427BC boss1_pick_near_48        # boss1_pick_near_58 with boss1_p1_near_48 and boss1_p2_near_48
+0427EE boss1_p1_near_48          # boss1_p2_near_48 for player 1
+0427F4 boss1_p2_near_48          # the same as boss1_p2_near_58 with x within 0x48 and y within 9 (loc_0427F8: a0 = player)
+04290C boss1_move_table_step     # boss_type_1: long entry +0x36 of the table at +0x32: +0x50 = its x word, x +6 += it << 8; +0x54 = its y word, y +0xa += it << 8
+042978 boss1_side_point_pick     # boss_type_1: point 0xa0 right of the object at +0x80 (left with +0x92 set), depth -0x16 or + 0x16 (rng_next, +0x93 = 0 or 1); point_collide hits: the other depth; both hit: d0 = 1; else +0x84/+0x86 = the point, d0 = 0
