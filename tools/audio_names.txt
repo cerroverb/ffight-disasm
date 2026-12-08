@@ -33,3 +33,7 @@
 0768 timer_b_update         # run by main_loop after each timer B interrupt; four channels at 0xd200 and 0xd080, OKI status
 1000 sound_table_count      # 0x60: commands below 0xf0 are taken modulo this
 1003 sound_table            # 96 big-endian pointers to 5-byte sound headers (sound_command swaps the bytes)
+0298 sound_start_b          # header type 0: channels of set B (ram_chan_b) from the header's 12 pointers
+031B oki_play_direct        # header bit 7 set: one OKI sample (0x80 | number, then channel bits 4-7 and volume bits 0-3) on the channel of the mask byte, by priority
+052A fm_channel_update      # ix = channel 0-7 of a set
+07CC oki_channel_update     # ix = channel 8-11 of a set

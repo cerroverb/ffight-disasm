@@ -15,3 +15,12 @@ d003 ram_timer_a_count  # irq_handler adds one per timer A interrupt
 d004 ram_voice          # voice or channel number of the loop in progress
 d010 ram_timer_a_seen   # ram_timer_a_count as last handled by main_loop
 d030 ram_timer_b_flag   # 0xff from irq_handler on timer B; timer_b_update clears it
+d011 ram_priority_a     # first header byte of the set A sound playing; sound_command starts a new one only when it is not lower
+d015 ram_tick_parity    # main_loop adds one per timer A tick; bit 0 picks set B, clear picks set A
+d016 ram_tempo_acc_a    # word: main_loop adds ram_tempo_a on set A ticks; 0xd017 counts the steps
+d018 ram_tempo_a        # word, 0x0199 at sound start
+d01b ram_tempo_acc_b    # word, the same for set B; 0xd01c counts the steps
+d01d ram_tempo_b        # word, 0x0199 at sound start
+d080 ram_oki_state      # four OKI channels, fields interleaved 4 bytes apart (+0 flags, +4 priority, +8 and +12 the command bytes)
+d100 ram_chan_a         # set A: 12 channels of 0x20 bytes, 0-7 YM2151 voices, 8-11 OKI (0xd200)
+d280 ram_chan_b         # set B: the same layout
