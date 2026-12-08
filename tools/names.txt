@@ -251,6 +251,14 @@
 05C8DA round_seq_task           # task 0x60: the sequences at round start (while ram_round_intro is set) and stage clear (ram_area_clear in the last area), with ram_round_seq and ram_seq_busy set
 018272 ending_task              # task 0x00 started by the game task after the last entry of the stage order (loc_004F04); ram_ending while it runs
 
+# Hit boxes. Box data (from the table at object +0x38): +0 x offset, +2 y offset, +4 x radius, +6 y radius
+# (box layout and the attack/vulnerability split as in zengfr/romhack CPS1/beatemup-hitboxes.lua, ffight profile).
+# Object +0x70 = attack box data, +0x74/+0x76 its centre; +0x78 = vulnerability box data, +0x7c/+0x7e its centre.
+00328A obj_boxes_update          # a6 = object; attack box from +0x2d (0x10 per entry), vulnerability box from +0x2c (8 per entry, none while +0x61 is set), centres mirrored by +0x2e
+0078EE hit_box_vs_body           # ram_hit_box against the vulnerability box of a3; d0 = -1 when they overlap
+0078F4 attack_vs_body            # attack box of a1 against the vulnerability box of a3; d0 = -1 when they overlap, ram_hit_dx/_dy set
+007946 attack_vs_attack          # attack box of a1 against the attack box of a3; d0 = -1 when they overlap
+
 # Object against the stage (a6 = object)
 007D2E obj_stage_collide         # screen bounds, containers and the stage map (or loc_0082AA while +0x5a is nonzero); results in +0x58 (d5) and +0x59 (d0)
 008436 obj_keep_on_screen        # x outside ram_screen_left-0x60..+0x1e0: pushed back (loc_007C20) by the overflow within its 16-pixel cell; d5 = 0 when inside
