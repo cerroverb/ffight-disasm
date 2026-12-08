@@ -210,6 +210,10 @@ ffd69e ram_ride_dy             # (0x569e,a5): word, the same for y (added to the
 ffd6a0 ram_ride_obj            # (0x56a0,a5): long, address of the container_type_0b object (loc_053F30)
 ffd6a4 ram_ride_x              # (0x56a4,a5): word, the layer +6 plus 0x10 (loc_061C8C)
 ffd6a6 ram_ride_y              # (0x56a6,a5): word, the layer +0xa minus 0xe (loc_061C8C); loc_00876C and loc_00896E subtract it from the container +6 word, loc_0541C4 adds it to the player +0xe, +0xa, +0x5a
+ffd6a8 ram_spot_p1             # (0x56a8,a5): set every 4 frames by handler_type_2e (+0x14 = 0, loc_020B8E) while player 1's x is within 8 of 0x48 or 0x148; while set, loc_0072DC makes the HP loss 0x1e for an attack whose box data +0xb is negative and whose attacker has +0x13 = 0 (player 1), in place of the table value of loc_0072BE
+ffd6a9 ram_spot_p2             # (0x56a9,a5): the same for player 2 (attacker +0x13 nonzero)
+ffd6aa ram_near_p1             # (0x56aa,a5): set by handler_type_2e with +0x14 nonzero (loc_020BDA) while player 1's x is within 0x78 of the handler; no reader in the code
+ffd6ab ram_near_p2             # (0x56ab,a5): the same for player 2
 ffd6ac ram_demo_play           # (0x56ac,a5): 1 while the attract demo plays the game task (loc_017AD8, loc_017C10, loc_018B9E); loc_002B42 then reads the recorded inputs (loc_002CF4)
 ffd6ad ram_demo_number         # (0x56ad,a5): which attract demo (0 to 3); loc_018072 takes the demo's timer, ram_stage and ram_stage_area from dat_0180E4 and dat_0180EA by it
 ffd6b0 ram_scene_signal        # (0x56b0,a5): handshake byte between scripted objects: objects such as loc_05ADFA, loc_05AE8E and loc_05B016 set it to 1, objects such as loc_01C4E8 and loc_01C530 wait for it, set it to 0xff while they act and clear it when done
