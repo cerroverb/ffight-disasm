@@ -109,6 +109,13 @@
 004B5A gfx_cmd_run               # d0 high byte picks the routine in dat_004B6C, low byte is its argument
 002852 score_queue_put           # d0 = byte into the ring at (0x204,a5), write index (0x1e,a5); bit 7 set means player 2
 0019E8 score_draw                # draws a player's score (loc_001982) and raises ram_top_score when the score is higher
+001E36 lives_draw                # a4 = player, a1 = scroll 1 address: +0x80 (lives; ffight.xml "P1 Infinite Lives" writes 0xFF85E8) minus 1 in BCD, low digit at a1, high digit above it when nonzero
+001E20 lives_draw_a6             # lives_draw for the player in a6, at 0x90880c (player 1) or 0x90950c (+0x13 nonzero)
+001E90 player_status_draw        # lives_draw, then the player's bar (p1_bar_draw or p2_bar_draw)
+001F12 player_bar_draw           # p1_bar_draw or p2_bar_draw by +0x13
+001E9E p1_bar_draw               # name tiles of the character (+0x14, dat_001F1A) at 0x908590 (loc_001D78), then life_bar_draw there
+001ED2 p2_bar_draw               # the same at 0x909290
+001F2A life_bar_draw             # a4 = object, a0 = scroll 1 address, d6 = attribute: +0x18 (HP; ffight.xml "P1 Infinite Energy" writes 0xFF8581) against +0x1c, 8 HP per tile (d5 = 0x11)
 001982 draw_number               # a1 = 32-bit BCD value, a2 = scroll 1 tile address; 7 digits, leading zeros blank
 00261C scroll1_fill              # gfx command 0x02: 0x908000 (scroll 1 base, video_set_scroll_bases) with tile 0x4420
 00262A scroll2_fill              # gfx command 0x03: 0x90c000
