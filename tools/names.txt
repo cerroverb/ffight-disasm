@@ -909,3 +909,12 @@
 05C816 select_cursor_erase       # select_frame_erase and the 2 rows of 14 tiles of select_cursor_draw set to 0x4420, attribute 0
 05C660 select_frame_draw         # at a2, attribute d6: a row of 0x4598, 12 x 0x4599, 0x4598 with attribute bit 5 (flip x, MAME cps1_v.cpp); below it 14 rows of 0x459a at the left and 13 columns to the right, the right one with bit 5
 05C850 select_frame_erase        # the same tiles of select_frame_draw set to 0x4420, attribute 0
+05D398 round_clear_msg           # round_seq_task: unless ram_stage_seq_flag, message_print 0x1f + ram_stage (dat_05D3DA): "ROUNDn CLEAR!", attribute 8
+05D3AE round_clear_msg_alt       # the same with message 0x27 + ram_stage (dat_05D3E2): the same text and position, attribute 0xf; round_seq_task alternates the two every 6 frames
+05D3C2 round_clear_msg_80        # the same with message 0x1f + ram_stage ORed with 0x80 (message_print's loc_0017CE path, characters through loc_001500)
+05D43E round_seq_mask_paint      # table at +0x16 (long scroll 1 address, word rows - 1, word columns - 1, then one byte per tile): sets the attribute word to d1 for each tile whose byte equals d6 (0x80 per column, 4 per row)
+05D406 round_seq_mask_paint_a    # round_seq_mask_paint with d6 = 1, d1 = 3 (5 with ram_stage_seq_flag)
+05D418 round_seq_mask_paint_b    # round_seq_mask_paint with d6 = 1, d1 = 4
+05D3EA round_seq_mask_paint_fixed # the table at 0x5d67e with d6 = 1, d1 = 3, its scroll 1 address + 0x2000
+05D476 round_seq_mask_fixed      # +0x16 = 0x5d67e
+05D480 round_seq_mask_by_stage   # +0x16 = the table of dat_05D496 by ram_stage
