@@ -1664,3 +1664,11 @@
 032AB6 enemy04_rng_bit_check     # Z clear when bit (rng_next & 0xf) is set in the word of the dat_032ADE table of +0x14 at entry +0x60
 032CB4 enemy04_anim_speed_set    # +0x28 (frame time) = the byte of dat_032CC4 by +0x98 & 0xf (the timing enemy04_anim_step_speed uses)
 032D68 enemy04_walk_to_point     # every second frame: direction +0x36 turned one step (of 0x20) toward the point +0x84/+0x86 (obj_angle_to); enemy04_target_near_28 or +0x90 branch away (loc_032DC0, loc_032E08); then obj_move_by_table, depth = y, obj_stage_collide
+02E8AE enemy03_target_near_28    # same bytes as enemy04_target_near_28
+042C84 boss1_target_near_28      # same bytes as enemy04_target_near_28
+03A76C enemy06_target_near_28_10 # enemy04_target_near_28 with 0x10 in y in place of 0x14
+04CA14 boss4_target_far          # same bytes as boss2_target_far (its bsr reaches boss4_target_89)
+04FBDA boss5_random_80           # same bytes as boss4_random_80 (with its own copy of the table)
+060342 print_hex_byte_b          # same bytes as print_hex_byte
+02E724 enemy03_script_pick       # enemy_type_03: +0x9a = the list of dat_02E756 picked by rng_next & 0x1f in the group of +0x14 (dat_02E74C), as enemy00_script_pick
+03A4CA enemy06_rng_bit_check     # enemy04_rng_bit_check with dat_03A4F2, except that the second lookup reads dat_03A4F2 itself at +0x60 * 2, not the +0x14 entry, so +0x14 has no effect
