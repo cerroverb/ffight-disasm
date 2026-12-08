@@ -1711,9 +1711,16 @@
 046354 boss2_rng_chance_players  # same bytes as boss4_rng_chance_players (its own copies of the tables)
 046AB8 boss2_clamp_screen_xy     # same bytes as boss4_clamp_screen_xy (with the copies that follow it)
 046A60 boss2_dir_to_side_point   # boss_type_2: the point 0x40 right of +0x86 (+0x85 = 0) when +0x86 is right of x, else 0x40 left (+0x85 = 1), then boss2_dir_turn_to
-046A7E boss2_dir_turn_to         # d0 = x offset: direction +0x36 turned one step (of 0x20) toward the point +0x86 + d0, +0x88 (obj_angle_to)
+046A7E boss2_dir_turn_to         # d0 = x offset: obj_angle_to the point +0x86 + d0, +0x88 in 0x20 steps; direction +0x36 plus 1 when it is 1-7 steps ahead, minus 1 when 8 or more, unchanged when equal
 046B08 boss2_point_reach_check   # boss_type_2: +0x86 within 0x60 in x and +0x88 within 9 in y, and boss2_target_89 zero: sub-state +3 plus 2, +4 = 0, +0x1e = 1
 047122 boss2_sub2_start          # +0x61 = 0x2d, +0x80 = 1, +4/+5 = 0, sub-state +3 = 2, obj_face_x86, obj_anim_start 0x477d0
 047390 boss2_hit_check           # boss_type_2: HP +0x18 not negative and changed from +0x1a: +0x1a = HP; in the air and hit type +0x3f not 8: +0x3f = 3; hit type 8: +0x63 = 1 (HP negative: loc_0473D6)
 047510 boss2_grip_clear          # +0x40, +0x42, +0x4 and +0x5 cleared
 04761A boss2_grip_damage         # the object gripped at +0x44: HP +0x18 minus 0xa (the byte read from dat_047642, or dat_047662 with ram_stage_players 3, at +0x60 is overwritten by 0xa before use)
+04308C boss1_box_table_set       # boss_type_1: +0x38 (box table) = 0x45c08
+0426C2 boss1_hit_check           # boss_type_1: HP +0x18 not negative and changed from +0x1a: +0x1a = HP; in the air: hit type +0x3f = 3; sub-state +3 = 4, +4/+5 = 0 (HP negative: loc_0426F2)
+0428DC boss1_target_far_check    # boss_type_1 with +0x97 set: target +0x80 at 0xf0 or more in x: sub-state +3 = 0xc, +4/+5 and +0x9c cleared
+042836 boss1_8d_check            # with target +0x80 +0x89 clear: d0 = 1, +0x8d cleared and d3 = +0x8a when +0x8d is within 2 of 8 or of 0x18 (boss1_8d_near); else d0 = 0
+04284E boss1_8d_near             # d0 = 1 (+0x8d cleared, d3 = +0x8a) when +0x8d is within 2 of d0, else 0
+042B0C boss1_player_close        # d0 = 1 with a0 and d3 (0 or 1) for the first player in use with +0x89 clear within boss1_player_near_50, else 0 (as boss0_player_close)
+042B3A boss1_player_near_50      # same bytes as boss0_player_near_50
