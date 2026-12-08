@@ -16,6 +16,10 @@ ff1154 ram_enemy_counts 5     # (-0x6eac,a5): live counts by spawn group (spawn 
 ff115a ram_enemy_flag88_count  # (-0x6ea6,a5): word, number of enemies with +0x88 set: loc_027B16 sets an enemy's +0x88 and adds one while the count is below dat_027B44[ram_difficulty] (dat_027B84 with both players in), loc_027BDC clears it and subtracts one; cleared by loc_003DCE
 ff115c ram_p1_probe 8          # (-0x6ea4,a5): loc_02800A writes one byte a frame (ram_frame_count & 7) for 8 points around player 1 (offsets dat_028040): 4 when off screen, else d5 of loc_007F6E; only while the first word of ram_enemy_counts is nonzero (player_probes_update); no reader found
 ff1164 ram_p2_probe 8          # (-0x6e9c,a5): the same for player 2
+ff116c ram_enemy03_sides 4     # (-0x6e94,a5): enemy_type_03 objects per player and side, byte +0x88 (player from obj_nearest_player) * 2 + +0x89 (0: x offset to the left of the player, loc_02E516): loc_02E554 adds one and sets +0x8c, loc_02E562 takes it back, loc_02E574 tests it; cleared by loc_003DCE
+ff1170 ram_enemy04_sides 4     # (-0x6e90,a5): the same for enemy_type_04 (loc_032F6C adds, loc_032F7A takes back, loc_032F8C tests)
+ff1174 ram_enemy05_sides 4     # (-0x6e8c,a5): the same for enemy_type_05, byte +0xa1 * 2 + facing +0x2e: loc_036B74 adds, loc_036B64 takes back, loc_036B7E compares with 2
+ff1178 ram_enemy06_sides 4     # (-0x6e88,a5): the same for enemy_type_06 (loc_03A8AC adds, loc_03A8BA takes back, loc_03A8CC tests)
 ff11a4 ram_wave_ptr            # (-0x6e5c,a5): long, stack pointer of the objects the ram_scroll_spawner entry in progress placed: loc_005DF8 pushes each object address (long) below 0xff11a4, up to 10 (ram_wave_count); reset by loc_005DC0
 ff11a8 ram_wave_count          # (-0x6e58,a5): word, number of addresses in that stack; loc_005D8C (every 8 frames) gives d0 = 0 once the number of them whose slot byte is clear equals +0xc of ram_scroll_spawner
 ff11d2 ram_spawn_retry_ptr     # (-0x6e2e,a5): long, stack pointer of spawn entries that could not be placed yet (enemy_count_take refused or no free slot; loc_005E28 pushes the entry address below 0xff11d2, up to 10); loc_005D68 takes one back every 16 frames
@@ -30,8 +34,14 @@ ff11f2 ram_collide_dx          # (-0x6e0e,a5): x offset added to the object's x 
 ff11f4 ram_collide_first_58    # (-0x6e0c,a5): loc_007C96 keeps +0x58 of the first probe here, put back when dat_007CFE says so
 ff11f5 ram_collide_first_59    # (-0x6e0b,a5): the same for +0x59
 ff11f6 ram_collide_first_66    # (-0x6e0a,a5): the same for the word at +0x66
+ff11f8 ram_p1_last_x           # (-0x6e08,a5): word, player 1 +0x6 kept by loc_008E4A every 8 frames (frame count & 7 = 0); loc_008EB4 sets player 1 +0x8a to 1 when +0x6 moved 0x10 or more or +0xe moved 8 or more since then, else 0, and player 2 +0x8a is cleared
+ff11fa ram_p1_last_y           # (-0x6e06,a5): word, player 1 +0xe kept with ram_p1_last_x
+ff11fc ram_p2_last_x           # (-0x6e04,a5): word, the same for player 2 (loc_008E84, frame count & 7 = 4)
+ff11fe ram_p2_last_y           # (-0x6e02,a5): word, player 2 +0xe kept with ram_p2_last_x
 ff1200 ram_ending_joined       # (-0x6e00,a5): copy of ram_players_joined made by loc_00A482 (ending_task state 5, loc_01898C); loc_00A44C (loc_0189EC) clears the player objects whose bit (0 player 1, 1 player 2) is clear
 ff1202 ram_scene_leader_done   # (-0x6dfe,a5): set to 1 by the leading player (+0x91 clear; zengfr FinalFightAE "1P intro/outro demo leader state (00 = leader, !0 = follower)") with ram_scene_player_done (loc_00CA4E, loc_00CB0E); the follower waits for it and clears it (loc_00CA6C, loc_00CB2A); cleared by loc_00C826 and loc_00C9D4
+ff1204 ram_p1_task 0x40        # (-0x6dfc,a5): work area (a6) of player1_task: +0x2 step (dat_015514; loc_05DC82 in dynamite_scene compares it with 4), +0x1 set by loc_001EFC for +0x13 0, +0x16 word that p1_bar_draw passes to life_bar_draw (0 skips it), +0x18 word for loc_001D78 (0 takes the first word of the dat_001F1A entry); loc_01591A sets +0x16 0x185 and +0x18 from dat_015938; loc_00120A clears +0x16 and +0x18
+ff1244 ram_p2_task 0x40        # (-0x6dbc,a5): the same for player2_task and p2_bar_draw
 ff1284 ram_obj_x_origin        # (-0x6d7c,a5): ram_screen_left minus 0x40, set by obj_list_build; object x minus this is the OBJ x
 ff1286 ram_obj_x_origin2       # (-0x6d7a,a5): ram_obj_x_origin plus 0x10
 ff1288 ram_mode_state          # (-0x6d78,a5): word index into the task 0 mode's state table (dat_0170CC in attract_task, dat_0182B4 in ending_task); a state advances it with addq.w #2 and clears ram_mode_step
@@ -56,6 +66,8 @@ ff12b6 ram_ending_objs_off     # (-0x6d4a,a5): word, set to 1 by loc_018852 and 
 ff12b8 ram_ending_scroll1_off  # (-0x6d48,a5): word, set to 1 by loc_0187A6; handler_type_37 clears it when its +0x80 has come down to 0x100 (loc_02173E); while set loc_018784 skips the scroll1 steps loc_018E2A
 ff12ba ram_ending_scroll1_busy # (-0x6d46,a5): word, set to 1 by loc_0187A6; the scroll1 step loc_018EEA clears it after scroll1_fill; handler_type_37 waits for 0 (loc_02175A)
 ff12bc ram_ending_type35_done  # (-0x6d44,a5): word, cleared by loc_0187A6; handler_type_35 sets 1 when its +0x1e countdown ends (loc_0213B2); loc_0188D2 then advances without its ram_screen_left check
+ff12be ram_type35_x            # (-0x6d42,a5): word, +0x6 of handler_type_35 variant 4 (+0x14 = 4) kept each frame of its step loc_02135E; variant 5 starts there (loc_0213DA)
+ff12c0 ram_type35_y            # (-0x6d40,a5): word, +0xa of the same object, kept with ram_type35_x
 ff12c2 ram_ending_p1_x         # (-0x6d3e,a5): word, x of handler_type_36 variant 1 (ram_screen_left + 0xb0, loc_0216B2); loc_00A482 places player 1 there
 ff12c4 ram_ending_p1_y         # (-0x6d3c,a5): word, y of handler_type_36 variant 1; loc_00A482 sets player 1 +0xa and +0xe from it
 ff12c6 ram_ending_p2_x         # (-0x6d3a,a5): word, x of handler_type_36 variant 0 (ram_screen_left + 0x60, loc_021692); loc_00A482 places player 2 there
