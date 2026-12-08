@@ -1,13 +1,23 @@
 # Work RAM variables (0xff0000-0xffffff): ADDRESS NAME. Used for absolute long operands and, in game code, for
 # (d16,a5) operands (a5 = 0xffff8000, so ADDRESS = 0xff8000 + d16).
+ff1150 ram_rng                 # (-0x6eb0,a5): state of rng_next; zero makes rng_next seed it with 0x2472
+ff1152 ram_rng_feedback        # (-0x6eae,a5): byte rng_next keeps from the 0x202 bits of ram_rng
 ff1288 ram_mode_state          # (-0x6d78,a5): word index into the task 0 mode's state table (dat_0170CC in loc_017032, dat_0182B4 in loc_018272); a state advances it with addq.w #2 and clears ram_mode_step
 ff128a ram_mode_step           # (-0x6d76,a5): word index into the running routine table, addq.w #2 steps it, clr.w restarts it (e.g. loc_018310 via dat_018346)
 ff128c ram_mode_substep        # (-0x6d74,a5): word index one level below ram_mode_step (dat_019D0A in loc_019CFE)
 ff1290 ram_mode_timer          # (-0x6d70,a5): word countdown for mode steps; set to a frame count, every subq.w #1 is followed by bne (e.g. loc_01720E)
+ff129e ram_rng_saved           # (-0x6d62,a5): ram_rng saved by the attract demo setup (loc_018072) and restored after the demo or when a credit starts a game (loc_001168)
+ff12a0 ram_rng_feedback_saved  # (-0x6d60,a5): ram_rng_feedback saved with ram_rng_saved
+ff12a2 ram_rng_saved_flag      # (-0x6d5e,a5): word, 1 while ram_rng_saved holds a saved state (set by loc_018072, cleared on restore)
 ff12a4 ram_demo_input_ptr       # (-0x6d5c,a5): pointer into the attract demo's recorded input list
 ff1514 ram_select_screen       # 1 while the character select screen is up (found by RAM diff, bot/dump_select.lua)
 ff1525 ram_select_cursor       # 0 Guy, 2 Cody, 4 Haggar
 ff167e ram_exception_code      # set by the exception vector handlers (0xff bus error ... 0x500 trapv)
+ff8000 ram_game_state          # (0x0,a5): word index into the game task's state table (dat_004C90 in loc_004C84, task loc_004BDC); also the state of the task at loc_0606C8 (dat_060728)
+ff8002 ram_game_step           # (0x2,a5): word index one level below ram_game_state (dat_004F48 in loc_004F3C)
+ff8004 ram_game_substep        # (0x4,a5): word index below ram_game_step (dat_005042 in loc_005032)
+ff8006 ram_game_branch         # (0x6,a5): word index into dat_00505E (loc_005052), chosen as 0, 2 or 4 in loc_004F8A from the player counts and ram_stage_players
+ff8008 ram_game_branch_step    # (0x8,a5): word index below ram_game_branch (dat_005070 in loc_005064)
 ff8014 ram_vblank_count        # (0x14,a5): irq2_vblank adds one; loc_002ADA loads it from a table
 ff8016 ram_gfx_queue_write     # (0x16,a5): byte offset the next command goes to in ram_gfx_queue (loc_00283A), and 0x3f wraps it
 ff8018 ram_gfx_queue_read      # (0x18,a5): byte offset of the next command loc_004B22 runs
@@ -83,7 +93,9 @@ ff8568 ram_player1_obj         # 0xc0 byte object slots: players and enemies (ma
 ff8622 ram_game_phase          # (0x622,a5): game_phase in beatemup-hitboxes.lua (zengfr/romhack CPS1)
 ff8628 ram_player2_obj         # (0x628,a5): object slot after ram_player1_obj; loc_0019E8 takes it for negative d0 and P1 for positive, loc_0028FA queues both
 ff90a8 ram_weapon_obj          # 6 slots of 0xc0: weapons (beatemup-hitboxes.lua, zengfr/romhack CPS1)
-ff946a ram_stage_players       # (0x546a,a5): bit 0 player 1 object active, bit 1 player 2, taken by loc_061D56 at stage start; its readers compare it with 3 (both players)
 ff9528 ram_boss_obj
 ffb2e8 ram_container_obj       # 16 slots of 0xc0: containers (same source)
 ffbee8 ram_item_obj            # 10 slots of 0xc0: items (same source)
+ffd46a ram_stage_players       # (0x546a,a5): bit 0 player 1 object active, bit 1 player 2, taken by loc_061D56 at stage start; its readers compare it with 3 (both players)
+ffd6ac ram_demo_play           # (0x56ac,a5): 1 while the attract demo plays the game task (loc_017AD8, loc_017C10, loc_018B9E); loc_002B42 then reads the recorded inputs (loc_002CF4)
+ffd6ad ram_demo_number         # (0x56ad,a5): which attract demo (0 to 3); loc_018072 takes the demo's timer, ram_stage and ram_stage_area from dat_0180E4 and dat_0180EA by it
