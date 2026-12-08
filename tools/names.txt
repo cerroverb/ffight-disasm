@@ -240,6 +240,7 @@
 0098A2 weapon_pool_init          # 6 slots at ram_weapon_obj
 0098C8 boss_pool_init            # 8 slots at ram_boss_obj
 0098EE list_pool_init            # 30 slots of 0xc0 at 0xff9b28, the pool of list_pop_a4
+00580A handler_objs_run          # each used slot of ram_handler_obj through dat_005834 by its type +0x13
 00990C container_pool_init       # 16 slots at ram_container_obj
 009932 item_pool_init            # 10 slots at ram_item_obj
 009950 obj40_pool_init           # 30 slots of 0x40 at 0xffc668
