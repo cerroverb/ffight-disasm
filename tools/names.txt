@@ -1493,3 +1493,26 @@
 05FD1C test_char_scroll1         # CHARACTER TEST entry 2 SCROLL 1
 05FF24 test_char_scroll2         # CHARACTER TEST entry 3 SCROLL 2
 060090 test_char_scroll3         # CHARACTER TEST entry 4 SCROLL 3
+060DD6 test_pattern_objs_run     # test_task_b2 "OBJ PATTERN TEST" (text 0x17): player 1 object test_pattern_p1_run, player 2 test_pattern_p2_run, first enemy slot test_pattern_enemy_run
+060DEE test_pattern_p1_run       # OBJ PATTERN TEST, a6 = player 1 object: state +2 (dat_060DFC) 0 test_pattern_p1_init, 2 test_pattern_p1_play, 4 nothing
+060E02 test_pattern_p1_init      # +0x84/+0x86 cleared, test_pattern_table_load, +0x90 = 0x908710 with target_bar_name_ptr and target_bar_name_put, x 0xc0, y 0x60, state 2; palette +0x2f 0xd when +0x12-+0x15 is 0x02030100, 0xb when 0x02060100, else 0
+060E66 test_pattern_p1_play      # test_pattern_anim_control, test_pattern_select, test_pattern_table_select, test_pattern_values_print, then obj_draw_list_4 or obj_draw_list_6 by +0x41
+060E90 test_pattern_values_print # the OBJ PATTERN TEST values: STAGE, COLOR, TRANS, CG CTR, CG TYPE, SIZE, BODY, ATTACK, ITEM, HOLD, then ADDRESS/PATTERN/NUMBER
+060EBE test_pattern_stage_print  # "STAGE": ram_stage, 2 hex digits
+060ECC test_pattern_color_print  # "COLOR": word +0xa of the animation frame at +0x24, 4 hex digits
+060EDE test_pattern_cg_ctr_print # "CG CTR": +0x28, 2 hex digits
+060EEC test_pattern_cg_type_print # "CG TYPE": +0x29
+060EFA test_pattern_size_print   # "SIZE": +0x2a
+060F08 test_pattern_body_print   # "BODY": +0x2c
+060F16 test_pattern_attack_print # "ATTACK": +0x2d
+060F24 test_pattern_item_print   # "ITEM": +0x2b
+060F32 test_pattern_hold_print   # "HOLD": byte 1 of the animation frame at +0x24
+060F44 test_pattern_address_print # "ADDRESS": frame pointer +0x24 (5 digits); "PATTERN": +0x84 / 2; "NUMBER": (+0x20 minus the start of the pattern) / 4
+060FB4 test_pattern_trans_print  # "TRANS": 8 characters of dat_060FEA ("NORMAL", "LR", "CODE COL", ...) from twice byte 0 of the animation frame at +0x24
+061022 test_pattern_anim_control # player 1 button 1 held runs the animation (obj_anim_step, +0x28 = 1 on a new press); with button 2 held each button 1 press is one step; a button 2 press sets +0x86 and restarts the pattern; a step with +0x86 set clears it and restarts (test_pattern_start)
+06109E test_pattern_select       # without start 2 held: player 1 up/down newly pressed: pattern index +0x84 plus/minus 2 (not below 0), then test_pattern_start
+0610E0 test_pattern_start        # obj_anim_start of entry +0x84 (word offsets) of the pattern list +0x80; a 0 entry sets +0x84 back to 0
+061112 test_pattern_table_select # with start 2 held: player 1 up adds 1 to +0x14; down subtracts 1, borrowing from +0x13 and then +0x12 (by 2, wrapping to 0x14); state +2 = 0 (test_pattern_p1_init again)
+06117E test_pattern_table_load   # +0x12 (word offsets of dat_060372), +0x13 (word offsets) and +0x14 (8-byte entries) pick +0x80 = pattern list and +0x38 = the second long; a 0 at any level moves on to the next (back to 0 past the last); then test_pattern_start
+0611FE test_pattern_p2_run       # state 0: x 0xc0, y 0x60, state 2; state 2: obj_draw_list_5 while +0x24 is set
+06123E test_pattern_enemy_run    # the enemy slot while in use: state +2 (dat_061256): 0 test_marker_place then obj_anim_start 0x61372 (state 2), or 0x57242 (state 4) when ram_game_step is 8
