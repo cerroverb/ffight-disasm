@@ -5,7 +5,7 @@ The goal is a fully named and commented source for Final Fight (MAME set `ffight
 How to work
 1. Build and verify once as the README describes. Generating the 68000 source takes about 45 s, and the Z80 source under 1 s.
 2. Pick an unnamed routine or RAM address (see "Next steps" below). Read every reader and writer of it in `src/ffight.s` or `src/audio.s` before naming it.
-3. Add the name to `tools/names.txt` (code and data labels, `ADDRESS NAME  # comment`), `tools/ram.txt` (work RAM, optional size field), `tools/audio_names.txt` or `tools/audio_hardware.txt` (Z80).
+3. Add the name to `tools/names.txt` (code and data labels, `ADDRESS NAME  # comment`), `tools/ram.txt` (work RAM, optional size field), `tools/object_fields.txt` (object fields, reference only), `tools/audio_names.txt` or `tools/audio_hardware.txt` (Z80).
 4. Regenerate, then run `make verify` and `./verify/mutation_test.sh`. All chips must print OK, the uncovered count must be 0 and the mutation test must catch 6 of 6. Commit one batch of names at a time.
 
 Rules the existing names follow
@@ -35,7 +35,7 @@ Open questions
 
 Next steps
 1. Routine names for the 170 call targets that are still `loc_` (`grep -oE '(jsr|bsr)\S*\s+\(?loc_[0-9A-F]+' src/ffight.s | grep -oE 'loc_[0-9A-F]+' | sort | uniq -c | sort -rn`). About 70 of them are animation-start wrappers (see the open question above). Most of the rest are the player grip and attack code (0x00C000-0x00E000, `+0x82`/`+0x83` input edges by character), enemy and boss behaviour steps, and the round sequence wipes (0x05D092-0x05D246).
-2. Every `(d16,a5)` operand outside the self test has a name. The next RAM work is the fields of the object structures (offsets from a0, a4 and a6 into the object tables), which are named only in comments so far.
+2. Every `(d16,a5)` operand outside the self test has a name. The common fields of the 0xc0-byte objects are listed with their evidence in `tools/object_fields.txt` (reference only; the generator does not use it because the same offsets also address other work areas). Next: the type-specific fields above +0x80, and a safe way to let the generator name object fields (for example only inside routines whose a6 is known to be an object).
 3. A Z80 trace from MAME, so the coverage check covers the sound program too.
 4. More gameplay traces with `tools/trace_bot.sh` (later stages, bosses, two players) to find code that recursive descent misses.
 

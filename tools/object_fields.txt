@@ -1,0 +1,74 @@
+# Fields of the 0xc0-byte object slots (players, enemies, weapons, bosses,
+# containers, items and the handler objects). Reference only: tools/gen.py does
+# not read this file, because the same offsets of a0-a6 also address other work
+# areas and the generator cannot tell which structure a register points to.
+#
+# Format: OFFSET SIZE NAME  # meaning; routines that show it; outside sources.
+# Sources: beatemup-hitboxes.lua = zengfr/romhack CPS1/beatemup-hitboxes.lua
+# (mame-rr hitbox viewer, "ffight" profile); AE = zengfr/romhack ffight
+# "FinalFightAE known_addresses" (offsets there are given for player 1 at
+# 0xff8568); ffight.xml = zengfr/romhack ffight/ffight.xml (MAME cheats).
+# A field is listed only where the code shows its use. Many offsets above 0x80
+# differ by object type and are described in the comments of tools/names.txt.
+
+00 b obj_active      # slot in use (0 free); the run loops skip a 0 slot, *_alloc and obj_clear set and clear it; AE "Active Status (00 = inactive, non-zero = active)"
+01 b obj_on_screen   # set by obj_check_on_screen when on screen; also gates weapon_attack_hits and container_attack_hits
+02 b obj_state       # main state (index into each type's state table, steps of 2); AE "state0", player values 0 init, 2 play, 4 dead, 6 off, 8 intro, 0xa outro, 0xc held (dat_00A528)
+03 b obj_substate    # sub-state (steps of 2), e.g. the player play sub-states of dat_00A762; AE "state1"
+04 b obj_step        # third level of the state machines; AE "state2"
+05 b obj_step2       # fourth level; AE "state3"
+06 l obj_x           # x as 16.16 (word +6 is the pixel); beatemup-hitboxes.lua pos_x 0x06; AE "X-pos" and "micropixel"
+0a l obj_y           # y as 16.16 (height on screen); beatemup-hitboxes.lua pos_y (pos_x + 4); AE "Y-pos"
+0e l obj_depth       # floor position (y of the shadow); y equals it on the ground (player_flags_update +0x88); AE "Y-pos origin"
+12 b obj_class       # object class, by pool: 0 player, 2 enemy (enemy_free), 4 boss (boss_free), 6 weapon (weapon_free), 8 handler (list_push_a6), 0xa container (container_free), 0xc unique (ram_unique_obj), 0xe child (child_objs_clear), 0x12 item (item_free), 0x14 obj40 (obj40_free); dispatch key of hit_list_push_target and others; AE "entity class ID" (always 00 for players)
+13 b obj_type        # type within the class: the run loops dispatch on it (enemy_type_NN, boss_type_N, ...); for players the player number (AE "Player number byte")
+14 b obj_variant     # character for players (player_char_set; AE "Player ID 00 = Guy, 01 = Cody, 02 = Haggar"), sub-type or palette set for others
+16 b obj_hit_box_id  # attack box id +0x2d of the last attacker; cleared once that attacker's attack ends (obj_hit_lists_update, hit_target_ready)
+17 b obj_hit_pause   # set to 6 on both objects by a hit (hit routines), 1 by drop_in_damage_put; the states wait while it is set (player_sub_attack, player_sub_both_buttons)
+18 w obj_hp          # hit points, negative when dead; beatemup-hitboxes.lua hp 0x18; ffight.xml "P1 Infinite Energy" writes 0xff8581
+1a w obj_hp_last     # HP at the last check; the *_hp_change_check routines act when +0x18 differs from it
+1c w obj_hp_max      # life_bar_draw draws +0x18 against it
+1e b obj_timer       # general frame counter of the states (counted down by many state routines)
+20 l obj_anim_script # animation script pointer (obj_anim_start, obj_anim_step)
+24 l obj_anim_frame  # current frame data; byte 1 is copied to +0x43 by the grip animations; beatemup-hitboxes.lua anim_ptr 0x24 (box ids at frame +4 and +5)
+28 b obj_frame_time  # frames left of the current animation frame (obj_anim_start, enemy04_anim_speed_set); AE "Animation frame counter"
+2c b obj_body_box    # vulnerability box id (obj_boxes_update, 8 bytes per entry of the +0x38 table); 0 means no body box
+2d b obj_attack_box  # attack box id (obj_boxes_update, 0x10 bytes per entry); a negative id takes another path in attacker_hit_player
+2e b obj_facing      # 0 right, 1 left; boxes and x offsets are mirrored by it; beatemup-hitboxes.lua flip_x 0x2e; AE "Direction facing 00 = right, 01 = left"
+2f b obj_palette     # palette override used by the draw routines when nonzero (weapon0_holder_flash, item0_flash, boss3_trail_put)
+32 l obj_move_table  # table of x/y word pairs by direction (obj_move_by_table, player_intro_place)
+36 b obj_dir         # direction: 0x20 steps a turn for obj_angle_to users, input_dir_table values for players (player_dir_from_input); AE "Movement direction"
+38 l obj_box_table   # box table (player_tables_set, enemy04_tables_set); beatemup-hitboxes.lua reads the box table from obj.base + 0x38
+3c w obj_attacker    # low word of the last attacker (hit routines, obj_hit_lists_update)
+3e b obj_hit_dir     # hit direction as a facing value (hit_dir_set, hit_dir_from_x)
+3f b obj_hit_type    # hit kind, index of the *_hp_change_check tables; the *_hit_check routines set 3 when hit in the air
+40 b obj_grip        # grip state: 1 gripping, 0xff gripped (player_grip_scan_list, grip_enter); AE "Grip state (00 = no grip, 01 = player is gripping, FF = player is being gripped)"
+42 b obj_grip_set    # grip established (grip_enter and player_grip_scan_list set 2; player_flags_update and player_screen_clamp check it)
+43 b obj_grip_entry  # grip offset entry, from byte 1 of the frame (+0x24) in the grip animations
+44 w obj_grip_target # low word of the other object of a grip; AE "RAM slot offset from FF8000 of 1P target grip entity"
+46 l obj_hold_table  # offset table of a held object (grip_table_set, weapon_hold_table_set)
+4a b obj_holding     # holding a weapon (enemy05_weapon_hold, player_hp_change_check lets it go)
+4c w obj_held_by     # weapons: the holder; holders: the weapon (enemy05_weapon_hold, weapon_follow_holder)
+50 w obj_x_speed     # x speed, 8.8 added to +6 (obj_move_gravity, obj_move_x_friction with +0x52)
+52 w obj_x_friction  # x speed change per frame (obj_move_x_friction)
+54 w obj_y_speed     # y speed (obj_move_accel, obj_move_gravity: minus +0x56 each frame)
+56 w obj_gravity     # y speed change per frame
+58 b obj_collide     # result of the stage collision (obj_stage_collide d5): 0 free, 1-4 by shape, negative; see collide_result_0 .. _neg
+59 b obj_collide_d0  # second result of the stage collision (obj_stage_collide d0)
+5a w obj_floor_height # height of the container stood on (container_top_check sets it), 0 on the floor; depth checks subtract it (pvp_depth_check) and map_collide_5a runs while it is set
+5c l obj_attack_table # attack data table read by hit_damage_apply (player_tables_set, enemy04_tables_set, boss*_table_set)
+60 b obj_difficulty  # table index of the object (spawn entry byte or ram_difficulty_lo, obj_difficulty_hp_load); picks the entries of the *_rng_chance tables
+61 b obj_invuln      # nonzero: no vulnerability box (obj_boxes_update); set by the drop-in and dead states
+66 w obj_container   # container that blocks or carries it (obj_container_block, container_top_collide)
+69 b obj_hit_player  # player number of the last attacker (hit routines, drop_in_damage_put); score and target queues use it
+70 l obj_attack_rect # attack box built by obj_boxes_update: x and y centre +0x74/+0x76 used as ram_hit_x/_y; 0 when none
+78 l obj_body_rect   # vulnerability box built by obj_boxes_update (+0x7c/+0x7e centre); 0 when none
+
+# Player only (ram_player1_obj, ram_player2_obj)
+80 b plr_lives       # lives (lives_draw; ffight.xml "P1 Infinite Lives" writes 0xff85e8)
+81 b plr_char_pick   # character chosen at select (select_step, player_char_set copies it to +0x14)
+82 b plr_input       # inputs of this frame (read_player_inputs_game in game, input_rec_play from a recording otherwise); AE "Input, current frame"
+83 b plr_input_prev  # +0x82 of the frame before (read_player_inputs_game); AE "Input, previous frame"
+84 l plr_score       # BCD score (score_add); AE "Score"
+92 w plr_next_life   # next bonus life score (bonus_life_next, player_score_reset)
+ae w plr_walk_frame  # walk animation frame 0-0xb (player_walk_anim); AE "Preserved frame of walk cycle" at +0xaf
