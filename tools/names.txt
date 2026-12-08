@@ -674,3 +674,6 @@
 00E63C player_intro_walk         # obj_anim_step and obj_move_by_table, then flags of the target x +0x9c minus x
 00E6DA player_intro_offset       # d1 = +0x13; with the other player absent d1 = 0 and the x, y offset comes from dat_00E774 by ram_stage and ram_stage_area (0xe898 for player 2 in stage 6), else from dat_00E7E0 (second pair when d1 is nonzero); adds it to x and y, +0xe = y, +0x91 = d1 (0 leader, zengfr AE), flags of d1
 00E6D0 player_intro_offset_swap  # the same with d1 = +0x13 ^ 1
+027CC2 enemy_probe_read          # byte +0x92 of ram_p1_probe or ram_p2_probe by the player number +0x90 (1 or 2); d0 = 1 when +0x90 is 0
+027CEC enemy_at_probe_point      # d0 = 0 when a6 is within x -8..8 and y -0xc..4 of probe point +0x92 (dat_028040 offsets) of the player a4 (y from +0xe - +0x5a), else 1
+0541C4 ride_lift_obj             # container_type_0b: a0 = object; +0xe equal to +0xa: d0 = 1; else when +0x5a is nonzero adds ram_ride_y to +0xe, +0xa and +0x5a; d0 = 0
