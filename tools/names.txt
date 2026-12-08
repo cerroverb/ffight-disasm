@@ -17,6 +17,7 @@
 000852 trap1_handler      # vector 33
 
 # Routines, named from what they do (see the hardware symbols they use)
+00050E debug_char_column         # test mode with DSWB bit 6 (and (0x8e,a5) clear): tile 0x4400+d0 in 32 rows at 0x908500; called with 0x53, 0x43, 0x54 at points of the frame (irq2_vblank, the game loop loc_004E08)
 0005E8 vblank_write_video_regs   # scroll, stars, rowscroll, video control, coin control from RAM copies
 0006EE read_system_inputs        # DSW_SYSTEM and the three dip switch banks, inverted, into RAM
 000984 sound_send_queued         # sends the next queued sound command; 0xf9 prefix carries a fade value
@@ -183,6 +184,9 @@
 000BDA obj_sound_3e
 000BE2 obj_sound_3f
 
+# Grabs (zengfr/romhack ffight FinalFightAE known_addresses: +0x40 "Grip state" 1 gripping, FF being gripped; +0x44 "RAM slot offset ... of target grip entity")
+004180 grip_follow               # a6 held by the object at +0x44: takes its position, faces the other way, adds the offsets of entry +0x43 of the holder from the table at +0x46; d0 = 1 with no holder
+
 # Object motion (a6 = object; +0x06 x and +0x0a y as 16.16 longs, speeds are added shifted left by 8)
 00302E obj_nearest_player        # a6 = object; a0 = the active player nearer in x (d3 = 0 player 1, 1 player 2), the only active one when one is missing
 00322A obj_check_on_screen       # sets +1 and carry when x is within ram_screen_left-0x30..+0x1b0 and y within ram_screen_y-0x80..+0x100
@@ -281,6 +285,7 @@
 007B34 hit_child_place           # a4 at ram_hit_x/_y plus half of ram_hit_dx/_dy (the middle between the two box centres), type 0
 
 # Target bars: queues of objects whose name and HP the status bar shows for each player (ram_target_queue_p1, _p2)
+00287A target_queue_put_self     # a3 = a6; into the queue of the player number at +0x69
 002884 target_queue_put          # a6 = player, a3 = target; into the queue of the player number at +0x13
 00288C target_queue_put_a0       # a3 = a6; into the queue of the player number at a0+0x69
 002896 target_queue_put_d6       # into player 1's queue for positive d6, player 2's for negative
