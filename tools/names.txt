@@ -1724,3 +1724,20 @@
 04284E boss1_8d_near             # d0 = 1 (+0x8d cleared, d3 = +0x8a) when +0x8d is within 2 of d0, else 0
 042B0C boss1_player_close        # d0 = 1 with a0 and d3 (0 or 1) for the first player in use with +0x89 clear within boss1_player_near_50, else 0 (as boss0_player_close)
 042B3A boss1_player_near_50      # same bytes as boss0_player_near_50
+048ACC boss3_x_speed_from_players # boss_type_3: +0xa8 = 0, boss3_player_side_count for both players, then x speed +0x50 = the word of dat_048B10 at +0xa8
+048AEC boss3_player_side_count   # a0 = player in use: +0xa8 minus 2 when its x is right of ram_scroll2_layer +0x4e + 0xc0, else plus 2
+048B6E boss3_move_y              # y +0xa (16.16) plus +0x54 shifted left by 8; depth +0xe = y
+048E62 boss3_target_update       # word +0xaa nonzero: its high byte minus 1, nothing more unless that reaches 0; then boss3_pick_player: a player other than +0xac adds 0x28 to +0xaa; +0xac = d3, +0x88 = a0, +0xaa plus 0x1e
+0492C2 boss3_target_near_18      # target +0x88 within 0x18 in x: +0x5 = 0, +0x4 = 0xe; else d0 = 0
+04946E boss3_dir_random_turn     # direction +0x36 plus the byte of dat_04948C by rng_next & 0x7f, plus 0x10, & 0x1f
+0496A8 boss3_handler2c_2_put     # a handler object (list_pop_a4) of type 0x2c, +0x14 = 2, +0x88 from a6, y + 0x30, x + 0x30 ahead, +0x36 = facing of a6
+049852 boss3_handler2c_put       # the same with +0x14 = the byte of dat_0498A2 by rng_next & 0xf, y + 0x50, x + 0x10 ahead
+04A3DE boss3_handler2c_6_put     # the same with +0x14 = 6, +0x88 = a6, y + 0x50, +0x15 = a6 +0x15 (then a6 +0x15 plus 1); no free object: d1 plus 1
+04A330 boss3_random_place        # y = depth; x = +0x80 plus the word of dat_04A35E by rng_next & 0x3e; y plus the word of dat_04A39E by another rng_next & 0x3e
+04A55C boss3_palettes_put        # 5 palettes from dat_04A594 into palette RAM 0x914000 at the offsets of dat_04A58A
+04A7F0 boss3_dir_turn_to_point   # every second frame: direction +0x36 one step toward obj_angle_to the point +0x80/+0x84
+04A8E4 boss3_hit_check           # boss_type_3: HP +0x18 not negative and changed from +0x1a: +0x1a = HP; in the air: hit type +0x3f = 3; sub-state +3 = 6, +4/+5 = 0 (HP negative: loc_04A914)
+04A932 boss3_rng_chance          # Z clear when bit rng_next & 0x1f is set in the long at +0x60 of the dat_04A960 table for ram_stage_players
+04AA68 boss3_rng_pattern         # the same test with dat_04AA9A; when set boss3_pattern_pick
+04AFD8 boss3_tables_set          # boss_type_3: +0x38 (box table) = 0x4bbb2, then boss3_attack_table_set
+04AFE0 boss3_attack_table_set    # +0x5c = the entry of dat_04AFF6 for ram_stage_players
