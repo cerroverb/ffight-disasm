@@ -544,7 +544,7 @@
 052CF2 container_type_08
 052F38 container_type_09
 05363E container_type_0a
-053F1C container_type_0b        # the moving floor: ram_ride_obj; starts handler_type_2d path 2 when loc_0541AC returns 0 for a player, path 5 when loc_0541C4 then returns 0
+053F1C container_type_0b        # the moving floor: ram_ride_obj; starts handler_type_2d path 2 when ride_obj_resting returns 0 for a player, path 5 when loc_0541C4 then returns 0
 0541F0 container_type_0c
 0543BE container_type_0d
 054590 container_type_0e
@@ -733,3 +733,6 @@
 006732 weapon_vs_weapons         # the 6 weapon objects with +0x1 set and +0x4a negative, not a1, depth within 9 (when the object at a6 +0x4c has class +0x12 nonzero, only ones whose +0x4c object has class 0): attack_vs_body, a hit goes to loc_006C18
 00678E weapon_hit_by_players     # the +0x16/+0x3c test of hit_target_ready on a6, then the players with state 2, attack box +0x70 and +0x2d not negative (both when the object at +0x4c has class +0x12 nonzero, else the player other than its +0x13), depth within 9: loc_00682E by weapon type +0x13
 0068A2 weapon_hits_by_type       # ram_hit_x/_y from +0x74/+0x76, then by weapon type +0x13 through dat_0068C0 the player, enemy and boss groups (loc_006956)
+00C45C player_anim_floor         # obj_anim_start with the animation of dat_00C46E by +0x14 (character); every caller starts it where y +0xa is not above depth +0xe (after the y check, or after copying one to the other)
+0541AC ride_obj_resting          # container_type_0b: a0 = object; d0 = 0 when +0x5a is nonzero and +0xe equals +0xa, else 1
+00BAB6 player_button2_edge       # a6 = player: on a new button 2 press (+0x82 bit 5, not in +0x83) +0x40 and +0x42 = 0, +0x3 = 0xe, +0x4 = 0
