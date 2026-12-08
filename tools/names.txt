@@ -1165,3 +1165,18 @@
 038AF6 enemy06_obj_near_80       # enemy_type_06: d0 = 0 when a0 is within 0x80 in x and 0x20 in y, else 1
 038D40 enemy06_y_e_add_54        # enemy_type_06: y +0xa and depth +0xe (16.16) += +0x54 << 8
 039F64 enemy06_held_damage       # enemy_type_06: held_damage, +0xa0 = 1, target_queue_put_self, +0x1a = HP +0x18; HP negative: +0x92 = 1 and obj_sound_2b
+0315C0 enemy04_y_e_add_54        # the code of enemy06_y_e_add_54 for enemy_type_04
+0315DE enemy04_timer_pick        # enemy_type_04: +0x1e word = dat_0315EE by rng_next & 0x3e (0x3c to 0x12c)
+0325A4 enemy04_held_damage       # enemy_type_04: held_damage, +0x9e = 1, target_queue_put_self, +0x1a = HP +0x18; HP negative: +0x9b = 1 and obj_sound_2c
+032BA4 enemy04_target_x_check    # enemy_type_04: d0 = 0 when the object at +0x80 has +0x89 clear and is less than 0xa0 from x, else 1
+032BC8 enemy04_pick_near_50      # the code of enemy06_pick_near_50 for enemy_type_04
+032BF6 enemy04_p1_near_50        # enemy04_p2_near_50 for player 1
+032BFC enemy04_p2_near_50        # the code of enemy06_p2_near_50 (loc_032C00: a0 = player)
+032C3E enemy04_pick_near_40      # the code of enemy06_pick_near_40
+032C6C enemy04_p1_near_40        # enemy04_p2_near_40 for player 1
+032C72 enemy04_p2_near_40        # the code of enemy06_p2_near_40 (loc_032C76: a0 = player)
+032D18 enemy04_player_near_80    # enemy_type_04: d0 = 0 and a0 = the first player in use for which enemy04_obj_near_80 gives 0, else d0 = 1
+032D3C enemy04_obj_near_80       # the code of enemy06_obj_near_80
+032E3E enemy04_anim_by_dir       # the code of enemy06_anim_by_dir
+032F10 enemy04_side_dist_pick    # the code of enemy06_side_dist_pick
+032F2E enemy04_side_point_retry  # the code of enemy06_side_point_retry
