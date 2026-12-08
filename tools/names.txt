@@ -1579,3 +1579,7 @@
 05E444 dynamite_obj1_run         # ram_dynamite_objs +0x80
 05E53C dynamite_obj2_run         # ram_dynamite_objs +0x100
 05E464 dynamite_obj3_run         # ram_dynamite_objs +0x180
+057B94 weapon0_holder_flash      # weapon_type_0 held, mode +0x88 = 2 (set when the holder is a player, class +0x12 0, with character +0x14 = 1): while holder a0 has +0x2b at most 0xe and +0x95 set, palette +0x2f is 0x1c and 0 in turn (counters +0x8a, 2 frames, and +0x8b, 5); otherwise +0x2f = 0
+057D46 weapon0_release_check     # weapon_type_0 with +0x42 set: weapon_hold_valid 0: nothing; 1: +0x42, +0x40, +0x2f cleared, y +0xa from +0xe, weapon0_x_clamp_player, sub-state 0 and loc_057C0E; -1: the same flags cleared, sub-state 2
+057D7A weapon0_x_clamp_player    # with a holder at +0x4c of class +0x12 0 (player): x +6 moved inside ram_screen_left + 0x18 to + 0x168
+057DC4 weapon0_face_from_hit     # facing +0x2e = hit direction +0x3e inverted; 0 when x is left of ram_screen_left + 0x72, 1 when right of ram_screen_left + 0x10e
