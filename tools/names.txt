@@ -117,6 +117,9 @@
 062B98 scroll3_draw_screen       # a6 = scroll 3 layer: ram_scroll3_x/_y, then 0x16 columns of 32 pixels from x - 0xa0
 062C9E scroll2_tile_addr         # d5 = x, d6 = y (inverted): a0 = its tile in the scroll 2 tilemap at 0x90c000
 062CC4 scroll3_tile_addr         # the same for scroll 3 at 0x910000
+004774 scroll3_tile_addr_xy      # a0 = scroll3_tile_addr for x d0 and y d1 (y inverted here)
+00476C obj_scroll3_tile_addr     # the same for the object's x (+6) and y (+0xa)
+004796 scroll3_tiles_put_8       # 8 longs from a1 into the tilemap at a0, keeping bits 12-15 of each word already there; d0 = 0
 062CE8 scroll2_map_addr          # a1 = map data for d5/d6 in ROM at 0x90000 (0x400 bytes per block, block from layer_map_block); +0x22/+0x24 the offsets in the block
 062D1E scroll3_map_addr          # the same from ROM 0x80000 (0x100 bytes per block)
 062D50 layer_map_block           # d0 = map block for the layer by its routine index +0x14
@@ -332,6 +335,7 @@
 05AC88 unique_obj_run            # ram_unique_obj through dat_05AC9E by +0x13 when its slot byte is set
 00614C spawn_list_for_area       # a3 = list table: a3 = the list for ram_stage (long table) and ram_stage_area (word offsets)
 00616A spawn_entry               # a3 = spawn entry: through dat_006178 by entry +6: 2 enemy (count limited by loc_003E4E unless entry +0xb), 4 boss, 6 weapon, 8 handler object, 0xa container, 0xc ram_unique_obj, 0x10 ram_scroll_spawner, 0x12 item, 0x14 obj40
+0062C8 spawn_entry_skip         # d0 = 1 (do not place) when entry +0xd is set and the two player objects are not both active
 003E4E enemy_count_take          # d0 = spawn group: d0 = 0 and one more in ram_enemy_counts when under the difficulty limit, else 1; groups 7 and above are not counted
 027B16 enemy_flag88_take         # d0 = 1 when ram_enemy_flag88_count is under the limit (+0x88 set, count + 1 unless it was already set), else 0
 027BDC enemy_flag88_drop         # clears +0x88 and +0x8a, ram_enemy_flag88_count - 1, when +0x88 was set
