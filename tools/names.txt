@@ -679,3 +679,8 @@
 0541C4 ride_lift_obj             # container_type_0b: a0 = object; +0xe equal to +0xa: d0 = 1; else when +0x5a is nonzero adds ram_ride_y to +0xe, +0xa and +0x5a; d0 = 0
 006360 container_attack_hits     # a6 = container with +0x1 set and attack box +0x70: ram_hit_x/_y from +0x74/+0x76, then by +0x13 through dat_00638C (types 2, 0xa, 0xf, 0x10, 0x11; others return) tests enemies with hit_target_ready, a depth window on +0xe and attack_vs_body
 006530 hit_target_ready          # a3 = target: d0 = 0 when in use, +0x1 set, state +0x2 = 2 and vulnerability box +0x78 set, unless +0x16 (attack box +0x2d of the last attacker) and +0x3c (that attacker) are set and the attacker's +0x2d is still nonzero; then +0x16 is cleared; otherwise d0 = 1
+01A646 scroll3_frame_put         # a1 = table of word offsets from a1, indexed by the byte offset in +0x60; scroll3_tiles_put_8 from the entry it selects to a0; handler_type_00 animations
+062AA8 scroll2_edge_xy           # a6 = scroll 2 layer: d5 = x (+6), d6 = y (+0xa) inverted, each plus the word pair dat_062AC4 selects by d0 & 0xf (byte offset): -0x90/0x180, 0x200/0x180, -0x90/-0x90, -0x90/0x180 (loc_062A9C enters after it with +0x4e/+0x50); the start for scroll2_tile_addr, scroll2_map_addr and a column or row draw
+062AD4 scroll3_edge_xy           # the same for scroll 3 from dat_062AF0: -0xa0/0x180, 0x200/0x180, -0xa0/-0xa0, -0xa0/0x180
+063042 scroll2_draw_row          # one row of map words from a1 to a0 (0x40 bytes per column), tile + 0x3000, loc_0630AC between groups of 16 (next tilemap block and map block); test mode with DSWB bit 5: loc_063ED0 instead
+06319A scroll3_draw_row          # the same for scroll 3, tile + 0x980, 0x20 bytes per column, groups of 8 (loc_063138)
