@@ -1645,3 +1645,10 @@
 00BEE0 player_grip_scan_list     # a0 = first object, d5 = count - 1: the first one in use, not gripped (+0x42 0), with a vulnerability box +0x78, HP +0x18 not negative and on the ground, depth within -0xc to 9 of the player and x within 0x80 in front of it, while the player is in state 2: gripped (loc_00BE84: player +0x40 = 1, +0x44 = it, +0x41 = -1, +0x42 = 2, +0x98 = 1, facing turned unless character 2, loc_00C768; its +0x40 = -1, +0x44 = player; sub-state 0), d0 = 0; none: as player_grip_scan
 00BFF2 player_walk_move          # player_move_tables_set, player_move_by_dir: +0xb0/+0xb4 = the x and y steps, depth +0xe = y; +0xaa plus the x step (twice the y step when x is 0), both as magnitudes
 00C024 player_walk_anim          # when +0xaa passes the character's long of dat_00C080: minus it; walk frame +0xae (0-0xb, wrapping) one on with obj_anim_step when the direction +0x36 faces the way of +0x2e (dir_facing_table) or has no facing, else one back with obj_anim_step_back
+033018 enemy04_tables_set        # enemy_type_04: +0x38 (box table, obj_boxes_update) and +0x5c (attack data table, hit_damage_apply) from the word offsets of dat_033038 and dat_03303E by +0x14
+036D9E enemy05_tables_set        # enemy_type_05: the same from dat_036DBE and dat_036DC2
+036DC6 enemy08_tables_set        # +0x38 = 0x37a3c, +0x5c = 0x37c14
+03ADA2 enemy06_tables_set        # enemy_type_06: the same as enemy04_tables_set from dat_03ADC2 and dat_03ADC6
+02CD62 enemy03_93_set            # enemy_type_03: +0x93 = the byte of dat_02CD7C at +0x14 * 0x20 + +0x60
+058C6E weapon2_speeds_set        # weapon_type_2: speeds +0x50, +0x52, +0x54, +0x56 from the four words at a0, or at a0 + 8 with +0x88 set
+020C20 handler2e_x_far           # handler_type_2e: d0 = 0 when the x of a0 is within 0x78 of a6, else 1
