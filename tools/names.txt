@@ -1145,3 +1145,15 @@
 040A5A boss0_player_close        # boss_type_0: d0 = 1 with a0 and d3 (0 or 1) for the first player in use within 0x50 in x and 0x20 in y (loc_040A7C), else 0
 040AEE boss0_clamp_x             # boss_type_0: x kept in 0xab4-0xbf3, d6 + 1 when moved
 040B8E boss0_at_point            # boss_type_0: d0 = 1 when x is within 9 of +0x84 and y within 9 of +0x86, else 0
+03A576 enemy06_target_y_check    # enemy_type_06: d0 = 0 when the object at +0x80 has +0x89 clear and its depth +0xe within 9 of y +0xa, else 1
+03A59A enemy06_pick_near_50      # boss1_pick_near_58 for enemy_type_06 with enemy06_p1_near_50 and enemy06_p2_near_50 (no d3)
+03A5C8 enemy06_p1_near_50        # enemy06_p2_near_50 for player 1
+03A5CE enemy06_p2_near_50        # the test of boss1_p2_near_58 with x within 0x50 and y within 9 (loc_03A5D2: a0 = player)
+03A610 enemy06_pick_near_40      # the same with enemy06_p1_near_40 and enemy06_p2_near_40
+03A63E enemy06_p1_near_40        # enemy06_p2_near_40 for player 1
+03A644 enemy06_p2_near_40        # the same test with x within 0x40 and y within 9 (loc_03A648: a0 = player)
+03A850 enemy06_side_dist_pick    # enemy_type_06: +0x8a = 0x90 when the rng_next bit (0-15) in 0x4a92 is set, else 0x40
+03A86E enemy06_side_point_retry  # point_collide at +0x84/+0x86; no hit: d0 = 0; a hit: +0x8a switched between 0x40 and 0x90, +0x84 = a2 x + it (- it when +0x89 is 0), point_collide again
+03A8EA enemy06_anim_by_dir       # obj_anim_step when +0x36 >> 4 equals facing +0x2e, else obj_anim_step_back
+03CDCA enemy08_held_damage       # enemy_type_08: +0x3f = 0xe, held_damage, obj_sound_0d, +0x83 = 1, target_queue_put_self, +0x1a = HP +0x18; HP negative: enemy08_release_held, +0x82 = 1
+03E670 boss0_held_damage         # boss_type_0: held_damage, +0xaa = 1, target_queue_put_self, +0x1a = HP +0x18; HP negative: +0xa1 = 1 and obj_sound_2c
