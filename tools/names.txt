@@ -760,3 +760,7 @@
 062C6A scroll3_draw_screen_at    # scroll3_draw_screen from x itself, 0x18 columns of 32 pixels
 0625F2 stage_view_start          # ram_scroll1_layer +6 and +0xa = 0; ram_screen_left, ram_screen_y, ram_scroll3_layer +6 and +0xa from the 8 bytes of ram_stage_area in the dat_062872 table of ram_stage
 063D5C print_hex_byte            # d0 low byte as 2 digits, the layout of print_hex_word
+05FB24 test_flip_y_toggle        # test mode object viewer: d2 bit 6 (flip y) toggled; d0 = its new value (0 or 1)
+05FB36 test_flip_x_toggle        # the same for bit 5 (flip x)
+05F270 test_cursor_erase         # test mode menus (loc_05F22A, loc_05F6C6): tile 0x4420 at scroll 1 0x908698 + 4 * +0xc (one row per entry)
+05F28C test_cursor_draw          # tile 0x443f at the same place; a new player 1 button 1 press sets +4 = 4, +6 = +0xc, +8 = 0
