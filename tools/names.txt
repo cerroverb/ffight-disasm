@@ -1572,7 +1572,7 @@
 05E10E dynamite_part_scroll2_addr # dynamite_scroll2_addr with x +6 and y +0xa of the part a4
 05E116 dynamite_scroll2_addr     # d0 = x, d1 = y (inverted): a0 = the 16-pixel tile at that point of a tilemap at 0x908000 (layout of scroll2_tile_addr)
 05E142 dynamite_scroll3_addr     # the same for 32-pixel tiles (layout of scroll3_tile_addr)
-05E164 dynamite_part_draw        # a4 = part: its tile block (+0x18 pointer, +0x1c, +8 columns, +0xc rows) at dynamite_part_scroll2_addr; one column less and 0xe bytes on in the block for character 2 (+0x14) as player 1 (+0x13 0) when both parts are in use
+05E164 dynamite_part_draw        # a4 = part: tile words from +0x18 plus 0x3000 with attribute +0x1c, +8 columns of +0xc rows, at dynamite_part_scroll2_addr (a negative word: 0xfff mask, or tile 0x3c57 attribute 7 for characters 1 and 2 with both joined); for character 2 as player 1 with both parts in use, one column less from 0xe bytes on
 05E1E4 dynamite_player_run       # a4 = ram_dynamite_p1 or _p2 while in use: state +2 (dat_05E1FA): 0 +0x22/+0x24 cleared, dynamite_part_draw, state 2; 2 sub-step +3, then state 4 once +0x1c or +0x1d of the scene is set
 05E3D4 dynamite_objs_run         # the four ram_dynamite_objs objects (dynamite_obj0_run .. dynamite_obj3_run), then obj_list_build
 05E400 dynamite_obj0_run         # ram_dynamite_objs +0: state +2 (dat_05E412), then obj_draw_list_0
