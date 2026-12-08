@@ -1301,3 +1301,13 @@
 016442 p2_char_confirm_check     # p1_char_confirm_check with one byte changed (offset 0x2f, 0 to 1)
 016498 p2_select_count_step      # same bytes as p1_select_count_step, calling p2_select_digit_draw
 0164BC p2_select_digit_draw      # p1_select_digit_draw at 0x90971c (dat_016502)
+016FAE debug_attack_box_xy       # a1 = attack box d0 (0x10 per entry, past the offset word at +0x38 table +0) ; d3 = x +6 plus box +0 minus 8 minus ram_obj_x_origin, d4 = y +0xa plus box +2 plus 8 minus ram_screen_y, negated as a byte (facing right)
+016FBE debug_body_box_xy         # a1 = vulnerability box d0 (8 per entry of the +0x38 table), then the d3/d4 screen position of debug_attack_box_xy (facing right)
+016FF0 debug_attack_box_xy_left  # debug_attack_box_xy with box +0 subtracted from x (facing left, +0x2e set)
+017000 debug_body_box_xy_left    # debug_body_box_xy with box +0 subtracted from x (facing left, +0x2e set)
+017F10 p2_code_check             # attract state 9 (loc_017ECE): steps ram_p2_code_step through p2_code_table by ram_p2_input; at the 0xff end sets ram_p2_code_done and starts bookkeeping_draw (task_start_gfx)
+018122 attract_state10_screen    # attract state 10 (loc_01801A): ram_layer_control 0x18ce, stage 8 palettes, scroll 1 from dat_0C9800 (22 x 48 tiles at 0x908408, +0x4400, attribute 0x1f), obj_ram_clear, then OBJ entries from ROM 0xca040 (7 rows of 20 at 16 pixel steps from x 0x70, y 0x48; negative entries skipped)
+0181CC scroll1_block_fill_4414   # a0 = start, d3 x d4: tile 0x4414 attribute 2 (attract_panels_fill); d0 = 0
+0181F2 attract_region2_screen    # attract state 5 when region_word is 2: stage 8 palettes, 16 x 16 scroll 1 tiles from dat_0CE874 at 0x908c10 (+0x4400, attribute 0xd), gfx commands 0xa04 and 0x1e
+0184CA ending_layers_scroll_up   # ending_task: ram_screen_y minus 8, scroll 3 layer +0xa minus 2, +0x21 = 8 on both layers, ending_scroll2_update and ending_scroll3_update
+018B9E ending_demo_setup         # ending_task state 5 (loc_01898C): ram_demo_play, ram_demo_number 3, ram_rng saved and cleared, difficulty cleared; ram_demo_input_ptr 0x72500, or 0x920000 to 0x921ffe in test mode with ram_dsw_a bit 6
