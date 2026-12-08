@@ -97,6 +97,7 @@
 003BEC rng_next                  # 16-bit generator in (-0x6eb0,a5), seeded with 0x2472
 003AE2 obj_anim_start            # a6 = object, a1 = animation script: pointer +0x20, frame counter +0x28
 003B02 obj_anim_step             # next script entry when the frame counter runs out, negative entry loops
+003B3C obj_anim_step_back        # obj_anim_step with the script pointer going back 4 bytes per entry
 00390C list_pop_a4               # a4 = free slot from the pool at (0x4f7a,a5) (30 slots of 0xc0 from 0xff9b28, list_pool_init); d0 = 1 when empty
 
 # Command queues run by queue_task
