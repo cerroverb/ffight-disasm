@@ -1,6 +1,7 @@
 # Work RAM variables (0xff0000-0xffffff): ADDRESS NAME. Used for absolute long operands and, in game code, for
 # (d16,a5) operands (a5 = 0xffff8000, so ADDRESS = 0xff8000 + d16).
 # An optional third field gives the size of a table or structure; operands inside it are written NAME+offset.
+ff1000 ram_task_slots 0x100    # (-0x7000,a5): 16 task slots of 16 bytes (+0 state, +1 frame counter, +4 routine), run by task_scheduler; also the scheduler's stack top
 ff1100 ram_task_rescan          # (-0x6f00,a5): task_scheduler starts again from slot 0 while it is set
 ff1101 ram_slow_frames         # (-0x6eff,a5): test mode only, DSWC bits 0-1; task_scheduler waits this many extra frames per pass (DSWC bit 3 pauses it)
 ff1102 ram_sched_sp            # (-0x6efe,a5): task_scheduler's stack pointer, saved when a task runs and restored when it gives up the CPU
@@ -61,7 +62,9 @@ ff8046 ram_stars2_x_vbl        # (0x46,a5)
 ff8048 ram_stars2_y_vbl        # (0x48,a5)
 ff804a ram_rowscroll_offs      # (0x4a,a5): written to CPSA_ROWSCROLL_OFFS at vblank
 ff804c ram_credits             # (0x4c,a5): word, the coin routine adds one and stops at 9
-ff805a ram_start_inputs        # (0x5a,a5): DSW_SYSTEM bits 4-7 (start buttons in bits 0-1) as bits 0-3, from read_system_inputs; 0x5b the frame before
+ff8056 ram_system_inputs 4     # (0x56,a5): DSW_SYSTEM inverted, this frame in +0 and the three frames before in +1..+3 (read_system_inputs shifts the long right by 8); coin_edge_detect reads +2 and +3
+ff805a ram_start_inputs        # (0x5a,a5): DSW_SYSTEM bits 4-7 (start buttons in bits 0-1) as bits 0-3, from read_system_inputs; ram_start_inputs_prev the frame before
+ff805b ram_start_inputs_prev   # (0x5b,a5): ram_start_inputs of the frame before (read_system_inputs keeps the word); the test mode menus take new presses as ram_start_inputs and not this
 ff805c ram_p1_input            # (0x5c,a5): IN1 low byte (player 1 in MAME cps1.cpp cps1_3b), inverted; 0x5d the frame before
 ff805d ram_p1_input_prev       # (0x5d,a5): ram_p1_input of the frame before (read_player_inputs shifts the long at 0x5c right by 8)
 ff805e ram_p2_input            # (0x5e,a5): IN1 high byte, inverted; 0x5f the frame before
@@ -91,6 +94,7 @@ ff8089 ram_continue_dip        # (0x89,a5): continue allowed, decoded at start-u
 ff808b ram_seq_busy            # (0x8b,a5): 1 while task 0x60 runs select_task (loc_05C330 until its wait ends) or a round_seq_task sequence (cleared with ram_round_seq); loc_01583A and loc_0160AE wait while it is set
 ff808c ram_fade_busy           # (0x8c,a5): palette banks being faded (bits 0-3, palette_fade_reserve and palette_fade_release)
 ff808d ram_gfx_busy            # (0x8d,a5): set to 1 before queueing a command; cleared by command 0x07 (loc_002652), the task of command 0x01 (loc_001380) and loc_002210; mode steps wait while it is set
+ff808e ram_test_mode_copy      # (0x8e,a5): boot_task sets it to 1 with ram_test_mode and clears it otherwise; debug_char_column does nothing while it is set
 ff8090 ram_obj_free            # (0x90,a5): OBJ entries left of 0x100 while obj_list_build fills a buffer
 ff8092 ram_obj_budget          # (0x92,a5): set to 0x100 with ram_obj_free; the object drawing routines check it before taking entries
 ff8094 ram_obj_free_900000     # (0x94,a5): ram_obj_free at the end of the last build into 0x900000
@@ -100,6 +104,7 @@ ff80a0 ram_top_score           # (0xa0,a5): 32-bit BCD; hiscore_init sets it fro
 ff80a6 ram_frame_count         # (0xa6,a5): word, the running mode's loop adds one each frame (loc_004C74 after task_wait_frames 1, loc_018310); saved and restored with ram_vblank_count (loc_002ADA)
 ff80a7 ram_frame_count_lo      # (0xa7,a5): low byte of ram_frame_count, only read; and.b #1 picks even or odd frames
 ff80a8 ram_difficulty          # (0xa8,a5): word; loc_0052F2 adds one each time ram_difficulty_timer reaches the dat_00532C value, up to dat_005334; loc_005344, loc_005374, loc_00539E lower it, not below ram_difficulty_min
+ff80a9 ram_difficulty_lo       # (0xa9,a5): low byte of ram_difficulty; objects created from a spawn entry whose +0x60 byte is negative take it instead (e.g. loc_005EE2, loc_006210)
 ff80aa ram_difficulty_start    # (0xaa,a5): the start value loc_005410 sets with ram_difficulty
 ff80ac ram_difficulty_rate     # (0xac,a5): word index into the step tables of ram_difficulty (dat_00532C, dat_005334, dat_00536C, dat_005396)
 ff80ae ram_time                # (0xae,a5): word, round time in BCD (low byte ram_time_bcd); time_init takes it from dat_0051D2 by ram_stage and ram_stage_area, time_draw draws it
