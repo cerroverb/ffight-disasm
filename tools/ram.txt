@@ -24,7 +24,7 @@ ff11a4 ram_wave_ptr            # (-0x6e5c,a5): long, stack pointer of the object
 ff11a8 ram_wave_count          # (-0x6e58,a5): word, number of addresses in that stack; loc_005D8C (every 8 frames) gives d0 = 0 once the number of them whose slot byte is clear equals +0xc of ram_scroll_spawner
 ff11d2 ram_spawn_retry_ptr     # (-0x6e2e,a5): long, stack pointer of spawn entries that could not be placed yet (enemy_count_take refused or no free slot; loc_005E28 pushes the entry address below 0xff11d2, up to 10); loc_005D68 takes one back every 16 frames
 ff11d6 ram_spawn_retry_count   # (-0x6e2a,a5): word, number of entries in that stack
-ff11d8 ram_hit_x               # (-0x6e28,a5): word, x of the attack box centre (+0x74) of the object whose hit is being tested, copied before the box tests (e.g. loc_006360); loc_007B34 places the hit effect at it plus half ram_hit_dx
+ff11d8 ram_hit_x               # (-0x6e28,a5): word, x of the attack box centre (+0x74) of the object whose hit is being tested, copied before the box tests (e.g. container_attack_hits); loc_007B34 places the hit effect at it plus half ram_hit_dx
 ff11da ram_hit_dx              # (-0x6e26,a5): word, second box centre x minus first, left by the box tests (loc_0078F8, loc_007946)
 ff11dc ram_hit_y               # (-0x6e24,a5): word, y of the same attack box centre (+0x76)
 ff11de ram_hit_dy              # (-0x6e22,a5): word, second box centre y minus first, left by the box tests

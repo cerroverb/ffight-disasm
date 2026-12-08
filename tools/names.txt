@@ -677,3 +677,5 @@
 027CC2 enemy_probe_read          # byte +0x92 of ram_p1_probe or ram_p2_probe by the player number +0x90 (1 or 2); d0 = 1 when +0x90 is 0
 027CEC enemy_at_probe_point      # d0 = 0 when a6 is within x -8..8 and y -0xc..4 of probe point +0x92 (dat_028040 offsets) of the player a4 (y from +0xe - +0x5a), else 1
 0541C4 ride_lift_obj             # container_type_0b: a0 = object; +0xe equal to +0xa: d0 = 1; else when +0x5a is nonzero adds ram_ride_y to +0xe, +0xa and +0x5a; d0 = 0
+006360 container_attack_hits     # a6 = container with +0x1 set and attack box +0x70: ram_hit_x/_y from +0x74/+0x76, then by +0x13 through dat_00638C (types 2, 0xa, 0xf, 0x10, 0x11; others return) tests enemies with hit_target_ready, a depth window on +0xe and attack_vs_body
+006530 hit_target_ready          # a3 = target: d0 = 0 when in use, +0x1 set, state +0x2 = 2 and vulnerability box +0x78 set, unless +0x16 (attack box +0x2d of the last attacker) and +0x3c (that attacker) are set and the attacker's +0x2d is still nonzero; then +0x16 is cleared; otherwise d0 = 1
