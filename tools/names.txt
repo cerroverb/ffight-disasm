@@ -1070,3 +1070,13 @@
 0069EE weapon_hit_damage         # HP (+0x18) of a3 minus a value by weapon type a1 +0x13 (dat_0069FE): type 0 by the holder (+0x4c) from dat_006A74 or dat_006A70 with score_queue_put for a player holder, types 3 and 4 dat_006ADC by a1 +0x60 (+0x20 when ram_stage_players is 3), type 5 dat_006B58 by a1 +0x2d and +0x60 (+0x60 when ram_stage_players is 3), types 1 and 2 none
 00943A palettes_gray_out         # game_over_task: 13 passes of palette_gray_step over colours 15 down to 0 of 0x914800, 0x914c00 and 0x914000, waiting one frame every other colour
 0094DE palette_gray_step         # a1 = palette bank, d6 = colour: in each of its 32 palettes (0x20 bytes apart) moves the two lower of R, G, B (bits 8-11, 4-7, 0-3; MAME cps1_v.cpp) toward the highest by dat_009582 of the difference, brightness kept
+062A9C scroll2_edge_xy_4e        # scroll2_edge_xy from +0x4e/+0x50 in place of +6/+0xa
+0638CE test_map_cell_print       # test_task_b1 view (a6 = layer, a2 = cursor): test_cursor_update, test_cursor_pos_print, then for the tile under the cursor (scroll 2, or scroll 3 with a2 +0x22 set): tile minus 0x3000 or 0x980, attribute bits 0-4, bits 10-15, flip bits 5-6 (dat_0639AE), bits 7-8 and bit 9, the map block (layer_map_block); scroll 2 sets a2 +0x28 0x1c when bits 10-15 are not 1; then a sprite entry into GFXRAM at the cursor (x + 0x40) and another word at 0x909170
+063A60 test_view_move            # a6 +0x26/+0x28 cleared; unless a2 +0x24 is set, test_view_move_x and _y by ram_p1_input with step a6 +0x2a
+063A7E test_view_move_x          # input d0 bit 0: a6 +6 + d1, +0x26 = d1, +0x20 = 4; bit 1: - d1, +0x26 = -d1, +0x20 = 0xc
+063AAE test_view_move_y          # input d0 bit 3: a6 +0xa + d1, +0x28 = d1, +0x21 = 0; bit 2: - d1, +0x28 = -d1, +0x21 = 8
+063ADE test_cursor_update        # start 2 press toggles a2 +0x24 (obj_ram_clear); +0x24 clear: ram_p2_input moves the cursor 1 pixel; set: view and cursor snapped to 16 (32 for scroll 3) and new player 2 presses (p2_input_new) move it that far
+063B5A test_cursor_move_x        # input d0 bit 0: a2 +6 + d1, bit 1: - d1; kept within 0 to 0x17f
+063B84 test_cursor_move_y        # input d0 bit 3: a2 +0xa + d1, bit 2: - d1; kept within 0 to 0xff
+063CEC test_view_pos_print       # a6 +6 & +0x2c at 0x9098ec and a6 +0xa & +0x2e at 0x9098f0 (print_hex_word)
+063D10 test_cursor_pos_print     # cursor plus view x (a2 +6 + a6 +6, & +0x2c) at 0x90916c and y at 0x909170, plus x 8 and y -7 when a2 +0x24 is set (x 0x10, y -0xf with +0x22 also set)
