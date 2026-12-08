@@ -1403,3 +1403,9 @@
 02AE5C enemy02_sub12_enter       # enemy02_sub12_start when +0x89 is clear; else only substate 0x12
 02B0BE enemy02_anim_a_start      # +0x89 cleared, obj_anim_start_n entry +0xa9 of the table dat_02B0D8[+0x14]
 02B0E0 enemy02_anim_b_start      # +0x89 = 1, obj_anim_start_n entry +0xa9 of the table dat_02B0FC[+0x14]
+02AEA2 enemy02_hp_check          # enemy00_hp_check with one more case: when +0xab and +0xaa are both set (and the word +0x2 is not 0x21c): +0x17 cleared, facing +0x2e = +0x3e reversed, substate 0x1c; a HP change also clears +0xaa
+02AF3C enemy02_aa_roll_check     # enemy_aa_roll when +0xab is set
+02AF90 enemy02_script_next       # enemy00_script_next for enemy_type_02 (enemy02_script_pick, enemy02_suba_start at the end)
+02AFD4 enemy02_script_pick       # +0x8a = the list of dat_02B000 picked by rng_next & 0x1f in the group of +0x14 (dat_02AFFC)
+02D3D2 enemy03_b2_limit_check    # enemy_type_03: +0xb2 (raised by 1 to 4 a frame while +0x58 is 3, loc_02E276) at 0xfa or more: +0xb2 and the list +0x9a cleared, substate +3 = 4, +4 = 0x18, +5 = 0
+02D6C0 enemy03_sub2_start        # enemy_type_03: enemy03_side_drop, substate +3 = 2, +4/+5 = 0, obj_anim_start_n of dat_02FAF0 entry +0x92, then loc_02E6E8 (+0x94 = 2, enemy03_side_drop, loc_02E3B2)
