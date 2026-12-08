@@ -58,7 +58,7 @@
 0965 fm_instrument_load     # hl = instrument; registers 0x1b, 0x18, 0x19 (twice), 0x38 + voice, 0x20 + voice and the operator registers 0x40-0xff + voice; keeps the 0x60-0x78 values in +21..+24
 09E7 fm_volume_update       # adds +19 to the 0x60, 0x68, 0x70, 0x78 + voice values (+21, +23, +22, +24) when the connection (+18 bits 0-2) is at least 7, 5, 4, 0, limited to 0x7f
 0A27 chan_cmd_09_octave     # +7 = next byte * 0x0c, added to each note number
-0A34 chan_cmd_0a_set_shift  # next byte added to the note numbers of every channel of the set (0xd01a set A, 0xd01f set B)
+0A34 chan_cmd_0a_set_shift  # next byte added to the note numbers of every channel of the set (ram_shift_a, ram_shift_b)
 0A46 chan_cmd_0b            # +8 = next byte, added to the note number
 0A4D chan_cmd_0c            # +9 = next byte, signed, used in the note frequency calculation after the note number
 0A54 chan_cmd_0d            # +13 = next byte, the step of the frequency slide toward +14
