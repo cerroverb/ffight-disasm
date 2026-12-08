@@ -724,3 +724,7 @@
 0079FA hit_dir_set               # target +0x3e (hit direction as a facing value): with attacker +0x8b set as hit_dir_from_x; else by attacker +0x14: its facing +0x2e, for 2 reversed when its attack box +0x2d is 0xe
 007A50 hit_dir_from_x            # target +0x3e = 1 when the attacker's x is greater than the target's, else 0
 007A6A hit_score_put             # score_queue_put of d6 plus the dat_007A88 word selected by attacker +0x14 and attack data +8 >> 4
+002148 big_digits_1              # the low nibble of d0 as one big digit at scroll 1 address a0 (big_digit_put)
+002154 big_digits_2              # byte d0 as 2 big BCD digits from a0, 0x100 (2 columns) apart
+002160 big_digits_4              # word d0 as 4 big BCD digits
+00217C big_digit_put             # digit d1 & 0xf as 2 by 2 scroll 1 tiles at a0: tile 0x4400 + the dat_0021B2 word (10 entries, 0-9), the tile 0x10 higher below it, the next tile in the next column
