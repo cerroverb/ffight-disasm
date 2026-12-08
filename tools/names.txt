@@ -1848,3 +1848,6 @@
 05DC68 dynamite_nop              # rts
 05F894 test_nop                  # rts
 047682 boss2_child_put           # boss_type_2: a child object (obj_child_alloc) of type 0, variant 0, facing of a6, at x 0x10 ahead and y + 0x40 (loc_0476C6 when none is free)
+02E0DA enemy03_hit_check         # enemy_type_03 every 16th frame (with its slot d7) in state 2: with ram_enemies_die outside sub-states 0 and 6: +0xb0 = 1, HP 0xffff, hit type 3; otherwise when HP changed: +0x1a = HP, enemy03_side_drop, sub-state +3 = 6, +4 = 0, obj_sound_2c when HP is negative
+02E31E enemy03_player_near_80    # enemy03_obj_near_80 on player 1, then player 2 (players in use); d0 = 0 with +0x80 set to the first in range, else 1 (as enemy04_player_near_80)
+02E210 enemy03_walk_to_point     # every third frame (+0x91 countdown from 2): direction one step toward obj_angle_to the point +0x84/+0x86, unless enemy03_target_near_28 (loc_02E2B6) or +0x90 (loc_02E304); then obj_move_by_table, depth = y, obj_stage_collide, and the collision result 3 count into +0xb2 (cleared otherwise)
