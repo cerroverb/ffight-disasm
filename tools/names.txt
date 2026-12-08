@@ -705,3 +705,7 @@
 04A73C boss3_trail_tick          # boss_type_3: +0xa6 minus 1; at 0 boss3_trail_put, or +0xa6 = 1 when no object is free
 04A754 boss3_trail_tick_y        # the same, the copy's y plus +0xa4, +0xa4 minus 1 (6 less again when it reaches 0)
 020C3A handler_type_2f           # copy of an object (boss3_trail_put): palette +0x2f 9, then dat_020C98 every 3 frames, removed (list_push_a6) after 0x12 frames
+04A82A boss3_target_point        # boss_type_3: +0x88 = boss3_pick_player, else obj_nearest_player; obj_face_obj_88; +0x80 = its x minus 0x58 when facing right (+0x2e 0), plus 0x58 when left; +0x84 = its depth +0xe
+04A85A boss3_pick_player         # with ram_stage_players 3: a0 = player 2 (d3 = 2) when the rng_next bit in 0xaea2 is set, else player 1 (d3 = 1), Z clear; otherwise d0 = 0, Z set
+04A886 boss3_dir_to_point        # +0x36 = (obj_angle_to +0x80, +0x84) + 4 >> 3, 0x20 steps a turn
+04A8A2 boss3_dir_to_nearest      # +0x88 = obj_nearest_player; +0x36 = (obj_angle_to its x +6 and y +0xa) + 4 >> 3
