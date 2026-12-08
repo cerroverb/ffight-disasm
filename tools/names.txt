@@ -1785,3 +1785,8 @@
 05B49E target_bar_step           # target bar a6 by +0x3: 0: +0x3 = 4 (2 with target_bar_2x2_5c310 when HP +0x18 is negative), target_bar_name_put when ram_boss_current is the object +0x3c, target_bar_attr, life_bar_draw; 2: target_bar_2x2_5c310 and the 2 by 2 tiles from the name pointer +0x94 (target_bar_2x2_put) in turn, 2 frames each; 4: nothing
 05B502 target_bar_2x2_5c310     # target_bar_2x2_put of 0x5c310 (attribute 0x192, tiles 0x4b22, 0x4b32, 0x4b23, 0x4b33)
 05B508 target_bar_2x2_put       # a0 = attribute word then 4 tile words: 2 columns of 2 tiles at the bar address +0x90 - 0x104 (0x2000 higher while ram_round_seq is set), the first 4 tiles of bar_name_tiles_put_10
+046F28 boss2_far_reset           # boss_type_2, every 4th frame outside state 4: when obj_x_near_screen finds x outside ram_screen_left - 0x60 .. + 0x1e0: +0x63 cleared, y = depth, obj_anim_start 0x477d0, boss2_sub2_start, d0 = 1; else d0 = 0
+04CCB0 boss4_far_reset           # the same for boss_type_4 (obj_anim_start 0x4d78a, boss4_sub2_start)
+0501A2 boss5_far_reset           # the same for boss_type_5 without clearing +0x63 (obj_anim_start 0x50bf4, boss5_restart)
+04CEB0 boss4_sub2_start          # +0x80 = 1, sub-state +3 = 2, +4/+5 = 0; +4 = 4 unless +0x88 is within 0x18 of y (loc_04CEF0)
+05039E boss5_restart             # +0x80 = 1, +4 word cleared, obj_face_x86, +0x91 = facing; with +0xb6 set sub-state +3 = 0x10, +4 = 4, facing 1 (loc_0503E0 otherwise)
