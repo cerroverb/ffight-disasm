@@ -151,6 +151,11 @@ ffd470 ram_plays               # (0x5470,a5): word; game start adds 1 or 2 (loc_
 ffd47c ram_join_total          # (0x547c,a5): word; one per buy-in in game (player tasks, after loc_002D8C takes a credit); set to 0 only by game_init
 ffd47e ram_play_timer_on       # (0x547e,a5): set by the game task when ram_in_game, cleared by task loc_00936A
 ffd480 ram_two_coins_start     # (0x5480,a5): DSWA bit 6, decoded by loc_000D52; start_check then takes twice the credits
+ffd68a ram_bonus_p1            # (0x568a,a5): long, BCD points of player 1 for the bonus count, cleared by the game task (loc_004D36); the bonus stage objects (loc_053014, loc_05309E) and the time bonus (loc_0200D0) add to it, bonus_draw shows it, loc_0050D0 compares it with ram_bonus_p2
+ffd68e ram_bonus_p2            # (0x568e,a5): long, the same for player 2
+ffd692 ram_bonus_broken_p1     # (0x5692,a5): objects player 1 broke in a ram_stage_seq_flag stage (loc_0530FA, loc_05433C add one at +player index)
+ffd693 ram_bonus_broken_p2     # (0x5693,a5): the same for player 2; loc_004F8A picks ram_game_branch from the two counts
+ffd695 ram_bonus_broken        # (0x5695,a5): objects broken in a ram_stage_seq_flag stage; at 9 (game step 0) or 0x10 (game step 1) the game task sets ram_area_clear
 ffd6ac ram_demo_play           # (0x56ac,a5): 1 while the attract demo plays the game task (loc_017AD8, loc_017C10, loc_018B9E); loc_002B42 then reads the recorded inputs (loc_002CF4)
 ffd6ad ram_demo_number         # (0x56ad,a5): which attract demo (0 to 3); loc_018072 takes the demo's timer, ram_stage and ram_stage_area from dat_0180E4 and dat_0180EA by it
 ffd6b0 ram_scene_signal        # (0x56b0,a5): handshake byte between scripted objects: objects such as loc_05ADFA, loc_05AE8E and loc_05B016 set it to 1, objects such as loc_01C4E8 and loc_01C530 wait for it, set it to 0xff while they act and clear it when done

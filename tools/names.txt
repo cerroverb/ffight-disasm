@@ -109,6 +109,9 @@
 0051FA time_count                # counts ram_time_bcd down once per 0x1e0 frames; at 0 time_reset and both players' HP to 0xffff
 005278 bonus_time_count          # ram_stage_seq_flag stages (game state 0xe, "BONUS STAGE"): counts ram_time_bcd down once per 0x3c frames (not in test mode); at 0 sets ram_area_clear
 00555C time_draw                 # ram_time as two digits at 0x909014 (0x90b014 while ram_round_seq is set), not in the attract demo
+002114 bonus_draw                # ram_bonus_p1 (0x908814) and ram_bonus_p2 (0x909514) as 6 BCD digits, for each player object in use
+00211E bonus_draw_p1
+002136 bonus_draw_p2
 004A20 bonus_life_check          # a6 = player; adds a life (+0x80, BCD) when the score reaches the next bonus life score
 004A72 bonus_life_next           # adds the ram_bonus_life_table step to the next bonus life score
 018072 demo_setup                # saves ram_rng, clears difficulty, takes timer, stage and area of ram_demo_number
