@@ -755,3 +755,8 @@
 040C02 boss0_point_in_area       # boss_type_0: d0 = 0 when d3 is in 0xab4-0xbf3 and d4 in 0x10-0x3f (the area of boss0_clamp_area), else 1
 03D086 enemy07_release_held      # enemy_type_07: when +0x4a is set: cleared; the object at +0x4c gets +0x3e and +0x69 from it, +0x54 0x800, +0x56 0x48, +0x50 0x100 (-0x100 when facing left, +0x2e 1)
 036B18 enemy05_at_point          # enemy_type_05: d0 = 1 when +0x80 minus x is in -4..4 and +0x84 minus y +0xa in -4..3, else 0
+05A862 obj_move_gravity_b        # item_type_0: the same effect as obj_move_gravity (y first)
+062B38 scroll2_draw_screen_at    # scroll2_draw_screen from x itself (no - 0x90), 0x30 columns
+062C6A scroll3_draw_screen_at    # scroll3_draw_screen from x itself, 0x18 columns of 32 pixels
+0625F2 stage_view_start          # ram_scroll1_layer +6 and +0xa = 0; ram_screen_left, ram_screen_y, ram_scroll3_layer +6 and +0xa from the 8 bytes of ram_stage_area in the dat_062872 table of ram_stage
+063D5C print_hex_byte            # d0 low byte as 2 digits, the layout of print_hex_word
