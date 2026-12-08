@@ -718,3 +718,9 @@
 032E54 obj_face_obj_80_f         # enemy_type_04: the same effect as obj_face_obj_80 (another copy, clearing +0x2e first)
 042CB4 boss1_near_point          # boss_type_1: d0 = 1 when +0x84 is within 9 of x +6 and +0x86 within 9 of y +0xa, else 0
 042CE0 boss1_in_range            # the same with 0x80 in x and 0x27 in y
+00286A target_queue_put_44       # a3 = a6; into the queue of the player number at +0x13 of the object at +0x44
+00799A hit_damage_apply          # a1 = attacker, a2 = attack data, a3 = target: damage = byte (a2 +8) of the table at a1 +0x5c; with target +0x37 nonzero the word of the table at 0xcea74 by +0x37 and that damage instead; HP +0x18 minus it
+0079C6 hit_damage_plain          # the same without the +0x37 table
+0079FA hit_dir_set               # target +0x3e (hit direction as a facing value): with attacker +0x8b set as hit_dir_from_x; else by attacker +0x14: its facing +0x2e, for 2 reversed when its attack box +0x2d is 0xe
+007A50 hit_dir_from_x            # target +0x3e = 1 when the attacker's x is greater than the target's, else 0
+007A6A hit_score_put             # score_queue_put of d6 plus the dat_007A88 word selected by attacker +0x14 and attack data +8 >> 4
