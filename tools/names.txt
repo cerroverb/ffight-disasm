@@ -990,3 +990,17 @@
 046966 boss2_x_side              # boss_type_2, +0x86 = target x: +0x91 = 2 when it is more than 0x80 away; else 1 when it is right of x or equal, 0 when left
 046BAE boss2_target_89           # boss_type_2: d0 = +0x89 of player 2 when +0x93 is set, else of player 1
 0472FE boss2_held_damage         # boss_type_2: +0x3f = 0xe, held_damage, +0x9b = 1, target_queue_put_self, +0x1a = HP +0x18; HP negative: +0x95 = 1
+04A7AE boss3_right_half          # boss_type_3: d0 = 1 when x is right of ram_screen_left + 0xc0, else 0
+04C68E boss4_near_target         # boss_type_4: d0 = 1 when +0x86 is within 0x60 of x and +0x88 within 0xc of y +0xa, else 0
+04C7B2 boss4_side_flags          # boss_type_4, on one frame of 8: +0x91 = 1 when +0x86 + 0x50 (- 0x50 when +0x86 is right of x) is left of x, else 0; +0x92 = 1 when +0x88 is below y +0xa (smaller), else 0
+04C7F8 boss4_random_80           # boss_type_4: +0x1e = 1, +0x80 = word (rng_next & 0x3e) of dat_04C80E (0x1e to 0x78)
+04CA46 boss4_target_89           # the code of boss2_target_89 for boss_type_4
+04D0DC boss4_held_damage         # the code of boss2_held_damage for boss_type_4
+04F3D2 boss5_weapon_throw_start  # boss_type_5: boss5_target_89 nonzero or boss5_weapon_spawn failing: d0 = 1; else obj_face_x86, +0x1e = 5, +0x5 = 0xc, obj_anim_start 0x50bf4, d0 = 0
+04FC6E boss5_target_89           # the code of boss2_target_89 for boss_type_5
+04FDB4 boss5_weapon_spawn        # boss_type_5: weapon_alloc; weapon +0x13 (type) 5, +0x4c = boss, +0x60 and facing copied, at the boss x + 0x24 (- 0x24 facing left), y + 0x3c, depth; obj_sound_1e; d0 = 0; d0 nonzero when none is free
+0505B2 boss5_held_damage         # the code of boss2_held_damage for boss_type_5
+05170A score_queue_put_69        # container_type_00: d0 ORed with 0x80 when +0x69 is set (player 2), then score_queue_put
+051DDA container02_fall          # container_type_02: speed +0x90 += +0x92, y +0xa (16.16) += it << 8
+05D034 round_seq_area_clear      # round_seq_task: 7 rows of 0x30 scroll 1 tiles from 0x90a400 set to 0x4420, attribute 0; then loc_00120A (tile_list_print 3, time_draw, ...)
+05D2EA round_seq_stage_block     # round_seq_task: tile_block_draw with the byte of dat_05D2F8 by ram_stage (0xb to 0x10)
