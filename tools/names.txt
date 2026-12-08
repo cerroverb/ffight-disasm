@@ -1245,3 +1245,12 @@
 009418 gfx_clear_wait            # palette_fade_9f_wait, ram_gfx_busy = 1, gfx command 0x07 (gfx_clear_all), then waits frames until ram_gfx_busy is clear
 009F30 players_clear             # for both players: target bar reset, player_obj_clear, next bonus life score +0x92 = the first word of ram_bonus_life_table
 009F5A players_joined_init       # player1_join_init and player2_join_init for bits 0 and 1 of ram_players_joined
+009592 stage_screen_setup        # game_state_2_stage: layers_disable_c, stage_palettes_load, obj_buffers_reset, palettes_black_3, stage_layers_start, collide_step_set, then loc_00A018
+0095B4 area_start_setup          # game_state_4_area: stage_layers_start, area_objs_reset, players_place_start, target_bars_reset, enemy_counts_reset
+0095D0 obj_buffers_reset         # ram_obj_free_900000 and ram_obj_free_904000 cleared, ram_obj_base = 0x9000
+0095E0 area_objs_reset           # when the dat_00960C byte for ram_stage and ram_stage_area is not 0: objs_reset_all, draw_lists_init, hit_lists_init
+00976A hit_lists_init            # each of ram_p1_attack_targets, ram_p1_attackers, ram_p2_attack_targets, ram_p2_attackers: +0 = 0x15 and the 0x15 words below its address cleared; the +2 stack pointers are written as 0xffd302 for both player 1 lists and 0xffd36a for both player 2 lists, and the player 2 targets setup clears player 1's +6/+0xa longs
+00A684 player_hp_change_check    # player_state_play: test mode with DSWB bit 4: HP +0x18 = +0x1c and +0x17 cleared; else when HP +0x18 differs from +0x1a: +0x1a = HP, a held weapon (+0x4a) let go with facing +0x3e, +0x98, +0xa2, +0xa0, +0xa4 cleared, then the routine of dat_00A6F0 by +0x3f for a negative +0x40, else loc_00A71C
+00A838 player_hp_change_check_b  # the per-frame play loop after the sub-state (loc_00A786): the DSWB bit 4 test as player_hp_change_check; with ram_stage_seq_flag a changed HP is put back to +0x1a and +0x3 = 6 (loc_00A8A8); otherwise, HP different from +0x1a: +0x3 = 6 (player_sub_hurt), the same clearing, then loc_00A8EC for a negative HP, else loc_00A74A
+00AB5C player_anim_delay_step    # +0xa6 nonzero: minus 1, player_anim_base when it reaches 0; +0xa6 zero: obj_anim_step
+00BBFA player_button1_edge_b     # player_button1_edge without the player_both_buttons call
