@@ -628,3 +628,19 @@
 027ABC enemy_close_player_take   # the first player in use (1, then 2) within x -0x30..0x30 and y -9..9 of a6: sets +0x88 as enemy_flag88_take does but without its limit (loc_027BC4), +0x90 = player number, +0x94 = player address low word, d0 = 1; none: d0 = 0
 027AE6 obj_a0_close              # a0 = object in use within x -0x30..0x30 and y -9..9 of a6: d0 = -1, else 0
 027C98 obj_face_a4               # +0x2e = 0 (right) when the object at a4 is at or right of a6, else 1
+02E554 enemy03_side_take         # +0x8c = 1, one more in ram_enemy03_sides at enemy03_side_ptr
+02E562 enemy03_side_drop         # when +0x8c is set: clears it and takes one back
+02E574 enemy03_side_test         # Z set when no enemy_type_03 holds this player and side
+02E57C enemy03_side_ptr          # a1 = ram_enemy03_sides + +0x88 * 2 + +0x89
+032F6C enemy04_side_take         # the same for enemy_type_04 and ram_enemy04_sides
+032F7A enemy04_side_drop
+032F8C enemy04_side_test
+032F94 enemy04_side_ptr
+036B64 enemy05_side_drop         # enemy_type_05: one less in ram_enemy05_sides at enemy05_side_ptr unless 0 (no +0x8c flag)
+036B74 enemy05_side_take
+036B7E enemy05_side_full         # Z set when 2 hold this player and side
+036B8A enemy05_side_ptr          # a0 = ram_enemy05_sides + +0xa1 * 2 + facing +0x2e
+03A8AC enemy06_side_take         # the same for enemy_type_06 and ram_enemy06_sides
+03A8BA enemy06_side_drop
+03A8CC enemy06_side_test
+03A8D4 enemy06_side_ptr
