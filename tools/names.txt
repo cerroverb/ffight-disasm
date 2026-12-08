@@ -1799,3 +1799,10 @@
 007C1C collide_result_3          # d5 = 3 (container_point_hit and the map shapes use it with d0 = 0x19 or 0x20)
 007C20 collide_result_4          # d5 = 4
 007C24 collide_result_neg        # d5 = -1
+00A786 player_play_free          # player_state_play with +0x42 = 0 (dat_00A644 entry 0): the sub-state of dat_00A762 by +0x3, then the per-frame checks (player_hp_change_check_b and others)
+00A648 player_play_grip          # player_state_play with +0x42 = 2 (gripping, dat_00A644 entry 1): the grip routine of dat_00A678 by character +0x14 (player_grip_run_a for 0 and 1, player_grip_run_b for 2), then player_hp_change_check
+00CCD4 player_grip_run_a         # grip code of characters 0 and 1 (AE: Guy, Cody): sub-state +0x3 through dat_00CCE0 (9 entries)
+00CF58 player_grip_run_b         # grip code of character 2 (AE: Haggar): sub-state +0x3 through dat_00CF74, then the +0x99 countdown (at 0 player_97_pick_a)
+00D772 player_grip_time_pick     # +0x99 = the byte of dat_00D782 by rng_next & 0x1f (0x1e to 0x82)
+00D7A2 player_97_pick_a          # +0x97 = the byte of dat_00D7B2 by rng_next & 0x1f (0x16 to 0x2e); player_state_play counts +0x97 down and clears a negative attack box +0x2d while it runs
+00D7D2 player_97_pick_b          # the same from dat_00D7E2 (0x22 to 0x3a)
