@@ -1659,3 +1659,8 @@
 036AA0 enemy05_near_40           # d2 = 1 when a0 is within 0x40 in x and 9 in y of a6, else 0
 0353D4 enemy05_rng_one_in_4      # d0 = 1 for rng_next & 0xf below 4 (dat_0353E2), else 0
 0353F2 enemy05_wait_pick         # +0x1e = the byte of dat_035402 by rng_next & 0xf
+032FBC enemy04_target_near_28    # d2 = 1 when target +0x80 is within 0x28 in x and 0x14 in y of a6, else 0
+0326CA enemy04_hp_change_check   # enemy_type_04: when HP +0x18 differs from +0x1a: +0x1a = HP, then the routine of dat_0326EA by hit type +0x3f
+032AB6 enemy04_rng_bit_check     # Z clear when bit (rng_next & 0xf) is set in the word of the dat_032ADE table of +0x14 at entry +0x60
+032CB4 enemy04_anim_speed_set    # +0x28 (frame time) = the byte of dat_032CC4 by +0x98 & 0xf (the timing enemy04_anim_step_speed uses)
+032D68 enemy04_walk_to_point     # every second frame: direction +0x36 turned one step (of 0x20) toward the point +0x84/+0x86 (obj_angle_to); enemy04_target_near_28 or +0x90 branch away (loc_032DC0, loc_032E08); then obj_move_by_table, depth = y, obj_stage_collide
