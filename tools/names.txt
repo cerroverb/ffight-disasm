@@ -347,6 +347,7 @@
 00562A obj_groups_run           # every object group once per frame in game: enemies_run, bosses_run, items_run, weapons_run, containers_run, handler_objs_run, obj40s_run and others
 005FE8 area_spawner_run          # ram_area_spawner by +0x2, then loc_027F80 (not while ram_enemies_die)
 005AAC scroll_spawner_run        # ram_scroll_spawner by +0x2
+005E46 scroll_spawn_alloc        # a3 = entry: a slot by entry +8 (2 enemy after enemy_count_take, 4 boss, 0xa container); d0 = 0 with a4, 1 to retry later, -1 to skip (loc_005F08)
 05AC88 unique_obj_run            # ram_unique_obj through dat_05AC9E by +0x13 when its slot byte is set
 00614C spawn_list_for_area       # a3 = list table: a3 = the list for ram_stage (long table) and ram_stage_area (word offsets)
 00616A spawn_entry               # a3 = spawn entry: through dat_006178 by entry +6: 2 enemy (count limited by loc_003E4E unless entry +0xb), 4 boss, 6 weapon, 8 handler object, 0xa container, 0xc ram_unique_obj, 0x10 ram_scroll_spawner, 0x12 item, 0x14 obj40
