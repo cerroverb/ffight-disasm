@@ -1066,3 +1066,7 @@
 00272E palette_fade_end          # layer_disable after a fade out, palette_fade_release, task_stop
 00277E palette_brighten_step     # brightness nibble of colour (a0) + 1 into every colour of the d1 banks (palette_set_brightness); carry when it was 0xf
 002798 palette_darken_step       # the same with - 1; carry when it was 0
+006956 weapon_hit_scan           # weapon_hits_by_type: a1 = weapon, a3 = first object, d6 = count - 1, 0xc0 apart: objects with +0, +1, +0x2 = 2 and +0x78 set; clears +0x16 when the +0x2d of its +0x3c object differs; depth +0xe within 9; attack_vs_body. A hit: +0x3c = a1, +0x16 = a1 +0x2d, weapon_hit_damage, +0x3e from a1 +0x2e, +0x17 = 6, hit_child_3 three times, target_queue_put_d6 for a3 class 0, d0 = -1; none: d0 = 0
+0069EE weapon_hit_damage         # HP (+0x18) of a3 minus a value by weapon type a1 +0x13 (dat_0069FE): type 0 by the holder (+0x4c) from dat_006A74 or dat_006A70 with score_queue_put for a player holder, types 3 and 4 dat_006ADC by a1 +0x60 (+0x20 when ram_stage_players is 3), type 5 dat_006B58 by a1 +0x2d and +0x60 (+0x60 when ram_stage_players is 3), types 1 and 2 none
+00943A palettes_gray_out         # game_over_task: 13 passes of palette_gray_step over colours 15 down to 0 of 0x914800, 0x914c00 and 0x914000, waiting one frame every other colour
+0094DE palette_gray_step         # a1 = palette bank, d6 = colour: in each of its 32 palettes (0x20 bytes apart) moves the two lower of R, G, B (bits 8-11, 4-7, 0-3; MAME cps1_v.cpp) toward the highest by dat_009582 of the difference, brightness kept
