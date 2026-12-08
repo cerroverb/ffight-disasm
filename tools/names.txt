@@ -1331,3 +1331,13 @@
 01D796 part_0c_block_put         # d0 = stage: 3 tiles (+0x980) of dat_01D828 entry d0 at offsets 0, 4 and 0x20 from the tile address in +0x80
 01D7CA part_0d_block_put         # d0 = stage: 3 tiles (+0x980) of dat_01D850 entry d0, 0x20 apart from the tile address in +0x84
 01D7F4 part_0e_block_put         # d0 = stage: 5 rows of 2 tiles (+0x980) of dat_01D878 entry d0 from the tile address in +0x88
+01E5FC handler17_owner_place     # handler_type_17, a2 = the object at +0xae: x = its x minus 0x11 (plus 0x11 when its +0x2e is set), y = its y + 0xb, depth +0xe = its depth minus 1
+01E6D2 handler17_dir_to_point    # handler_type_17: +0x36 = (obj_angle_to x 0x3283, depth 0x838) + 4 >> 3
+01F9C8 handler21_text_erase      # handler_type_21: 12 spaces (dat_01FA08) down scroll 1 from 0x908944, attribute 0
+01F9D4 handler21_text_put        # handler_type_21: the ASCII text "OH! MY GOD!!" (dat_01F9FA, + 0x4400) down scroll 1 from 0x908944 (0x80 apart), attribute 0
+01FC90 bonus_p1_flash            # handler_type_26: bonus_p1_show when +0x80 is set, else bonus_p1_blank (+0x80 toggled by the caller)
+01FCA0 bonus_p2_flash            # the same for player 2
+01FCB0 bonus_p1_show             # message 0x12, then ram_bonus_p1 +1 as big_digits_2 at 0x908814 and +2 as big_digits_4 at 0x908a14
+01FCD4 bonus_p1_blank            # message 0x8f
+01FCDC bonus_p2_show             # message 0x13, then ram_bonus_p2 +1 as big_digits_2 at 0x909514 and +2 as big_digits_4 at 0x909714
+01FD00 bonus_p2_blank            # message 0x90
