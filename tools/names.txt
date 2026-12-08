@@ -1883,3 +1883,6 @@
 04C8F6 boss4_point_reach_check   # boss_type_4: +0x88 within 0xa in y and +0x86 within 0x60 in x, or when farther each 0xa frames (+0x1e) a boss4_rng_chance_players hit: boss4_target_89 zero: sub-state +3 plus 2, +4 = 0, +0x1e = 1; nonzero: boss4_random_80, +0x1e = 1, +4 = 0, obj_anim_start 0x4d54e; d0 = 0
 04C1D4 boss4_anim_by_d0          # d0 = entry: +0x5 = the byte of dat_04C1FC, +0x90 = 0, obj_anim_start of the dat_04C1E8 long
 054C00 container10_child_pair    # container_type_10: every 0xb frames (+0x1f) while +0x80 is not negative: two child objects of type 2 with variant +0x80, at x plus and minus the word of dat_054C94 entry +0x80 and y plus its second word, facing 0 and 1; +0x80 minus 1
+04C9D8 boss4_side_point_check    # boss_type_4: x within 8 of +0x86 + 0x50 (- 0x50 when +0x85 is set) and y within 8 of +0x88: the boss4_target_89 step of boss4_point_reach_check (loc_04C92A); else d0 = 0 (as boss2_side_point_check)
+05180A container01_by_80         # container_type_01: by +0x80 (dat_051818): 0-6 nothing, 7 the sub-state routine of dat_051836 by +0x3
+0566EC obj40_0_by_variant        # obj40_type_0: the routine of dat_0566FC by variant +0x14 (0-3 loc_056756, 4 loc_056746, 5 loc_056736, 6 loc_056726, 7 loc_05670C)
