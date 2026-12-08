@@ -1553,3 +1553,29 @@
 05D42A round_seq_mask_paint_5    # round_seq_mask_paint with d6 = 1, d1 = 5
 05D434 round_seq_mask_paint_4    # round_seq_mask_paint with d6 = 1, d1 = 4
 05D060 round_seq_rows_copy       # 7 rows of 0x30 scroll 1 tiles from 0x908408 copied 0x2000 higher (the page message_print and time_draw use while ram_round_seq is set)
+05DA3C dynamite_start            # dynamite_scene state 0: +0x40/+0x41 = ram_stage/ram_stage_area, +0x46 = ram_players_joined, ram_stage 8 area 0, obj_ram_clear, dynamite_video_save, dynamite_screen_init, dynamite_scroll3_draw, dynamite_players_setup, dynamite_continue_check, draw_lists_init, sound_put_f0, sound 0x53; state 2
+05DA8A dynamite_end              # dynamite_scene state 4: ram_stage and ram_stage_area back, stage_palettes_load_rest, CPSA_SCROLL2_BASE 0x90c0 and CPSA_SCROLL3_BASE 0x9100, ram_no_players 0, dynamite_video_restore, the stage music (0xf7 when ram_stage_music is 0) and ram_stage_loop_sound; stage 3 with ram_unique0_active: tile_block_draw 3
+05DAEC dynamite_run              # dynamite_scene state 2: dynamite_objs_run; once a player object is in use, state 4; else sub-step +3: 0 timer +0x1a = 0x168, 2 counts it down and runs dynamite_player_run for both parts; then dynamite_gray_run and dynamite_continue_check
+05DB48 dynamite_gray_run         # +4 = 0: waits for +0x1c, then +0x16 = 0xc and +0x18 = 0xf; +4 = 2: dynamite_gray_step on the 32 palettes at 0x914800 and at 0x914c00, colour +0x18 a frame, 0xf down to 0, for 0xd rounds; then +4 = 4
+05DC82 dynamite_continue_check   # while +0x1c is 0: +0x1d = 1 when ram_p1_task or ram_p2_task step +2 is 4 (loc_015D28 of dat_015514)
+05DCA6 dynamite_scroll3_draw     # the tile block at 0x5dd0e (0x5dcca with both players joined) at scroll 3 position x 0x40, y 0x60 (dynamite_scroll3_addr, dynamite_block_put)
+05DD52 dynamite_block_put        # a1: word columns, word rows, then longs (tile, attribute) with 0x980 added to the tile, from a0 down each column
+05DD78 dynamite_players_setup    # both parts cleared; dynamite_player_setup for each player that joined (+0x46 bits 0/1) whose object is not in use; with both joined dynamite_pair_place
+05DE38 dynamite_pair_place       # both players joined: positions of the two parts (+6, +0x20 = +6 + 0x30, ...) from dat_05DEA8/dat_05DED8 by the two characters (+0x14)
+05DF08 dynamite_video_save       # player +0x82 words, scroll 1-3 x/y and their _vbl copies, ram_video_control, ram_layer_control, ram_screen_left and ram_screen_y into +0x20-+0x44
+05DF76 dynamite_video_restore    # the same back, then 4 rows of two scroll 1 tiles 0x20 (attributes 0 and 1) from 0x9090e0
+05E004 dynamite_screen_init      # dynamite_clear_90b000, dynamite_clear_90b800, dynamite_message; CPSA_SCROLL2_BASE and CPSA_SCROLL3_BASE 0x9080, ram_video_control 0xe, ram_layer_control 0x138e, all scroll positions 0, ram_screen_left 0xfff0 (0 and scroll 3 x 0x10 unless both players joined), stage_palettes_load_rest, dynamite_palettes_bright
+05E0A2 dynamite_palettes_bright  # the 64 palettes from 0x914000 with the brightness nibble set to 0xf
+05E0DE dynamite_clear_90b000     # 0x1000 bytes from 0x90b000 cleared
+05E0EA dynamite_clear_90b800     # 0x400 bytes from 0x90b800 cleared
+05E100 dynamite_message          # handler02_sign_erase, then message_print 0x91
+05E10E dynamite_part_scroll2_addr # dynamite_scroll2_addr with x +6 and y +0xa of the part a4
+05E116 dynamite_scroll2_addr     # d0 = x, d1 = y (inverted): a0 = the 16-pixel tile at that point of a tilemap at 0x908000 (layout of scroll2_tile_addr)
+05E142 dynamite_scroll3_addr     # the same for 32-pixel tiles (layout of scroll3_tile_addr)
+05E164 dynamite_part_draw        # a4 = part: its tile block (+0x18 pointer, +0x1c, +8 columns, +0xc rows) at dynamite_part_scroll2_addr; one column less and 0xe bytes on in the block for character 2 (+0x14) as player 1 (+0x13 0) when both parts are in use
+05E1E4 dynamite_player_run       # a4 = ram_dynamite_p1 or _p2 while in use: state +2 (dat_05E1FA): 0 +0x22/+0x24 cleared, dynamite_part_draw, state 2; 2 sub-step +3, then state 4 once +0x1c or +0x1d of the scene is set
+05E3D4 dynamite_objs_run         # the four ram_dynamite_objs objects (dynamite_obj0_run .. dynamite_obj3_run), then obj_list_build
+05E400 dynamite_obj0_run         # ram_dynamite_objs +0: state +2 (dat_05E412), then obj_draw_list_0
+05E444 dynamite_obj1_run         # ram_dynamite_objs +0x80
+05E53C dynamite_obj2_run         # ram_dynamite_objs +0x100
+05E464 dynamite_obj3_run         # ram_dynamite_objs +0x180
