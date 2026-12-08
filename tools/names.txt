@@ -591,3 +591,28 @@
 05EBAE test_task_main            # test mode task when no player 1 button is held at boot (ram_test_work)
 0631EE test_task_b1              # test mode task when player 1 button 1 is held at boot
 0606C8 test_task_b2              # test mode task when player 1 button 2 is held at boot
+007F6E point_collide             # d3 = x, d4 = y: first the containers in state 2 (+0x2 = 2) by their type (loc_0084A4, returns when one hits), then the stage_map_type shape through dat_007FA8; d5 = 0 free (loc_007C10) or 1-3 blocked (loc_007C14..) with d1, d2 the distances out of the shape
+00899E stage_map_type            # d3 = x, d4 = y: bits 10-15 of the scroll 2 tile attribute word at that point (0x90c002 + tile offset; MAME cps1_v.cpp get_tile1_info uses only bits 0-8 for drawing), 0-0x3f; y 8 higher in stage 6 while ram_stage_seq_flag is set; while ram_unique0_active from the ROM map dat_008A30 (loc_0089EA)
+009AC4 obj_clear_class           # a1 = slot: clears d5 + 1 longs, sets +0x12 (class) to d0, a1 to the next slot
+0099DE enemy_objs_clear          # 13 ram_enemy_obj slots, class 2
+009A08 weapon_objs_clear         # 6 ram_weapon_obj slots, class 6
+009A22 boss_objs_clear           # 8 ram_boss_obj slots, class 4
+009A3C handler_objs_clear        # 30 ram_handler_obj slots, class 8
+009A56 container_objs_clear      # 16 ram_container_obj slots, class 0xa
+0099F8 area_spawner_clear        # ram_area_spawner, class 0x10
+009A70 scroll_spawner_clear      # ram_scroll_spawner, class 0x10
+009A80 unique_obj_clear          # ram_unique_obj, class 0xc
+009A90 item_objs_clear           # 10 ram_item_obj slots, class 0x12
+009AAA obj40s_clear              # 30 ram_obj40 slots of 0x40, class 0x14
+0097EC objs_reset_all            # every object group cleared and its pool rebuilt (the *_reset routines below)
+00981A children_reset            # child_objs_clear, child_headers_clear
+009824 enemies_reset             # enemy_objs_clear, enemy_pool_init
+00982E weapons_reset             # weapon_objs_clear, weapon_pool_init
+009838 bosses_reset              # boss_objs_clear, boss_pool_init
+009842 handler_objs_reset        # handler_objs_clear, list_pool_init
+00984C containers_reset          # container_objs_clear, container_pool_init
+009856 area_spawner_reset        # area_spawner_clear
+00985C scroll_spawner_reset      # scroll_spawner_clear
+009862 unique_obj_reset          # unique_obj_clear
+009868 items_reset               # item_objs_clear, item_pool_init
+009872 obj40s_reset              # obj40s_clear, obj40_pool_init
