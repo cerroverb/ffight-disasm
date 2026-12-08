@@ -887,3 +887,10 @@
 0408A0 boss0_hp_step_b           # boss_type_0: step +0xa9 0: HP at most 0x4b (0x70 unless +0xa3 is 3) gives +0xa9 = 2 and +0x94 = 1
 0408D6 boss0_pick_player         # boss_type_0: a0 = player 2 and d3 = 1 when the rng_next bit (0-15) in 0xaaaa is set, else player 1 and d3 = 0
 00997E child_blocks_link         # child pool setup: d7 + 1 blocks from a1, a1 += d2 each: child_block_link, a1 pushed at -(a6), d1 counts
+063DEA scroll2_draw_column_shape # scroll2_draw_column in test mode with DSWB bit 5: the same column with scroll2_column_copy_shape and scroll2_column_next_b
+063E1C scroll2_column_copy_shape # scroll2_column_copy showing the collision shape: tile 0xfc0 + map attribute bits 10-15 (stage_map_type) + 0x3000, attribute with the flip bits 5-6 cleared (MAME cps1_v.cpp) and palette 0x1f
+063E4A scroll2_column_next_b     # the code of scroll2_column_next with its own table dat_063EA8, which differs from dat_062F76 in one byte: entry 5 mask 0x7f there, 0x3f in dat_062F76
+063ED0 scroll2_draw_row_shape    # scroll2_draw_row in test mode with DSWB bit 5: the same row with scroll2_row_copy_shape and scroll2_row_next_b
+063F08 scroll2_row_copy_shape    # scroll2_row_copy showing the collision shape, as scroll2_column_copy_shape
+063F3C scroll2_row_next_b        # the code of scroll2_row_next with its own copy of the table (dat_063FA0, the same 0x28 bytes as dat_063110)
+063DBA scroll2_draw_screen_shape # scroll2_draw_screen without the ram_scroll2_x/_y writes, with scroll2_draw_column_shape; a test task draws it instead when a start press toggles its +0x30
