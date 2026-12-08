@@ -1608,3 +1608,9 @@
 0645B2 stage_palettes_scroll2    # 32 palettes of the ram_stage entry of dat_0645CE to the scroll 2 page 0x914800
 0645F6 stage_palettes_scroll3    # 32 palettes of the ram_stage entry of dat_064612 to the scroll 3 page 0x914c00
 06463A palettes_stars_fill       # palette_fill_32 on the stars 1 and stars 2 pages (0x915000, 0x915400)
+062B6C scroll2_draw_from_1200    # scroll 2: 0x30 columns of map from x 0x1200, y 0 (scroll2_tile_addr, scroll2_map_addr, scroll2_draw_column), once from a scroll2_stage_run stage routine (loc_061540, +0x52 = 1)
+062BD0 scroll3_draw_from_300     # scroll 3: 0x18 columns from x 0x300, y 0x210, then 6 rows of the 0x20 tiles of dat_062C2A (+ 0x980, attribute 5) at x 0x310, y 0x3f0; once from a scroll3_stage_run stage routine (loc_061A34)
+00525A time_over_player          # time_count at 0, a0 = player in use with HP +0x18 not negative: +0x3f = 3 when the HP equals +0x1a; HP = 0xffff
+00517A bonus_flash_start         # ram_warning_timer = 0x64; a handler_type_26 object (bonus flash) with +0x14 = ram_stage_players minus 1 (0 stays 0)
+0045E2 debris_spawn_4552         # d3 = x, d4 = y, d2 = +0x36: the entry dat_004552 (count word, variant byte 5) of obj40 type 0 pieces there, +0x15 piece number, +0x3c = rng_next & 3 (container_type_02)
+0045E8 debris_spawn_45da         # the same with the entry dat_0045DA (boss_type_5)
