@@ -315,14 +315,14 @@ for table, targets in ptr_tables.items():
         ptr_entry[table + 4 * i] = t
 
 # Entries of a state dispatch get names from the routine that dispatches and the state value, so that the
-# state machines read as a tree. The selector is "move.b/move.w (N,a6),d0" or a work RAM variable
-# "(V-RAM_A5_BASE,a5)" (in its (d16,a5) form), optionally followed by "add.b/add.w d0,d0" (each doubles the
-# offset), then "move.w (T,pc,d0.w),dX" and a jmp/jsr through T. Entry i then belongs to the value
+# state machines read as a tree. The selector is "move.b/move.w (N,aR),d0" or a work RAM variable
+# "(V-RAM_A5_BASE,a5)" (in its (d16,a5) form), optionally followed by "add.b/add.w d0,d0" (each doubles
+# the offset), then "move.w (T,pc,d0.w),dX" and a jmp/jsr through T. Entry i then belongs to the value
 # 2 * i (i with one doubling). The owner is the named label reached from the selector by falling back
-# through straight-line code (past branch-target labels, but not past another dispatch entry, a jump or a
-# return). An unnamed entry
-# becomes OWNER_N_VV (N the field offset or the RAM name, VV the value, hex). Repeated until no new name
-# appears, so the entries of entries are named too. Names from tools/names.txt always win.
+# through straight-line code (past branch-target labels, but not past another dispatch entry, a jump or
+# a return). An unnamed entry becomes OWNER_N_VV (N the field offset, aR_N for a register other than a6,
+# or the RAM name; VV the value, hex). Repeated until no new name appears, so the entries of entries are
+# named too. Names from tools/names.txt always win.
 SEL_LOAD = re.compile(r"move\.[bw]\t\((0x[0-9a-f]+),(a[0-46])\),d0$|move\.[bw]\t\((-?0x[0-9a-f]+),a5\),d0$")
 
 
