@@ -622,3 +622,6 @@
 0179BC scroll1_clear_rows_20     # tile word 0 and attribute 0 to 10 tiles from row 20 (0x908450) in each of 48 columns (0x80 apart)
 0179E0 scroll1_clear_rows_22     # the same from row 22 (0x908458)
 0179C2 scroll1_clear_rows        # a0 = start address: the loop of scroll1_clear_rows_20
+004676 parts_debris_spawn        # a6 = container 0x0c-0x0e, d5 = 0-2: parts_debris_spawn_d4 with d4 = its +0x13
+00467A parts_debris_spawn_d4     # d4 = container type 0x0c-0x0e, d5 = 0-2: index (d4 - 0xc) * 3 + d5; spawns dat_0046DC[index] + 1 obj40 type 1 pieces (none for a negative count) with +0x14 index, +0x15 piece number, +0x3c rng_next & 3, then plays sound dat_0046EE[index]
+06091A test_p2_buttons           # test mode: player 2 button 1 edge sets ram_game_substep 2 and returns -1, button 2 edge clears it and returns 1, else 0
