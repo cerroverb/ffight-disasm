@@ -1516,3 +1516,18 @@
 06117E test_pattern_table_load   # +0x12 (word offsets of dat_060372), +0x13 (word offsets) and +0x14 (8-byte entries) pick +0x80 = pattern list and +0x38 = the second long; a 0 at any level moves on to the next (back to 0 past the last); then test_pattern_start
 0611FE test_pattern_p2_run       # state 0: x 0xc0, y 0x60, state 2; state 2: obj_draw_list_5 while +0x24 is set
 06123E test_pattern_enemy_run    # the enemy slot while in use: state +2 (dat_061256): 0 test_marker_place then obj_anim_start 0x61372 (state 2), or 0x57242 (state 4) when ram_game_step is 8
+06071C test_b2_step              # test_task_b2 each frame: ram_game_state 0: stage_palettes_load, text 0x17 (OBJ PATTERN TEST), test_b2_screen_init, state 2, screen and scroll 3 positions cleared, draw_lists_init, test_b2_objs_init, test_step_mark_draw; state 2: test_b2_run
+06076E test_b2_run               # read_player_inputs; with player 1 input bit 6 set the player 1 byte moves to player 2; the routine of ram_game_step (dat_06079C) on player 1, test_b2_view_buttons, test_b2_stage_next
+0607B6 test_b2_p1_facing_set     # ram_game_step 0: player 2 left (bit 1) newly pressed sets a6 facing +0x2e to 1, right (bit 0) to 0
+0607DC test_b2_p2_frame_copy     # ram_game_step 0: player 2 button 1 newly pressed copies player 1 +0x24 (frame), +0x28, +0x2e and +0x30 to player 2; button 2 clears them on player 2
+0608B0 test_b2_p1_move           # on even ram_vblank_count: the player 2 direction (dat_0608DA/dat_0608DC by ram_p2_input & 0xf) added to player 1 x +6 and y +0xa/+0xe
+060B5E test_values_zero_23       # test_value_print_2 and _3 with 0
+060BB8 test_b2_step_select       # player 2 up/down newly pressed: test_step_mark_clear, ram_game_step minus/plus 2 (0-8, wrapping), substep 0, test_step_mark_draw
+060C04 test_step_mark_draw       # test_step_mark_put with tile 0x442a
+060C2A test_b2_stage_next        # start 1 newly pressed: ram_stage_area 0, ram_stage plus 1 (back to 0 past 8), then loc_06451A
+060C70 test_b2_view_buttons      # player 1 left newly pressed: ram_test_b2_view plus 2 (0-4), test_b2_view_set; right newly pressed: ram_warning_timer plus 2 (& 0xe) as the background colour index, test_b2_bg_colour_set
+060CAE test_b2_view_set          # by ram_test_b2_view (dat_060CBA): ram_layer_control 0x21ce, 0x21ce or 0x6ce, and 8 by 8 scroll 2 tiles from 0x90f20c set to 0x3000, 0x3005 or 0x3005
+060D0E test_b2_screen_init       # ram_layer_control 0x21ce, scroll 3 0x910000 filled with tile 0x981 attribute 0 (0xfff entries), test_b2_palette_load, test_b2_bg_colour_set, test_b2_view_set
+060D3A test_b2_palette_load      # the 16 colours at 0x60d52 to palette RAM 0x914800
+060D72 test_b2_bg_colour_set     # the 16 colours at 0x914c00 set to the word of dat_060D90 by ram_warning_timer, then 0 after them
+060DA0 test_b2_objs_init         # test_obj_init on player 1 and 2; the first enemy slot word +0 cleared and the rest of test_obj_init (loc_060DC0)
