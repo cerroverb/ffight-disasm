@@ -1632,3 +1632,9 @@
 008F4A player_8f_map             # byte (a1) replaced by its entry in dat_008F54
 008F64 players_push_apart        # players_overlap; on an overlap the players move half the smaller overlap apart in x (depth when the x overlap is over 4 and the depth one at most 2 or smaller), with bits 0-3 in +0x8f and +0xa8 for the direction
 00903A players_overlap           # carry set when the two players' boxes overlap: half sizes from dat_0090B0 by character +0x14 (word 0 x, word 2 depth); d6 = x overlap, d7 = depth overlap
+003C1E drop_in_damage_all        # player_sub_drop_in (a6 = player dropping in), unless ram_enemies_die: drop_in_damage_bosses then drop_in_damage_enemies
+003C4C drop_in_damage_bosses     # each boss in use, not gripped (+0x40 0) and with a body box +0x2c, through dat_003C8A by type +0x13 (type 0 not in sub-state 0xc, type 3 only in state 0, types 6-7 never): drop_in_damage_put with d5 = the byte of dat_003C2C by ram_join_count
+003CC2 drop_in_damage_put        # a3 = target with HP +0x18 nonzero: hit direction +0x3e = facing of a6, +0x17 = 1, +0x69 = a6 +0x13, +0x3c = a6, hit type +0x3f = 3, HP minus d5 (not below 0)
+003D10 drop_in_damage_enemies    # the same over the 13 enemy slots through dat_003D4E by type, d5 from dat_003CF0 by ram_join_count
+009D38 player_start_place        # player_state_init: x and y = ram_screen_left and ram_screen_y plus the word pair of dat_009D7C by ram_stage (8 bytes an area by ram_stage_area; player 2 the second pair)
+009CA2 player_dead_scene_check   # player_state_dead: d0 = 1 (go on) with ram_ending or neither ram_area_clear nor ram_players_held; ram_enemies_die: +0x9a = 0, +0x61 = 1; ram_area_clear on the ground: grip flags cleared, state 0xa (player_state_outro), HP not negative, d0 = 0; ram_players_held on the ground: state 0xc (player_state_held)
