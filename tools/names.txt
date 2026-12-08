@@ -1254,3 +1254,17 @@
 00A838 player_hp_change_check_b  # the per-frame play loop after the sub-state (loc_00A786): the DSWB bit 4 test as player_hp_change_check; with ram_stage_seq_flag a changed HP is put back to +0x1a and +0x3 = 6 (loc_00A8A8); otherwise, HP different from +0x1a: +0x3 = 6 (player_sub_hurt), the same clearing, then loc_00A8EC for a negative HP, else loc_00A74A
 00AB5C player_anim_delay_step    # +0xa6 nonzero: minus 1, player_anim_base when it reaches 0; +0xa6 zero: obj_anim_step
 00BBFA player_button1_edge_b     # player_button1_edge without the player_both_buttons call
+00C08C player_move_by_dir        # x +6 += word +0x36 of the table at +0xb8 << 8, y +0xa += word +0x36 of the table at +0xbc << 8
+00C0B8 player_move_tables_set    # +0xb8/+0xbc = the dat_00C11A/dat_00C15A longs by +0x14 (character)
+00CBF6 player_other_91_set       # +0x91 = +0x13 ^ 1 (the other player's number), 0 when the other player is not in use
+00D13E player_score_7            # score_queue_put 7 (+0x80 for player 2)
+00D39E player_score_13           # score_queue_put 0x13 (+0x80 for player 2)
+00D972 grip_damage_a             # a3 = held target: HP +0x18 at most 0x18: 0xffff; at most 0x64: halved; else minus 0x32
+00D99E grip_damage_b             # the same with 0x1e, 0x8c and minus 0x46
+00DAC0 player_grip_end_check     # grip_pair_valid zero: +0x98 and +0x42 cleared, +0x3 = 0 (stand), 4 (fall) when y +0xa differs from depth +0xe
+00DDC8 player_palettes_load      # player_intro_run: 0x20 bytes each from ROM 0xc0240, 0xc0260, 0xc0280, 0xc02a0 to palette RAM 0x914240-0x9142a0
+00E4D8 palette_rgb_rom_put_3     # palette_rgb_rom_put for the 3 offsets of dat_00E518 (0x240, 0x260, 0x280)
+00E4E4 palette_rgb_rom_put       # offset (a2)+: 16 colours from ROM 0xc0800 + offset into palette RAM 0x914000 + offset, brightness nibbles kept
+00E51E palette_rgb_put_e5c8      # palette_rgb_put of dat_00E5C8 at offset 0x3e0 (dat_00E566)
+00E528 palette_rgb_put_e568      # palette_rgb_put of dat_00E568 at the 3 offsets of dat_00E560 (0x240, 0x260, 0x280)
+00E536 palette_rgb_put           # offset (a2)+: 16 colours from a0 into palette RAM 0x914000 + offset, brightness nibbles kept
