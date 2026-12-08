@@ -967,3 +967,8 @@
 00440C weapon_follow_holder      # weapon_type_0 to 2, holder at +0x4c (none: d0 = 1): x, y, +0x5a, depth and facing copied; holder +0x2b zero: y + 0x40, d0 = 1; else entry (+0x2b & 0x7f) of the table at +0x46: x +/- byte 0 by facing, y + byte 1, obj_anim_start_n with byte 2 from animation 0x571be; d0 = -1 when +0x2b bit 7 is set, else 0
 005F08 spawn_entry_two_check     # scroll_spawn_alloc, a3 = entry: +0xf set while not both player slots are in use: d1 = 1, Z clear; else d0 = 0, Z set (the entry is then allocated)
 006688 hit_score_by_type         # a3 = object hit: the byte of dat_0066B0 by a6 type +0x13 (the second half from +0x13 on when a3 HP is not negative); nonzero: score_queue_put with it, then with it ORed with 0x80
+015B06 p1_task_char_same         # player1_task, a4 = its player: a0 = player 1 when a6 +0 is set, else player 2; d0 = 1 when ram_players_joined is 3 and a0 +0x81 (character) is not negative and equals a4 +0x81; else 0
+016374 p2_task_char_same         # the same code in player2_task
+0181AC attract_panels_fill       # attract_task: two areas of scroll 1 (from 0x908418 and 0x909818), 8 columns of 14 tiles each, set to tile 0x4414 attribute 2; d0 = 0
+01DD2E scroll3_frame_put_80      # handler_type_13: scroll3_frame_put with the word +0x80 as the index
+01DD3E scroll2_frame_put_80      # handler_type_13: the same with scroll2_block_put_flip
