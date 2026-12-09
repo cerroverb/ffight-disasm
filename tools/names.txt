@@ -1270,12 +1270,12 @@
 00E536 palette_rgb_put           # offset (a2)+: 16 colours from a0 into palette RAM 0x914000 + offset, brightness nibbles kept
 00E91E player_weapon_let_go_score # player_state_outro code: holding a weapon (+0x4a): its +0x3e = the player's facing ^ 1, +0x4a cleared, score_queue_put of player_weapon_let_go_score_data by its type +0x13 (+0x80 for player 2)
 00F0BE player_outro_scenery_8    # player_state_outro code: ram_scenery_flags +8 clear and x at least 0x119d: it is set, obj_debris_spawn_at x 0x11cd, y 0x5a and 0x60 (d2 = 1), obj_sound_17
-00F0F8 player_outro_sound_05    # player_state_outro code: once (+0xa7) when +0x54 is at most 0x300: loc_00C664 and obj_sound_05
+00F0F8 player_outro_sound_05    # player_state_outro code: once (+0xa7) when +0x54 is at most 0x300: player_anim_4 and obj_sound_05
 00F1C8 players_42_any            # d0 = 1 when player 1 or player 2 is in use with +0x42 set (player_42_check), else 0
 00F1DC player_42_check           # a0 = player: d0 = 1 when in use with +0x42 set, else 0
 00F40A player_outro_target_set   # player_state_outro code: +0x9c/+0x9e from player_outro_target_set_data by ram_stage and ram_stage_area (8 bytes, the second 4 with +0x91 set); a negative first word takes loc_00F43A
 00F4F8 player_outro_side_set     # player_state_outro code: the other player in use with a different character: +0x91 = player_outro_side_set_data by its +0x14 * 4 + own +0x14; else loc_00F528
-00F608 player_outro_jump_start   # player_state_outro code: +0x54 = 0x600, +0x56 = 0x48 (the values player_sub_jump starts with), +0x50/+0x52 from player_outro_jump_start_data/player_outro_jump_start_data_2 by character (negated with +0x36 set), then player_sub_jump_anim when facing +0x2e equals +0x36, else +0x52 negated and loc_00C646
+00F608 player_outro_jump_start   # player_state_outro code: +0x54 = 0x600, +0x56 = 0x48 (the values player_sub_jump starts with), +0x50/+0x52 from player_outro_jump_start_data/player_outro_jump_start_data_2 by character (negated with +0x36 set), then player_sub_jump_anim when facing +0x2e equals +0x36, else +0x52 negated and player_anim_3
 0154A8 hiscore_insert            # hiscore_entry_run: d0 = rank (0-2): the first 3 ram_hiscore_ptrs pointers from the rank on move down one, the third one's buffer goes in at the rank and gets the player's score (a4 +0x84) and the long at a6 +0x2e; rank 3 or more only rewrites the third
 01551E p1_task_rejoin            # player1_task: player1_rejoin, a6 +2 and +6 longs cleared, time_reset outside ram_stage_seq_flag
 015554 p1_continue_text_erase    # message 0x34 (spaces over the CONTINUE text), then target_bar_p1_reset or target_bar_p2_reset by a6 +0
@@ -1379,12 +1379,12 @@
 028196 enemy01_8e_8f_a9_set      # enemy_type_01: +0x8e = enemy01_8e_8f_a9_set_data entry +0x14 at +0x60, +0x8f the byte 0x20 later, +0xa9 the byte 0x40 later
 028B98 enemy01_face_66           # same bytes as enemy00_face_66
 028BB6 enemy01_p2_face_sub8      # enemy01_target_p2 with obj_face_a4, then enemy01_sub8_start
-028BD2 enemy01_sub8_start        # enemy_type_01: +0x89 = 0, substate +3 = 8, +4/+5 = 0, obj_anim_start_n of dat_028F3E by +0x14
+028BD2 enemy01_sub8_start        # enemy_type_01: +0x89 = 0, substate +3 = 8, +4/+5 = 0, obj_anim_start_n of enemy01_anim_data by +0x14
 028BE6 enemy01_sub8_enter        # enemy01_sub8_start when +0x89 is set; else only substate 8
 028BF8 enemy01_target_p2         # same bytes as enemy00_target_p2
 028C12 enemy01_suba_start        # enemy01_sub8_start with substate 0xa
 028CDC enemy01_hp_check          # same bytes as enemy00_hp_check
-028C38 enemy01_suba_start_2      # enemy01_suba_start with obj_anim_start_n of dat_028F62
+028C38 enemy01_suba_start_2      # enemy01_suba_start with obj_anim_start_n of enemy01_anim_2_data
 028D40 enemy01_script_next       # enemy00_script_next for enemy_type_01 (enemy01_script_pick, enemy01_suba_start_2 at the end)
 028D84 enemy01_script_pick       # +0x8a = the list of enemy01_script_pick_data_2 picked by rng_next & 0x1f in the group of +0x14 (enemy01_script_pick_data)
 02A37C enemy02_8e_8f_a8_set      # enemy_type_02: +0x8e = enemy02_8e_8f_a8_set_data entry +0x14 at +0x60, +0x8f the byte 0x20 later, +0xa8 the byte 0x40 later
@@ -1639,7 +1639,7 @@
 009D38 player_start_place        # player_state_init: x and y = ram_screen_left and ram_screen_y plus the word pair of player_start_place_data by ram_stage (8 bytes an area by ram_stage_area; player 2 the second pair)
 009CA2 player_dead_scene_check   # player_state_dead: d0 = 1 (go on) with ram_ending or neither ram_area_clear nor ram_players_held; ram_enemies_die: +0x9a = 0, +0x61 = 1; ram_area_clear on the ground: grip flags cleared, state 0xa (player_state_outro), HP not negative, d0 = 0; ram_players_held on the ground: state 0xc (player_state_held)
 00BA72 player_jump_b2_check      # player_sub_jump: unless ram_stage 6, with +0xa1 set or button 2 newly pressed (+0x82 against +0x83) and x speed +0x50 in the facing direction (positive with facing 0, negative with facing 1): sub-state +3 = 0x16, +4 = 0
-00BB52 player_jump_b1_check      # player_sub_jump: button 1 newly pressed: with down held (+0x82 bit 2), once per jump (+0xa9): obj_sound_0a for character 2, then loc_00C6BE when x speed +0x50 is against the facing; else once per jump (+0xa5): player_jump_b1_check_anim with x speed 0, loc_00C664 when moving in the facing direction, nothing when moving against it
+00BB52 player_jump_b1_check      # player_sub_jump: button 1 newly pressed: with down held (+0x82 bit 2), once per jump (+0xa9): obj_sound_0a for character 2, then player_jump_b1_check_anim_3 when x speed +0x50 is against the facing; else once per jump (+0xa5): player_jump_b1_check_anim with x speed 0, player_anim_4 when moving in the facing direction, nothing when moving against it
 00BADC player_jump_b1_check_b    # code reached from player_sub_attack: button 1 newly pressed: with down held, once (+0xa9) obj_anim_start 0xfc72; else once (+0xa5) player_jump_b1_check_anim with x speed 0 or obj_anim_start 0xfe2a when moving in the facing direction, each with obj_sound_05
 00BE5A player_grip_scan          # with a direction held (+0x82 bits 0-3) other than right (bit 0) with facing 0 or left (bit 1) with facing 1: player_grip_scan_list over the 13 enemy slots, then the 8 boss slots (loc_00BECA); none found or no such direction: +0x98 = 0, d0 = 1
 00BEE0 player_grip_scan_list     # a0 = first object, d5 = count - 1: the first one in use, not gripped (+0x42 0), with a vulnerability box +0x78, HP +0x18 not negative and on the ground, depth within -0xc to 9 of the player and x within 0x80 in front of it, while the player is in state 2: gripped (loc_00BE84: player +0x40 = 1, +0x44 = it, +0x41 = -1, +0x42 = 2, +0x98 = 1, facing turned unless character 2, player_grip_anim_3; its +0x40 = -1, +0x44 = player; sub-state 0), d0 = 0; none: as player_grip_scan
@@ -1754,7 +1754,7 @@
 01B76A handler06_block_put       # handler_type_06: scroll2_block_put at the x/y word pair of handler06_block_put_data by +0x14, with the block of handler06_block_put_data_2 at +0x14 * 4 + +0x70
 01E846 handler17_follow_80       # handler_type_17: the object at +0x80 in use and in state 2 or less: facing the other way from it, x and y from it, depth its depth minus 1, then x (by facing) and y plus the word pair of handler17_follow_80_data by its +0x2b; otherwise state +2 = 6
 020236 handler2a_step_next       # handler_type_2a: next byte of the list at +0x80; negative: nothing; else +0x84 = it and handler2a_step_next_anim, or handler2a_step_next_anim_2 when it is 0
-00E5E8 player_intro_jump_start   # player_intro_run code: as player_outro_jump_start with the tables player_intro_jump_start_data/player_intro_jump_start_data_2 (+0x54 = 0x600, +0x56 = 0x48, +0x50/+0x52 by character, negated with +0x36 bit 4; player_sub_jump_anim when +0x36 >> 4 equals facing, else +0x52 negated and loc_00C646)
+00E5E8 player_intro_jump_start   # player_intro_run code: as player_outro_jump_start with the tables player_intro_jump_start_data/player_intro_jump_start_data_2 (+0x54 = 0x600, +0x56 = 0x48, +0x50/+0x52 by character, negated with +0x36 bit 4; player_sub_jump_anim when +0x36 >> 4 equals facing, else +0x52 negated and player_anim_3)
 03A408 enemy06_sub8_chance       # a3 = enemy_type_06 in state 2, on the ground and not gripped: with bit rng_next & 0x1f set in the long of enemy06_sub8_chance_data at its +0x60: sub-state +3 = 8, +4/+5 = 0, d0 = 1; else d0 = 0
 018C18 ending_scene_view_set     # ending_task: layer flags cleared, ram_screen_left, ram_screen_y and the scroll 3 position from ending_scene_view_set_data, scroll 2 +0x2c/+0x2a from ending_scene_view_set_data_2, both by ram_ending_scene; both layers drawn and updated (scroll2/3_draw_screen, ending_scroll2/3_update)
 060B22 test_enemy_29_print       # test_task_b2: the first enemy slot's +0x29 with test_value_print_2, then ram_test_box +0/+2 with test_value_print_0/_1 (loc_060B3E)
@@ -1874,7 +1874,7 @@
 00CC42 player_held_at_target     # d0 = 0 and +0xa6 cleared when x is within 3 of +0x9c and depth within 3 of +0x9e, else d0 = 1
 0072BE hit_damage_spot_check     # player_attack_hit: d1 = byte (attack data +8) of the attacker's table +0x5c; with attack data +0xb negative and the attacker's ram_spot_p1 / ram_spot_p2 byte set (by its +0x13): d1 = 0x1e
 053136 container09_hit_depth     # player_attack_hit on a container_type_09 a3 by a1, unless its +0x88 is set: +0x87 = 1 or 2 by the depth side; within 3 in depth d0 = 2, within 7 d0 = 1 (else d0 = 0, return); then +0x80 = a1, +0x84 = a1 +0x13, +0x87 = 0, +0x85 minus d0 (not below 0), d0 = 0; +0x88 set: d0 = 1
-028C84 enemy01_sub12_start       # enemy_type_01: sub-state +3 = 0x12, +4 = 0; +0x88 set: loc_028F54; else once (+0x89 = 1) loc_028F42
+028C84 enemy01_sub12_start       # enemy_type_01: sub-state +3 = 0x12, +4 = 0; +0x88 set: enemy01_anim_2; else once (+0x89 = 1) loc_028F42
 0407EE boss0_walk_29_a           # boss_type_0: boss0_anim_step_dir_3, then (loc_0407FC) unless +0x29 is negative obj_move_by_entry of the boss0_walk_29_a_data long by +0x29, depth = y, boss0_clamp_area_y; d0 = 1 when it clamped, else 0
 0407F6 boss0_walk_29_b           # the same with boss0_anim_step_dir_4 and boss0_walk_29_b_data
 040908 boss0_dir_random_pick     # boss0_area_dir_list, then up to 5 tries: +0x36 plus a byte of boss0_dir_random_pick_data (rng_next & 0x1f) is kept when it is one of the 16 allowed directions at a0; after 5 misses loc_0408F4
@@ -2165,3 +2165,30 @@
 00B90E player_sub_weapon_release # play sub-state 0x1e (player_weapon_attack_start, weapon type +0x13 0): animation and obj_sound_0e; at the animation event (+0x29 nonzero) its own +0x2b bit 7 set (weapon_follow_holder then returns -1 for the weapon) and +0x4a, +0x4c cleared; sub-state 0 at the end
 00B964 player_sub_weapon_attack  # play sub-state 0x20 (player_weapon_attack_start, other weapon types, or character 1 with an object in front): waits +0x17 frames, animation and obj_sound_0e; sub-state 0 at its end or when the weapon is gone (+0x4a clear)
 00E4B2 player_intro_s8         # player_intro_run: the routine for all six area entries of ram_stage 8 and 9 (one sub-table of player_intro_run_data)
+032780 enemy04_grip_release_check  # enemy_type_04: when grip_pair_valid gives 0, enemy04_grip_release
+032786 enemy04_grip_release      # +0x40 and +0x42 cleared, the animation of enemy04_grip_release_anim, +0x9d cleared; sub-state +0x3 = 8 when y +0xa is not above depth +0xe, else 0xa with the animation of enemy04_grip_release_anim_2; +0x4/+0x5 = 0
+03A144 enemy06_grip_release_check  # enemy_type_06: when grip_pair_valid gives 0, enemy06_grip_release
+03A14A enemy06_grip_release      # +0x40 and +0x42 cleared, the animation of enemy06_grip_release_anim, +0xa1 cleared; sub-state +0x3 = 0xc when y +0xa is not above depth +0xe, else 0xa with the animation of enemy06_grip_release_anim_2; +0x4/+0x5 = 0
+03EAFA boss0_grip_release_check  # boss_type_0: when grip_pair_valid gives 0, boss0_grip_release
+03EB00 boss0_grip_release        # +0x40 and +0x42 cleared, boss0_anim_03f3d2, +0x61 = 0x32, +0xa0 cleared; sub-state +0x3 = 6 when y +0xa is not above depth +0xe, else 8 with the animation of boss0_grip_release_anim
+042486 boss1_grip_release_check  # boss_type_1: when grip_pair_valid gives 0, boss1_grip_release
+04248C boss1_grip_release        # +0x40 and +0x42 cleared, the animation of boss1_anim_by_97, +0x61 = 0x28; sub-state +0x3 = 8 when y +0xa is not above depth +0xe, else 6 with the animation of boss1_grip_release_anim
+03D228 enemy08_grip_hold         # enemy08_gripped_3_02 while grip_follow gives 0: enemy05_08_anim_n, then enemy08_grip_release when grip_pair_valid gives 0
+03D232 enemy08_grip_release      # +0x40 and +0x42 cleared, sub-state +0x3 = 8; when y +0xa is not above the low byte of depth +0xe (cmp.b): with +0x8a set it faces toward ram_screen_left + +0x84, sub-state 0, +0x4 = 2 and the animation of enemy05_08_anim, else loc_03D28E
+028C4C enemy01_press_reacted     # enemy_type_01 states when enemy01_press_react gives nonzero: +0xa8 and +0x89 cleared, sub-state +0x3 = 0x1a, the animation of enemy01_press_reacted_anim, enemy_flag88_drop
+0430AE boss1_anim_by_97          # boss_type_1: obj_anim_start_n with entry +0x97 of the word table after it; called and tail-jumped to from many boss_type_1 states and boss1_grip_release
+02F778 enemy03_anim_by_92        # obj_anim_start_n with entry +0x92 of the enemy_type_03 animation table at 0x2f896; reached from enemy_type_03 and, by jmp, from boss_type_7_2_02_3_06
+00C4DA player_sub_grip_end_anim  # obj_anim_start of the long by character +0x14 in the table after it (bra from player_sub_grip_end_4_02)
+028F42 enemy01_anim_by_14        # obj_anim_start_n of the table after it by +0x14 (enemy01_sub12_start, enemy_hit_steps_4_02_13_01)
+02095A handler2c_anim_a          # animation table of handler_type_2c read by its +0x14 0, 2 and 4 variants
+02097E handler2c_anim_b          # the second animation table of handler_type_2c (+0x14 0 and 2 variants)
+0214D6 handler35_anim            # animation table of handler_type_35_14_05 (states 0 and 2)
+02909A enemy_anim_a_e_13_01_table  # enemy_anim_by_type_a_13_01 and enemy_anim_by_type_e_13_01: animation table long by +0x14
+02B232 enemy_anim_a_e_13_02_table  # enemy_anim_by_type_a_13_02 and enemy_anim_by_type_e_13_02: animation table long by +0x14
+02F896 enemy03_anim_table        # enemy_type_03 animation table read by enemy03_anim_by_92 and the wrapper after it
+02FAF0 enemy03_anim_table_b      # enemy_type_03 animation table read by three of its animation wrappers
+030C18 enemy03_anim_table_c      # enemy_type_03 animation table read by enemy_type_03_2_02_42_02_3_04_4_02_anim and enemy03_hit_type_anim_3
+05319C container09_anim          # animation of container_type_09 (state 0 and container09_anim_start)
+05438E container0c_anim          # animation of container_type_0c (state 0 and sub-state 6 of state 2)
+054560 container0d_anim          # animation of container_type_0d (the same two places)
+0546FE container0e_anim          # animation of container_type_0e (state 0 and loc_054668)
