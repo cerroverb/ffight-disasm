@@ -2057,3 +2057,21 @@
 061FFA scroll2_x_follow_32_00_p1_ahead
 061FFC scroll2_x_follow_32_00_p2_ahead
 062008 scroll2_x_follow_32_00_both_ahead
+003726 obj_draw_list_0_key_d1  # obj_draw_list_0 with the key already in d1 (obj_draw_queue_data_2 entry)
+003746 obj_draw_list_1_key_d1  # obj_draw_list_1 with the key already in d1 (obj_draw_queue_data_2 entry)
+003766 obj_draw_list_2_key_d1  # obj_draw_list_2 with the key already in d1 (obj_draw_queue_data_2 entry)
+003786 obj_draw_list_3_key_d1  # obj_draw_list_3 with the key already in d1 (obj_draw_queue_data_2 entry)
+0037A6 obj_draw_list_4_key_d1  # obj_draw_list_4 with the key already in d1 (obj_draw_queue_data_2 entry)
+0037C6 obj_draw_list_5_key_d1  # obj_draw_list_5 with the key already in d1 (obj_draw_queue_data_2 entry)
+0037E6 obj_draw_list_6_key_d1  # obj_draw_list_6 with the key already in d1 (obj_draw_queue_data_2 entry)
+003806 obj_draw_list_7_key_d1  # obj_draw_list_7 with the key already in d1 (obj_draw_queue_data_2 entry)
+003826 obj_draw_list_8_key_d1  # obj_draw_list_8 with the key already in d1 (obj_draw_queue_data_2 entry)
+03266A enemy04_gripped           # enemy_type_04 while obj_grip_set +0x42 is set (grip_enter): its own state machine on +0x3, then enemy04_hp_change_check, obj_update_check when +0x40 is negative, else obj_update_draw
+036C58 enemy05_gripped           # enemy_type_05: the same with enemy05_hp_change_check
+03A02E enemy06_gripped           # enemy_type_06: the same with enemy06_hp_change_check
+03D1D8 enemy08_gripped           # enemy_type_08: the same with enemy08_hp_change_check
+042382 boss1_gripped             # boss_type_1: the same with boss1_hp_change_check
+0473F2 boss2_gripped             # boss_type_2: the same with boss2_hp_change_check
+04AE36 boss3_gripped             # boss_type_3: the same with boss3_hp_change_check
+04D1D8 boss4_gripped             # boss_type_4: the same with boss4_hp_change_check
+050710 boss5_gripped             # boss_type_5: the same with boss5_hp_change_check
