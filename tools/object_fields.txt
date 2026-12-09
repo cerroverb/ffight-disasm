@@ -95,8 +95,8 @@ a5 b plr_jump_once_a  # set once per jump by player_jump_b1_check and _b (the bu
 a6 b plr_delay       # frame delay of player_anim_delay_step and player_sub_stop (6 frames); player_outro_fade sets 1; player_held_at_target clears it
 a9 b plr_jump_once_b  # set once per jump by player_jump_b1_check (obj_sound_0a for character 2) and player_jump_b1_check_b (obj_anim_start 0xfc72, down held)
 
-# Enemy and boss objects. Only fields whose use is the same across the types are
-# listed; other offsets above 0x80 differ by type.
-80 l foe_target      # the player object this enemy or boss acts on (set from obj_nearest_player, enemy03_target_nearest, enemy03_retarget, the side pickers, boss_target_update); read as movea.l +0x80,a0 by 38 enemy and 27 boss routines; handler types use the long for their own tables
-84 w foe_point_x     # x of the point the object walks to (obj_angle_to +0x84/+0x86 in the walk-to-point helpers of enemy 03-06 and boss 1); bosses 2, 4 and 5 keep the target x at +0x86 and depth at +0x88 instead
-86 w foe_point_depth # depth of that point for enemy 03-06 and boss 1 (see +0x84)
+# Enemy and boss objects. Only fields whose use is the same across several types
+# are listed; other offsets above 0x80 differ by type.
+80 l foe_target      # enemy 03, 04, 06 and boss 0, 1: the player object it acts on (read as movea.l +0x80 by 21, 10, 14, 5 and 23 routines; set from obj_nearest_player, enemy03_target_nearest, enemy03_retarget and the side pickers). Enemy 05 and boss 3 keep it at +0x88 (movea.l +0x88 in 9 and 5 routines) and use +0x80/+0x84 as the walk point; handler types use +0x80 for their own tables
+84 w foe_point_x     # enemy 03, 04, 06 and boss 1: x of the point the object walks to (enemy03_side_point, enemy04_near_point, enemy06_side_point_retry, boss1_point_pick); bosses 2, 4 and 5 keep the target x at +0x86 and depth at +0x88
+86 w foe_point_depth # the depth of that point for the same types (see +0x84)
