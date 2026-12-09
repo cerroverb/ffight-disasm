@@ -1963,3 +1963,4 @@
 02F1D6 enemy03_hit_type_08       # enemy_type_03 sub-state 6 step 0: the routine for hit type +0x3f (3 in the air, unless 8) 0x8 (dat_02F142)
 02F1F8 enemy03_hit_type_09       # enemy_type_03 sub-state 6 step 0: the routine for hit type +0x3f (3 in the air, unless 8) 0x9 (dat_02F142)
 0272C6 enemy_hit_steps           # the steps shared by enemy_type_00 (its sub-state 4) and enemy_type_01 and _02 (their sub-state 2), each a bra here: step +4 through dat_0272D2
+00C7FC player_held_run           # player_state_held (jmp): the sub-state of dat_00C80E by +0x3, then obj_draw_if_on_screen
