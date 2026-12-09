@@ -50,6 +50,8 @@ B. Two-level stage and area tables. The first word table T is indexed by ram_sta
   move.w (0x0,a0,d0.w),d1 by ram_stage_area; jsr (0x0,a0,d1.w) at 0x00DBDC, then
   jmp (obj_draw_if_on_screen).w. The first level word for stage 3 (0028) gives the list at 0x00DC0E, whose entry 0 gives the
   routine at 0x00E24E.
+  00E346-00E3A8 (first run by traces/bot_guy_cheat_ending.txt) is the same table: the stage 5 list at
+  0x00DC14, entry 1 (ram_stage_area 1), gives 0x00E346 (from the ROM words, not from a replay).
 
 00F228-00F27A and 00F32E-00F3B6 (routines at 0x00F224 and 0x00F32A)
   0x00ED5C: move.w (dat_00ED8C,pc,d0.w),d1 by ram_stage; lea (dat_00ED8C,pc,d1.w),a0;
