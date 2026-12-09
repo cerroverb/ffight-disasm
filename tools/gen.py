@@ -189,32 +189,35 @@ def nested_table_targets(table, referenced):
     move.w (0x0,a0,d0.w),d1; jsr (0x0,a0,d1.w)`: the first level holds offsets of
     sub-tables from T, a sub-table holds offsets of routines from its own start.
     Bounds come from the layout only: the first level ends where the lowest sub-table
-    starts, each sub-table ends where the next one starts, and the last one where
-    the lowest target or the next referenced address starts. Nothing is taken when
-    an offset is odd, points into the first level, or a target is not plausible code."""
-    end = min([SIZE] + [r for r in referenced if r > table])
+    starts; a sub-table ends where the next one starts, at the lowest target found so
+    far that lies after it (code between sub-tables, as in stage_area_layers_init_data),
+    or at the next address referenced by other code. Nothing is taken when an offset is
+    odd or points into the first level, or a target is not plausible code or lies inside
+    the table."""
+    def next_ref(a):
+        return min([SIZE] + [r for r in referenced if r > a])
     first, a = [], table
-    while a + 1 < end and (not first or a < table + min(first)) and len(first) < 64:
+    while not first or a < table + min(first):
         o = int.from_bytes(rom[a:a + 2], "big")
-        if o & 1 or o < 2 or table + o >= end:
+        if o & 1 or o < 2 or len(first) >= 64 or a >= next_ref(table):
             return []
         first.append(o)
         a += 2
-    if not first or a != table + min(first):
+    if a != table + min(first):
         return []
     starts = sorted(set(first))
     targets = []
     for i, o in enumerate(starts):
         a = table + o
-        stop = table + starts[i + 1] if i + 1 < len(starts) else end
+        stop = table + starts[i + 1] if i + 1 < len(starts) else SIZE
+        stop = min([stop, next_ref(a)] + [t for t in targets if t > a])
         while a + 1 < stop:
-            if i + 1 == len(starts) and targets and a >= min(targets):
-                break
             w = int.from_bytes(rom[a:a + 2], "big")
             t = table + o + (w - 0x10000 if w & 0x8000 else w)
-            if t & 1 or t >= SIZE or not plausible_code(t):
+            if t & 1 or t >= SIZE or not plausible_code(t) or table <= t <= a + 1:
                 return []
             targets.append(t)
+            stop = min(stop, t) if t > a else stop
             a += 2
     nested_tables[table] = targets
     return targets
@@ -377,6 +380,10 @@ for i, v in vectors.items():
 for table, targets in jump_tables.items():
     if not targets:
         continue        # no plausible entry: the bytes stay data
+    want_label(table)
+    for t in targets:
+        want_label(t)
+for table, targets in nested_tables.items():
     want_label(table)
     for t in targets:
         want_label(t)

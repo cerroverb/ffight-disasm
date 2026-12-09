@@ -2192,3 +2192,14 @@
 05438E container0c_anim          # animation of container_type_0c (state 0 and sub-state 6 of state 2)
 054560 container0d_anim          # animation of container_type_0d (the same two places)
 0546FE container0e_anim          # animation of container_type_0e (state 0 and loc_054668)
+0022A6 stage_area_layers_s0_a0  # stage_area_layers_init routine for ram_stage/ram_stage_area stage 0 area 0, stage 7 area 0, stage 9 area 0
+0022B0 stage_area_layers_s0_a1  # stage_area_layers_init routine for ram_stage/ram_stage_area stage 0 area 1, stage 0 area 2, stage 7 area 1, stage 7 area 2, stage 9 area 1, stage 9 area 2
+0022BC stage_area_layers_s1_a0  # stage_area_layers_init routine for ram_stage/ram_stage_area stage 1 area 0
+0022C6 stage_area_layers_s1_a1  # stage_area_layers_init routine for ram_stage/ram_stage_area stage 1 area 1, stage 1 area 2, stage 1 area 3
+0022D0 stage_area_layers_s2_a0  # stage_area_layers_init routine for ram_stage/ram_stage_area stage 2 area 0, stage 2 area 1, stage 2 area 2
+0022DE stage_area_layers_s3_a0  # stage_area_layers_init routine for ram_stage/ram_stage_area stage 3 area 0
+0022E8 stage_area_layers_s3_a1  # stage_area_layers_init routine for ram_stage/ram_stage_area stage 3 area 1
+0022F4 stage_area_layers_s4_a0  # stage_area_layers_init routine for ram_stage/ram_stage_area stage 4 area 0
+002308 stage_area_layers_s5_a0  # stage_area_layers_init routine for ram_stage/ram_stage_area stage 5 area 0, stage 5 area 1, stage 5 area 2, stage 5 area 3, stage 5 area 4
+002314 stage_area_layers_s6_a0  # stage_area_layers_init routine for ram_stage/ram_stage_area stage 6 area 0
+002324 stage_area_layers_s8_a0  # stage_area_layers_init routine for ram_stage/ram_stage_area stage 8 area 0, stage 8 area 1, stage 8 area 2
