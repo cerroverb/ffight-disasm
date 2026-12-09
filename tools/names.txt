@@ -2027,3 +2027,15 @@
 026F5C enemy_anim_by_type_e       # jumps by enemy type +0x13 (00, 01, 02) to the matching routine of enemy_type_00, _01 or _02 (pointer table after it)
 026F78 enemy_anim_by_type_f       # jumps by enemy type +0x13 (00, 01, 02) to the matching routine of enemy_type_00, _01 or _02 (pointer table after it)
 026F94 enemy_anim_by_type_g       # jumps by enemy type +0x13 (00, 01, 02) to the matching routine of enemy_type_00, _01 or _02 (pointer table after it)
+00D8D4 player_grip_a_b1_none     # player_grip_a_button1 value 0 (up held): rts
+00D8FA player_grip_a_b1_hit      # player_grip_a_button1 value 2 (no direction): sub-state 6, +0xa2 plus 2
+00D8D6 player_grip_a_b1_98_set   # player_grip_a_button1 value 4: +0x98 = 1, sub-state 8
+00D8E8 player_grip_a_b1_98_clear # player_grip_a_button1 value 6: +0x98 = 0, sub-state 8
+00DA8C player_grip_b_b1_none     # player_grip_b_button1 value 0: rts
+00DAB0 player_grip_b_b1_hit      # player_grip_b_button1 value 2 (no direction): sub-state 0xa, +0xa2 plus 2
+00DA8E player_grip_b_b1_98_set   # player_grip_b_button1 value 4: +0x98 = 1, sub-state 8
+00DAA0 player_grip_b_b1_98_clear # player_grip_b_button1 value 6: +0x98 = 0, sub-state 8
+00D8AC player_grip_a_b1_table    # player_grip_a_button1: routines by the value from player_grip_a_b1_values
+00D8B4 player_grip_a_b1_values   # player_grip_a_button1: value (0, 2, 4, 6) by held direction bits, 0x10 more with facing 1
+00DA64 player_grip_b_b1_table    # player_grip_b_button1: routines by the value from player_grip_b_b1_values
+00DA6C player_grip_b_b1_values   # player_grip_b_button1: the same values for character 2
