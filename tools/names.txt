@@ -2147,3 +2147,12 @@
 03A964 enemy06_step_list_b       # the same kind of +0x9c list for enemy_type_06 state 8
 042E0C boss1_0e_chance           # longs by +0x60 (difficulty): sub-state +0x3 = 0xe when bit (rng_next & 0x1f) is set (loc_04287C)
 042E8C boss1_0e_chance_3p        # the same with ram_stage_players 3
+05C722 select_frame_table        # longs read at the word (a1) (already a multiple of 2, doubled): the frame passed to select_frame_draw (select_cursor_draw) and select_frame_erase (select_cursor_erase)
+05D3DA round_clear_msg_ids       # message ids by ram_stage for round_clear_msg and round_clear_msg_80
+05E624 dynamite_obj2_positions   # byte pairs read by +0x36 (stepping 2) into +0x7 and +0xb (low bytes of x and y); 0 ends (dynamite_obj2_run_2_02_3_00 and _3_02)
+060312 print_off_on_text         # the ASCII "OFF " and "ON  ", 4 bytes each by d0 (print_off_on and print_off_on_down)
+0608DA test_dir_steps            # x, y word pairs by the ram_p2_input direction bits & 0xf (test_b2_p1_move, test_box_move)
+062AC4 scroll_edge_offsets       # x, y word pairs by d0 & 0xf (byte offset) added in scroll2_edge_xy and scroll2_edge_xy_4e: -0x90/0x180, 0x200/0x180, -0x90/-0x90, -0x90/0x180
+062F76 map_column_steps          # step and mask word pairs by layer +0x14 for the map block index +0x1c (scroll2_column_next, scroll3_column_next)
+063110 map_row_masks             # mask pairs by layer +0x14 for the map block index +0x1e: low part + 1 under the first mask, kept bits under the second (scroll2_row_next, scroll3_row_next)
+0D3CB4 boss1_walk_table          # boss_type_1: x, y word pairs by direction +0x36 for obj_move_by_table (+0x32), set by boss_type_1_2_02_3_02_4_04_a3_08_5_00 and loc_041610
