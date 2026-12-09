@@ -94,3 +94,9 @@ a4 b plr_attacking   # 1 from player_attack_start and player_both_buttons; playe
 a5 b plr_jump_once_a  # set once per jump by player_jump_b1_check and _b (the button 1 jump attack); -1 from player_grip_b_c_button1
 a6 b plr_delay       # frame delay of player_anim_delay_step and player_sub_stop (6 frames); player_outro_fade sets 1; player_held_at_target clears it
 a9 b plr_jump_once_b  # set once per jump by player_jump_b1_check (obj_sound_0a for character 2) and player_jump_b1_check_b (obj_anim_start 0xfc72, down held)
+
+# Enemy and boss objects. Only fields whose use is the same across the types are
+# listed; other offsets above 0x80 differ by type.
+80 l foe_target      # the player object this enemy or boss acts on (set from obj_nearest_player, enemy03_target_nearest, enemy03_retarget, the side pickers, boss_target_update); read as movea.l +0x80,a0 by 38 enemy and 27 boss routines; handler types use the long for their own tables
+84 w foe_point_x     # x of the point the object walks to (obj_angle_to +0x84/+0x86 in the walk-to-point helpers of enemy 03-06 and boss 1); bosses 2, 4 and 5 keep the target x at +0x86 and depth at +0x88 instead
+86 w foe_point_depth # depth of that point for enemy 03-06 and boss 1 (see +0x84)
