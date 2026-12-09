@@ -457,7 +457,7 @@ for _start, _tabs in _by_owner.items():
             auto_names.add(_name)
 
 # Animation-start wrappers (a loc_ routine that ends in a jmp/jsr to obj_anim_start or obj_anim_start_n
-# within its first 8 instructions) are named after the routines that call them: PREFIX_anim (PREFIX_anim_2,
+# within its first 12 instructions) are named after the routines that call them: PREFIX_anim (PREFIX_anim_2,
 # ... by address), PREFIX being the words the names of all calling routines (block_owner) share, at least
 # two and not just "X_type". Which animation they start is not known; which routines start it is.
 ANIM_STARTS = {a for a, n in labels.items() if n in ("obj_anim_start", "obj_anim_start_n")}
@@ -472,7 +472,7 @@ for _t in sorted(call_src):
     if not labels.get(_t, "loc_").startswith("loc_") or _t in named_by_file or owner[_t] != _t:
         continue
     _a, _ok = _t, False
-    for _ in range(8):
+    for _ in range(12):
         _i = ins_at.get(_a)
         if _i is None:
             break
