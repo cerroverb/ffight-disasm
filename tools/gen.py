@@ -354,7 +354,7 @@ def block_owner(a, memo):
     if named(a):
         return a
     if a in table_entries:
-        return None
+        return "cycle"  # an entry not named yet: its own dispatch decides, so it gives no answer here
     if a in memo:
         return memo[a]
     memo[a] = "cycle"
