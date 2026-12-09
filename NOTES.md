@@ -14,7 +14,7 @@ Rules the existing names follow
 - Routines that are byte-identical copies of another one are named after a ROM byte comparison only, with a comment such as "same bytes as X".
 - The generator names the entries of state dispatches it can read as a tree: `OWNER_N_VV` is the entry for value `VV` of field `+N` (or of the RAM variable named in place of `N`) in the dispatch of the named routine `OWNER`, e.g. `handler_type_27_2_00_3_0a` is sub-state 0xa of state 0 of `handler_type_27`. These names come from the code structure alone; a name in `tools/names.txt` replaces them.
 - RAM that is written but never read is named `ram_unread_*` (`ram_mode_unread_*` in the mode work area).
-- `(d16,a5)` operands are work RAM because the game keeps a5 at 0xffff8000. The power-on self test (`reset_entry` up to `loc_05EBAE`) uses a5 as a return address, so the generator leaves it alone there.
+- `(d16,a5)` operands are work RAM because the game keeps a5 at 0xffff8000. The power-on self test (`reset_entry` up to `test_task_main`) uses a5 as a return address, so the generator leaves it alone there.
 - The object names follow the run loops (`enemies_run`, `bosses_run`, `weapons_run`, `containers_run`, `items_run`, `obj40s_run`, `handler_objs_run`, `children_run`). Dispatch entries are named by index (`enemy_type_NN`, `boss_type_N`, `handler_type_NN` and so on). Helpers start with the type they belong to (`enemy05_*`, `boss3_*`). A helper shared by several types says so in its name or comment.
 
 State so far

@@ -13,8 +13,8 @@
 
 00 b obj_active      # slot in use (0 free); the run loops skip a 0 slot, *_alloc and obj_clear set and clear it; AE "Active Status (00 = inactive, non-zero = active)"
 01 b obj_on_screen   # set by obj_check_on_screen when on screen; also gates weapon_attack_hits and container_attack_hits
-02 b obj_state       # main state (index into each type's state table, steps of 2); AE "state0", player values 0 init, 2 play, 4 dead, 6 off, 8 intro, 0xa outro, 0xc held (dat_00A528)
-03 b obj_substate    # sub-state (steps of 2), e.g. the player play sub-states of dat_00A762; AE "state1"
+02 b obj_state       # main state (index into each type's state table, steps of 2); AE "state0", player values 0 init, 2 play, 4 dead, 6 off, 8 intro, 0xa outro, 0xc held (player_run_2_table)
+03 b obj_substate    # sub-state (steps of 2), e.g. the player play sub-states of player_play_free_3_table; AE "state1"
 04 b obj_step        # third level of the state machines; AE "state2"
 05 b obj_step2       # fourth level; AE "state3"
 06 l obj_x           # x as 16.16 (word +6 is the pixel); beatemup-hitboxes.lua pos_x 0x06; AE "X-pos" and "micropixel"
