@@ -97,6 +97,6 @@ a9 b plr_jump_once_b  # set once per jump by player_jump_b1_check (obj_sound_0a 
 
 # Enemy and boss objects. Only fields whose use is the same across several types
 # are listed; other offsets above 0x80 differ by type.
-80 l foe_target      # enemy 03, 04, 06 and boss 0, 1: the player object it acts on (read as movea.l +0x80 by 21, 10, 14, 5 and 23 routines; set from obj_nearest_player, enemy03_target_nearest, enemy03_retarget and the side pickers). Enemy 05 and boss 3 keep it at +0x88 (movea.l +0x88 in 9 and 5 routines) and use +0x80/+0x84 as the walk point; handler types use +0x80 for their own tables
+80 l foe_target      # enemy 03, 04, 06 and boss 0, 1: the object it acts on, usually a player (enemy04_pick_near_50 can set an object on the floor; read as movea.l +0x80 by 21, 10, 14, 5 and 23 routines; set from obj_nearest_player, enemy03_target_nearest, enemy03_retarget and the side pickers). Enemy 05 and boss 3 keep it at +0x88 (movea.l +0x88 in 9 and 5 routines) and use +0x80/+0x84 as the walk point; handler types use +0x80 for their own tables
 84 w foe_point_x     # enemy 03, 04, 06 and boss 1: x of the point the object walks to (enemy03_side_point, enemy04_near_point, enemy06_side_point_retry, boss1_point_pick); bosses 2, 4 and 5 keep the target x at +0x86 and depth at +0x88
 86 w foe_point_depth # the depth of that point for the same types (see +0x84)
