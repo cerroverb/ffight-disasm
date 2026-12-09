@@ -2039,3 +2039,21 @@
 00D8B4 player_grip_a_b1_values   # player_grip_a_button1: value (0, 2, 4, 6) by held direction bits, 0x10 more with facing 1
 00DA64 player_grip_b_b1_table    # player_grip_b_button1: routines by the value from player_grip_b_b1_values
 00DA6C player_grip_b_b1_values   # player_grip_b_button1: the same values for character 2
+006C8C flying_body_hits_players
+006CA4 flying_body_hits_enemies
+006C98 flying_body_hits_bosses
+006CB0 flying_body_hits_containers
+00BCDE player_front_scan_players
+00BCF4 player_front_scan_enemies
+00BD00 player_front_scan_bosses
+00BD0C player_front_scan_containers
+001BF0 tile_block_draw_fixed_attr
+001C0E tile_block_draw_own_attr
+001C2C tile_block_draw_fixed_attr_skip_20
+001C56 tile_block_draw_own_attr_skip_20
+001CAC tile_block_erase_fixed_attr
+001CD4 tile_block_erase_own_attr
+061FF8 scroll2_x_follow_32_00_none_ahead
+061FFA scroll2_x_follow_32_00_p1_ahead
+061FFC scroll2_x_follow_32_00_p2_ahead
+062008 scroll2_x_follow_32_00_both_ahead
