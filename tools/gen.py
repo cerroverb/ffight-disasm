@@ -178,6 +178,80 @@ def new_jump_tables(bounds):
     return found
 
 
+NT_JUMP = re.compile(r"(jmp|jsr)\t\(0x0,(a[0-6]),(d[0-7])\.w\)$")
+NT_LOAD2 = re.compile(r"move\.w\t\(0x0,(a[0-6]),d[0-7]\.w\),(d[0-7])$")
+NT_LEA = re.compile(r"lea\t\(PCREL_([0-9A-F]{6}),pc,(d[0-7])\.w\),(a[0-6])$")
+nested_tables = {}   # table -> targets of a two-level table
+
+
+def nested_table_targets(table, referenced):
+    """Two-level word table, as in `move.w (T,pc,d0.w),d1; lea (T,pc,d1.w),a0; ...;
+    move.w (0x0,a0,d0.w),d1; jsr (0x0,a0,d1.w)`: the first level holds offsets of
+    sub-tables from T, a sub-table holds offsets of routines from its own start.
+    Bounds come from the layout only: the first level ends where the lowest sub-table
+    starts, each sub-table ends where the next one starts, and the last one where
+    the lowest target or the next referenced address starts. Nothing is taken when
+    an offset is odd, points into the first level, or a target is not plausible code."""
+    end = min([SIZE] + [r for r in referenced if r > table])
+    first, a = [], table
+    while a + 1 < end and (not first or a < table + min(first)) and len(first) < 64:
+        o = int.from_bytes(rom[a:a + 2], "big")
+        if o & 1 or o < 2 or table + o >= end:
+            return []
+        first.append(o)
+        a += 2
+    if not first or a != table + min(first):
+        return []
+    starts = sorted(set(first))
+    targets = []
+    for i, o in enumerate(starts):
+        a = table + o
+        stop = table + starts[i + 1] if i + 1 < len(starts) else end
+        while a + 1 < stop:
+            if i + 1 == len(starts) and targets and a >= min(targets):
+                break
+            w = int.from_bytes(rom[a:a + 2], "big")
+            t = table + o + (w - 0x10000 if w & 0x8000 else w)
+            if t & 1 or t >= SIZE or not plausible_code(t):
+                return []
+            targets.append(t)
+            a += 2
+    nested_tables[table] = targets
+    return targets
+
+
+def new_nested_tables(bounds):
+    referenced = {addr for ins in ins_at.values() for kind, addr in ins.refs if addr < SIZE}
+    referenced |= {t for ins in ins_at.values() for t in ins.targets} | bounds
+    found = []
+    for a, ins in sorted(ins_at.items()):
+        m = NT_JUMP.match(ins.text)
+        if not m:
+            continue
+        chain, b = [], a
+        for _ in range(6):
+            p = ins_at.get(owner[b - 2]) if b >= 2 and owner[b - 2] is not None else None
+            if p is None:
+                break
+            chain.append(p)
+            b = p.pc
+        ld = NT_LOAD2.match(chain[0].text) if chain else None
+        if not ld or ld.group(1) != m.group(2) or ld.group(2) != m.group(3):
+            continue
+        for k, p in enumerate(chain[1:], 1):
+            lm = NT_LEA.match(p.text)
+            if not lm:
+                continue
+            q = chain[k + 1] if k + 1 < len(chain) else None
+            qm = JT_LOAD.match(q.text) if q else None
+            table = int(lm.group(1), 16)
+            if lm.group(3) == m.group(2) and qm and int(qm.group(1), 16) == table and qm.group(3) == lm.group(2) \
+                    and table not in nested_tables:
+                found += nested_table_targets(table, referenced)
+            break
+    return found
+
+
 def new_task_routines():
     """Routines started as tasks: `movea.l #X,a0` followed within 3 instructions by a
     call to task_start, with no other write to a0 in between."""
@@ -210,10 +284,10 @@ def discover_all(bounds):
     earlier pass, so that a jump table processed before the code after it is found
     does not read into that code."""
     owner[:] = [None] * SIZE
-    ins_at.clear(); bad_paths.clear(); jump_tables.clear(); ptr_tables.clear(); task_sites.clear(); seen.clear()
+    ins_at.clear(); bad_paths.clear(); jump_tables.clear(); ptr_tables.clear(); task_sites.clear(); seen.clear(); nested_tables.clear()
     discover(sorted(entries))
     while True:
-        targets = new_jump_tables(bounds) + new_task_routines()
+        targets = new_jump_tables(bounds) + new_nested_tables(bounds) + new_task_routines()
         if not targets:
             break
         discover(targets)
@@ -221,6 +295,7 @@ def discover_all(bounds):
     refs |= {t for ins in ins_at.values() for t in ins.targets}
     refs |= {t for targets in jump_tables.values() for t in targets}
     refs |= {t for targets in ptr_tables.values() for t in targets}
+    refs |= {t for targets in nested_tables.values() for t in targets}
     refs |= set(task_sites.values())
     return refs
 

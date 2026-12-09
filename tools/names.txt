@@ -2010,14 +2010,12 @@
 00EFF0 player_outro_s1_a0        # player_outro_run_3_04: the routine for ram_stage 1, ram_stage_area 0 (00ED8C by stage, then by area)
 00F01C player_outro_s1_a1        # player_outro_run_3_04: the routine for ram_stage 1, ram_stage_area 1 (00ED8C by stage, then by area)
 00F020 player_outro_s1_a2        # player_outro_run_3_04: the routine for ram_stage 1, ram_stage_area 2 (00ED8C by stage, then by area)
-00F3C2 player_outro_s1_a3        # player_outro_run_3_04: the routine for ram_stage 1, ram_stage_area 3 (00ED8C by stage, then by area)
+00F3C2 player_outro_shared       # player_outro_run_3_04: the routine for stage 1 area 3, stage 2 area 2, and all six area entries of stages 5, 8 and 9 (one sub-table of player_outro_run_3_04_data)
 00F116 player_outro_s2_a0        # player_outro_run_3_04: the routine for ram_stage 2, ram_stage_area 0 (00ED8C by stage, then by area)
 00F218 player_outro_s2_a1        # player_outro_run_3_04: the routine for ram_stage 2, ram_stage_area 1 (00ED8C by stage, then by area)
 00F224 player_outro_s3_a0        # player_outro_run_3_04: the routine for ram_stage 3, ram_stage_area 0 (00ED8C by stage, then by area)
 00F288 player_outro_s3_a1        # player_outro_run_3_04: the routine for ram_stage 3, ram_stage_area 1 (00ED8C by stage, then by area)
 00F294 player_outro_s4_a0        # player_outro_run_3_04: the routine for ram_stage 4, ram_stage_area 0 (00ED8C by stage, then by area)
-00FDEC player_outro_s5_a6        # player_outro_run_3_04: the routine for ram_stage 5, ram_stage_area 6 (00ED8C by stage, then by area)
-00EDC2 player_outro_s5_a7        # player_outro_run_3_04: the routine for ram_stage 5, ram_stage_area 7 (00ED8C by stage, then by area)
 00F29E player_outro_s6_a0        # player_outro_run_3_04: the routine for ram_stage 6, ram_stage_area 0 (00ED8C by stage, then by area)
 00F32A player_outro_s7_a0        # player_outro_run_3_04: the routine for ram_stage 7, ram_stage_area 0 (00ED8C by stage, then by area)
 026ECA enemy_anim_by_type_a       # jumps by enemy type +0x13 (00, 01, 02) to the matching routine of enemy_type_00, _01 or _02 (pointer table after it)
@@ -2166,3 +2164,4 @@
 00B882 player_sub_grip_b_hop     # play sub-state 0x1c, set by player_grip_b_sub_c_4_08: +0x61 at least 0x22, player_97_pick_b, y speed +0x54 0x300, gravity 0x48, x speed 0x300 against the facing (friction 5), obj_anim_start 0x13cd2, then obj_move_accel with stage collision
 00B90E player_sub_weapon_release # play sub-state 0x1e (player_weapon_attack_start, weapon type +0x13 0): animation and obj_sound_0e; at the animation event (+0x29 nonzero) its own +0x2b bit 7 set (weapon_follow_holder then returns -1 for the weapon) and +0x4a, +0x4c cleared; sub-state 0 at the end
 00B964 player_sub_weapon_attack  # play sub-state 0x20 (player_weapon_attack_start, other weapon types, or character 1 with an object in front): waits +0x17 frames, animation and obj_sound_0e; sub-state 0 at its end or when the weapon is gone (+0x4a clear)
+00E4B2 player_intro_s8         # player_intro_run: the routine for all six area entries of ram_stage 8 and 9 (one sub-table of player_intro_run_data)
