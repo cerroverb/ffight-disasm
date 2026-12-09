@@ -363,6 +363,9 @@ def block_owner(a, memo):
     if p is not None and p.flow not in ("stop", "jump"):
         sources.append(p.pc)
     found = {block_owner(src, memo) for src in sources} - {"cycle"}
+    if not found:
+        del memo[a]     # only reached from blocks still being followed (a loop): no answer from here
+        return "cycle"
     memo[a] = found.pop() if len(found) == 1 and None not in found else None
     return memo[a]
 
@@ -394,7 +397,7 @@ def dispatch_selectors():
                 continue
             field_name = v[4:] if v.startswith("ram_") else v
         start = block_owner(p.pc, memo)
-        if start is not None:
+        if start not in (None, "cycle"):
             found.append((start, field_name, step, int(m.group(1), 16)))
     return found
 
