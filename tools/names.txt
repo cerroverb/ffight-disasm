@@ -2115,3 +2115,12 @@
 00EA3A player_outro_run_3_02_4_02_kind_02  # the same table byte 2
 00EA96 player_outro_run_3_02_4_02_kind_04  # the same table byte 4: sub-state +0x3 = 4, +0x4/+0x5 = 0, player_anim_base
 00EAA4 player_outro_run_3_02_4_02_kind_06  # the same table byte 6
+0169CA obj_draw_fmt_00           # obj_draw_sprites, frame byte 0 = 0: tile list with one attribute d6, offsets added (no facing test)
+016A16 obj_draw_fmt_04           # byte 0 = 4: as obj_draw_fmt_00, but with facing +0x2e set x offsets are subtracted (ram_obj_x_origin2) and attribute bit 0x20 toggled
+016A6C obj_draw_fmt_08           # byte 0 = 8: a tile and an attribute word per entry; palette +0x2f, when nonzero, replaces each attribute (no facing test)
+016AFE obj_draw_fmt_0c           # byte 0 = 0xc: as obj_draw_fmt_08 with the facing handling of obj_draw_fmt_04
+016BA6 obj_draw_fmt_10           # byte 0 = 0x10: as obj_draw_fmt_04, tiles at x 0x200 or more skipped
+016CCE obj_draw_fmt_14           # byte 0 = 0x14: as obj_draw_fmt_04; an offset word of 1 is followed by x, y, a new attribute and a long that continues the offset list
+016D58 obj_draw_fmt_18           # byte 0 = 0x18: as obj_draw_fmt_08, tiles at x 0x200 or more skipped
+01F988 type21_anim_by_14         # handler_type_21 (+0x80 target x set by the caller): through dat_01F998 by +0x14: 0 boss0_anim_03f3d2, 1 and 2 enemy00_anim_a_keep_89
+022DC0 enemy00_anim_a_keep_89    # enemy00_anim_a_start without clearing +0x89: obj_anim_start_n of dat_022DCE by +0x14
