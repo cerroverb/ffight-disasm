@@ -2136,3 +2136,14 @@
 01E060 handler13_06_block_b      # scroll2_block_put source of sub-states 2 and 6
 027EA4 enemy_92_random_a         # 16 words, rng_next & 0x1e picks one into +0x92 (enemy_follow_speed_ease path)
 027EC4 enemy_92_random_b         # the second such table of 16 words for +0x92
+032CC4 enemy04_anim_speed_table  # enemy04_anim_speed_set: +0x28 = byte by +0x98 & 0xf (8, 6, 4, -1)
+035346 enemy05_a4_random_step    # 16 words; rng_next & 0x1e picks one added to +0xa4 (loc_035318)
+048E0E boss3_1e_random           # 32 bytes; rng_next & 0x1f picks the +0x1e timer before boss3_trail_start
+04C3AA boss4_1e_random           # 32 bytes; rng_next & 0x1f picks +0x1e (boss_type_4 sub-state 6 start)
+04EDA0 boss5_1e_random           # 32 bytes; rng_next & 0x1f picks +0x1e (loc_04ED7C)
+04EF46 boss5_weapon_chance       # 16 bytes; rng_next & 0xf picks one: 0 skips, else boss5_weapon_spawn (boss_type_5_2_02_3_04_4_00)
+049E20 boss3_hp_threshold        # words by ram_stage_players: +0xa2 = 1 once HP +0x18 is at or below it
+03A946 enemy06_step_list_a       # +0x9c list for enemy_type_06 sub-state 0x0e: x step (negated by +0x8a), y step and a word per frame; a negative word restarts it
+03A964 enemy06_step_list_b       # the same kind of +0x9c list for enemy_type_06 state 8
+042E0C boss1_0e_chance           # longs by +0x60 (difficulty): sub-state +0x3 = 0xe when bit (rng_next & 0x1f) is set (loc_04287C)
+042E8C boss1_0e_chance_3p        # the same with ram_stage_players 3
