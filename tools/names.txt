@@ -1939,3 +1939,27 @@
 0083D6 map5a_shape_20            # map_collide_5a_map: the routine for stage map shape 0x20 (stage_map_type) in dat_0082CC, first entry that uses it
 0083E4 map5a_shape_21            # map_collide_5a_map: the routine for stage map shape 0x21 (stage_map_type) in dat_0082CC, first entry that uses it
 0083E8 map5a_shape_23            # map_collide_5a_map: the routine for stage map shape 0x23 (stage_map_type) in dat_0082CC, first entry that uses it
+00ACFA player_sub_hurt_hit_00    # player_sub_hurt: the routine for hit type +0x3f (3 when hit in the air, unless 8) 0x0 (dat_00ACE6)
+00AD10 player_sub_hurt_hit_01    # player_sub_hurt: the routine for hit type +0x3f (3 when hit in the air, unless 8) 0x1 (dat_00ACE6)
+00AD26 player_sub_hurt_hit_02    # player_sub_hurt: the routine for hit type +0x3f (3 when hit in the air, unless 8) 0x2 (dat_00ACE6)
+00AD3C player_sub_hurt_hit_03    # player_sub_hurt: the routine for hit type +0x3f (3 when hit in the air, unless 8) 0x3 (dat_00ACE6)
+00AD52 player_sub_hurt_hit_05    # player_sub_hurt: the routine for hit type +0x3f (3 when hit in the air, unless 8) 0x5 (dat_00ACE6)
+00AD60 player_sub_hurt_hit_08    # player_sub_hurt: the routine for hit type +0x3f (3 when hit in the air, unless 8) 0x8 (dat_00ACE6)
+00AD92 player_sub_hurt_hit_09    # player_sub_hurt: the routine for hit type +0x3f (3 when hit in the air, unless 8) 0x9 (dat_00ACE6)
+027334 enemy_hit_steps_4_00_hit_00# enemy_hit_steps step 0: the routine for hit type +0x3f (3 in the air, unless 8) 0x0 (dat_027320)
+02734A enemy_hit_steps_4_00_hit_01# enemy_hit_steps step 0: the routine for hit type +0x3f (3 in the air, unless 8) 0x1 (dat_027320)
+027360 enemy_hit_steps_4_00_hit_02# enemy_hit_steps step 0: the routine for hit type +0x3f (3 in the air, unless 8) 0x2 (dat_027320)
+027376 enemy_hit_steps_4_00_hit_03# enemy_hit_steps step 0: the routine for hit type +0x3f (3 in the air, unless 8) 0x3 (dat_027320)
+027390 enemy_hit_steps_4_00_hit_05# enemy_hit_steps step 0: the routine for hit type +0x3f (3 in the air, unless 8) 0x5 (dat_027320)
+02739E enemy_hit_steps_4_00_hit_06# enemy_hit_steps step 0: the routine for hit type +0x3f (3 in the air, unless 8) 0x6 (dat_027320)
+0273B2 enemy_hit_steps_4_00_hit_08# enemy_hit_steps step 0: the routine for hit type +0x3f (3 in the air, unless 8) 0x8 (dat_027320)
+0273D2 enemy_hit_steps_4_00_hit_09# enemy_hit_steps step 0: the routine for hit type +0x3f (3 in the air, unless 8) 0x9 (dat_027320)
+02F156 enemy03_hit_type_00       # enemy_type_03 sub-state 6 step 0: the routine for hit type +0x3f (3 in the air, unless 8) 0x0 (dat_02F142)
+02F16C enemy03_hit_type_01       # enemy_type_03 sub-state 6 step 0: the routine for hit type +0x3f (3 in the air, unless 8) 0x1 (dat_02F142)
+02F182 enemy03_hit_type_02       # enemy_type_03 sub-state 6 step 0: the routine for hit type +0x3f (3 in the air, unless 8) 0x2 (dat_02F142)
+02F198 enemy03_hit_type_03       # enemy_type_03 sub-state 6 step 0: the routine for hit type +0x3f (3 in the air, unless 8) 0x3 (dat_02F142)
+02F1B4 enemy03_hit_type_05       # enemy_type_03 sub-state 6 step 0: the routine for hit type +0x3f (3 in the air, unless 8) 0x5 (dat_02F142)
+02F1C2 enemy03_hit_type_06       # enemy_type_03 sub-state 6 step 0: the routine for hit type +0x3f (3 in the air, unless 8) 0x6 (dat_02F142)
+02F1D6 enemy03_hit_type_08       # enemy_type_03 sub-state 6 step 0: the routine for hit type +0x3f (3 in the air, unless 8) 0x8 (dat_02F142)
+02F1F8 enemy03_hit_type_09       # enemy_type_03 sub-state 6 step 0: the routine for hit type +0x3f (3 in the air, unless 8) 0x9 (dat_02F142)
+0272C6 enemy_hit_steps           # the steps shared by enemy_type_00 (its sub-state 4) and enemy_type_01 and _02 (their sub-state 2), each a bra here: step +4 through dat_0272D2
