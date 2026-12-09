@@ -2092,3 +2092,20 @@
 01B52E shake_move_screen_scroll3 # +0x14 = 2: added to ram_screen_y and ram_scroll3_layer +0xa
 01B538 shake_move_scroll1_2      # +0x14 = 4: subtracted from ram_scroll1_layer +0xa, added to ram_scroll2_layer +0x50 and ram_screen_y
 017F9E attract_task_mode_state_12_debug  # attract_task_mode_state_12 with ram_debug_switch set: its own steps on ram_mode_step (input_rec_select, task loc_004BDC, gfx 0x700, then the next ram_mode_state)
+05077E boss5_grip_time_table     # 16 bytes; rng_next & 0xf picks one into +0x1e (boss5_gripped_3_00, and boss5_hp_change_check_3f_00 when +0x3f is 1)
+005B2C scroll_spawner_list_next  # scroll_spawner_run_2_02_3_00 with list pointer a3: by compare mode +0xa the entry word is checked against ram_screen_y, ram_screen_left (ram_scroll2_layer +0x50 in stage 3); a negative word is scroll_spawner_cmd
+057DF8 weapon0_palette_cycle     # weapon_type_0, every sub-state: by +0x84 (2 from weapon spawn) through the table after it: 0 nothing, 2 weapon0_palette_blink
+057E0A weapon0_palette_blink     # palette +0x2f 7 for 5 frames (+0x86) then 0 for 0x32 frames (+0x87), repeating
+05868A weapon1_palette_cycle     # the code of weapon0_palette_cycle for weapon_type_1
+05869C weapon1_palette_blink     # the code of weapon0_palette_blink for weapon_type_1
+058F1C weapon2_palette_cycle     # the code of weapon0_palette_cycle for weapon_type_2
+058F2E weapon2_palette_blink     # the code of weapon0_palette_blink for weapon_type_2
+04100A boss1_circle_80           # boss_type_1_2_02_3_00_4_02 with +0x97 set: sub-state +0x5 through the table after it; +0x5 cleared when +0x8b is set
+041026 boss1_circle_80_approach  # walks to the object at +0x80 (boss1_walk_to_point); every 4th frame within boss1_in_range: +0x5 = 2, step +0x8c = +1 or -1 by the side it is on, centre +0x8e/+0x90 = that point, +0x8d = its angle index, boss1_point_pick, direction +0x36 to the point
+0410B6 boss1_circle_80_orbit     # obj_move_by_table, obj_stage_collide; every 4th frame at boss1_near_point: +0x8d plus +0x8c, boss1_point_pick and direction +0x36 to the new point
+00F12E player_outro_s2_a0_gripped  # player_outro_s2_a0 with obj_grip_set +0x42 set: sub-state +0x4 through the table after it
+0074B0 player_attack_hit_2d_neg  # player_attack_hit when +0x2d of the player a1 is negative: by the target class a3 +0x12 through the table after it
+021AC8 handler_type_3a_14_set    # handler_type_3a with +0x14 nonzero: state +0x2 through the table after it
+054E9C container_type_11_14_04   # container_type_11 with +0x14 = 4: state +0x2 through the table after it
+03E9EC boss0_gripped             # boss_type_0 while obj_grip_set +0x42 is set: state machine on +0x3, boss0_hp_change_check, obj_update_check when +0x40 is negative, else obj_update_draw
+03F270 boss0_anim_03f3d2       # obj_anim_start with the animation at 0x3f3d2; called by boss_type_0 and its gripped branch, and entry 0 of the dat_01F998 pointer table
