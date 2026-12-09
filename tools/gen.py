@@ -86,7 +86,7 @@ def jump_table_targets(table, referenced):
     while a + 1 < end and len(targets) < 256:
         w = int.from_bytes(rom[a:a + 2], "big")
         t = table + (w - 0x10000 if w & 0x8000 else w)
-        if t & 1 or t == table or t >= SIZE or not plausible_code(t):
+        if t & 1 or table <= t <= a + 1 or t >= SIZE or not plausible_code(t):
             break
         targets.append(t)
         if t > table:
