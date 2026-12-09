@@ -456,6 +456,52 @@ for _start, _tabs in _by_owner.items():
             labels[_t] = _name
             auto_names.add(_name)
 
+# Animation-start wrappers (a loc_ routine that ends in a jmp/jsr to obj_anim_start or obj_anim_start_n
+# within its first 8 instructions) are named after the routines that call them: PREFIX_anim (PREFIX_anim_2,
+# ... by address), PREFIX being the words the names of all calling routines (block_owner) share, at least
+# two and not just "X_type". Which animation they start is not known; which routines start it is.
+ANIM_STARTS = {a for a, n in labels.items() if n in ("obj_anim_start", "obj_anim_start_n")}
+call_src = {}
+for _a, _ins in ins_at.items():
+    if _ins.flow == "call" or (_ins.flow == "jump" and _ins.text.startswith("jmp")):
+        for _t in _ins.targets:
+            call_src.setdefault(_t, []).append(_a)
+_anim_by_owner = {}
+_memo = {}
+for _t in sorted(call_src):
+    if not labels.get(_t, "loc_").startswith("loc_") or _t in named_by_file or owner[_t] != _t:
+        continue
+    _a, _ok = _t, False
+    for _ in range(8):
+        _i = ins_at.get(_a)
+        if _i is None:
+            break
+        if _i.flow in ("call", "jump") and set(_i.targets) & ANIM_STARTS:
+            _ok = True
+            break
+        if _i.flow in ("stop", "jump"):
+            break
+        _a += _i.length
+    if not _ok:
+        continue
+    _own = {block_owner(_pc, _memo) for _pc in call_src[_t]} - {"cycle"}
+    if not _own or None in _own:
+        continue
+    _parts = [labels[o].split("_") for o in _own]
+    _common = []
+    for _words in zip(*_parts):
+        if len(set(_words)) > 1:
+            break
+        _common.append(_words[0])
+    if len(_common) >= 2 and not (len(_common) == 2 and _common[1] == "type"):
+        _anim_by_owner.setdefault("_".join(_common), []).append(_t)
+for _prefix, _ts in _anim_by_owner.items():
+    for _n, _t in enumerate(_ts):
+        _name = f"{_prefix}_anim" + (f"_{_n + 1}" if _n else "")
+        if _name not in auto_names:
+            labels[_t] = _name
+            auto_names.add(_name)
+
 absolute_refs = []   # placeholders that could not become labels
 
 

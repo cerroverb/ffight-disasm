@@ -26,7 +26,7 @@ State so far
 
 Open questions
 - What collision result 3 in +0x58 means (enemy04_collide3_timer, enemy06_collide3_timer and enemy03_walk_to_point count frames while it lasts; enemy03_b2_limit_check acts on the enemy 03 count).
-- The animation-start wrappers (`obj_anim_start_n` with a table, the +0x13 dispatchers at 0x026ECA-0x026F94, and 0x026F08, 0x02F7DC, 0x04B096, 0x03F270) stay unnamed because no source says which animation each one starts.
+- Which animation each animation-start wrapper starts. The generator names a wrapper after the routines that call it (`PREFIX_anim`, the words all callers' names share); wrappers whose callers share no such prefix keep `loc_`. A name for the animation itself needs the frame data read (sprite codes at the frames of the script).
 - The result codes the collision routines leave in object +0x58. A negative one makes `player_fall_check` set player +0x3 to 4 (`player_sub_fall`), and `collide_hang` (0x007C0E) loops forever on a negative result; the results are set by `collide_result_0` to `_4` and `collide_result_neg`.
 - Work RAM 0x123 (`ram_players_held`) beyond its visible effect. (0xa,a5) and (0xc,a5) are the page index of `test_task_b2`, and (0xa,a5) is also the boot warning timer.
 - Player play sub-states 0x16, 0x1a, 0x1c, 0x1e and 0x20 of the table at 0x00A762.
@@ -37,7 +37,7 @@ Open questions
 
 Next steps
 0. About 35 word dispatch-table entries and some pointer-table entries are still `loc_`, and about 200 data labels are still `dat_` (the generator names the jump tables it reads OWNER_N_table, and a table read by one routine only OWNER_data, OWNER_data_2, ...). Every named label in the source carries its address as a comment, so the `dat_XXXXXX` and `loc_XXXXXX` addresses quoted in older comments can still be found: their dispatch does not follow the selector pattern of the generator (see Rules), or their owner is unnamed. Naming an owner names its subtree.
-1. Routine names for the 78 call targets that are still `loc_` (`grep -oE '(jsr|bsr)\S*\s+\(?loc_[0-9A-F]+' src/ffight.s | grep -oE 'loc_[0-9A-F]+' | sort | uniq -c | sort -rn`). About 70 of them are animation-start wrappers (see the open question above). Most of the rest are the player grip and attack code (0x00C000-0x00E000, `+0x82`/`+0x83` input edges by character), enemy and boss behaviour steps, and the round sequence wipes (0x05D092-0x05D246).
+1. Routine names for the 26 call targets that are still `loc_` (`grep -oE '(jsr|bsr)\S*\s+\(?loc_[0-9A-F]+' src/ffight.s | grep -oE 'loc_[0-9A-F]+' | sort | uniq -c | sort -rn`). About 70 of them are animation-start wrappers (see the open question above). Most of the rest are the player grip and attack code (0x00C000-0x00E000, `+0x82`/`+0x83` input edges by character), enemy and boss behaviour steps, and the round sequence wipes (0x05D092-0x05D246).
 2. Every `(d16,a5)` operand outside the self test has a name. The common fields of the 0xc0-byte objects are listed with their evidence in `tools/object_fields.txt` (reference only; the generator does not use it because the same offsets also address other work areas). Next: the type-specific fields above +0x80, and a safe way to let the generator name object fields (for example only inside routines whose a6 is known to be an object).
 3. Done: Z80 traces from MAME are in `traces/z80/` and checked by `make verify`.
 4. More gameplay traces with `tools/trace_bot.sh` (later stages, bosses, two players) to find code that recursive descent misses.
