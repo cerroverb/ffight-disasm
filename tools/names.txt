@@ -2156,3 +2156,8 @@
 062F76 map_column_steps          # step and mask word pairs by layer +0x14 for the map block index +0x1c (scroll2_column_next, scroll3_column_next)
 063110 map_row_masks             # mask pairs by layer +0x14 for the map block index +0x1e: low part + 1 under the first mask, kept bits under the second (scroll2_row_next, scroll3_row_next)
 0D3CB4 boss1_walk_table          # boss_type_1: x, y word pairs by direction +0x36 for obj_move_by_table (+0x32), set by boss_type_1_2_02_3_02_4_04_a3_08_5_00 and loc_041610
+004BDC game_task                 # task started by game_start, the attract demos and the debug attract step (task 0x10): clears the game state and flags (stage, area and seq index too when ram_in_game; stage_from_dsw_a in test mode outside demo play), gfx command 0x700, waits 0x1e frames, then each frame ram_frame_count + 1 and game_state_run
+0613D0 test_row_blank_task       # task started by boot_task: each frame test_mode_row_blank
+00A018 players_stage_init        # player1_stage_init and player2_stage_init (stage_screen_setup ends here)
+001EFC player_task_1_set         # ram_p1_task +0x1 = 1 for player +0x13 = 0, else ram_p2_task +0x1 = 1 (player_sub_both_buttons_14_00_4_04 ends here)
+00120A status_redraw             # tile list 3, time_draw, top_score_draw, and for each present player +0x16/+0x18 of its task area cleared, player_status_draw, score_queue_put (round_seq_area_clear ends here)
