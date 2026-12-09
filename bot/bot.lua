@@ -47,8 +47,10 @@ local function control(pl, set)
   if c >= 30 and c < 34 and not cursor_short then set(pl.start) end
   if cursor_short and f % 8 < 2 then set(pl.R) end
   if f <= 600 or selecting then return end
-
+  -- The player object is off during the continue countdown. There the lever changes the character
+  -- and a new button press skips a count step (p1_continue_button_check), so only coin and start go in.
   local me = obj(pl.obj)
+  if not me.on then return end
   local best, bd
   local function consider(a)
     local e = obj(a)
