@@ -1970,3 +1970,19 @@
 0054FC stage_order               # stage_seq_find / stage_seq_next: pairs (ram_stage, ram_stage_seq_flag) in play order
 0054FD stage_order_flags         # the flag byte of each stage_order pair
 0084E4 container_box_table       # container_point_hit / container_top_check: 8 bytes per container type (half width, half depth, y offset, height words)
+00809E map_shape_07_data        # table read by map_shape_07, map_shape_0a, map_shape_1a, map_shape_1d
+0080CE map_shape_08_data        # table read by map_shape_08, map_shape_0b, map_shape_1b, map_shape_1e
+008100 map_shape_0c_data        # table read by map_shape_0c, map_shape_10
+008120 map_shape_0d_data        # table read by map_shape_0d, map_shape_11
+008140 map_shape_0e_data        # table read by map_shape_0e, map_shape_12
+008160 map_shape_0f_data        # table read by map_shape_0f, map_shape_13
+0081E6 map_shape_23_data        # table read by map_shape_23, map_shape_24
+008206 map_shape_25_data        # table read by map_shape_25, map_shape_26
+015204 hiscore_rank_addrs        # hiscore_rank_draw / hiscore_rank_erase: scroll 1 address by player
+0152F8 hiscore_letter_addrs      # hiscore_letter_alt / hiscore_letter_draw: scroll 1 address of the first initial by player
+015300 hiscore_letter_set        # the 0x1e characters of the initials entry ("A"-"Z", " ", ".", 0x5e, 0x5f), indexed by +0x32
+01570A big_digit_tiles           # p1/p2_continue_digit_draw, p1/p2_select_digit_draw: 4 tiles (2 columns of 2 rows) per digit
+015B82 p1_portrait_addrs         # p1_char_portrait_draw / p1_task_area_erase: scroll 1 addresses
+0163F0 p2_portrait_addrs         # p2_char_portrait_draw / p2_task_area_erase: scroll 1 addresses
+022216 enemy00_palette_addrs     # enemy00_palette_black / enemy00_palette_load: palette RAM address by +0x14 (0x914240 + 0x20 per entry)
+015F7E big_digit_tiles_b         # the same 4-tile digit table again, used by p2_continue_digit_draw and p2_select_digit_draw
