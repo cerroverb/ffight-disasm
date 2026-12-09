@@ -538,50 +538,100 @@ def name_data_by_owner():
 name_data_by_owner()
 
 # Animation-start wrappers (a loc_ routine that ends in a jmp/jsr to obj_anim_start or obj_anim_start_n
-# within its first 12 instructions) are named after the routines that call them: PREFIX_anim (PREFIX_anim_2,
-# ... by address), PREFIX being the words the names of all calling routines (block_owner) share, at least
-# two and not just "X_type". Which animation they start is not known; which routines start it is.
+# within its first 12 instructions) are named after the routines that call or tail-jump to them (jsr, bsr,
+# jmp, bra): PREFIX_anim (PREFIX_anim_2, ... by address), PREFIX being the words the names of all calling
+# routines (block_owner) share, at least two and not just "X_type". When they share less, but all belong to
+# object types of one family (enemy_type_05_... or enemy05_..., boss_type_1_... or boss1_..., player_...),
+# PREFIX is the family with the type numbers, e.g. enemy05_08 for a wrapper of enemy types 05 and 08.
+# Which animation they start is not known; which routines start it is.
+TYPE_FAMILY = re.compile(r"^(enemy|boss|weapon|container|item|child|handler|obj40)(?:_type_([0-9a-f]+)_|([0-9a-f]{1,2})_)")
+
+
+def type_family(name):
+    """(family, type number) of an object type routine name: enemy_type_05_2_02 and enemy05_side_drop
+    give ("enemy", "05"); player routines give ("player", ""); anything else None."""
+    if name.startswith("player_"):
+        return ("player", "")
+    m = TYPE_FAMILY.match(name)
+    if not m:
+        return None
+    return (m.group(1), m.group(2) or m.group(3))
+
+
 ANIM_STARTS = {a for a, n in labels.items() if n in ("obj_anim_start", "obj_anim_start_n")}
-call_src = {}
+call_src, bra_src = {}, {}
 for _a, _ins in ins_at.items():
     if _ins.flow == "call" or (_ins.flow == "jump" and _ins.text.startswith("jmp")):
         for _t in _ins.targets:
             call_src.setdefault(_t, []).append(_a)
-_anim_by_owner = {}
-_memo = {}
-for _t in sorted(call_src):
-    if not labels.get(_t, "loc_").startswith("loc_") or _t in named_by_file or owner[_t] != _t:
-        continue
-    _a, _ok = _t, False
+    elif _ins.flow == "jump" and _ins.text.startswith("bra"):
+        for _t in _ins.targets:
+            bra_src.setdefault(_t, []).append(_a)
+
+
+def anim_wrapper(t):
+    """True for a loc_ routine start that reaches a jmp/jsr to obj_anim_start(_n) within 12 instructions."""
+    if not labels.get(t, "loc_").startswith("loc_") or t in named_by_file or owner[t] != t:
+        return False
+    a = t
     for _ in range(12):
-        _i = ins_at.get(_a)
-        if _i is None:
+        i = ins_at.get(a)
+        if i is None:
+            return False
+        if i.flow in ("call", "jump") and set(i.targets) & ANIM_STARTS:
+            return True
+        if i.flow in ("stop", "jump"):
+            return False
+        a += i.length
+    return False
+
+
+def anim_prefix(own, by_family):
+    """The words all owner names share (at least two, not just X_type), else with by_family the
+    object family and type numbers they all belong to, else None."""
+    parts = [labels[o].split("_") for o in own]
+    common = []
+    for words in zip(*parts):
+        if len(set(words)) > 1:
             break
-        if _i.flow in ("call", "jump") and set(_i.targets) & ANIM_STARTS:
-            _ok = True
-            break
-        if _i.flow in ("stop", "jump"):
-            break
-        _a += _i.length
-    if not _ok:
-        continue
-    _own = {block_owner(_pc, _memo) for _pc in call_src[_t]} - {"cycle"}
-    if not _own or None in _own:
-        continue
-    _parts = [labels[o].split("_") for o in _own]
-    _common = []
-    for _words in zip(*_parts):
-        if len(set(_words)) > 1:
-            break
-        _common.append(_words[0])
-    if len(_common) >= 2 and not (len(_common) == 2 and _common[1] == "type"):
-        _anim_by_owner.setdefault("_".join(_common), []).append(_t)
-for _prefix, _ts in _anim_by_owner.items():
-    for _n, _t in enumerate(_ts):
-        _name = f"{_prefix}_anim" + (f"_{_n + 1}" if _n else "")
-        if _name not in auto_names:
-            labels[_t] = _name
-            auto_names.add(_name)
+        common.append(words[0])
+    if len(common) >= 2 and not (len(common) == 2 and common[1] == "type"):
+        return "_".join(common)
+    if not by_family:
+        return None
+    fams = {type_family(labels[o]) for o in own}
+    if None in fams or len({f for f, _n in fams}) != 1:
+        return None
+    return next(iter(fams))[0] + "_".join(sorted({n for _f, n in fams} - {""}))
+
+
+def name_anim_wrappers(sources, by_family):
+    by_prefix = {}
+    memo = {}
+    for t in sorted(sources):
+        if not anim_wrapper(t):
+            continue
+        own = {block_owner(pc, memo) for pc in sources[t]} - {"cycle"}
+        if not own or None in own:
+            continue
+        prefix = anim_prefix(own, by_family)
+        if prefix:
+            by_prefix.setdefault(prefix, []).append(t)
+    for prefix, ts in by_prefix.items():
+        n = 0
+        for t in ts:
+            while True:
+                name = f"{prefix}_anim" + (f"_{n + 1}" if n else "")
+                n += 1
+                if name not in auto_names:
+                    break
+            labels[t] = name
+            auto_names.add(name)
+
+
+name_anim_wrappers(call_src, False)
+_all_src = {t: call_src.get(t, []) + bra_src.get(t, []) for t in set(call_src) | set(bra_src)}
+name_anim_wrappers(_all_src, True)
 
 name_data_by_owner()     # again, for data read by the animation wrappers named above
 
