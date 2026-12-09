@@ -23,6 +23,7 @@
 12 b obj_class       # object class, by pool: 0 player, 2 enemy (enemy_free), 4 boss (boss_free), 6 weapon (weapon_free), 8 handler (list_push_a6), 0xa container (container_free), 0xc unique (ram_unique_obj), 0xe child (child_objs_clear), 0x12 item (item_free), 0x14 obj40 (obj40_free); dispatch key of hit_list_push_target and others; AE "entity class ID" (always 00 for players)
 13 b obj_type        # type within the class: the run loops dispatch on it (enemy_type_NN, boss_type_N, ...); for players the player number (AE "Player number byte")
 14 b obj_variant     # character for players (player_char_set; AE "Player ID 00 = Guy, 01 = Cody, 02 = Haggar"), sub-type or palette set for others
+15 b obj_param       # second byte of the spawn word: spawn_entry copies entry +8 as a word to +0x14/+0x15; enemy_type_00 and _01 pick animation tables and checks by it (values 3 and 9 tested), the debris spawners set it from d5
 16 b obj_hit_box_id  # attack box id +0x2d of the last attacker; cleared once that attacker's attack ends (obj_hit_lists_update, hit_target_ready)
 17 b obj_hit_pause   # set to 6 on both objects by a hit (hit routines), 1 by drop_in_damage_put; the states wait while it is set (player_sub_attack, player_sub_both_buttons)
 18 w obj_hp          # hit points, negative when dead; beatemup-hitboxes.lua hp 0x18; ffight.xml "P1 Infinite Energy" writes 0xff8581
@@ -62,6 +63,7 @@
 5c l obj_attack_table # attack data table read by hit_damage_apply (player_tables_set, enemy04_tables_set, boss*_table_set)
 60 b obj_difficulty  # table index of the object (spawn entry byte or ram_difficulty_lo, obj_difficulty_hp_load); picks the entries of the *_rng_chance tables
 61 b obj_invuln      # nonzero: no vulnerability box (obj_boxes_update); set by the drop-in and dead states
+62 b obj_spawn_b     # spawn entry byte +0xb (spawn_entry); with it set, spawn_entry_a3_6_02 does not take from the enemy count (enemy_count_take)
 66 w obj_container   # container that blocks or carries it (obj_container_block, container_top_collide)
 69 b obj_hit_player  # player number of the last attacker (hit routines, drop_in_damage_put); score and target queues use it
 70 l obj_attack_rect # attack box built by obj_boxes_update: x and y centre +0x74/+0x76 used as ram_hit_x/_y; 0 when none
