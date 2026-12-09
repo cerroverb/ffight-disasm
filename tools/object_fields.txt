@@ -80,7 +80,7 @@ ae w plr_walk_frame  # walk animation frame 0-0xb (player_walk_anim); AE "Preser
 
 # Player objects only (ram_player1_obj, ram_player2_obj). Other object types use
 # these offsets for their own purposes (see the routine comments of each type).
-89 b plr_state_class # player_flags_update: sub-state +0x3 when not gripped (8, or 6 with +0x4 above 6), sub-state 0xe or more when gripped, 0xff in other states
+89 b plr_substate_copy # player_flags_update: sub-state +0x3 when not gripped (8, or 6 with +0x4 above 6), sub-state 0xe or more when gripped, 0xff in other states
 91 b plr_follower    # player_intro_offset: 0 for the leading player, 1 for the other one (player_other_91_set, player_outro_side_set); with it set player_outro_fade and player_intro_release skip their work
 96 b plr_take_timer  # 0x23 after player_weapon_take; player_button1_edge does not take a weapon while it is nonzero
 98 b plr_grip_ready  # set by player_grip_scan_list and player_grip_a_button1, cleared by player_grip_scan (none found), player_fall_check, player_grip_end_check; player_grip_a_sub_0 goes to sub-state 8 with it set; player_state_clear clears +0x98 to +0xbf
@@ -91,6 +91,6 @@ ae w plr_walk_frame  # walk animation frame 0-0xb (player_walk_anim); AE "Preser
 a0 b plr_attack_time # frames left of the attack series (player_attack_count_timer counts it down while +0xa4 is clear)
 a2 b plr_attack_count # step of the attack series, 2 per hit (player_button1_edge, player_grip_a_button1); compared with player_attack_start_data by character; cleared by player_attack_count_timer at 0
 a4 b plr_attacking   # 1 from player_attack_start and player_both_buttons; player_attack_count_timer only counts while it is clear; cleared by player_hp_change_check
-a5 b plr_jump_b1_done  # set once per jump by player_jump_b1_check and _b (the button 1 jump attack); -1 from player_grip_b_c_button1
+a5 b plr_jump_once_a  # set once per jump by player_jump_b1_check and _b (the button 1 jump attack); -1 from player_grip_b_c_button1
 a6 b plr_delay       # frame delay of player_anim_delay_step and player_sub_stop (6 frames); player_outro_fade sets 1; player_held_at_target clears it
-a9 b plr_jump_b1_down_done  # set once per jump by player_jump_b1_check (obj_sound_0a for character 2) and player_jump_b1_check_b (obj_anim_start 0xfc72, down held)
+a9 b plr_jump_once_b  # set once per jump by player_jump_b1_check (obj_sound_0a for character 2) and player_jump_b1_check_b (obj_anim_start 0xfc72, down held)
