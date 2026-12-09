@@ -1964,3 +1964,9 @@
 02F1F8 enemy03_hit_type_09       # enemy_type_03 sub-state 6 step 0: the routine for hit type +0x3f (3 in the air, unless 8) 0x9 (dat_02F142)
 0272C6 enemy_hit_steps           # the steps shared by enemy_type_00 (its sub-state 4) and enemy_type_01 and _02 (their sub-state 2), each a bra here: step +4 through dat_0272D2
 00C7FC player_held_run           # player_state_held (jmp): the sub-state of dat_00C80E by +0x3, then obj_draw_if_on_screen
+001544 message_char_table        # message_char_put / message_char_put_80: word offsets by character code - 0x10; each entry: a word picking message_char_wide or message_char_narrow, then the tile codes
+001F1A char_bar_name_ptrs        # p1_bar_draw / p2_bar_draw: one long per character (+0x14), the bar_name_tiles_put data of its name tiles (0x5b648, 0x5b668, 0x5b688)
+00276E layer_bits_table          # layer_enable / layer_disable: the ram_layer_control bits by d1 bits 0-2 (words)
+0054FC stage_order               # stage_seq_find / stage_seq_next: pairs (ram_stage, ram_stage_seq_flag) in play order
+0054FD stage_order_flags         # the flag byte of each stage_order pair
+0084E4 container_box_table       # container_point_hit / container_top_check: 8 bytes per container type (half width, half depth, y offset, height words)
