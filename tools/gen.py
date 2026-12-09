@@ -441,20 +441,26 @@ for _a, _ins in ins_at.items():
     for _kind, _t in _ins.refs:
         if _t < SIZE and _t not in ins_at and _t >= 0x400 and owner[_t] is None:
             data_refs.setdefault(_t, set()).add(_a)
-_memo = {}
-_by_owner = {}
-for _t in sorted(data_refs):
-    if _t in named_by_file or not labels.get(_t, "dat_").startswith("dat_"):
-        continue
-    _own = {block_owner(_pc, _memo) for _pc in data_refs[_t]} - {"cycle"}
-    if len(_own) == 1 and None not in _own:
-        _by_owner.setdefault(_own.pop(), []).append(_t)
-for _start, _tabs in _by_owner.items():
-    for _n, _t in enumerate(_tabs):
-        _name = f"{labels[_start]}_data" + (f"_{_n + 1}" if _n else "")
-        if _name not in auto_names:
-            labels[_t] = _name
-            auto_names.add(_name)
+
+
+def name_data_by_owner():
+    memo = {}
+    by_owner = {}
+    for t in sorted(data_refs):
+        if t in named_by_file or not labels.get(t, "dat_").startswith("dat_"):
+            continue
+        own = {block_owner(pc, memo) for pc in data_refs[t]} - {"cycle"}
+        if len(own) == 1 and None not in own:
+            by_owner.setdefault(own.pop(), []).append(t)
+    for start, tabs in by_owner.items():
+        for n, t in enumerate(tabs):
+            name = f"{labels[start]}_data" + (f"_{n + 1}" if n else "")
+            if name not in auto_names:
+                labels[t] = name
+                auto_names.add(name)
+
+
+name_data_by_owner()
 
 # Animation-start wrappers (a loc_ routine that ends in a jmp/jsr to obj_anim_start or obj_anim_start_n
 # within its first 12 instructions) are named after the routines that call them: PREFIX_anim (PREFIX_anim_2,
@@ -501,6 +507,8 @@ for _prefix, _ts in _anim_by_owner.items():
         if _name not in auto_names:
             labels[_t] = _name
             auto_names.add(_name)
+
+name_data_by_owner()     # again, for data read by the animation wrappers named above
 
 absolute_refs = []   # placeholders that could not become labels
 

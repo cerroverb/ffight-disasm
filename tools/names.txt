@@ -2124,3 +2124,15 @@
 016D58 obj_draw_fmt_18           # byte 0 = 0x18: as obj_draw_fmt_08, tiles at x 0x200 or more skipped
 01F988 type21_anim_by_14         # handler_type_21 (+0x80 target x set by the caller): through dat_01F998 by +0x14: 0 boss0_anim_03f3d2, 1 and 2 enemy00_anim_a_keep_89
 022DC0 enemy00_anim_a_keep_89    # enemy00_anim_a_start without clearing +0x89: obj_anim_start_n of dat_022DCE by +0x14
+00A8EC player_hp_neg_sound       # reached when HP +0x18 is negative (three places in the player hit handling): obj_sound_22, _23 or _24 by character +0x14 through the pointer table after it
+00A8FC player_hp_neg_sound_table # obj_sound_22, obj_sound_23, obj_sound_24 by character +0x14 (0 Guy, 1 Cody, 2 Haggar)
+00D766 player_grip_hit_sound_table  # player_grip_hit_sound and player_grip_dead_sound with HP negative: obj_sound_22, _23, _24 by character +0x14
+00E774 player_intro_offset_solo  # player_intro_offset with the other player absent: word offsets by ram_stage, then 4 bytes per ram_stage_area (x, y offset)
+00E7E0 player_intro_offset_pair  # player_intro_offset with both players: word offsets by ram_stage, then x, y offset pairs
+022FCC enemy_anim_a_e_13_00_table  # enemy_anim_by_type_a_13_00 and enemy_anim_by_type_e_13_00: animation table long by +0x14, entry +0x43 & 0x7f (obj_anim_start_n)
+027CE0 enemy_probe_rows          # longs by +0x90 (0 = none): enemy_probe_read reads byte +0x92 of the row; enemy_follow_speed_ease reads it too
+01D652 handler11_tile_table      # handler_type_11 (+0x84 word index) and handler11_tile_toggle
+01E05C handler13_06_block_a      # scroll2_block_put source of handler_type_13_14_06 sub-states 0 and 4 (2 x 1)
+01E060 handler13_06_block_b      # scroll2_block_put source of sub-states 2 and 6
+027EA4 enemy_92_random_a         # 16 words, rng_next & 0x1e picks one into +0x92 (enemy_follow_speed_ease path)
+027EC4 enemy_92_random_b         # the second such table of 16 words for +0x92
