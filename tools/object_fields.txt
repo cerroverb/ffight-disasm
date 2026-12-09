@@ -32,10 +32,13 @@
 20 l obj_anim_script # animation script pointer (obj_anim_start, obj_anim_step)
 24 l obj_anim_frame  # current frame data; byte 1 is copied to +0x43 by the grip animations; beatemup-hitboxes.lua anim_ptr 0x24 (box ids at frame +4 and +5)
 28 b obj_frame_time  # frames left of the current animation frame (obj_anim_start, enemy04_anim_speed_set); AE "Animation frame counter"
+29 b obj_frame_flags  # second byte of the script entry, loaded with +0x28 (obj_anim_start, obj_anim_step); the state code waits for it to turn negative (tst.b then bpl 71 times, bmi 17) or to be nonzero (bne 25, beq 36)
+2a w obj_frame_2       # frame bytes 2-3, copied with +0x2c/+0x2d as one long from frame +2 by obj_anim_start and obj_anim_step; +0x2b & 0x7f picks the weapon position entry and bit 7 drops the weapon (weapon_follow_holder, player_sub_weapon_release); some routines also count in this word (addq, subq, clr)
 2c b obj_body_box    # vulnerability box id (obj_boxes_update, 8 bytes per entry of the +0x38 table); 0 means no body box
 2d b obj_attack_box  # attack box id (obj_boxes_update, 0x10 bytes per entry); a negative id takes another path in attacker_hit_player
 2e b obj_facing      # 0 right, 1 left; boxes and x offsets are mirrored by it; beatemup-hitboxes.lua flip_x 0x2e; AE "Direction facing 00 = right, 01 = left"
 2f b obj_palette     # palette override used by the draw routines when nonzero (weapon0_holder_flash, item0_flash, boss3_trail_put)
+30 w obj_frame_x      # frame word 6 (obj_anim_start, obj_anim_step): added to x by obj_draw_sprites (subtracted when facing +0x2e is 1)
 32 l obj_move_table  # table of x/y word pairs by direction (obj_move_by_table, player_intro_place)
 36 b obj_dir         # direction: 0x20 steps a turn for obj_angle_to users, input_dir_table values for players (player_dir_from_input); AE "Movement direction"
 38 l obj_box_table   # box table (player_tables_set, enemy04_tables_set); beatemup-hitboxes.lua reads the box table from obj.base + 0x38
