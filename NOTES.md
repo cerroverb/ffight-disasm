@@ -25,9 +25,7 @@ State so far
 - The SHA-1 values `make verify` checks for ff_36.11f, ff_42.11h, ff_37.12f, ffe_43.12h, ff-32m.8h and ff_09.12b are the ones in the MAME `ROM_START( ffight )` block copied in zengfr/romhack `ffight/Final+Fight Rom Map.txt` (ff_09.12b CRC32 b8367eb5; MAME loads its second 32 KiB at 0x10000 with ROM_CONTINUE).
 
 Open questions
-- What collision result 3 in +0x58 means (enemy04_collide3_timer, enemy06_collide3_timer and enemy03_walk_to_point count frames while it lasts; enemy03_b2_limit_check acts on the enemy 03 count).
 - Which animation each animation-start wrapper starts. The generator names a wrapper after the routines that call it (`PREFIX_anim`, the words all callers' names share); wrappers whose callers share no such prefix keep `loc_`. A name for the animation itself needs the frame data read (sprite codes at the frames of the script).
-- The result codes the collision routines leave in object +0x58. A negative one makes `player_fall_check` set player +0x3 to 4 (`player_sub_fall`), and `collide_hang` (0x007C0E) loops forever on a negative result; the results are set by `collide_result_0` to `_4` and `collide_result_neg`.
 - Work RAM 0x123 (`ram_players_held`) beyond its visible effect. (0xa,a5) and (0xc,a5) are the page index of `test_task_b2`, and (0xa,a5) is also the boot warning timer.
 - Palette fade helpers sit in bytes that neither recursive descent nor the traces reach (0x2468, 0x2498, 0x24BE-0x24EE, 0x2504-0x252E). They need entry points in `tools/entry_points.txt` once a caller or a reason is found.
 - The DIP switch test prints FLIP from DSWC bit 4 masked and then shifted right by 7 (`test_flip_print`), so it always shows OFF. The game itself reads the bit correctly (`ram_flip_screen`).

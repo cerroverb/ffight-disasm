@@ -57,7 +57,7 @@
 52 w obj_x_friction  # x speed change per frame (obj_move_x_friction)
 54 w obj_y_speed     # y speed (obj_move_accel, obj_move_gravity: minus +0x56 each frame)
 56 w obj_gravity     # y speed change per frame
-58 b obj_collide     # result of the stage collision (obj_stage_collide d5): 0 free, 1-4 by shape, negative; see collide_result_0 .. _neg
+58 b obj_collide     # result of the stage collision (obj_stage_collide d5): 0 free, 1 and 2 stage map shapes, 3 inside a container's box, 4 outside the screen band (obj_keep_on_screen), negative nothing to stand on while +0x5a is set; see collide_result_0 .. _neg
 59 b obj_collide_d0  # second result of the stage collision (obj_stage_collide d0)
 5a w obj_floor_height # height of the container stood on (container_top_check sets it), 0 on the floor; depth checks subtract it (pvp_depth_check) and map_collide_5a runs while it is set
 5c l obj_attack_table # attack data table read by hit_damage_apply (player_tables_set, enemy04_tables_set, boss*_table_set)
