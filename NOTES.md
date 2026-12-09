@@ -23,12 +23,12 @@ State so far
 - Every Z80 call target is named. The remaining Z80 `loc_` labels are loop and branch targets. The sound header format, the channel layout (12 channels of 0x20 bytes, 0-7 YM2151 and 8-11 OKI), the note format and all 26 channel commands are documented in `tools/audio_hardware.txt` and `tools/audio_names.txt`.
 - The Z80 traces in `traces/z80/` (all 256 sound commands and a Haggar gameplay run) hit 1249 program counters, all of them assembled instructions found by recursive descent.
 - The SHA-1 values `make verify` checks for ff_36.11f, ff_42.11h, ff_37.12f, ffe_43.12h, ff-32m.8h and ff_09.12b are the ones in the MAME `ROM_START( ffight )` block copied in zengfr/romhack `ffight/Final+Fight Rom Map.txt` (ff_09.12b CRC32 b8367eb5; MAME loads its second 32 KiB at 0x10000 with ROM_CONTINUE).
+- The palette fade helper code at 0x2468, 0x2498, 0x24BE-0x24EE and 0x2504-0x252E is not referenced anywhere in the program ROM: no long, abs.w jsr/jmp, pc-relative or branch reference reaches those addresses from outside the block (the bra.s at 0x24AC and 0x2518 are loops inside it), and no trace reaches them. They stay data.
+- Work RAM 0x123 (`ram_players_held`): its writers, readers and effect are listed in `tools/ram.txt`. (0xa,a5) and (0xc,a5) are the page index of `test_task_b2`, and (0xa,a5) is also the boot warning timer.
+- The DIP switch test prints FLIP from DSWC bit 4 masked and then shifted right by 7 (`test_flip_print`), so it always shows OFF. The game itself reads the bit correctly (`ram_flip_screen`).
 
 Open questions
 - Which animation each animation-start wrapper starts. The generator names a wrapper after the routines that call it (`PREFIX_anim`, the words all callers' names share); wrappers whose callers share no such prefix keep `loc_`. A name for the animation itself needs the frame data read (sprite codes at the frames of the script).
-- Work RAM 0x123 (`ram_players_held`) beyond its visible effect. (0xa,a5) and (0xc,a5) are the page index of `test_task_b2`, and (0xa,a5) is also the boot warning timer.
-- Palette fade helpers sit in bytes that neither recursive descent nor the traces reach (0x2468, 0x2498, 0x24BE-0x24EE, 0x2504-0x252E). They need entry points in `tools/entry_points.txt` once a caller or a reason is found.
-- The DIP switch test prints FLIP from DSWC bit 4 masked and then shifted right by 7 (`test_flip_print`), so it always shows OFF. The game itself reads the bit correctly (`ram_flip_screen`).
 - `handler_type_02` blinks a 4 by 4 tile sign when the screen has not scrolled for 0x1a4 frames. No source was found that says what the sign shows.
 - The other sets (`ffightu`, `ffightj` and so on) were not compared. The word at ROM 0x072600 (`region_word`) is 4 in `ffight`.
 
