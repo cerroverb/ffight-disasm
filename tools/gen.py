@@ -322,7 +322,7 @@ for table, targets in ptr_tables.items():
 # through and by branches (block_owner: every way in must lead back to the same named label, not through
 # an unnamed dispatch entry, a jump or a return). An unnamed entry becomes OWNER_N_VV (N the field offset, aR_N for a register other than a6,
 # or the RAM name; VV the value, hex). Repeated until no new name appears, so the entries of entries are
-# named too. Names from tools/names.txt always win.
+# named too. The table itself becomes OWNER_N_table. Names from tools/names.txt always win.
 SEL_LOAD = re.compile(r"move\.[bw]\t\((0x[0-9a-f]+),(a[0-46])\),d0$|move\.[bw]\t\((-?0x[0-9a-f]+),a5\),d0$")
 
 
@@ -381,12 +381,12 @@ def dispatch_selectors():
     for a, ins in sorted(ins_at.items()):
         m = JT_LOAD.match(ins.text)
         if m and m.group(2) == "d0" and int(m.group(1), 16) in jump_tables:
-            size, targets = 2, jump_tables[int(m.group(1), 16)]
+            size, targets, tab = 2, jump_tables[int(m.group(1), 16)], int(m.group(1), 16)
         else:
             m = PT_LOAD.match(ins.text)
             if not (m and m.group(2) == "d0" and int(m.group(1), 16) in ptr_tables):
                 continue
-            size, targets = 4, ptr_tables[int(m.group(1), 16)]
+            size, targets, tab = 4, ptr_tables[int(m.group(1), 16)], int(m.group(1), 16)
         mult, p = 1, prev_ins(a)
         while p is not None:
             sc = SCALE.match(p.text)
@@ -410,7 +410,7 @@ def dispatch_selectors():
             field_name = v[4:] if v.startswith("ram_") else v
         start = block_owner(p.pc, memo)
         if start not in (None, "cycle"):
-            found.append((start, field_name, size // mult, targets))
+            found.append((start, field_name, size // mult, targets, tab))
     return found
 
 
@@ -419,8 +419,12 @@ auto_names = set(labels.values())
 changed = True
 while changed:
     changed = False
-    for start, field_name, step, targets in dispatch_selectors():
+    for start, field_name, step, targets, tab in dispatch_selectors():
         own = labels[start]
+        tname = f"{own}_{field_name}_table"
+        if labels.get(tab, "").startswith("dat_") and tab not in named_by_file and tname not in auto_names:
+            labels[tab] = tname
+            auto_names.add(tname)
         for i, t in enumerate(targets):
             name = f"{own}_{field_name}_{step * i:02x}"
             if t in named_by_file or not labels.get(t, "").startswith("loc_") or name in auto_names:
