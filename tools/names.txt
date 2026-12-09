@@ -2075,3 +2075,20 @@
 04AE36 boss3_gripped             # boss_type_3: the same with boss3_hp_change_check
 04D1D8 boss4_gripped             # boss_type_4: the same with boss4_hp_change_check
 050710 boss5_gripped             # boss_type_5: the same with boss5_hp_change_check
+026FB0 enemy_gripped            # enemy_type_00, _01 and _02 while obj_grip_set +0x42 is set (their +0x42 table entry 02 branches here): state machine on +0x3, enemy_hp_change_check, obj_update_check when +0x40 is negative, else obj_update_draw
+00919E stage_music_cue_fire      # stage_music_cues_run, the compare passed: the long at entry +2 not negative sets ram_stage_music and plays it (sound_play_not_demo), next entry; negative: stage_music_cue_cmd
+0091B0 stage_music_cue_cmd       # negative cue long: its high word & 0xfe picks the command from dat_0091BE (0 mode set, 2 the dat_0091D8 group)
+0091C2 stage_music_cue_mode_set  # command 0: compare mode +0x2 = the low word of the long, next entry
+0091CE stage_music_cue_cmd_02    # command 2: by the low word (0, 2, 4) through dat_0091D8, all three stage_music_cue_intro_wait
+0091DE stage_music_cue_intro_wait  # next entry only once ram_round_intro is clear
+005BA0 scroll_spawner_cmd        # a negative word in the scroll_spawner list: & 0xfff picks the command from dat_005BAC
+005BB2 scroll_spawner_cmd_mode_set  # command 0: compare mode +0xa = the next word, continue with the entry after it
+005BC0 scroll_spawner_cmd_stop   # command 2: +0x16 = 1 (scroll_spawner_run_2_02 then returns at once), +0x3/+0x4/+0x5 cleared, list pointer +0x6 past the word
+005BDC scroll_spawner_cmd_goto   # command 4: the list continues at the long after the word
+0013C4 typed_text_1x1            # typed_text_run mode 0: each tile code (+0x4400) with attribute d1 into one scroll 1 cell, a cell further each ram_typed_text_delay frames; a negative word starts a new line (offset, attribute), 0 ends
+0013FA typed_text_1x2            # mode 2: the same with tile + 0x10 in the cell below, except tiles 0x49e6, 0x49e7 and 0x442d
+001450 typed_text_2x2            # mode 4: the same with tile, tile + 0x10 below and tile + 1, + 0x11 in the next column
+01B528 shake_move_screen         # handler_type_03 by +0x14 = 0: offset d0 added to ram_screen_y
+01B52E shake_move_screen_scroll3 # +0x14 = 2: added to ram_screen_y and ram_scroll3_layer +0xa
+01B538 shake_move_scroll1_2      # +0x14 = 4: subtracted from ram_scroll1_layer +0xa, added to ram_scroll2_layer +0x50 and ram_screen_y
+017F9E attract_task_mode_state_12_debug  # attract_task_mode_state_12 with ram_debug_switch set: its own steps on ram_mode_step (input_rec_select, task loc_004BDC, gfx 0x700, then the next ram_mode_state)
