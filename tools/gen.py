@@ -713,7 +713,7 @@ texts = {a: resolve(i.text, i) for a, i in sorted(ins_at.items())}
 # A shared routine gets the names that all the type routines reaching it agree on (routine_families).
 OBJECT_SIZE = 0xC0
 FIELD_FAMILIES = ("player", "enemy", "boss", "weapon", "container", "item", "handler", "testpattern", "targetbar", "child", "layer", "spawner", "roundseq", "dynscene", "hiscore", "unique", "ptask")
-NOT_COMMON = ("handler", "testpattern", "targetbar", "child", "layer", "spawner", "roundseq", "dynscene",
+NOT_COMMON = ("handler", "targetbar", "child", "layer", "spawner", "roundseq", "dynscene",
               "hiscore", "unique", "ptask")     # families that only use the fields listed for the family itself
 A6_FIELD = re.compile(r"\((-?0x[0-9a-f]+),a6\)")
 A6_LOADED = re.compile(r",a6$|\(a6\)\+|-\(a6\)")

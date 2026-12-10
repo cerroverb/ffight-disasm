@@ -736,7 +736,9 @@ be b b5_h17_go       # 1 from boss5_hit_check when it starts sub-state 0x12; sub
 90 l tbar_screen     # scroll 1 address of the bar (0x908598 or 0x909298); 0x2000 is added while ram_round_seq is set
 94 l tbar_name       # name tiles of the object shown, from target_bar_name_ptr by +0x12, +0x13 and +0x14
 
-# The object of the test mode pattern viewer (a6 in the test_pattern routines).
+# The object of the test mode pattern viewer (a6 in the test_pattern routines): a player or enemy
+# object slot, so the common names apply too (the viewer prints +0x28 to +0x2d as CG counter, type,
+# size, item, body and attack).
 @scope testpattern
 80 l tp_scripts      # table of word offsets to the animation scripts of the type picked by +0x12, +0x13 and +0x14 (test_pattern_table_load)
 84 w tp_script       # offset into that table, 2 per script (test_pattern_select adds or takes 2; test_pattern_start goes back to 0 at a 0 entry)
