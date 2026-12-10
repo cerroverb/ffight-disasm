@@ -1468,6 +1468,33 @@ def area_spawn_lines():
     return found
 
 
+def shape_step_lines():
+    """{address: (length, line)} for the x and y step words of the shapes (the long of each
+    obj_shape_table entry): the obj_draw_fmt routines add one pair before the first tile and one after
+    each tile. A list is written from its address to the next list, or for its tile count plus one
+    pairs when it is the last of its group."""
+    starts = {}
+    for shape in range(SHAPE_COUNT):
+        entry = SHAPE_TABLE + 8 * shape
+        starts.setdefault(int.from_bytes(rom[entry + 4:entry + 8], "big"), []).append(shape)
+    order = sorted(starts)
+    found = {}
+    for i, start in enumerate(order):
+        count = max(rom[SHAPE_TABLE + 8 * n] << 8 | rom[SHAPE_TABLE + 8 * n + 1] for n in starts[start])
+        end = start + 4 * (count + 1)
+        if i + 1 < len(order) and order[i + 1] < end:
+            end = order[i + 1]
+        if (end - start) % 4:
+            continue
+        names = ", ".join(f"0x{n:02x}" for n in starts[start])
+        for a in range(start, end, 16):
+            stop = min(a + 16, end)
+            text = f"\t| steps of shape {names}: x, y pairs" if a == start else ""
+            found[a] = (stop - a, "\t.short\t" + ",".join(f"0x{rom[b] << 8 | rom[b + 1]:04x}"
+                                                         for b in range(a, stop, 2)) + text)
+    return found
+
+
 def comment_anim_scripts():
     for a, ins in ins_at.items():
         m = re.fullmatch(r"movea\.l\t#0x([0-9a-f]+),a1", texts[a])
@@ -1553,6 +1580,7 @@ text_lines = text_string_lines()
 typed_lines = typed_string_lines()
 attract_lines = attract_screen_lines()
 spawn_lines = area_spawn_lines()
+shape_steps = shape_step_lines()
 
 
 def label_data_immediates():
@@ -1667,6 +1695,12 @@ def emit(check):
                        f"\t| shape 0x{number:02x}: {rom[a] << 8 | rom[a + 1]} tiles")
             out.append(f"\t.long\t0x{int.from_bytes(rom[a + 4:a + 8], 'big'):08x}\t| its x and y steps")
             a += 8
+            continue
+        if a in shape_steps and a not in ins_at and not any(
+                b in labels or b in ins_at for b in range(a + 1, a + shape_steps[a][0])):
+            flush()
+            out.append(shape_steps[a][1])
+            a += shape_steps[a][0]
             continue
         if a in spawn_lines and a not in ins_at and not any(
                 b in labels or b in ins_at for b in range(a + 1, a + spawn_lines[a][0])):
