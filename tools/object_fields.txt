@@ -750,7 +750,7 @@ be b b5_h17_go       # 1 from boss5_hit_check when it starts sub-state 0x12; sub
 32 l obj_move_table  # table of x/y word pairs read by obj_move_by_table
 36 b obj_dir         # entry number in that table
 
-# Handler type 16 variant 1 (rise of sub-state 2).
+# Handler type 16, the variants that rise in sub-state 2.
 @scope handler 16
 54 w obj_y_speed     # y speed, 8.8: +0x56 is taken from it each frame (not below 0xfc00) and it is added to y
 56 w obj_gravity     # 0x18
