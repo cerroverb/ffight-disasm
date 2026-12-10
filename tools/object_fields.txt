@@ -100,3 +100,26 @@ a9 b plr_jump_once_b  # set once per jump by player_jump_b1_check (obj_sound_0a 
 80 l foe_target      # enemy 03, 04, 06 and boss 0, 1: the object it acts on, usually a player (enemy04_pick_near_50 can set an object on the floor; read as movea.l +0x80 by 21, 10, 14, 5 and 23 routines; set from obj_nearest_player, enemy03_target_nearest, enemy03_retarget and the side pickers). Enemy 05 and boss 3 keep it at +0x88 (movea.l +0x88 in 9 and 5 routines) and use +0x80/+0x84 as the walk point; handler types use +0x80 for their own tables
 84 w foe_point_x     # enemy 03, 04, 06 and boss 1: x of the point the object walks to (enemy03_side_point, enemy04_near_point, enemy06_side_point_retry, boss1_point_pick); bosses 2, 4 and 5 keep the target x at +0x86 and depth at +0x88
 86 w foe_point_depth # the depth of that point for the same types (see +0x84)
+
+# Enemy types 00, 01 and 02 (enemy_type_00, _01, _02; their init clears +0x81 to +0x9f).
+# The names below are only valid in these three types.
+81 b e012_dying      # 1 with HP +0x18 = -1 when ram_enemies_die is set (enemy_die_check, enemy00/01/02_die_check and _hp_check) and from enemy_type_00_2_02_42_00_3_00_4_0a (_4_06 in types 01 and 02); enemy_die_check does nothing once it is set; enemy_type_0N_2_04_3_00 tests it
+88 b e012_slot_held  # 1 while the object holds one of the counted places of ram_enemy_flag88_count (enemy_flag88_take with the limit, enemy_flag88_force without it; enemy_flag88_drop gives it back and clears +0x8a)
+89 b e012_anim_b     # which of the two walk animations runs: 0 after enemy00/02_anim_a_start, 1 after _anim_b_start (type 01: 0 from enemy01_sub8_start and _suba_start, 1 from enemy01_sub12_start); the _enter routines start the other one again only when it differs
+8a l e012_script     # pointer into the action list picked by enemy00/01/02_script_pick; each byte becomes +0x4 of sub-state 0xc (enemy00_script_next), a negative byte ends the list; 0 = no list
+8e b e012_attack_chance # from the *_8e_8f_set table by type +0x14 and difficulty +0x60: when rng_next & 0xf is not above it, enemy_flag88_take is tried and sub-state 0x14 entered
+8f b e012_script_again # from the same table 0x20 bytes later: at the end of a list a new one is picked when rng_next & 0x1f is below it (enemy00_script_next)
+90 w e012_target_num # player number of the target, 1 or 2 (enemy00_target_p2, enemy_close_player_take, sub-state 8); 0 = none (enemy_probe_read then gives 1, enemy_target_8a_read 0); picks the row of enemy_probe_rows
+92 w e012_probe_point # which of the points around the target the object walks to (enemy_at_probe_point, enemy_move_to_probe_point; enemy_92_next and the enemy_92_random tables pick the next one)
+94 w e012_target     # low word of the address of the target player object, read with movea.w into a4 (a0 in enemy01_press_react)
+96 w e012_retarget_wait # 0xb4 when sub-state 8 takes the nearest player; counted down each frame (enemy_type_0N_2_02_42_00); while it is not 0 enemy_target_check does not test the other player
+98 l e012_speed_x    # 16.16 x step toward the probe point (enemy_move_to_probe_point); eased toward +0xa0 by enemy_follow_speed_ease, set from a table by enemy01_follow_fixed
+9c l e012_speed_y    # the same for y and depth, eased toward +0xa4
+a0 l e012_speed_x_max # x speed the easing aims at (0x20000 from enemy00_sub8_start and _suba_start, 0x19900 from enemy00_sub12_start; 0x23300 and 0x1e600 in type 02)
+a4 l e012_speed_y_max # the same for y (0x10000 and 0xcc00; 0x11900 and 0xf300 in type 02)
+a8 b e012_a8         # type 01: 1 when enemy01_press_react answered a button 1 press, cleared by enemy01_press_reacted; type 02: the *_8e_8f_a8_set table byte 0x40 later, enemy_aa_roll compares it with a shuffled 0 to 0x1f. Type 00 reads a word here as an object address (enemy_type_00_2_02_42_00_3_00_4_08); no (0xa8,a6) writer of it exists
+a9 b e012_a9         # type 01: the table byte 0x40 later (enemy01_8e_8f_a9_set); enemy01_press_react answers when rng_next & 0x1f is below it. Type 02: copy of +0x29 taken in sub-states 0xe and 0x12, the obj_anim_start_n index of enemy02_anim_a_start and _b_start
+aa b e02_turn_roll   # type 02: result of enemy_aa_roll (-1 or 0); with +0xab set enemy02_hp_check turns the object round into sub-state 0x1c
+ab b e02_turn_armed  # type 02: enemy02_aa_roll_check rolls only while it is set; enemy_aa_roll clears it
+ae b e012_moved_x    # 1 when enemy_move_to_probe_point moved the object in x this frame, else 0; sub-states 0xe and 0x12 test it after a stage collision
+af b e012_steps_left # 8 to 0x10 from enemy_af_reload; sub-states 0xe and 0x12 count it down
