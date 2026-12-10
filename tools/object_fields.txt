@@ -582,3 +582,31 @@ bf b h17_toggle      # variant 1: switched between 0 and 1 in state 2 step 0
 
 @scope handler 37
 80 w h37_value       # 0x180 at init; lowered by 2 to 0x100 in sub-state 4 and raised by 2 to 0x180 in sub-state 8; added in state 2
+
+@scope handler 08
+80 w h08_half_width  # word from handler_type_08_2_00_data (the high word of the long stored at init): handler08_player_block tests a player's x against x plus and minus it
+84 l h08_84          # long from handler_type_08_2_00_data_2 stored at init
+
+@scope handler 12
+80 l h12_ptr_a       # pointer a0 stored at init (first of three)
+84 l h12_ptr_b       # the second
+88 l h12_ptr_c       # the third
+8c b h12_seen_0c     # ram_part_0c_stage as last drawn; handler12_parts_update redraws the block when it differs and is below 5
+8d b h12_seen_0d     # the same for ram_part_0d_stage
+8e b h12_seen_0e     # the same for ram_part_0e_stage
+
+@scope handler 19
+80 b h19_anim_index  # index of the type's animation wrapper: 0 at the init of variant 0, one on in each sub-state of its state 2; 3 at the init of variant 1
+
+@scope handler 26
+80 b h26_toggle      # 0 at init; state 2 switches it between 0 and 1
+
+@scope handler 29
+80 l h29_step        # BCD 500, as +0x80 of handler type 27
+
+@scope handler 2d
+80 l h2d_path        # pointer into the path of dx, dy, frames entries (handler_type_2d_2_00_data by +0x14); state 4 reads the next entry and stores the pointer back
+
+@scope handler 31 32
+80 w h31_80          # word from the type's _2_00_data table by +0x14, read in states 2 and 4
+82 w h31_82          # word from the type's _2_00_data_2 table, read in state 2
