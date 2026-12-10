@@ -80,7 +80,11 @@
 66 w obj_container   # container that blocks or carries it (obj_container_block, container_top_collide)
 69 b obj_hit_player  # player number of the last attacker (hit routines, drop_in_damage_put); score and target queues use it
 70 l obj_attack_rect # attack box built by obj_boxes_update: x and y centre +0x74/+0x76 used as ram_hit_x/_y; 0 when none
+74 w obj_attack_x    # x of the attack box, built like +0x7c from the attack box entry; copied to ram_hit_x before the box tests
+76 w obj_attack_y    # y of the attack box; copied to ram_hit_y
 78 l obj_body_rect   # vulnerability box built by obj_boxes_update (+0x7c/+0x7e centre); 0 when none
+7c w obj_body_x      # x of the vulnerability box: x plus the first word of the box entry, minus it when facing +0x2e is 1 (obj_boxes_update)
+7e w obj_body_y      # y of the vulnerability box: y plus the second word of the entry
 
 # Player only (ram_player1_obj, ram_player2_obj)
 @scope player
@@ -914,3 +918,4 @@ be b b5_h17_go       # 1 from boss5_hit_check when it starts sub-state 0x12; sub
 @routines obj_move_by_table obj_move_by_entry obj_move_x_friction
 @routines obj_collide_at_dx obj_shift obj_shift_plain obj_stage_collide obj_container_block obj_check_on_screen
 @routines obj_draw_queue
+@routines obj_draw_list_0 obj_draw_list_1 obj_draw_list_2 obj_draw_list_3 obj_draw_list_4 obj_draw_list_5 obj_draw_list_6 obj_draw_list_7 obj_draw_list_8 obj_boxes_update
