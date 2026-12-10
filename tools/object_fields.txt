@@ -75,7 +75,7 @@
 60 b obj_difficulty  # table index of the object (spawn entry byte or ram_difficulty_lo, obj_difficulty_hp_load); picks the entries of the *_rng_chance tables
 61 b obj_invuln      # nonzero: no vulnerability box (obj_boxes_update); set by the drop-in and dead states
 62 b obj_uncounted   # spawn entry byte +0xb (spawn_entry); with it set, spawn_entry_a3_6_02 does not take from the enemy count (enemy_count_take), and enemy_type_03_2_06 and enemy_type_06_2_06 do not give it back (ram_enemy_counts) when the object is freed; container_type_0a_2_02_3_00_4_00 copies it to +0x14 of the object it spawns
-63 b obj_hit8        # 1 from the hit type 8 code of players, enemies and bosses (player_sub_hurt_hit_08, enemy_hit_steps_4_00_hit_08, the *_hit_check and *_hp_change_check routines), cleared by the other hit paths; while set the hit animation routines start the scripts at 0x3fce or 0x3fde (enemy_anim_by_type_b, enemy03_hit_type_anim, player_anim)
+63 b obj_hit8        # 1 from the hit type 8 code of players, enemies and bosses (player_sub_hurt_hit_08, enemy_hit_steps_4_00_hit_08, the *_hit_check and *_hp_change_check routines), cleared by the other hit paths; while set the hit animation routines start other scripts: 0x3fce by type (enemy_anim_by_type_b), 0x3fde (enemy03_hit_type_anim), the player_anim_data pointer of the character (player_anim)
 66 w obj_container   # container that blocks or carries it (obj_container_block, container_top_collide)
 69 b obj_hit_player  # player number of the last attacker (hit routines, drop_in_damage_put); score and target queues use it
 70 l obj_attack_rect # attack box built by obj_boxes_update: x and y centre +0x74/+0x76 used as ram_hit_x/_y; 0 when none
