@@ -1808,6 +1808,89 @@ def attack_table_lines():
             found[a] = (16, ["\t.byte\t" + ",".join(f"0x{b:02x}" for b in rom[a:a + 16]) + text])
     return found
 
+def message_lines():
+    """{address: (length, lines)} for message_char_table (0x70 word offsets by character code - 0x10,
+    then per character a word 0 (message_char_wide, 4 tile words follow) or 2 (message_char_narrow,
+    2 tile words)) and message_strings (word offsets, then per string a scroll 1 offset word, an
+    attribute word and the character bytes up to a 0; 0x5c starts a new position at the next even
+    address, message_print)."""
+    address_of = {name: a for a, name in labels.items()}
+    word = lambda a: rom[a] << 8 | rom[a + 1]
+    shown = lambda c: chr(c) if 0x20 <= c < 0x7f and c != 0x5c else "."
+    found = {}
+    table = address_of["message_char_table"]
+    for number in range(0x70):
+        a = table + 2 * number
+        entry = table + word(a)
+        found[a] = (2, [f"\t.short\t0x{word(a):04x}\t| character 0x{number + 0x10:02x} '{shown(number + 0x10)}' at 0x{entry:06X}"])
+        if word(entry) not in (0, 2):
+            sys.exit(f"message_char_table: entry at 0x{entry:x} is neither wide nor narrow")
+        size = 10 if word(entry) == 0 else 6
+        found.setdefault(entry, (size, ["\t.short\t" + ",".join(f"0x{word(b):04x}" for b in range(entry, entry + size, 2))
+                                        + ("\t| wide: 2 x 2 tiles" if size == 10 else "\t| narrow: 2 tiles")]))
+    table = address_of["message_strings"]
+    for number in range(word(table) // 2):
+        a = table + 2 * number
+        start = table + word(a)
+        found[a] = (2, [f"\t.short\t0x{word(a):04x}\t| message 0x{number:02x} at 0x{start:06X}"])
+        while start not in found:
+            end = start + 4
+            while rom[end] not in (0, 0x5c):
+                end += 1
+            text = "".join(shown(c) for c in rom[start + 4:end])
+            lines = [f"\t.short\t0x{word(start):04x},0x{word(start + 2):04x}\t| scroll 1 offset, attribute",
+                     "\t.byte\t" + ",".join(f"0x{c:02x}" for c in rom[start + 4:end + 1]) + f'\t| "{text}"']
+            more = rom[end] == 0x5c
+            end += 1
+            if more and end & 1:
+                lines.append(f"\t.byte\t0x{rom[end]:02x}\t| to the even address")
+                end += 1
+            found[start] = (end - start, lines)
+            if not more:
+                break
+            start = end
+    return found
+
+def input_rec_lines():
+    """{address: (length, lines)} for the ROM recordings of input_rec_select_data: the two offset
+    words before each header (input_rec_init), the 0x20-byte header (input_rec_restore) and the P1
+    and P2 data, pairs of a frame count and an input byte up to a count of 0 (input_rec_play_one)."""
+    address_of = {name: a for a, name in labels.items()}
+    word = lambda a: rom[a] << 8 | rom[a + 1]
+    b = lambda a, n: ",".join(f"0x{x:02x}" for x in rom[a:a + n])
+    found = {}
+    table = address_of["input_rec_select_data"]
+    for number in range(3):
+        header = int.from_bytes(rom[table + 4 * number:table + 4 * number + 4], "big")
+        found[header - 4] = (4, [f"\t.short\t0x{word(header - 4):04x},0x{word(header - 2):04x}"
+                                 f"\t| recording {number}: offsets of the P1 and P2 data from here"])
+        found[header] = (0x20, [
+            f"\t.byte\t{b(header, 4)}\t| header: byte 0 nonzero = recording present (input_rec_select)",
+            f"\t.short\t0x{word(header + 4):04x},0x{word(header + 6):04x}\t| ram_vblank_count, ram_frame_count",
+            f"\t.byte\t{b(header + 8, 2)}\t| ram_rng_feedback",
+            f"\t.short\t0x{word(header + 10):04x}\t| ram_rng",
+            f"\t.byte\t{b(header + 12, 4)}\t| ram_players_joined, ram_stage, ram_stage_area",
+            f"\t.long\t0x{int.from_bytes(rom[header + 16:header + 20], 'big'):08x},0x{int.from_bytes(rom[header + 20:header + 24], 'big'):08x}"
+            "\t| P1 and P2 data of a RAM recording (input_rec_start)",
+            f"\t.short\t0x{word(header + 24):04x},0x{word(header + 26):04x}\t| ram_difficulty, ram_difficulty_rate",
+            f"\t.byte\t{b(header + 28, 4)}\t| ram_stage_seq_flag"])
+        for player, offset in (("P1", word(header - 4)), ("P2", word(header - 2))):
+            a = header - 4 + offset
+            first = True
+            while True:
+                end = a
+                while end < a + 16 and rom[end]:
+                    end += 2
+                done = end < a + 16
+                if done:
+                    end += 2
+                found[a] = (end - a, [f"\t.byte\t{b(a, end - a)}" + (f"\t| recording {number} {player}: frame count, input" if first else "")])
+                first = False
+                a = end
+                if done:
+                    break
+    return found
+
 
 # tables that are words throughout although an instruction also takes an address inside them:
 # target_bar_name_ptr_data is word offsets by class and type, then the words bar_name_tiles_put copies
@@ -2009,6 +2092,10 @@ for _a, _v in row_table_lines().items():
 for _a, _v in ending_text_lines().items():
     tile_block_data.setdefault(_a, _v)
 for _a, _v in attack_table_lines().items():
+    tile_block_data.setdefault(_a, _v)
+for _a, _v in message_lines().items():
+    tile_block_data.setdefault(_a, _v)
+for _a, _v in input_rec_lines().items():
     tile_block_data.setdefault(_a, _v)
 word_tables = word_table_lines()
 

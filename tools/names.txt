@@ -2210,3 +2210,6 @@
 0062E0 area_step_lists           # area_spawner_step (region_word 0; area_spawner_step_2_00_data otherwise): a long per stage to word offsets by area; a list is a compare mode word (index of area_spawner_step_2_02_24_table), then spawn entries whose word 0 is the screen position that triggers them; 0x8000 and a word change the mode, another negative word ends the list
 0CEA74 damage_scale_table        # hit_damage_apply: 64 rows (damage byte 0-0x3f) of 32 words: the damage taken at obj_damage_level 0-31
 018F94 ending_text_rows          # ending_text_row_put: per row an attribute word and tile words (0x4400 added when put) up to a 0; a negative attribute word ends the list
+063FCC input_rec_demo_0          # ROM recording 0 of input_rec_select_data: 0x20-byte header as input_rec_restore reads it; the two words before it are the offsets of the P1 and P2 data from header - 4 (input_rec_init)
+064100 input_rec_demo_1          # ROM recording 1
+0642A4 input_rec_demo_2          # ROM recording 2
