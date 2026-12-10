@@ -978,3 +978,12 @@ be b b5_h17_go       # 1 from boss5_hit_check when it starts sub-state 0x12; sub
 02 b asp_state       # index of the area_spawner_step_2_table dispatch
 20 l asp_list        # pointer into the list the spawner runs
 24 w asp_command     # word of the current list entry: index of the _24_ table
+
+# What a0 to a4 point to at the start of a routine and of the routines named after it (its dispatch
+# entries), for name_new_objects in gen.py. Each line is from the routine's comment in names.txt and
+# its call sites.
+@entry player_attack_hit a1 player a3 common
+@entry attacker_hit_player a1 common a3 player
+@entry pvp_depth_check a1 player a3 player
+@entry hit_target_ready a3 common
+@entry weapon_hit_scan a1 common a3 common

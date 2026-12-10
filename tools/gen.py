@@ -726,6 +726,8 @@ A6_FIELD = re.compile(r"\((-?0x[0-9a-f]+),a6\)")
 A6_LOADED = re.compile(r",a6$|\(a6\)\+|-\(a6\)")
 
 
+ENTRY_KINDS = {}               # "@entry NAME REG KIND ...": what a0 to a4 point to when the routine NAME, or a
+                               # routine named NAME_..., starts
 COMMON_ROUTINES = set()        # "@routines" lines: shared routines that use the common names for any caller
 
 
@@ -735,6 +737,9 @@ def read_object_fields():
     for line in open(os.path.join(ROOT, "tools", "object_fields.txt")):
         line = line.split("#")[0].split()
         if not line:
+            continue
+        if line[0] == "@entry":
+            ENTRY_KINDS[line[1]] = dict(zip(line[2::2], line[3::2]))
             continue
         if line[0] == "@routines":
             COMMON_ROUTINES.update(line[1:])
@@ -974,6 +979,9 @@ def name_new_objects(fields, used, routines):
             continue
         inside = set(addrs)
         state = {a: {} for a in addrs if a == addrs[0] or a in entered}     # {register: kind} on entry
+        for declared, kinds in ENTRY_KINDS.items():
+            if name == declared or name.startswith(declared + "_"):
+                state[addrs[0]] = dict(kinds)
         work = list(state)
         pending = [a for a in reversed(addrs) if a not in state]
         while work or pending:
