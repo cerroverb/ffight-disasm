@@ -516,3 +516,11 @@ bf b h17_toggle      # variant 1: switched between 0 and 1 in state 2 step 0
 @scope handler 0c
 80 w h0c_index       # table offset stepped by 2, cleared at init
 82 b h0c_time        # 5 frames between two steps
+
+# Weapon type 4.
+@scope weapon 4
+80 b wpn4_frame      # 0 to 3, one on each time in state 2 while held (+0x42 = 2); index used by weapon4_follow_holder_anim
+
+# Weapon type 5 (the names wpn5_step_x and wpn5_step_y above are from the same type).
+@scope weapon 5
+80 w wpn5_count      # cleared at step 0 of sub-states 0 and 8, raised by 8 a frame; the steps change at 0x10, 0x80 and 0x100
