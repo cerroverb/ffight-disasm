@@ -41,6 +41,11 @@ if os.path.exists(ep_file):
         if line:
             entries.add(int(line, 16))
 
+# starts of code blocks that nothing refers to (tools/unreferenced_code.txt says how they are chosen)
+unreferenced = {int(line.split("#")[0], 16) for line in open(os.path.join(ROOT, "tools", "unreferenced_code.txt"))
+                if line.split("#")[0].strip()}
+entries |= unreferenced
+
 tr_dir = os.path.join(ROOT, "traces")
 if os.path.isdir(tr_dir):
     for fn in sorted(os.listdir(tr_dir)):
@@ -1969,7 +1974,8 @@ def label_line(a):
     """A label; a name that does not carry its address gets it as a comment, so that the address
     of any routine or table can be found in the source (and dat_/loc_ addresses in old notes)."""
     name = labels[a]
-    return f"{name}:" if name.endswith(f"_{a:06X}") else f"{name}:\t| 0x{a:06X}"
+    line = f"{name}:" if name.endswith(f"_{a:06X}") else f"{name}:\t| 0x{a:06X}"
+    return line + ("\t| no reference" if a in unreferenced else "")
 
 
 def emit(check):
