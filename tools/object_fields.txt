@@ -278,7 +278,7 @@ a4 w e05_blocked     # sub-state 0 step 8 adds a word of enemy05_a4_random_step 
 84 w b0_point_x      # x of the point it walks to (boss0_at_point; sub-state 2 step 2: target x plus +0x9e)
 86 w b0_point_depth  # depth of that point (the target's +0xe)
 88 b b0_retarget_time # sub-state 0 with two players: 0xb4 frames before the target is picked again
-89 b b0_89           # sub-state 0 with two players: a second countdown from 0xf0
+89 b b0_retarget_time_b # sub-state 0 with two players: a second countdown from 0xf0 (as +0x89 of boss type 1)
 8a b b0_target_num   # which player the target is, 0 or 1 (d3 of boss0_pick_player, boss0_hit_check)
 8d b b0_action_a     # current action of sub-state 0 step 6 (boss_type_0_2_02_3_00_4_06_8d_table), the next byte of the list at +0x8e
 8e l b0_script_a     # pointer into the action list of sub-state 0
@@ -300,13 +300,13 @@ a9 b b0_hp_step_b    # step of boss0_hp_step_b (0, 2)
 aa b b0_held_hit     # 1 from boss0_held_damage; sub-state 0xa clears it at step 0 and tests it at step 2
 ae b b0_ae           # set at the start and cleared at the end of some actions (0 and 2 of sub-state 0, 8 of sub-state 2, sub-state 0xc); sub-states 0 and 2 test it each frame
 
-# Boss type 1 (boss_type_1, boss1_*). Not listed: +0x89, +0x9b, +0x9d, +0xa2,
-# +0xb7, +0xba (values of single sub-states).
+# Boss type 1 (boss_type_1, boss1_*).
 @scope boss 1
 80 l b1_target       # the player it acts on (the sub-state 0 entries by ram_stage_players, action 0 of sub-state 2, hit type 4)
 84 w b1_point_x      # x of the point it walks to (boss1_walk_to_point, boss1_near_point, boss1_in_range; set by boss1_point_pick, boss1_side_point_pick and from the target or a weapon)
 86 w b1_point_depth  # depth of that point
 88 b b1_retarget_time # sub-state 0 with two players: 0xb4 frames before the target is picked again
+89 b b1_retarget_time_b # sub-state 0 with two players: 0xf0 more frames after +0x88 has run out; then boss1_pick_player picks the target again
 8a b b1_target_num   # which player the target is, 0 or 1 (d3 of boss1_pick_player and the pick_near routines)
 8b b b1_8b           # set by the sub-state 0 entries, cleared at init and on entry to sub-state 0; with it set boss1_circle_80 clears +0x5
 8c b b1_orbit_step   # +1 or -1 by the side it reached the target on (boss1_circle_80_approach); added to +0x8d at each point
@@ -322,8 +322,11 @@ ae b b0_ae           # set at the start and cleared at the end of some actions (
 98 b b1_98           # 1 when a hit while held left HP negative (boss1_held_damage) and from boss1_hp_change_check_3f_05; boss1_hit_check tests it
 99 b b1_hit_type     # copy of the hit type +0x3f taken in sub-state 4 step 0; step 2 dispatches on it
 9a b b1_held_hit     # 1 from boss1_held_damage; sub-state 0xa clears it at step 0 and tests it at step 2
+9b b b1_turn_once    # sub-state 0xc: set at step 0 when the direction to the target is 8 or 0x18 (straight up or down the screen); step 2 then turns +0x36 by 2 once and clears it
 9c b b1_near_48      # 1 when boss1_target_pick found a player with boss1_pick_near_48; cleared by boss1_target_far_check, on entry to sub-state 0 and by action 0x16; action 0 tests it
+9d b b1_action8_anim # action 8: 1 once its second animation was started (with +0x68 set and +0x97 not 0); cleared at the start of the action, by loc_0428B8 and by sub-state 0xe; sub-state 2 tests it while the action is 8
 9e l b1_script       # pointer into the action list of sub-state 2: step 2 reads the next byte into +0xa3
+a2 b b1_script_num   # number of the action list at +0x9e: from boss_type_1_2_02_3_02_4_00_data_2 by +0x97 and rng_next & 0x1f, 0xd after sub-state 0xe, 0xc when the target's +0x89 is set
 a3 b b1_action       # current action of sub-state 2 step 4 (boss_type_1_2_02_3_02_4_04_a3_table)
 a4 w b1_side_dist    # x offset of the walk point from the target (action 0; added again by actions 0x12 and 0x16)
 a6 w b1_sub0_time    # sub-state 0 step 2: frames left, from boss_type_1_2_02_3_00_4_02_5_00_data
@@ -333,7 +336,9 @@ b0 l b1_weapon_goal  # the weapon boss1_weapon_pick chose to walk to (action 0xa
 b4 b b1_weapon_goal_num # 0 when +0xb0 is the weapon of +0xa8, 1 for +0xac
 b5 b b1_weapon_a_set # 1 once +0xa8 holds a weapon (boss1_weapon_spawn); cleared by action 0xa step 2
 b6 b b1_weapon_b_set # the same for +0xac
+b7 b b1_after_0e     # 1 when sub-state 0xe has ended; sub-state 2 step 0 then takes list 0xd; cleared by loc_0428B8 and hit type 4
 b8 w b1_sub2_time    # sub-state 2: frames left, from boss_type_1_2_02_3_02_4_00_data
+ba b b1_fast_time    # action 8: 4 frames with the move table 0xd37b4 (taken on 3 of 16 rng_next values), then boss1_walk_table again
 
 # Boss types 2, 4 and 5 use the same layout for these fields (boss_target_p1 and
 # boss_target_p2, shared by types 2 and 4, and boss5_target_p1 / _p2 fill
