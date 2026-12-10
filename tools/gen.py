@@ -904,33 +904,73 @@ def routine_families(routines):
 ALLOCATORS = {"list_pop_a4": "handler", "obj_child_alloc": "child", "obj_child_alloc_a3": "child",
               "obj40_alloc": "obj40", "enemy_alloc": "common", "boss_alloc": "common",
               "weapon_alloc": "common", "item_alloc": "common", "container_alloc": "common"}
-A4_FIELD = re.compile(r"\((0x[0-9a-f]+),a4\)")
+PLAYER_LOADED = re.compile(r"lea\t\(ram_player[12]_obj-RAM_A5_BASE,a5\),(a[0-4])")
 
 
-def name_new_objects(fields, used):
-    """(0xNN,a4) operands of the straight run of instructions after an allocator call get the names of
-    the pool's scope. The run ends at a label, at a call or jump, and at an instruction that writes a4;
-    one conditional branch (the allocator's failure test) may follow the call."""
-    order = sorted(ins_at)
-    for i, a in enumerate(order):
-        m = re.fullmatch(r"jsr\t\((\w+)\)(?:\.w|\.l)?", texts[a])
-        if not m or m.group(1) not in ALLOCATORS:
+def name_new_objects(fields, used, routines):
+    """Names for (0xNN,aR) operands, R = 0 to 4, where every path from the start of the routine (the
+    code from one named label to the next) gives aR the same kind of object: a4 after an allocator
+    call is a slot of that pool, a register loaded with "lea ram_player1_obj" or "lea ram_player2_obj"
+    is a player. Any other write to the register, and any other call, ends the knowledge; where paths
+    with different knowledge meet, nothing is named."""
+    scopes = {kind: fields.get(kind, {}) for kind in set(ALLOCATORS.values())}
+    scopes["player"] = dict(fields.get("common", {}))
+    scopes["player"].update(fields.get("player", {}))
+    regs = ("a0", "a1", "a2", "a3", "a4")
+    writes = {r: re.compile(r",%s$|\(%s\)\+|-\(%s\)|movem\.[wl]\t\S+,\S*%s" % (r, r, r, r)) for r in regs}
+    field_of = {r: re.compile(r"\((0x[0-9a-f]+),%s\)" % r) for r in regs}
+    routine_of = {a: name for name, addrs in routines.items() for a in addrs}
+    entered = set()                         # addresses that another routine branches or calls to
+    for a, ins in ins_at.items():
+        entered.update(t for t in ins.targets if routine_of.get(t) != routine_of[a])
+    for name, addrs in routines.items():
+        if name is None:
             continue
-        scope = fields.get(ALLOCATORS[m.group(1)], {})
-        for b in order[i + 1:]:
-            ins, text = ins_at[b], texts[b]
-            first = b == order[i + 1]
-            if b in labels or re.search(r",a4$|\(a4\)\+|-\(a4\)", text):
-                break
-            if ins.flow != "next" and not (first and ins.flow == "cond"):
-                break
-
-            def sub(m):
-                field = scope.get(int(m.group(1), 16))
-                if field:
-                    used.add(field)
-                return f"({field},a4)" if field else m.group(0)
-            texts[b] = A4_FIELD.sub(sub, text)
+        inside = set(addrs)
+        state = {a: {} for a in addrs if a == addrs[0] or a in entered}     # {register: kind} on entry
+        work = list(state)
+        pending = [a for a in reversed(addrs) if a not in state]
+        while work or pending:
+            if not work:                    # code no path above reaches: nothing is known at its start
+                a = pending.pop()
+                if a not in state:
+                    state[a] = {}
+                    work.append(a)
+                continue
+            a = work.pop()
+            ins, text = ins_at[a], texts[a]
+            after = dict(state[a])
+            for r in regs:
+                if writes[r].search(text):
+                    after.pop(r, None)
+            p = PLAYER_LOADED.fullmatch(text)
+            call = re.fullmatch(r"(?:jsr|bsr(?:\.[sw])?)\t\(?(\w+)\)?(?:\.w|\.l)?", text)
+            if p:
+                after[p.group(1)] = "player"
+            elif ins.flow == "call" or text.startswith(("jsr", "bsr")):
+                after = {}
+                if call and call.group(1) in ALLOCATORS:
+                    after["a4"] = ALLOCATORS[call.group(1)]
+            following = [t for t in ins.targets if t in inside and ins.flow != "call"]
+            if ins.flow not in ("stop", "jump") and a + ins.length in inside:
+                following.append(a + ins.length)
+            for t in following:
+                if t not in state:
+                    state[t] = dict(after)
+                    work.append(t)
+                else:
+                    kept = {r: k for r, k in state[t].items() if after.get(r) == k}
+                    if kept != state[t]:
+                        state[t] = kept
+                        work.append(t)
+        for a in addrs:
+            for r, kind in state.get(a, {}).items():
+                def sub(m):
+                    field = scopes[kind].get(int(m.group(1), 16))
+                    if field:
+                        used.add(field)
+                    return f"({field},{r})" if field else m.group(0)
+                texts[a] = field_of[r].sub(sub, texts[a])
 
 
 def name_object_fields():
@@ -968,7 +1008,7 @@ def name_object_fields():
             return f"({field},a6)" if field else m.group(0)
         for a in routines[name]:
             texts[a] = A6_FIELD.sub(sub, texts[a])
-    name_new_objects(fields, used)
+    name_new_objects(fields, used, routines)
     return sorted({(o, n) for scope in fields.values() for o, n in scope.items() if n in used})
 
 
