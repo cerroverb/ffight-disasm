@@ -193,3 +193,27 @@ a0 w e04_action_time # action 8: 0xc0 frames
 a3 b e04_a3          # set by enemy04_hit_check; state 4 (enemy_type_04_2_04) tests it
 a4 w e04_blocked     # enemy04_collide3_timer adds 1 to 4 a frame while the collision result +0x58 is 3 and clears it otherwise; at 0xb4 it gives d0 = 1
 a6 w e04_last_x      # action 8 step 4: x of the frame before, compared with the new x
+
+# Enemy type 06 (enemy_type_06, enemy06_*). Not listed: +0x93, +0x95, +0x9b and
+# +0xa0 (flags and counts of single sub-states).
+@scope enemy 06
+80 l e06_target      # the object it acts on (enemy06_target_nearest, enemy06_engage_check, the sub-state 0 entries; sub-state 2 looks the nearest player up again when +0x8d runs out)
+84 w e06_point_x     # x of the point it walks to (enemy06_walk_to_point, enemy06_turn_to_point, enemy06_near_point, enemy06_side_point_retry)
+86 w e06_point_depth # depth of that point
+88 b e06_target_num  # player number of the target (d3 of obj_nearest_player); first index of enemy06_side_ptr into ram_enemy06_sides
+89 b e06_side        # side of the target the point lies on (enemy06_side_point_retry subtracts +0x8a when it is 0); second index of enemy06_side_ptr
+8a w e06_side_dist   # distance kept from the target's side, 0x40 or 0x90 (enemy06_side_dist_pick, enemy06_side_point_retry); its sign negates the x steps of the +0x9c lists
+8c b e06_side_held   # 1 while the object is counted in ram_enemy06_sides (enemy06_side_take, enemy06_side_drop)
+8d b e06_retarget_time # sub-state 2: 0xb4 frames (8 in one branch), then the nearest player is looked up again
+8e b e06_8e          # set by sub-state 2; enemy06_walk_to_point takes its other branch while it is set and clears it (+0x90 of enemy type 04)
+8f b e06_wait        # sub-state 2: frames to stand still, from enemy_type_06_2_02_3_02_data
+90 b e06_wait_roll_time # sub-state 2: 0x18 frames (0x28 in one branch) between two rolls for +0x8f
+91 b e06_hit_type    # copy of the hit type +0x3f taken in sub-state 6 step 0; step 2 dispatches on it
+92 b e06_92          # 1 when a hit while held left HP negative (enemy06_held_damage) and from enemy06_hp_change_check_3f_05; with it set enemy06_hit_check does not take the HP negative branch (+0x9b of enemy type 04)
+94 b e06_engage_time # enemy06_engage_check: countdown from 0x1e while enemy06_target_y_check gives 0
+96 l e06_script      # pointer into the action list of sub-state 4: step 4 reads the next byte into +0x9a
+9a b e06_action      # current action of sub-state 4 step 6 (enemy_type_06_2_02_3_04_4_06_9a_table)
+9c l e06_step_list   # pointer into a list of x step, y step and a word per frame (enemy06_step_list_a, enemy06_step_list_b); a negative word restarts it
+a1 b e06_a1          # 1 from enemy06_engage_check for a player found by enemy06_pick_near_40 on the floor; cleared on entry to sub-states 2 and 6, by the gripped states and enemy06_grip_release; sub-state 4 step 2 tests it (+0x9d of enemy type 04)
+a2 b e06_a2          # set by enemy06_hit_check; state 4 (enemy_type_06_2_04) tests it
+a4 w e06_blocked     # enemy06_collide3_timer adds a random step while the collision result +0x58 is 3 and clears it otherwise; at 0xb4 it gives d0 = 1
