@@ -249,3 +249,32 @@ a4 w e05_blocked     # sub-state 0 step 8 adds a word of enemy05_a4_random_step 
 8b b e08_walked_in   # 1 once the walk of sub-state 0 has ended; cleared by sub-state 2 step 2
 8c w e08_speed_y     # y speed, 8.8: enemy08_y_fall adds +0x8e to it, then it << 8 to y +0xa (0x880 from sub-state 4 step 2)
 8e w e08_accel_y     # y speed change per frame (0xffa8)
+
+# Boss type 0 (boss_type_0, boss0_*). Not listed: +0x8c, +0x99, +0xa6, +0xac,
+# +0xaf (values of single sub-states).
+@scope boss 0
+80 l b0_target       # the player it acts on (boss0_hit_check; the sub-state 0 entries by ram_stage_players; sub-state 2 step 2)
+84 w b0_point_x      # x of the point it walks to (boss0_at_point; sub-state 2 step 2: target x plus +0x9e)
+86 w b0_point_depth  # depth of that point (the target's +0xe)
+88 b b0_retarget_time # sub-state 0 with two players: 0xb4 frames before the target is picked again
+89 b b0_89           # sub-state 0 with two players: a second countdown from 0xf0
+8a b b0_target_num   # which player the target is, 0 or 1 (d3 of boss0_pick_player, boss0_hit_check)
+8d b b0_action_a     # current action of sub-state 0 step 6 (boss_type_0_2_02_3_00_4_06_8d_table), the next byte of the list at +0x8e
+8e l b0_script_a     # pointer into the action list of sub-state 0
+92 w b0_wait         # sub-state 0 step 8 sets it from a table, step 0xa counts it down
+94 b b0_hp_low       # 1 once HP is at most 0x64 (boss0_hp_step) or 0x4b / 0x70 (boss0_hp_step_b); boss0_rng_chance then reads its table 0x80 bytes further, and sub-state 2 step 0 picks its list by it
+95 b b0_95           # 1 from sub-state 2 step 0, cleared by its step 8; sub-states 4, 6, 8 and 0xa test it
+96 w b0_sub2_time    # sub-state 2: frames left, from boss_type_0_2_02_3_02_4_00_data
+98 b b0_action_b     # current action of sub-state 2 step 6 (boss_type_0_2_02_3_02_4_06_98_table), the next byte of the list at +0x9a
+9a l b0_script_b     # pointer into the action list of sub-state 2
+9e w b0_side_dist    # x offset of the walk point from the target; negated to change the side
+a0 b b0_was_hit      # 1 from boss0_hit_check; sub-state 2 step 2 tests it; cleared by sub-state 4 step 0, boss0_grip_release and the gripped state
+a1 b b0_a1           # 1 when a hit while held left HP negative (boss0_held_damage) and from boss0_hp_change_check_3f_05; boss0_hit_check tests it
+a2 b b0_hit_type     # copy of the hit type +0x3f taken in sub-state 4 step 0; step 2 dispatches on it
+a3 b b0_players      # ram_stage_players at init: the sub-state 0 entry by it (boss_type_0_2_00_3_06) and the HP limits of boss0_hp_step (3 = two players)
+a4 b b0_hp_stepped   # 1 when boss0_hp_step moved to its next step; sub-states 4, 6, 8 and 0xa test and clear it
+a5 b b0_hp_step      # step of boss0_hp_step (0, 2, 4)
+a8 b b0_a8           # set by sub-states 4, 6, 8 and 0xa after their +0xa4 test, cleared by sub-state 0xc step 8
+a9 b b0_hp_step_b    # step of boss0_hp_step_b (0, 2)
+aa b b0_held_hit     # 1 from boss0_held_damage; sub-state 0xa clears it at step 0 and tests it at step 2
+ae b b0_ae           # set at the start and cleared at the end of some actions (0 and 2 of sub-state 0, 8 of sub-state 2, sub-state 0xc); sub-states 0 and 2 test it each frame
