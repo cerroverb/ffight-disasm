@@ -107,6 +107,19 @@ a4 b plr_attacking   # 1 from player_attack_start and player_both_buttons; playe
 a5 b plr_jump_once_a  # set once per jump by player_jump_b1_check and _b (the button 1 jump attack); -1 from player_grip_b_c_button1
 a6 b plr_delay       # frame delay of player_anim_delay_step and player_sub_stop (6 frames); player_outro_fade sets 1; player_held_at_target clears it
 a9 b plr_jump_once_b  # set once per jump by player_jump_b1_check (obj_sound_0a for character 2) and player_jump_b1_check_b (obj_anim_start 0xfc72, down held)
+88 b plr_in_air      # player_flags_update, state 2: set when y +0xa differs from depth +0xe, else 0
+8b b plr_in_sub10    # player_flags_update: set while the play sub-state +0x3 is 0x10 (not gripped), else 0; player_hit_range_set widens the range with it set
+8c b plr_in_sub2     # player_flags_update: set while the play sub-state +0x3 is 2 (not gripped), else 0
+95 b plr_front_bits  # character 1 only: one bit per group (the other player, enemies, bosses, containers) with an object in front, from player_front_scan and player_front_group; player_front_any tests it
+97 b plr_97_time     # 0x16 to 0x3a from player_97_pick_a and _b; player_state_play counts it down and clears a negative attack box +0x2d while it runs
+a1 b plr_jump_b2     # ORed in by steps 4 of player_sub_jump and player_sub_jump_b2, cleared at their starts; with it set player_jump_b2_check enters sub-state 0x16 without a new button 2 press
+a3 b plr_attack_step # copied to +0x4 by player_attack_start when it enters sub-state 0x14
+a7 b plr_outro_once  # player_outro_sound_05 runs once: set when it has played, cleared by the outro steps before it
+aa l plr_walk_dist   # distance walked since the last walk frame (player_walk_move adds the size of each step; player_walk_anim takes the character's long of player_walk_anim_data from it and moves +0xae one frame)
+b0 l plr_step_x      # x step of this frame from player_walk_move
+b4 l plr_step_y      # y step of this frame from player_walk_move
+b8 l plr_move_table_x # x step table by direction +0x36 for the character (player_move_tables_set, player_move_by_dir)
+bc l plr_move_table_y # y step table by direction +0x36
 
 # Enemy and boss objects. Only fields whose use is the same across several types
 # are listed; other offsets above 0x80 differ by type.
