@@ -298,7 +298,7 @@
 00A032 player2_children_init     # links child block 1 to ram_player2_obj
 0554EE child_type_0
 05569A child_type_1             # follows the x, y offsets of a path table from its start point, x mirrored by +0x36
-004496 child_type_1_spawn       # a child of type 1 at the object x -0x10 (facing left) or +0x30, +0x14 = 1 when +0x63 is set, +0x36 = the facing; called from 73 places
+004496 obj_child_type_1_spawn       # a child of type 1 at the object x -0x10 (facing left) or +0x30, +0x14 = 1 when +0x63 is set, +0x36 = the facing; called from 73 places
 0558D8 child_type_2
 055B32 child_type_3
 055D98 child_type_4

@@ -754,3 +754,33 @@ be b b5_h17_go       # 1 from boss5_hit_check when it starts sub-state 0x12; sub
 @scope handler 16
 54 w obj_y_speed     # y speed, 8.8: +0x56 is taken from it each frame (not below 0xfc00) and it is added to y
 56 w obj_gravity     # 0x18
+
+# Child objects (ram_child_obj, 0x40 bytes each, run by children_run_block with a6 = the child).
+# Only these names apply to the child_type_N routines.
+@scope child
+00 b obj_active      # slot in use (children_run_block skips a 0 slot)
+01 b child_shown     # set to 1 or cleared by the type routines, e.g. from the frame flags +0x29 in child_type_0_2_02
+02 b obj_state       # first level of the state dispatch of each child type
+03 b obj_substate    # second level (types 2, 3 and 6)
+06 l obj_x           # x as 16.16 (child_move_gravity adds the x speed to the long)
+0a l obj_y           # y as 16.16
+0e l obj_depth       # types 3 and 6: copy of y taken at init, compared with y later
+12 b obj_class       # 0xe from child_free and child_objs_clear
+13 b obj_type        # child type: index of children_run_block_13_table
+14 b obj_variant     # kind within the type (animation number for obj_anim_start_n in types 0 and 1)
+1e b obj_timer       # frame counter, counted down by types 2 and 6
+1f b obj_timer2      # second frame counter, counted down by type 3
+29 b obj_frame_flags # second byte of the animation script entry (obj_anim_step)
+38 w child_header    # low word of the address of the block's header in ram_child_headers; child_free takes 1 from the header's count
+
+# Child types 3 and 6 move with child_move_gravity.
+@scope child 3 6
+16 w child_x_speed   # x speed, 8.8
+1a w child_y_speed   # y speed, 8.8; +0x1c is taken from it each frame
+1c w child_gravity   # y speed change per frame
+
+@scope child 1
+16 w child1_base_x   # x at the start of state 2; each step sets x to it plus or minus a byte of the path at +0x3c
+1a w child1_base_y   # y at the start of state 2, plus the second path byte
+36 b child1_flip     # 0: the path x byte is negated (obj_child_type_1_spawn copies the maker's facing +0x2e here)
+3c l child1_path     # pointer into the path of 3-byte entries (0x55738 at the start)

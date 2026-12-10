@@ -691,8 +691,8 @@ texts = {a: resolve(i.text, i) for a, i in sorted(ins_at.items())}
 # the routine never loads a6 and every a6 offset lies inside the slot; other registers are left alone.
 # A shared routine gets the names that all the type routines reaching it agree on (routine_families).
 OBJECT_SIZE = 0xC0
-FIELD_FAMILIES = ("player", "enemy", "boss", "weapon", "container", "item", "handler", "testpattern", "targetbar")
-NOT_COMMON = ("handler", "testpattern", "targetbar")     # families that only use the fields listed for the family itself
+FIELD_FAMILIES = ("player", "enemy", "boss", "weapon", "container", "item", "handler", "testpattern", "targetbar", "child")
+NOT_COMMON = ("handler", "testpattern", "targetbar", "child")     # families that only use the fields listed for the family itself
 A6_FIELD = re.compile(r"\((-?0x[0-9a-f]+),a6\)")
 A6_LOADED = re.compile(r",a6$|\(a6\)\+|-\(a6\)")
 
