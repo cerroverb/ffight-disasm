@@ -901,6 +901,15 @@ def routine_families(routines):
 
 
 # the allocators return the new slot in a4, and the scope of the names that fit any slot of that pool
+# object fields that hold the address of another object, and what kind (object_fields.txt gives the evidence)
+POINTER_FIELDS = {"e012_target": "player", "b0_target": "player", "b1_target": "player",
+                  "e03_target": "common", "e04_target": "common", "e05_target": "common",
+                  "e06_target": "common", "e08_target": "common", "b3_target": "common",
+                  "obj_held_by": "common", "obj_container": "common", "obj_grip_target": "common",
+                  "h_owner": "common", "h05_owner": "common", "h1b_owner": "common", "h2c_owner": "common",
+                  "h17_owner": "common", "h33_owner": "common",
+                  "h35_obj_a": "handler", "h35_obj_b": "handler", "h35_obj_c": "handler"}
+POINTER_LOADED = re.compile(r"movea\.[wl]\t\((\w+),a6\),(a[0-4])")
 ALLOCATORS = {"list_pop_a4": "handler", "obj_child_alloc": "child", "obj_child_alloc_a3": "child",
               "obj40_alloc": "obj40", "enemy_alloc": "common", "boss_alloc": "common",
               "weapon_alloc": "common", "item_alloc": "common", "container_alloc": "common"}
@@ -987,7 +996,10 @@ def name_new_objects(fields, used, routines):
             if p and p.group(1) not in POOLS:
                 p = None
             call = re.fullmatch(r"(?:jsr|bsr(?:\.[sw])?)\t\(?(\w+)\)?(?:\.w|\.l)?", text)
-            if p:
+            q = POINTER_LOADED.fullmatch(text)
+            if q and q.group(1) in POINTER_FIELDS:
+                after[q.group(2)] = POINTER_FIELDS[q.group(1)]
+            elif p:
                 after[p.group(2)] = POOLS[p.group(1)]
             elif ins.flow == "call" or text.startswith(("jsr", "bsr")):
                 called = [routine_of.get(t) for t in ins.targets]
