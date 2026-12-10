@@ -1141,6 +1141,57 @@ def anim_script_entries(scripts):
     return found
 
 
+SHAPE_TABLE = 0x646a2          # obj_draw_sprites: 8 bytes per shape, the first word is the number of tiles
+
+
+def anim_frame_lines(entries):
+    """{frame address: (length, lines)} for the frame data the script entries point to. A frame is
+    byte 0 format (index of obj_draw_sprites_data), byte 2 shape, bytes 4 and 5 body and attack box,
+    words x offset, y offset and attribute, then the tile words from +0xc: one word when the attribute
+    is 0x100 or more, else one per tile of the shape (formats 0, 4, 0x10) or a tile and an attribute
+    word per tile (formats 8, 0xc, 0x18). Format 0x14 frames are left as bytes."""
+    found, taken = {}, 0
+    for entry in sorted(entries):
+        if rom[entry + 2] & 0x80:
+            continue
+        frame = entry + int.from_bytes(rom[entry:entry + 2], "big", signed=True)
+        fmt, shape = rom[frame], rom[frame + 2]
+        attribute = rom[frame + 10] << 8 | rom[frame + 11]
+        count = rom[SHAPE_TABLE + shape * 8] << 8 | rom[SHAPE_TABLE + shape * 8 + 1]
+        if attribute >= 0x100:
+            words = 1
+        elif fmt in (0x00, 0x04, 0x10):
+            words = count
+        elif fmt in (0x08, 0x0c, 0x18):
+            words = 2 * count
+        else:
+            continue
+        found[frame] = 12 + 2 * words
+    result = {}
+    for frame in sorted(found):
+        length = found[frame]
+        if frame < taken or frame + length > SIZE:
+            continue
+        inside = range(frame + 1, frame + length)
+        if frame in ins_at or frame in entries or any(
+                b in labels or b in ins_at or b in entries or b in ptr_entry or b in anim_pointers
+                or b in anim_offsets for b in inside):
+            continue
+        word = lambda a: f"0x{rom[a] << 8 | rom[a + 1]:04x}"
+        lines = ["\t.byte\t" + ",".join(f"0x{b:02x}" for b in rom[frame:frame + 6])
+                 + f"\t| frame 0x{frame:06X}: format 0x{rom[frame]:02x}, shape 0x{rom[frame + 2]:02x}, "
+                   f"body box 0x{rom[frame + 4]:02x}, attack box 0x{rom[frame + 5]:02x}",
+                 f"\t.short\t{word(frame + 6)},{word(frame + 8)},{word(frame + 10)}\t| x offset, y offset, attribute"]
+        tiles = [word(a) for a in range(frame + 12, frame + length, 2)]
+        pairs = rom[frame] in (0x08, 0x0c, 0x18) and rom[frame + 10] == 0
+        label = "tile and attribute pairs" if pairs else "tiles (a negative word leaves the place empty)"
+        for i in range(0, len(tiles), 8):
+            lines.append("\t.short\t" + ",".join(tiles[i:i + 8]) + (f"\t| {label}" if i == 0 else ""))
+        result[frame] = (length, lines)
+        taken = frame + length
+    return result
+
+
 def comment_anim_scripts():
     for a, ins in ins_at.items():
         m = re.fullmatch(r"movea\.l\t#0x([0-9a-f]+),a1", texts[a])
@@ -1217,6 +1268,7 @@ anim_pointers = anim_pointer_tables()
 anim_offsets = anim_offset_tables()
 ANIM_SCRIPTS.update(int.from_bytes(rom[a:a + 4], "big") for a in anim_pointers)
 anim_entries = anim_script_entries(ANIM_SCRIPTS)
+anim_frames = anim_frame_lines(anim_entries)
 for a, x in task_sites.items():
     if x in labels:
         texts[a] = texts[a].replace(f"#0x{x:x},a0", f"#{labels[x]},a0")
@@ -1289,6 +1341,11 @@ def emit(check):
             out.append(f"\t.short\t0x{rom[a] << 8 | rom[a + 1]:04x},0x{rom[a + 2] << 8 | rom[a + 3]:04x}"
                        f"\t| {anim_entries[a]}")
             a += 4
+            continue
+        if a in anim_frames and not jump_tables.get(a):
+            flush()
+            out.extend(anim_frames[a][1])
+            a += anim_frames[a][0]
             continue
         if a in ins_at:
             flush()
