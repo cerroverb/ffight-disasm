@@ -1119,6 +1119,28 @@ def anim_script_summary(script):
     return None
 
 
+def anim_script_entries(scripts):
+    """{entry address: comment} for the 4-byte entries of the well-formed scripts given by address."""
+    found = {}
+    for script in sorted(scripts):
+        if anim_script_summary(script) is None:
+            continue
+        entry = script
+        while True:
+            offset = int.from_bytes(rom[entry:entry + 2], "big", signed=True)
+            time, flags = rom[entry + 2], rom[entry + 3]
+            first = f"animation script 0x{script:06X}: " if entry == script and entry not in found else ""
+            if time & 0x80:
+                found.setdefault(entry, f"{first}end, goes on at the entry at 0x{entry + offset:06X}")
+                break
+            text = f"{first}frame data 0x{entry + offset:06X}, {time} tick{'s' if time != 1 else ''}"
+            if flags:
+                text += f", flags 0x{flags:02x}"
+            found.setdefault(entry, text)
+            entry += 4
+    return found
+
+
 def comment_anim_scripts():
     for a, ins in ins_at.items():
         m = re.fullmatch(r"movea\.l\t#0x([0-9a-f]+),a1", texts[a])
@@ -1130,6 +1152,7 @@ def comment_anim_scripts():
         summary = anim_script_summary(int(m.group(1), 16))
         if summary:
             texts[a] += f"\t| {summary}"
+            ANIM_SCRIPTS.add(int(m.group(1), 16))
 
 
 def anim_pointer_tables():
@@ -1182,14 +1205,18 @@ def anim_offset_tables():
             if summary is None:
                 break
             found[entry] = (entry - table) // 2, summary
+            ANIM_SCRIPTS.add(table + offset)
             end = min(end, table + offset)
             entry += 2
     return found
 
 
+ANIM_SCRIPTS = set()           # addresses of the scripts the three passes below find
 comment_anim_scripts()
 anim_pointers = anim_pointer_tables()
 anim_offsets = anim_offset_tables()
+ANIM_SCRIPTS.update(int.from_bytes(rom[a:a + 4], "big") for a in anim_pointers)
+anim_entries = anim_script_entries(ANIM_SCRIPTS)
 for a, x in task_sites.items():
     if x in labels:
         texts[a] = texts[a].replace(f"#0x{x:x},a0", f"#{labels[x]},a0")
@@ -1253,6 +1280,15 @@ def emit(check):
             number, summary = anim_offsets[a]
             out.append(f"\t.short\t0x{rom[a] << 8 | rom[a + 1]:04x}\t| entry {number}: {summary}")
             a += 2
+            continue
+        if a in anim_entries and not any(b in labels or b in ins_at or b in ptr_entry or b in anim_pointers
+                                         or b in anim_offsets for b in range(a + 1, a + 4)) \
+                and a not in ins_at and a not in ptr_entry and a not in anim_pointers \
+                and a not in anim_offsets and not jump_tables.get(a):
+            flush()
+            out.append(f"\t.short\t0x{rom[a] << 8 | rom[a + 1]:04x},0x{rom[a + 2] << 8 | rom[a + 3]:04x}"
+                       f"\t| {anim_entries[a]}")
+            a += 4
             continue
         if a in ins_at:
             flush()
