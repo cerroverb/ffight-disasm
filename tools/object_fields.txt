@@ -547,6 +547,8 @@ bf b h17_toggle      # variant 1: switched between 0 and 1 in state 2 step 0
 
 # Handler type 05.
 @scope handler 05
+80 l h05_owner       # object that made it (boss type 1 init stores its own address); state 2 reads that object's +0x2 and +0x3
+91 b h05_scroll_alt   # cleared at init; scroll3_y_210_310_toggle flips it and sets the scroll 3 y word to 0x210 (0) or 0x310 (1)
 90 b h05_time        # frames left: reloaded from +0x92 in state 2
 92 b h05_period      # reload value of +0x90 (0x14, or 9 from state 4)
 
@@ -668,3 +670,26 @@ a8 w cnt0a_enemy     # address of the enemy made in step 0 (its +0xa8 gets this 
 @scope handler 35
 90 b h35_go_c        # variant 3: cleared at init; variant 0 sub-state 2 sets it to 1 in the object at +0x88 and sub-state 8 waits for it to be 0 again (variant 3 clears it when its last wait ends)
 a0 b h35_go_ab       # variant 1: cleared at init; variant 0 sub-state 0xa sets it to 1 in the objects at +0x80 and +0x84
+
+# Handler type 16.
+@scope handler 16
+80 w h16_stop_y      # variant 1: y at which the rise of sub-state 2 ends (variant 0 stores its own y minus +0x15 there when it makes the object)
+
+# Handler types that follow the object that made them.
+@scope handler 1b
+80 l h1b_owner       # object that made it; state 2 copies its x and depth and adds +0x84 to its y
+84 w h1b_y_offset    # from handler_type_1b_2_00_data by variant +0x14 (0x66, 0x70, 0x70)
+
+@scope handler 1e 1f 20 24 39
+80 l h_owner         # object that made it (the maker stores its own address); state 2 reads fields of the owner (position, state, +0x29)
+
+@scope handler 33
+80 l h33_owner       # object pointer; state 2 copies its x and depth and frees itself when the owner's +0x2 is not 2. No routine that makes a type 0x33 object was found
+
+# Handler type 21.
+@scope handler 21
+80 w h21_target_x    # x that type21_walk_step and type21_walk_step_back compare the object's x with
+
+# Handler type 3a.
+@scope handler 3a
+80 w h3a_y_offset    # variant 0: added to ram_screen_y for the y position (0x80 from ending_task_mode_state_02; ending_task_mode_state_02_mode_step_06 takes 8 from it)
