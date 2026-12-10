@@ -1356,6 +1356,10 @@ def typed_string_lines():
             words = [f"0x{word(b):04x}" for b in range(a, end + 2, 2)]
             lines = [f"\t.short\t{','.join(words[k:k + 12])}" for k in range(0, len(words), 12)]
             lines[0] += f"\t| scroll 1 offset 0x{word(a):04x}, attribute 0x{word(a + 2):04x}, {len(words) - 3} tiles"
+            tiles = [word(b) for b in range(a + 4, end, 2)]
+            if tiles and all(0x20 <= t < 0x7f and t != 0x22 for t in tiles) and any(t != 0x20 for t in tiles):
+                # in these strings the tile codes are the ASCII codes of the letters
+                lines[0] += ': "' + "".join(chr(t) for t in tiles) + '"'
             found[a] = (end + 2 - a, lines)
             if word(end) == 0:
                 break
