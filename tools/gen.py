@@ -1367,6 +1367,33 @@ def typed_string_lines():
     return found
 
 
+def attract_screen_lines():
+    """{address: (length, line)} for the tile data of attract_state10_screen (22 runs of 48 scroll 1
+    tile words from attract_state10_screen_data, then 7 rows of 20 OBJ longs at 0xca040, a negative
+    long is no sprite) and attract_region2_screen (16 runs of 16 tile words)."""
+    address_of = {name: a for a, name in labels.items()}
+    found = {}
+    word = lambda a: f"0x{rom[a] << 8 | rom[a + 1]:04x}"
+    base = address_of["attract_state10_screen_data"]
+    for run in range(22):
+        for part in range(4):
+            a = base + run * 96 + part * 24
+            text = f"\t| run {run} of 22: 48 scroll 1 tiles (0x4400 is added)" if part == 0 else ""
+            found[a] = (24, "\t.short\t" + ",".join(word(b) for b in range(a, a + 24, 2)) + text)
+    for row in range(7):
+        for part in range(4):
+            a = 0xca040 + row * 80 + part * 20
+            text = f"\t| OBJ row {row} of 7: 20 longs (tile word, attribute word; negative: none)" if part == 0 else ""
+            found[a] = (20, "\t.long\t" + ",".join(f"0x{int.from_bytes(rom[b:b + 4], 'big'):08x}"
+                                                    for b in range(a, a + 20, 4)) + text)
+    base = address_of["attract_region2_screen_data"]
+    for run in range(16):
+        a = base + run * 32
+        found[a] = (32, "\t.short\t" + ",".join(word(b) for b in range(a, a + 32, 2))
+                    + f"\t| run {run} of 16: 16 scroll 1 tiles (0x4400 is added)")
+    return found
+
+
 def comment_anim_scripts():
     for a, ins in ins_at.items():
         m = re.fullmatch(r"movea\.l\t#0x([0-9a-f]+),a1", texts[a])
@@ -1450,6 +1477,7 @@ palettes = palette_lines()
 data_pointers = data_pointer_tables()
 text_lines = text_string_lines()
 typed_lines = typed_string_lines()
+attract_lines = attract_screen_lines()
 
 
 def label_data_immediates():
@@ -1564,6 +1592,11 @@ def emit(check):
                        f"\t| shape 0x{number:02x}: {rom[a] << 8 | rom[a + 1]} tiles")
             out.append(f"\t.long\t0x{int.from_bytes(rom[a + 4:a + 8], 'big'):08x}\t| its x and y steps")
             a += 8
+            continue
+        if a in attract_lines and not any(b in labels or b in ins_at for b in range(a + 1, a + attract_lines[a][0])):
+            flush()
+            out.append(attract_lines[a][1])
+            a += attract_lines[a][0]
             continue
         if a in typed_lines and not any(b in labels or b in typed_lines for b in range(a + 1, a + typed_lines[a][0])):
             flush()
