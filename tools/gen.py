@@ -719,12 +719,18 @@ A6_FIELD = re.compile(r"\((-?0x[0-9a-f]+),a6\)")
 A6_LOADED = re.compile(r",a6$|\(a6\)\+|-\(a6\)")
 
 
+COMMON_ROUTINES = set()        # "@routines" lines: shared routines that use the common names for any caller
+
+
 def read_object_fields():
     """{scope: {offset: name}}; scope is "common", a family ("player", "handler") or (family, type number)."""
     fields, scopes = {}, []
     for line in open(os.path.join(ROOT, "tools", "object_fields.txt")):
         line = line.split("#")[0].split()
         if not line:
+            continue
+        if line[0] == "@routines":
+            COMMON_ROUTINES.update(line[1:])
             continue
         if line[0] == "@scope":
             if line[1] == "none":
@@ -873,7 +879,15 @@ def name_object_fields():
         if a in labels and not labels[a].startswith("loc_"):
             name = labels[a]
         routines.setdefault(name, []).append(a)
-    for name, families in routine_families(routines).items():
+    known = routine_families(routines)
+    for name in COMMON_ROUTINES:
+        if name not in routines:
+            sys.exit(f"object_fields.txt: @routines names no routine {name}")
+        offsets = [int(m, 16) for a in routines[name] for m in A6_FIELD.findall(texts[a])]
+        if any(A6_LOADED.search(texts[a]) for a in routines[name]) or any(not 0 <= o < OBJECT_SIZE for o in offsets):
+            sys.exit(f"object_fields.txt: @routines routine {name} loads a6 or leaves the slot")
+        known[name] = {("common", "")}
+    for name, families in known.items():
         typed = []
         for family, number in families:
             typed.append({} if family in NOT_COMMON else dict(fields.get("common", {})))

@@ -907,3 +907,9 @@ be b b5_h17_go       # 1 from boss5_hit_check when it starts sub-state 0x12; sub
 12 w pt_step_12      # index of the _12_ table of step 0
 16 w pt_bar_attr     # word that p1_bar_draw and p2_bar_draw pass to life_bar_draw (0: no bar); 0x185 from the _12_06 routine
 18 w pt_bar_name     # word for bar_name_tiles_put (0: the first word of the char_bar_name_ptrs entry)
+
+# Shared routines whose own code fixes the meaning of the offsets they use, whatever object or work
+# area the caller passes in a6: they take the common names. Each was read before it was listed.
+@routines obj_anim_start obj_anim_step obj_anim_step_back
+@routines obj_move_by_table obj_move_by_entry obj_move_x_friction
+@routines obj_collide_at_dx obj_shift obj_shift_plain obj_stage_collide obj_container_block obj_check_on_screen
