@@ -845,3 +845,26 @@ be b b5_h17_go       # 1 from boss5_hit_check when it starts sub-state 0x12; sub
 40 b dyn_saved_stage # ram_stage kept while the scene sets it to 8 (dynamite_start, dynamite_end)
 41 b dyn_saved_area  # ram_stage_area kept the same way
 46 b dyn_players     # copy of ram_players_joined taken by dynamite_start
+16 w dyn_gray_pass   # dynamite_gray_run: 0xc at the start, one taken each time +0x18 runs out; passed to dynamite_gray_step in d7
+18 w dyn_gray_time   # counted down from 0xf in each pass; passed to dynamite_gray_step in d6
+1a w dyn_time        # 0x168 from dynamite_run_3_00, counted down to 0 by dynamite_run_3_02
+1c b dyn_gray_go     # not 0: dynamite_gray_run_4_00 starts the gray steps; dynamite_continue_check does nothing once it is set
+1d b dyn_continue    # set to 1 by dynamite_continue_check when +2 of ram_p1_task or ram_p2_task is 4
+20 w dyn_scroll1_x   # the words dynamite_video_save keeps and dynamite_video_restore puts back: ram_scroll1_x
+22 w dyn_scroll1_x_vbl # ram_scroll1_x_vbl
+24 w dyn_scroll1_y   # ram_scroll1_y
+26 w dyn_scroll1_y_vbl # ram_scroll1_y_vbl
+28 w dyn_scroll2_x   # ram_scroll2_x
+2a w dyn_scroll2_x_vbl # ram_scroll2_x_vbl
+2c w dyn_scroll2_y   # ram_scroll2_y
+2e w dyn_scroll2_y_vbl # ram_scroll2_y_vbl
+30 w dyn_scroll3_x   # ram_scroll3_x
+32 w dyn_scroll3_x_vbl # ram_scroll3_x_vbl
+34 w dyn_scroll3_y   # ram_scroll3_y
+36 w dyn_scroll3_y_vbl # ram_scroll3_y_vbl
+38 w dyn_video_control # ram_video_control
+3a w dyn_layer_control # ram_layer_control
+3c w dyn_p1_82       # +0x82 of ram_player1_obj
+3e w dyn_p2_82       # +0x82 of ram_player2_obj
+42 w dyn_screen_left # ram_screen_left
+44 w dyn_screen_y    # ram_screen_y
