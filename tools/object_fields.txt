@@ -383,3 +383,8 @@ aa w b3_retarget_time # boss3_target_update: its high byte counts down; at 0 the
 ac b b3_target_num   # player number of the target (d3 of boss3_pick_player); a change adds 0x28 to +0xaa
 ae l b3_type34       # the handler_type_34 object from boss3_type34_spawn; boss3_type34_end removes it
 b2 w b3_depth_goal   # depth the depth steps stop at (0x40 from boss3_depth_speed_40, the target's depth from boss3_depth_speed_target)
+
+# Boss type 7 (boss_type_7, boss7_*). Boss type 6 uses no field above +0x80.
+@scope boss 7
+80 w b7_player       # low word of the address of the player from boss7_pick_right_player, read with movea.w into a4 in state 2
+82 w b7_goal_x       # x it moves to (boss7_move_to_82 and boss7_move_to_82_43 compare it with x)
