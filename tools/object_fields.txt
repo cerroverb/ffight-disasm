@@ -367,7 +367,7 @@ b8 w b1_sub2_time    # sub-state 2: frames left, from boss_type_1_2_02_3_02_4_00
 9d b b4_palette      # entry (0 to 7) of boss4_palette_set_data that boss4_palette_set copies to palette RAM; stepped in sub-state 4 step 4, cleared by boss4_hit_check
 
 # Boss type 5 (boss_type_5, boss5_*). Not listed: +0x82, +0x90, +0x97, +0x99,
-# +0x9c, +0x9d, +0xa4, +0xa5, +0xb0, +0xb2, +0xb4, +0xb5, +0xbc to +0xbe.
+# +0x9c, +0x9d, +0xb0, +0xb2, +0xb4, +0xbd, +0xbe.
 @scope boss 5
 91 b b5_dir_case     # boss5_dir_to_point_set: 0 when +0x86 is left of x, 2 when right, plus 1 when +0x88 is above y (boss5_dir_y_adjust); index of boss5_dir_turn_data
 92 b b5_dir_goal     # direction +0x36 turns toward this one (boss5_dir_turn), from boss5_dir_y_adjust_data by +0x91
@@ -375,13 +375,17 @@ b8 w b1_sub2_time    # sub-state 2: frames left, from boss_type_1_2_02_3_02_4_00
 a0 w b5_a0           # 0x708 at init; sub-state 6 counts it down and sets it back to 1; boss5_target_keep compares it with 1
 a2 b b5_action       # action of sub-state 6 step 2 (the _a2_ tables), picked by boss5_target_keep
 a3 b b5_started      # 1 from boss5_follower_setup; boss5_hit_check, boss5_restart and the gripped states do their work only with it set
+a4 b b5_coin         # rng_next & 1 taken in sub-state 6 step 2 action step 2; tested in the next step
+a5 b b5_jump_direct  # how the jump to the point +0xa6/+0xa8 moves: 0 by the direction table +0x32 with gravity (loc_04FD2E), 1 by the speeds +0xaa/+0xac set to 8 times the distance (loc_04FD72); sub-state 6 action step 8 picks the move routines by it
 a6 w b5_point_x      # x of the point of sub-states 6 and 0x10 (a player's x, x of a6 or ram_screen_left plus an offset)
 a8 w b5_point_depth  # depth of that point; boss5_near_y compares it with y
 aa w b5_speed_x      # x speed, 8.8 (boss5_x_add_aa; boss5_near_y copies it to +0x50)
 ac w b5_speed_y      # y and depth speed, 8.8 (boss5_y_add_ac, boss5_e_add_ac)
 b1 b b5_hp_low_seen  # 1 the first time HP is at most 0x32 (boss5_hit_check, sub-state 0x10 entered)
 b3 b b5_b3           # 1 from boss5_follower_setup; cleared by boss5_gripped_3_00, tested by boss5_gripped_3_02
+b5 b b5_move_from    # timer value +0x1e from which the jump moves (0x10 with timer 0x1a, 0x20 with timer 0x2a); above it only the animation steps
 b6 b b5_b6           # 1 from sub-state 0x10 step 2; with it set boss5_restart enters sub-state 0x10 step 4
+bc b b5_sound_time   # countdown in state 2: obj_sound_3d when it reaches 0; cleared at init
 
 # Boss type 3 (boss_type_3, boss3_*). Not listed: +0x9c, +0x9e, +0xa0, +0xa3,
 # +0xa7 (timers of single sub-states).
