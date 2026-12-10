@@ -998,3 +998,16 @@ be b b5_h17_go       # 1 from boss5_hit_check when it starts sub-state 0x12; sub
 @entry container_top_check a0 common
 @entry weapon_hit_damage a1 common a3 common
 @entry drop_in_damage_put a3 common
+@entry obj_draw_sprites a0 common
+@entry obj_draw_fmt a0 common
+@entry debug_body_box a0 common
+@entry attack_vs_body a1 common a3 common
+@entry attack_vs_attack a1 common a3 common
+@entry hit_damage_apply a1 common a3 common
+@entry hit_damage_by_distance a1 common a3 common
+@entry player_attack_clash a1 player a3 player
+@entry player_grip_scan_list a0 common
+@entry weapon_player_hit_by_type a3 common a1 player
+@entry obj_hit_lists_push a0 player
+@entry hit_list_push_target a0 player
+@entry hit_list_push_attacker a0 player
