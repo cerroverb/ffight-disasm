@@ -806,3 +806,10 @@ be b b5_h17_go       # 1 from boss5_hit_check when it starts sub-state 0x12; sub
 41 b layer_stage_substep # second level of those routines (the _41_ tables)
 4e w layer_kept_x    # x copied at state 0; "Preserved level scroll X-pos" in FinalFightAE known_addresses
 50 w layer_kept_y    # y copied at state 0; scroll2_y_follow mode 2 moves this word by ram_layer_y_step
+2c w layer_x_min     # x where the moves to the left of scroll2_x_follow modes 2 and 4 stop
+2e w layer_y_max     # where scroll2_y_follow modes 2 and 4 stop a move with a positive ram_layer_y_step
+30 w layer_y_min     # where they stop a move with a negative step
+34 w layer_x_rate    # scroll 3: mode 0 shifts the scroll 2 x move right by it (left when negative, 0x8000 no move), mode 2 adds it as 8.8 each frame; set by the scroll3_stage_run routines
+36 w layer_y_rate    # the same for y
+3c w layer_idle_time # scroll 2: 0x1a4, counted down by scroll2_stage_run on frames where x did not change and is below the limit; at 0 a handler type 2 object is made
+52 w layer_no_draw   # not 0: scrollN_layer_step draws no new column or row (1 from the stage 1 area 3 routines)
