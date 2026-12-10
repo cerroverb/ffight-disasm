@@ -1327,6 +1327,42 @@ def text_string_lines():
     return found
 
 
+def typed_string_lines():
+    """{address: (length, lines)} for typed_strings: word offsets from the table to each string, then
+    the strings typed_text_run reads: a delay byte, a mode byte (index of typed_text_run_data), and
+    lines of words: scroll 1 offset, attribute, tile codes (0x4400 is added), ended by a negative word
+    (another line follows) or 0 (end of the string)."""
+    address_of = {name: a for a, name in labels.items()}
+    table = address_of["typed_strings"]
+    count = (rom[table] << 8 | rom[table + 1]) // 2
+    offsets = [rom[table + 2 * i] << 8 | rom[table + 2 * i + 1] for i in range(count)]
+    found = {}
+    for i, offset in enumerate(offsets):
+        found[table + 2 * i] = (2, [f"\t.short\t0x{offset:04x}\t| typed string 0x{i:02x} at 0x{table + offset:06X}"])
+    limit = min(a for a in labels if a > table)
+    word = lambda a: rom[a] << 8 | rom[a + 1]
+    for i, offset in sorted(enumerate(offsets), key=lambda item: item[1]):
+        a = table + offset
+        if a in found or a + 2 > limit:
+            continue
+        found[a] = (2, [f"\t.byte\t0x{rom[a]:02x},0x{rom[a + 1]:02x}\t| typed string 0x{i:02x}: delay {rom[a]}, mode {rom[a + 1]}"])
+        a += 2
+        while a + 6 <= limit and a not in found:
+            end = a + 4
+            while end + 2 <= limit and 0 < word(end) < 0x8000:
+                end += 2
+            if end + 2 > limit:
+                break
+            words = [f"0x{word(b):04x}" for b in range(a, end + 2, 2)]
+            lines = [f"\t.short\t{','.join(words[k:k + 12])}" for k in range(0, len(words), 12)]
+            lines[0] += f"\t| scroll 1 offset 0x{word(a):04x}, attribute 0x{word(a + 2):04x}, {len(words) - 3} tiles"
+            found[a] = (end + 2 - a, lines)
+            if word(end) == 0:
+                break
+            a = end + 2
+    return found
+
+
 def comment_anim_scripts():
     for a, ins in ins_at.items():
         m = re.fullmatch(r"movea\.l\t#0x([0-9a-f]+),a1", texts[a])
@@ -1409,6 +1445,7 @@ move_lines = move_table_lines()
 palettes = palette_lines()
 data_pointers = data_pointer_tables()
 text_lines = text_string_lines()
+typed_lines = typed_string_lines()
 
 
 def label_data_immediates():
@@ -1523,6 +1560,11 @@ def emit(check):
                        f"\t| shape 0x{number:02x}: {rom[a] << 8 | rom[a + 1]} tiles")
             out.append(f"\t.long\t0x{int.from_bytes(rom[a + 4:a + 8], 'big'):08x}\t| its x and y steps")
             a += 8
+            continue
+        if a in typed_lines and not any(b in labels or b in typed_lines for b in range(a + 1, a + typed_lines[a][0])):
+            flush()
+            out.extend(typed_lines[a][1])
+            a += typed_lines[a][0]
             continue
         if a in text_lines and not any(b in labels or b in text_lines for b in range(a + 1, a + text_lines[a][0])):
             flush()
