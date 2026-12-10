@@ -152,8 +152,7 @@ ab b e02_turn_armed  # type 02: enemy02_aa_roll_check rolls only while it is set
 ae b e012_moved_x    # 1 when enemy_move_to_probe_point moved the object in x this frame, else 0; sub-states 0xe and 0x12 test it after a stage collision
 af b e012_steps_left # 8 to 0x10 from enemy_af_reload; sub-states 0xe and 0x12 count it down
 
-# Enemy type 03 (enemy_type_03, enemy03_*). Offsets it uses that are not listed
-# (+0x95, +0x9e, +0xa2, +0xa5, +0xa7) are step flags of single sub-states.
+# Enemy type 03 (enemy_type_03, enemy03_*).
 @scope enemy 03
 80 l e03_target      # the object it acts on (enemy03_target_nearest, enemy03_retarget, enemy03_obj_near_80; sub-state 2 takes obj_nearest_player again when +0x8d runs out)
 84 w e03_point_x     # x of the point it walks to (enemy03_side_point: target x plus or minus +0x8a; enemy03_walk_to_point, enemy03_near_point, enemy03_dir_to_point)
@@ -170,14 +169,19 @@ af b e012_steps_left # 8 to 0x10 from enemy_af_reload; sub-states 0xe and 0x12 c
 92 b e03_anim_index  # copy of +0x29 from enemy03_anim_step_dir; obj_anim_start_n index of enemy03_anim_by_92, enemy03_sub2_start and the wrappers after them
 93 b e03_93          # from enemy03_93_set_data by type +0x14 and difficulty +0x60 (enemy03_93_set); enemy03_target_ready_b compares a random value with it
 94 b e03_dist_mode   # mode of enemy03_side_dist_pick (0, 2, 4 or 6; enemy03_side_dist_pick_94_table)
+95 b e03_long_wait   # sub-state 4 action 6: set when the wait picked for +0x1e is 0x48; at its end the action goes on (a further random pick) in place of enemy03_sub2_start
 96 w e03_speed_x     # x speed, 8.8 (enemy03_jump_step adds it << 8 to x; enemy03_move_table_set, enemy03_speeds_to_target, enemy03_speed_toward_zero). enemy_type_03_2_02_42_00_3_04_4_06 uses +0x96 as a long counter
 98 w e03_speed_depth # depth speed, 8.8 (the same routines)
 9a l e03_script      # pointer into the action list (enemy03_script_pick, enemy03_script_next: each byte becomes +0x4 of sub-state 4); 0 = no list
+9e b e03_from_action_10 # 0 from action 0xe, 1 from action 0x10 of sub-state 4; the gripping state (enemy_type_03_2_02_42_02_3_02_4_00) starts at step 4 with timer 0x14 when it is set
 9f b e03_9f          # set or cleared with the timer pick (enemy03_timer_pick_data); enemy03_target_far_check tests the x distance only while it is clear
 a0 w e03_timer       # 0x78 to 0x140 from enemy03_timer_pick; enemy_type_03_2_02_42_00_3_04_4_0e counts it down
+a2 b e03_grip_hits   # gripping a player: hits left, 2 to 4 from enemy_type_03_2_02_42_02_3_02_4_02_5_00_data; each enemy03_grip_damage_a0 takes one
 a3 b e03_grip_inputs # gripped by a player: inputs left before the grip ends (enemy03_grip_input_set, enemy03_grip_input_count)
 a4 l e03_friction_table # 0xd1ab4 from enemy03_move_table_set: words by direction +0x36 that enemy03_speed_toward_zero takes from +0x96 and +0x98
+a5 b e03_turn_once   # sub-state 4 action 8: set when the direction to the point is 8 or 0x18; the next step then turns +0x36 by 2 once and clears it (as +0x9b of boss type 1)
 a6 b e03_tracked     # set by enemy03_speeds_track once it has corrected the speeds; it runs only while this is clear
+a7 b e03_thrown_hit  # thrown (enemy_type_03_2_02_42_02_3_06): 1 once it took its held_damage with hit type 7, on the stage collision or on landing; cleared at step 0
 a8 w e03_seen_x      # x of the target when the speeds were last set (enemy03_speeds_to_target, enemy03_speeds_track)
 aa w e03_seen_depth  # depth of the target at that time
 b0 b e03_dying       # 1 with HP +0x18 = 0xffff when ram_enemies_die is set (enemy03_die_check, enemy03_hit_check); enemy_type_03_2_04_3_00 tests it
