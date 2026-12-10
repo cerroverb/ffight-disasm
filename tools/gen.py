@@ -1587,6 +1587,11 @@ def tile_block_lines():
     return found
 
 
+# tables that are words throughout although an instruction also takes an address inside them:
+# target_bar_name_ptr_data is word offsets by class and type, then the words bar_name_tiles_put copies
+WORD_TABLES = ("target_bar_name_ptr_data",)
+
+
 def word_table_lines():
     """{address: (length, line)} for tables that every indexed read uses as words
     ("OP.w (TABLE,pc,dN.w)", no byte or long read): written as .short lines, 8 words each, from the
@@ -1601,6 +1606,8 @@ def word_table_lines():
         if m and m.group(2) in address_of:
             sizes.setdefault(address_of[m.group(2)], set()).add("other")
     found = {}
+    for name in WORD_TABLES:
+        sizes[address_of[name]] = {"w"}
     for table, used in sizes.items():
         if used != {"w"} or table in ins_at or jump_tables.get(table):
             continue
