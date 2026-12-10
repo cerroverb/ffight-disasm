@@ -1327,26 +1327,28 @@ def text_string_lines():
     return found
 
 
-def typed_string_lines():
+def typed_string_lines(name="typed_strings", header=2, what="typed string"):
     """{address: (length, lines)} for typed_strings: word offsets from the table to each string, then
     the strings typed_text_run reads: a delay byte, a mode byte (index of typed_text_run_data), and
     lines of words: scroll 1 offset, attribute, tile codes (0x4400 is added), ended by a negative word
-    (another line follows) or 0 (end of the string)."""
+    (another line follows) or 0 (end of the string). tile_lists (tile_list_print) has the same lines
+    without the two header bytes."""
     address_of = {name: a for a, name in labels.items()}
-    table = address_of["typed_strings"]
+    table = address_of[name]
     count = (rom[table] << 8 | rom[table + 1]) // 2
     offsets = [rom[table + 2 * i] << 8 | rom[table + 2 * i + 1] for i in range(count)]
     found = {}
     for i, offset in enumerate(offsets):
-        found[table + 2 * i] = (2, [f"\t.short\t0x{offset:04x}\t| typed string 0x{i:02x} at 0x{table + offset:06X}"])
+        found[table + 2 * i] = (2, [f"\t.short\t0x{offset:04x}\t| {what} 0x{i:02x} at 0x{table + offset:06X}"])
     limit = min(a for a in labels if a > table)
     word = lambda a: rom[a] << 8 | rom[a + 1]
     for i, offset in sorted(enumerate(offsets), key=lambda item: item[1]):
         a = table + offset
         if a in found or a + 2 > limit:
             continue
-        found[a] = (2, [f"\t.byte\t0x{rom[a]:02x},0x{rom[a + 1]:02x}\t| typed string 0x{i:02x}: delay {rom[a]}, mode {rom[a + 1]}"])
-        a += 2
+        if header:
+            found[a] = (2, [f"\t.byte\t0x{rom[a]:02x},0x{rom[a + 1]:02x}\t| {what} 0x{i:02x}: delay {rom[a]}, mode {rom[a + 1]}"])
+            a += 2
         while a + 6 <= limit and a not in found:
             end = a + 4
             while end + 2 <= limit and 0 < word(end) < 0x8000:
@@ -1694,6 +1696,8 @@ palettes = palette_lines()
 data_pointers = data_pointer_tables()
 text_lines = text_string_lines()
 typed_lines = typed_string_lines()
+for _a, _v in typed_string_lines("tile_lists", 0, "tile list").items():
+    typed_lines.setdefault(_a, _v)
 attract_lines = attract_screen_lines()
 spawn_lines = area_spawn_lines()
 shape_steps = shape_step_lines()
