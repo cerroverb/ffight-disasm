@@ -719,3 +719,8 @@ be b b5_h17_go       # 1 from boss5_hit_check when it starts sub-state 0x12; sub
 
 @scope item 0
 90 l item_maker      # object that made it (the boss type 2 code at 0x04604C stores its own address when it makes item +0x14 = 0x23); sub-state 8 takes the depth from it
+
+@scope player
+8e b plr_rejoin      # 1 from player_rejoin_state: player_state_init then puts y 0x100 above the depth with obj_invuln 0xb4; player_sub_drop_in step 0 clears it
+94 b plr_pvp_wait    # 0x64 when the attack of the other player hits this one (the code after pvp_depth_check, not in the ending); player_state_play counts it down and pvp_depth_check gives no hit while it is not 0
+9b b plr_hp_neg_seen # player_state_play: set to 1 the first time HP is negative while it did not change; sub-state 6 starts then. No write of 0 by this offset was found
