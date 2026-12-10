@@ -820,7 +820,32 @@ def routine_families(routines):
                 callers[routine_of[t]] |= dispatchers[table] - {routine_of[t]}
             else:
                 indirect.append(t)
-    indirect += list(ptr_entry.values()) + list(task_sites.values()) + list(vectors.values())
+    # the same for a pointer table that is only read by "movea.l (TABLE,pc,dN.w),aM" right before a
+    # jmp or jsr through aM
+    order = sorted(ins_at)
+    reads = {}
+    for i, a in enumerate(order[:-1]):
+        m = re.fullmatch(r"movea\.l\t\((\w+),pc,d[0-7]\.w\),(a[0-5])", texts[a])
+        if m and re.fullmatch(r"j(?:mp|sr)\t\(%s\)" % m.group(2), texts[order[i + 1]]):
+            reads.setdefault(m.group(1), set()).add(routine_of[a])
+    mentions = {}
+    for a in ins_at:
+        for w in re.findall(r"\w+", texts[a]):
+            if w in reads:
+                mentions[w] = mentions.get(w, 0) + 1
+    read_count = {}
+    for a in ins_at:
+        m = re.fullmatch(r"movea\.l\t\((\w+),pc,d[0-7]\.w\),a[0-5]", texts[a])
+        if m and m.group(1) in reads:
+            read_count[m.group(1)] = read_count.get(m.group(1), 0) + 1
+    for table, targets in ptr_tables.items():
+        name = labels.get(table)
+        for t in targets:
+            if name in reads and mentions[name] == read_count[name] and t in routine_of:
+                callers[routine_of[t]] |= reads[name] - {routine_of[t]}
+            else:
+                indirect.append(t)
+    indirect += list(task_sites.values()) + list(vectors.values())
     # code whose address is taken (lea, pea, an immediate) can be entered from anywhere
     for a, ins in ins_at.items():
         if ins.flow == "next":
