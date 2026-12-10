@@ -49,3 +49,26 @@ Next steps
 Other tools in this repository
 - `bot/` holds the MAME Lua bot used for the gameplay traces (one or two players), scripts for test mode, the attract mode player 2 code and the sound commands, DIP switch configs in `bot/cfg/`, and small dump scripts for objects, character select and input ports.
 - `port-compare/` holds the scripts that compare a native port with MAME frame by frame (work RAM dumps, sound chip writes, audio dropouts). See `port-compare/README.md`.
+
+## Details moved from the README
+
+How code is found and named:
+- code is found by recursive descent from the vector table, from MAME execution traces (attract mode and bot gameplay runs in `traces/`), from `tools/entry_points.txt` and through jump tables of the form `move.w (T,pc,d0.w),d0; jmp (T,pc,d0.w)` (entries may point before or after the table; it ends at its lowest target after the table or at the next referenced address) and through pointer tables of the form `movea.l (T,pc,d0.w),a0; jmp (a0)` (32-bit entries, ending at the first entry that does not decode as code, at the next referenced address or at known code), and from routines handed to the task system (`movea.l #X,a0` followed by a call to `task_start`)
+- the entries of state dispatches (`move.b (N,a6),d0` or a work RAM variable, then `move.w (T,pc,d0.w),d1; jmp (T,pc,d1.w)`) inside a named routine are named `OWNER_N_VALUE` by the generator, so nested state machines get readable names from their structure; their tables become `OWNER_N_table`, and a data table read by a single named routine becomes `OWNER_data`. Each named label is followed by its address as a comment
+- the Z80 sound program (`ff_09.12b`) is generated into `src/audio.s` by `tools/genz80.py` and rebuilds byte-identically (checked by SHA-1). Its code is found by recursive descent. Z80 execution traces from MAME are in `traces/z80/` (all 256 sound commands sent by `bot/sound_cmds.lua`, and a gameplay run), and the coverage check runs on them too
+
+The checks:
+- `verify/verify_maincpu.py` compares the SHA-1 of each rebuilt program chip with the values in MAME `cps1.cpp`, `ROM_START( ffight )`, so any byte difference fails
+- `verify/check_coverage.py` reads the assembler's own listing and fails if any address executed in a MAME trace is not the start of an assembled instruction, so code cannot be left as `.byte` data or copied in as raw bytes
+- `tools/gen.py` assembles every instruction at its address and compares the bytes. Instructions GNU as re-encodes (e.g. `(0,a0)` becomes `(a0)`) are emitted as raw words with the instruction in a comment and listed in `build/fallback.txt`
+- `verify/verify_audiocpu.py` compares the SHA-1 of the rebuilt sound ROM with the `ff_09.12b` of the set
+- `verify/mutation_test.sh` makes seven broken copies of the source and checks that each one fails
+
+Gameplay traces come from `bot/bot.lua`, a MAME Lua bot that walks to the nearest enemy, attacks and keeps continuing (object layout from the mame-rr `beatemup-hitboxes.lua` script). `tools/trace_bot.sh NAME CHAR SECONDS` runs it under the MAME debugger `trace` command and writes `traces/NAME.txt` (68000), `traces/z80/NAME.txt` (Z80) and a replay in `build/mame/inp/`. `CPUS` picks the traced CPUs, `SCRIPT` another autoboot script and `CFG` a MAME config with DIP switch settings from `bot/cfg/`, e.g. `CPUS=audiocpu SCRIPT=bot/sound_cmds.lua tools/trace_bot.sh sound_cmds 0 900`. With `BOT_PLAYERS=2` the bot plays player 2 too (`BOT_CHAR2`). `bot/test_mode.lua` with `CFG=bot/cfg/test_mode.cfg` walks the test mode menus (`TEST_HOLD=1` or `2` holds a player 1 button at boot for the scroll and object viewers), `bot/p2_code.lua` enters the player 2 code of the attract mode, and `bot/cheat_energy_lives.lua` is the bot with the infinite energy and lives cheats of the zengfr/romhack `ffight.xml` MAME cheat file. `TRACE_FROM_FRAME` starts the traces at a video frame, so a run reaches a late scene untraced and fast. Traced runs are slow.
+
+Distributions without packaged m68k or Z80 binutils can build GNU binutils from source (tag `binutils-2_42` of the binutils-gdb repository) with `--target=m68k-linux-gnu` and `--target=z80-unknown-coff`. That is how the checks were run on Arch Linux ARM.
+
+Tool files in more detail:
+- `tools/ram.txt` work RAM variable names, used for absolute operands and, outside the power-on self test, for `(d16,a5)` operands (the game keeps a5 at 0xffff8000); an optional size field makes operands inside a table or structure print as NAME+offset
+- `tools/hardware.txt` CPS1 hardware addresses, emitted as `.equ` and used for absolute operands; from MAME `cps1.cpp`, `cps1.h` and `cps1_v.cpp`
+- `tools/genz80.py` Z80 source generator; GNU objdump (binutils-z80) decodes the instructions, the script follows the control flow and the inline jump tables of the dispatcher at 0x0021
