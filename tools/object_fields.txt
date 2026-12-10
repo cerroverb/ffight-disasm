@@ -83,7 +83,7 @@
 74 w obj_attack_x    # x of the attack box, built like +0x7c from the attack box entry; copied to ram_hit_x before the box tests
 76 w obj_attack_y    # y of the attack box; copied to ram_hit_y
 78 l obj_body_rect   # vulnerability box built by obj_boxes_update (+0x7c/+0x7e centre); 0 when none
-7c w obj_body_x      # x of the vulnerability box: x plus the first word of the box entry, minus it when facing +0x2e is 1 (obj_boxes_update)
+7c w obj_body_x      # x of the centre of the vulnerability box (attack_vs_body compares centre distances with the sum of the half sizes, words 2 and 3 of the box entries): x plus the first word of the box entry, minus it when facing +0x2e is 1 (obj_boxes_update)
 7e w obj_body_y      # y of the vulnerability box: y plus the second word of the entry
 
 # Player only (ram_player1_obj, ram_player2_obj)

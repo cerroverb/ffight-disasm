@@ -1197,7 +1197,9 @@ def box_table_lines():
     """{address: (8, line)} for the body box part of the tables that the type routines store in
     obj_box_table ("move.l #TABLE,(obj_box_table,aR)"). obj_boxes_update reads the first word as the
     offset of the attack box entries and takes the body box of id N from the 8 bytes at N * 8, adding
-    its first two words to x and y. Only the entries before that offset are written this way."""
+    its first two words to x and y for the centre; attack_vs_body adds words 2 and 3 of the two boxes and
+    compares the sums with the distance of the centres, so they are half the width and the height.
+    Only the entries before that offset are written this way."""
     found = {}
     tables = {int(m.group(1), 16) for text in texts.values()
               for m in [re.fullmatch(r"move\.l\t#0x([0-9a-f]+),\(obj_box_table,a[0-6]\)", text)] if m}
@@ -1213,7 +1215,7 @@ def box_table_lines():
             if a == table:
                 text = f"box table 0x{table:06X}: offset of the attack box entries, then 0"
             else:
-                text = f"body box 0x{(a - table) // 8:02x}: x offset, y offset and two more words"
+                text = f"body box 0x{(a - table) // 8:02x}: x offset, y offset, half width, half height"
             found[a] = f"\t.short\t{words}\t| {text}"
     return found
 
