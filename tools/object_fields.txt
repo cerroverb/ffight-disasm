@@ -693,3 +693,29 @@ a0 b h35_go_ab       # variant 1: cleared at init; variant 0 sub-state 0xa sets 
 # Handler type 3a.
 @scope handler 3a
 80 w h3a_y_offset    # variant 0: added to ram_screen_y for the y position (0x80 from ending_task_mode_state_02; ending_task_mode_state_02_mode_step_06 takes 8 from it)
+
+# More fields of the enemy, boss and item types above.
+@scope enemy 04
+99 b e04_turn_once   # action 8: step 0 sets it when the low 4 bits of the direction byte from its table are 8; step 4 then, on a 4th frame, turns +0x36 by 2 toward the target (not when it already points there) and clears it
+a2 b e04_action8_end # action 8: cleared (as a word, with +0xa3) at step 0; set to 1 when e04_action_time runs out or step 4 is close to the target; while it is set the time is not counted
+
+@scope enemy 05
+a0 b e05_a0          # cleared at init; no other use was found
+
+@scope boss 0
+af b b0_af           # cleared by sub-state 0xc step 4 and tested by step 6; no write of a value other than 0 was found
+
+@scope boss 2 4 5
+84 b b245_near_bits  # boss_target_update: bit 0 and bit 1 are set for player 1 and 2 when boss_near_x_30 and boss_near_y_30 both pass; 1 or 2 picks that player, 3 picks by rng_next
+97 b b245_97         # only cleared, by the gripped routines of the three types
+
+@scope boss 4
+81 b b4_81           # byte from boss4_sub2_start_data by rng_next & 0x1f; no read was found
+
+@scope boss 5
+90 b b5_90           # cleared at init; no other use was found
+bd b b5_h17_shown    # cleared at init; handler type 17 variant 1 sets it to 1 (with +0xbc = 0x3f) and clears it again, variant 2 picks its animation by it
+be b b5_h17_go       # 1 from boss5_hit_check when it starts sub-state 0x12; sub-state 0 of handler type 17 variant 1 waits for it and that handler clears it
+
+@scope item 0
+90 l item_maker      # object that made it (the boss type 2 code at 0x04604C stores its own address when it makes item +0x14 = 0x23); sub-state 8 takes the depth from it
