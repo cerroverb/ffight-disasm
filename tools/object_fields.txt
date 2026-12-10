@@ -913,3 +913,4 @@ be b b5_h17_go       # 1 from boss5_hit_check when it starts sub-state 0x12; sub
 @routines obj_anim_start obj_anim_step obj_anim_step_back
 @routines obj_move_by_table obj_move_by_entry obj_move_x_friction
 @routines obj_collide_at_dx obj_shift obj_shift_plain obj_stage_collide obj_container_block obj_check_on_screen
+@routines obj_draw_queue
