@@ -136,3 +136,34 @@ aa b e02_turn_roll   # type 02: result of enemy_aa_roll (-1 or 0); with +0xab se
 ab b e02_turn_armed  # type 02: enemy02_aa_roll_check rolls only while it is set; enemy_aa_roll clears it
 ae b e012_moved_x    # 1 when enemy_move_to_probe_point moved the object in x this frame, else 0; sub-states 0xe and 0x12 test it after a stage collision
 af b e012_steps_left # 8 to 0x10 from enemy_af_reload; sub-states 0xe and 0x12 count it down
+
+# Enemy type 03 (enemy_type_03, enemy03_*). Offsets it uses that are not listed
+# (+0x95, +0x9e, +0xa2, +0xa5, +0xa7) are step flags of single sub-states.
+@scope enemy 03
+80 l e03_target      # the object it acts on (enemy03_target_nearest, enemy03_retarget, enemy03_obj_near_80; sub-state 2 takes obj_nearest_player again when +0x8d runs out)
+84 w e03_point_x     # x of the point it walks to (enemy03_side_point: target x plus or minus +0x8a; enemy03_walk_to_point, enemy03_near_point, enemy03_dir_to_point)
+86 w e03_point_depth # depth of that point (target +0xe minus its +0x5a)
+88 b e03_target_num  # player number of the target (d3 of obj_nearest_player, enemy03_retarget); first index of enemy03_side_ptr into ram_enemy03_sides
+89 b e03_side        # side of the target the point lies on: enemy03_side_point subtracts +0x8a when it is 0 and adds it otherwise; second index of enemy03_side_ptr; enemy03_anim_step_dir switches it
+8a w e03_side_dist   # distance kept from the target's side, 0x50 or 0x80 (enemy03_side_dist_pick by mode +0x94, enemy03_retarget, enemy03_side_point_retry)
+8c b e03_side_held   # 1 while the object is counted in ram_enemy03_sides (enemy03_side_take, enemy03_side_drop)
+8d b e03_retarget_time # sub-state 2: 0xb4 frames, then the nearest player is taken as target again
+8e b e03_wait        # sub-state 2: frames to stand still (0x1e to 0x78 from enemy_type_03_2_02_42_00_3_02_data_2, picked 4 times in 16 when +0x8f runs out)
+8f b e03_wait_roll_time # sub-state 2: 0x18 frames of walking between two rolls for +0x8e
+90 b e03_90          # set by sub-state 2 on entry and while it waits, and by enemy03_hit_check; enemy03_walk_to_point takes its other branch (loc_02E304) while it is set; enemy03_dir_to_point clears it
+91 b e03_turn_time   # countdown from 2 in enemy03_walk_to_point (the direction turns one step every third frame) and from 3 in enemy03_hit_check
+92 b e03_anim_index  # copy of +0x29 from enemy03_anim_step_dir; obj_anim_start_n index of enemy03_anim_by_92, enemy03_sub2_start and the wrappers after them
+93 b e03_93          # from enemy03_93_set_data by type +0x14 and difficulty +0x60 (enemy03_93_set); enemy03_target_ready_b compares a random value with it
+94 b e03_dist_mode   # mode of enemy03_side_dist_pick (0, 2, 4 or 6; enemy03_side_dist_pick_94_table)
+96 w e03_speed_x     # x speed, 8.8 (enemy03_jump_step adds it << 8 to x; enemy03_move_table_set, enemy03_speeds_to_target, enemy03_speed_toward_zero). enemy_type_03_2_02_42_00_3_04_4_06 uses +0x96 as a long counter
+98 w e03_speed_depth # depth speed, 8.8 (the same routines)
+9a l e03_script      # pointer into the action list (enemy03_script_pick, enemy03_script_next: each byte becomes +0x4 of sub-state 4); 0 = no list
+9f b e03_9f          # set or cleared with the timer pick (enemy03_timer_pick_data); enemy03_target_far_check tests the x distance only while it is clear
+a0 w e03_timer       # 0x78 to 0x140 from enemy03_timer_pick; enemy_type_03_2_02_42_00_3_04_4_0e counts it down
+a3 b e03_grip_inputs # gripped by a player: inputs left before the grip ends (enemy03_grip_input_set, enemy03_grip_input_count)
+a4 l e03_friction_table # 0xd1ab4 from enemy03_move_table_set: words by direction +0x36 that enemy03_speed_toward_zero takes from +0x96 and +0x98
+a6 b e03_tracked     # set by enemy03_speeds_track once it has corrected the speeds; it runs only while this is clear
+a8 w e03_seen_x      # x of the target when the speeds were last set (enemy03_speeds_to_target, enemy03_speeds_track)
+aa w e03_seen_depth  # depth of the target at that time
+b0 b e03_dying       # 1 with HP +0x18 = 0xffff when ram_enemies_die is set (enemy03_die_check, enemy03_hit_check); enemy_type_03_2_04_3_00 tests it
+b2 w e03_blocked     # enemy03_walk_to_point adds 1 to 4 a frame while the collision result +0x58 is 3 and clears it otherwise; at 0xfa enemy03_b2_limit_check clears the list and enters sub-state 4 step 0x18
