@@ -438,7 +438,7 @@ b2 w b3_depth_goal   # depth the depth steps stop at (0x40 from boss3_depth_spee
 # Container types. Only the types whose use of an offset above +0x80 is the same
 # in all their routines are listed.
 @scope container 01 03
-80 b cnt_anim_index  # copy of +0x36 taken at init (container_type_01_2_00, container_type_03_2_00); obj_anim_start_n index of their animations
+80 b cnt_dir_copy    # copy of +0x36 taken at init (container_type_01_2_00, container_type_03_2_00); container01_by_80 dispatches on it (container01_by_80_80_table), the container type 03 animation wrappers read it as their index
 
 @scope container 02
 90 w cnt02_speed_y   # y speed, 8.8: container02_fall adds +0x92 to it (0xfc00 at the start, 0 and 0x200 in sub-state 2)
