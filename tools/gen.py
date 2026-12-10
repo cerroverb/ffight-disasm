@@ -1906,43 +1906,62 @@ def input_rec_lines():
     return found
 
 def hold_table_lines():
-    """{address: (length, lines)} for the blocks of grip_table_set_data and
-    grip_table_set_player_data: 11 word offsets by class, lists of longs by type and the hold tables
-    they point to (grip_follow: 4 bytes per grip state). A list or table runs to the next start of
-    a block, list or table; the last table ends at the next label."""
+    """{address: (length, lines)} for the blocks of grip_table_set_data, grip_table_set_player_data
+    and weapon_hold_table_set_data: word offsets by class (as many as the smallest offset allows),
+    lists of longs by type or character and the hold tables they point to (grip_follow and
+    weapon_follow_holder: 4 bytes per grip state). A list runs to the next block or list; a hold
+    table runs to the next block, list, hold table, label or instruction and is written when that
+    length is a multiple of 4."""
     address_of = {name: a for a, name in labels.items()}
     word = lambda a: rom[a] << 8 | rom[a + 1]
     long = lambda a: int.from_bytes(rom[a:a + 4], "big")
-    blocks = [long(address_of[name] + 4 * i) for name in ("grip_table_set_data", "grip_table_set_player_data")
-              for i in range(3)]
-    lo = min(blocks)
-    hi = min(a for a in labels if a > max(blocks))
-    lists = {block + word(block + 2 * i) for block in blocks for i in range(11)}
+    blocks = {long(address_of[name] + 4 * i) for name, count in (("grip_table_set_data", 3), ("grip_table_set_player_data", 3),
+                                                                 ("weapon_hold_table_set_data", 5)) for i in range(count)}
+    weapon = {long(address_of["weapon_hold_table_set_data"] + 4 * i) for i in range(5)}
+    found = {}
+    lists = set()
+
+    def offsets(block, what):
+        count = word(block) // 2
+        if not count or any(word(block + 2 * i) < 2 * count for i in range(count)):
+            sys.exit(f"hold tables: offsets of the block at 0x{block:x}")
+        found[block] = (2 * count, ["\t.short\t" + ",".join(f"0x{word(block + 2 * i):04x}" for i in range(count))
+                                    + f"\t| offsets of the lists by {what}"])
+        return {block + word(block + 2 * i) for i in range(count)}
+
+    for block in sorted(blocks):
+        if block in weapon:     # weapon_hold_table_set: by the holder's class, then by its type, longs by its variant
+            for inner in sorted(offsets(block, "class of the holder")):
+                if inner not in found:
+                    lists |= offsets(inner, "type of the holder")
+                    blocks.add(inner)
+        else:
+            lists |= offsets(block, "class")
     tables = set()
+    list_end = {}
     for start in sorted(lists):
         a = start
-        while a == start or (a not in lists and a not in blocks and a not in tables and a < hi):
-            if not lo <= long(a) < hi:
-                sys.exit(f"hold tables: 0x{a:x} is not a pointer to a hold table")
+        while a == start or not (a in lists or a in blocks or a in tables or a in labels or a in ins_at):
+            if long(a) & 1 or not 0x400 <= long(a) < SIZE:
+                break
             tables.add(long(a))
             a += 4
-    starts = sorted(set(blocks) | lists | tables | {hi})
-    found = {}
-    for block in blocks:
-        found[block] = (22, ["\t.short\t" + ",".join(f"0x{word(block + 2 * i):04x}" for i in range(11))
-                             + "\t| offsets of the lists by class"])
-    for start, end in zip(starts, starts[1:]):
-        if start in lists:
-            for a in range(start, end, 4):
-                found[a] = (4, [f"\t.long\t0x{long(a):08x}\t| hold table" + (" list by type" if a == start else "")])
-        elif start in tables:
-            if (end - start) % 4:
-                sys.exit(f"hold table at 0x{start:x}: length is not a multiple of 4")
-            for a in range(start, end, 16):
-                stop = min(a + 16, end)
-                text = f"\t| hold table 0x{start:06X}: x offset, y offset, facing flip, obj_grip_entry per grip state" if a == start else ""
-                found[a] = (stop - a, ["\t.byte\t" + ",".join(f"0x{b:02x}" for b in rom[a:stop]) + text])
+        list_end[start] = a
+    for start, end in list_end.items():
+        for a in range(start, end, 4):
+            found[a] = (4, [f"\t.long\t0x{long(a):08x}\t| hold table" + (" list by type" if a == start else "")])
+    for start in sorted(tables):
+        end = start + 1
+        while not (end in tables or end in lists or end in blocks or end in labels or end in ins_at):
+            end += 1
+        if (end - start) % 4 or start in ins_at:
+            continue
+        for a in range(start, end, 16):
+            stop = min(a + 16, end)
+            text = f"\t| hold table 0x{start:06X}: x offset, y offset, facing flip, obj_grip_entry per grip state" if a == start else ""
+            found[a] = (stop - a, ["\t.byte\t" + ",".join(f"0x{b:02x}" for b in rom[a:stop]) + text])
     return found
+
 
 def declared_table_lines():
     """{address: (length, lines)} for the tables of tools/data_tables.txt. A line there is
@@ -2166,6 +2185,57 @@ ANIM_SCRIPTS = set()           # addresses of the scripts the three passes below
 comment_anim_scripts()
 anim_pointers = anim_pointer_tables()
 anim_offsets = anim_offset_tables()
+
+
+def test_pattern_catalog():
+    """test_pattern_table_load_data lists the animation tables of every object kind for the OBJ
+    PATTERN TEST: word offsets by class (a 0 ends them), word offsets by type (a 0 ends them), then
+    8-byte records by variant, a long to the table of script offsets (tp_scripts) and a long to the
+    box table; a 0 long ends the records (test_pattern_table_load). A script table is word offsets
+    from the table to the scripts up to a 0 word (test_pattern_start). Returns the lines of the
+    catalogue and of the end words as {address: (length, lines)} and the box tables; the script
+    entries go to anim_offsets and ANIM_SCRIPTS."""
+    word = lambda a: rom[a] << 8 | rom[a + 1]
+    long = lambda a: int.from_bytes(rom[a:a + 4], "big")
+    top = {name: a for a, name in labels.items()}["test_pattern_table_load_data"]
+    found, boxes, script_tables = {}, set(), set()
+
+    def offsets(table, what):
+        a = table
+        while word(a):
+            number = (a - table) if what == "class" else (a - table) // 2    # obj_class counts in twos
+            found[a] = (2, [f"\t.short\t0x{word(a):04x}\t| {what} 0x{number:02x} at 0x{table + word(a):06X}"])
+            yield (a - table) // 2, table + word(a)
+            a += 2
+        found[a] = (2, ["\t.short\t0x0000\t| end"])
+
+    for class_number, types in list(offsets(top, "class")):
+        for type_number, records in list(offsets(types, "type")):
+            a = records
+            while long(a):
+                found[a] = (8, [f"\t.long\t0x{long(a):08x},0x{long(a + 4):08x}\t| class 0x{2 * class_number:02x} type 0x{type_number:02x} "
+                                f"variant 0x{(a - records) // 8:02x}: script offsets, box table"])
+                script_tables.add(long(a))
+                boxes.add(long(a + 4))
+                a += 8
+            found.setdefault(a, (4, ["\t.long\t0x00000000\t| end"]))
+    for table in sorted(script_tables):
+        a = table
+        while word(a):
+            script = table + s16(word(a))
+            summary = anim_script_summary(script)
+            if summary is None:
+                found.setdefault(a, (2, [f"\t.short\t0x{word(a):04x}\t| entry {(a - table) // 2}: 0x{script:06X}"]))
+            else:
+                anim_offsets.setdefault(a, ((a - table) // 2, summary))
+                ANIM_SCRIPTS.add(script)
+            a += 2
+        if a not in anim_offsets:
+            found.setdefault(a, (2, ["\t.short\t0x0000\t| end of the script offsets"]))
+    return found, boxes
+
+
+catalog_lines, catalog_boxes = test_pattern_catalog()
 ANIM_SCRIPTS.update(int.from_bytes(rom[a:a + 4], "big") for a in anim_pointers)
 anim_entries = anim_script_entries(ANIM_SCRIPTS)
 anim_frames = anim_frame_lines(anim_entries)
@@ -2200,6 +2270,13 @@ while True:
     anim_frames = anim_frame_lines(anim_entries)
 attack_tables = field_tables("obj_attack_table")
 box_tables = field_tables("obj_box_table")
+box_tables |= catalog_boxes
+# player_tables_set reads player_tables_set_data as pairs of longs by obj_variant * 8: the attack data
+# table and (through a0) the box table of the character
+_pairs = {name: a for a, name in labels.items()}["player_tables_set_data"]
+for _i in range(3):
+    attack_tables.add(int.from_bytes(rom[_pairs + 8 * _i:_pairs + 8 * _i + 4], "big"))
+    box_tables.add(int.from_bytes(rom[_pairs + 8 * _i + 4:_pairs + 8 * _i + 8], "big"))
 for _a in attack_tables:
     labels.setdefault(_a, f"attack_{_a:06X}")
 for _a in box_tables:
@@ -2232,6 +2309,8 @@ for _a, _v in input_rec_lines().items():
 for _a, _v in hold_table_lines().items():
     tile_block_data.setdefault(_a, _v)
 for _a, _v in declared_table_lines().items():
+    tile_block_data.setdefault(_a, _v)
+for _a, _v in catalog_lines.items():
     tile_block_data.setdefault(_a, _v)
 word_tables = word_table_lines()
 
