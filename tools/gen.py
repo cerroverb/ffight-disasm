@@ -1229,6 +1229,17 @@ def move_table_lines():
     found = {}
     tables = sorted({int(m.group(1), 16) for text in texts.values()
                      for m in [re.fullmatch(r"move\.l\t#0x([0-9a-f]+),\((?:obj_move_table|0x32),a[0-6]\)", text)] if m})
+    # a routine that stores a table address may index further tables of 0x20 directions behind it (one
+    # per speed): they are taken while each starts with x = 0, y > 0 and has y = 0 at direction 8
+    for table in list(tables):
+        follower = table + 0x80
+        while (follower not in tables and follower + 0x80 <= SIZE and (rom[follower] << 8 | rom[follower + 1]) == 0
+               and 0 < (rom[follower + 2] << 8 | rom[follower + 3]) < 0x4000
+               and (rom[follower + 34] << 8 | rom[follower + 35]) == 0
+               and not any(b in labels or b in ins_at for b in range(follower, follower + 0x80))):
+            tables.append(follower)
+            follower += 0x80
+    tables.sort()
     for table in tables:
         end = table + 4
         while (end < table + 0x80 and end not in labels and end not in ins_at and end not in tables
