@@ -948,3 +948,14 @@ be b b5_h17_go       # 1 from boss5_hit_check when it starts sub-state 0x12; sub
 1c w o40_y_decel     # y speed change per frame (low byte +0x1d from the entry)
 1e w o40_time        # frames left (low byte +0x1f from the entry); state 2 counts it down and ends below 0
 2e b o40_anim_back   # from the entry: not 0 steps the animation with obj_anim_step_back
+
+# More handler fields that keep the meaning of the common name in the types listed.
+@scope handler 02 03 2f 3a
+1f b obj_timer2      # second frame counter, loaded and counted down
+@scope handler 17 38
+61 b obj_invuln      # set to 1 when the object comes on screen
+@scope handler 13 16 1b 2c
+15 b obj_param       # byte set by the routine that makes the object; read as a table index or flag
+
+@scope handler 00
+60 w h00_60          # word index of the variant: 2 is added under a mask (3, 7 or 0xf) each step; handler00_palette_step loads it from handler00_palette_step_data and uses it as the offset into handler00_palette_step_data_2
