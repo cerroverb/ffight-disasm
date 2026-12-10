@@ -2207,3 +2207,4 @@
 080000 scroll3_tile_blocks       # scroll3_map_addr: 0x100 bytes per block number of layer_map_block (8 rows of 8 tiles, a tile word and an attribute word each)
 090000 scroll2_tile_blocks       # scroll2_map_addr: 0x400 bytes per block number (16 rows of 16 tiles, a tile word and an attribute word each)
 006330 area_spawn_lists          # area_spawn_all: a long per stage to a table of word offsets by area; each list is spawn entries of 0xe bytes (spawn_entry) ended by a negative word
+0062E0 area_step_lists           # area_spawner_step (region_word 0; area_spawner_step_2_00_data otherwise): a long per stage to word offsets by area; a list is a compare mode word (index of area_spawner_step_2_02_24_table), then spawn entries whose word 0 is the screen position that triggers them; 0x8000 and a word change the mode, another negative word ends the list

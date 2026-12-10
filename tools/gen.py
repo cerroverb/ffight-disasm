@@ -1431,6 +1431,40 @@ def area_spawn_lines():
                     "\t.byte\t" + ",".join(f"0x{b:02x}" for b in rom[a + 6:a + 14])
                     + "\t| class code, type, variant, parameter, direction, uncounted, difficulty, last byte"])
                 a += 14
+    # the lists area_spawner_step runs: the same entries behind a compare mode word; word 0 of an entry
+    # is the position compared with the screen position, 0x8000 and a word set a new mode
+    for name in ("area_step_lists", "area_spawner_step_2_00_data"):
+        table = address_of[name]
+        for stage in range(10):
+            lists = int.from_bytes(rom[table + 4 * stage:table + 4 * stage + 4], "big")
+            found[table + 4 * stage] = (4, [f"\t.long\t0x{lists:08x}\t| stage {stage}"])
+            offsets, lowest = [], 1 << 30
+            while 2 * len(offsets) < lowest:
+                offsets.append(word(lists + 2 * len(offsets)))
+                lowest = min(lowest, offsets[-1])
+            for area, offset in enumerate(offsets):
+                found.setdefault(lists + 2 * area, (2, [f"\t.short\t0x{offset:04x}\t| stage {stage} area {area}: step list at 0x{lists + offset:06X}"]))
+            for area, offset in enumerate(offsets):
+                a = lists + offset
+                if a in found:
+                    continue
+                found[a] = (2, [f"\t.short\t0x{word(a):04x}\t| step list: compare mode"])
+                a += 2
+                while a not in found:
+                    if word(a) == 0x8000:
+                        found[a] = (4, [f"\t.short\t0x8000,0x{word(a + 2):04x}\t| new compare mode"])
+                        a += 4
+                        continue
+                    if word(a) > 0x8000:
+                        found[a] = (2, [f"\t.short\t0x{word(a):04x}\t| end of the list"])
+                        break
+                    kind = SPAWN_CLASSES.get(rom[a + 6], "nothing")
+                    found[a] = (14, [
+                        f"\t.short\t0x{word(a):04x},0x{word(a + 2):04x},0x{word(a + 4):04x}"
+                        f"\t| spawn entry: trigger position, x, y; {kind} type 0x{rom[a + 7]:02x}",
+                        "\t.byte\t" + ",".join(f"0x{b:02x}" for b in rom[a + 6:a + 14])
+                        + "\t| class code, type, variant, parameter, direction, uncounted, difficulty, last byte"])
+                    a += 14
     return found
 
 
