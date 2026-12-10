@@ -900,6 +900,39 @@ def routine_families(routines):
     return {name: found for name, found in families.items() if found}
 
 
+# the allocators return the new slot in a4, and the scope of the names that fit any slot of that pool
+ALLOCATORS = {"list_pop_a4": "handler", "obj_child_alloc": "child", "obj_child_alloc_a3": "child",
+              "obj40_alloc": "obj40", "enemy_alloc": "common", "boss_alloc": "common",
+              "weapon_alloc": "common", "item_alloc": "common", "container_alloc": "common"}
+A4_FIELD = re.compile(r"\((0x[0-9a-f]+),a4\)")
+
+
+def name_new_objects(fields, used):
+    """(0xNN,a4) operands of the straight run of instructions after an allocator call get the names of
+    the pool's scope. The run ends at a label, at a call or jump, and at an instruction that writes a4;
+    one conditional branch (the allocator's failure test) may follow the call."""
+    order = sorted(ins_at)
+    for i, a in enumerate(order):
+        m = re.fullmatch(r"jsr\t\((\w+)\)(?:\.w|\.l)?", texts[a])
+        if not m or m.group(1) not in ALLOCATORS:
+            continue
+        scope = fields.get(ALLOCATORS[m.group(1)], {})
+        for b in order[i + 1:]:
+            ins, text = ins_at[b], texts[b]
+            first = b == order[i + 1]
+            if b in labels or re.search(r",a4$|\(a4\)\+|-\(a4\)", text):
+                break
+            if ins.flow != "next" and not (first and ins.flow == "cond"):
+                break
+
+            def sub(m):
+                field = scope.get(int(m.group(1), 16))
+                if field:
+                    used.add(field)
+                return f"({field},a4)" if field else m.group(0)
+            texts[b] = A4_FIELD.sub(sub, text)
+
+
 def name_object_fields():
     fields = read_object_fields()
     names = {n for scope in fields.values() for n in scope.values()}
@@ -935,6 +968,7 @@ def name_object_fields():
             return f"({field},a6)" if field else m.group(0)
         for a in routines[name]:
             texts[a] = A6_FIELD.sub(sub, texts[a])
+    name_new_objects(fields, used)
     return sorted({(o, n) for scope in fields.values() for o, n in scope.items() if n in used})
 
 
