@@ -813,3 +813,16 @@ be b b5_h17_go       # 1 from boss5_hit_check when it starts sub-state 0x12; sub
 36 w layer_y_rate    # the same for y
 3c w layer_idle_time # scroll 2: 0x1a4, counted down by scroll2_stage_run on frames where x did not change and is below the limit; at 0 a handler type 2 object is made
 52 w layer_no_draw   # not 0: scrollN_layer_step draws no new column or row (1 from the stage 1 area 3 routines)
+
+# The scroll spawner work area (ram_scroll_spawner; a6 in the routines scroll_spawner_run reaches).
+@scope spawner
+02 b sp_state        # first level of the dispatch of scroll_spawner_run
+03 b sp_substate     # second level (0 looks for the next list entry, 2 runs it)
+04 b sp_step         # third level
+05 b sp_step2        # fourth level
+06 l sp_list         # pointer into the entry list of the stage and area
+0a w sp_mode         # index of scroll_spawner_list_next_a_table: which screen position the entries are compared with
+0e w sp_place_wait   # frames before the next object of the entry is placed (the word of the entry; scroll_spawn_place at 0)
+10 w sp_time         # frame counter of the steps (0x1e from the command steps)
+14 w sp_command      # word read at the end of an entry minus 0x8000: index of the _14_ command table
+16 b sp_stopped      # cleared at state 0, 1 from scroll_spawner_cmd_stop; state 2 does nothing while it is set
