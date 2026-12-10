@@ -8,3 +8,27 @@
 0D5236 16 w16  # enemy 00 variant 1 palette
 0D5436 16 w16  # enemy 00 variant 2 palette
 0D5636 16 w16  # enemy 00 variant 3 palette: ends where the unused 0xff space starts (0xD5836)
+
+0624EA 10 l  # scroll 2 block map of the stage: scroll2_layer_stage takes the long at ram_stage * 4 for layer_map; 10 stages as in the word table before it
+062544 10 l  # scroll 3 block map of the stage: scroll3_layer_stage, the same
+0C8DE0 1 b16  # scroll 2 block map of stage 0, line: one block number per byte (layer_map); the maps follow each other in the order of the stage pointers, this one ends where the next starts
+0C8DF0 2 b16  # scroll 2 block map of stage 1, line
+0C8E10 2 b16  # scroll 2 block map of stage 2, line
+0C8E30 16 b16  # scroll 2 block map of stage 3, line
+0C8F30 4 b16  # scroll 2 block map of stage 4, line
+0C8F70 64 b16  # scroll 2 block map of stage 5, line
+0C9370 1 b16  # scroll 2 block map of stage 6, line
+0C9380 1 b16  # scroll 2 block map of stage 7, line
+0C9390 4 b16  # scroll 2 block map of stage 8, line
+0C93D0 1 b16  # scroll 2 block map of stage 9, line
+0C93E0 1 b16  # scroll 3 block map of stage 0, line
+0C93F0 32 b16  # scroll 3 block map of stage 1, line
+0C95F0 2 b16  # scroll 3 block map of stage 2, line
+0C9610 4 b16  # scroll 3 block map of stage 3, line
+0C9650 1 b16  # scroll 3 block map of stage 4, line
+0C9660 16 b16  # scroll 3 block map of stage 5, line
+0C9760 1 b16  # scroll 3 block map of stage 6, line
+0C9770 1 b16  # scroll 3 block map of stage 7, line
+0C9780 4 b16  # scroll 3 block map of stage 8, line
+0C97C0 4 b16  # scroll 3 block map of stage 9, line
+0C3600 32 w16  # no reference, 16 words per line like the scroll 1 palettes before and after it: no entry of stage_palettes_scroll1_data points into 0xC3600-0xC3A00

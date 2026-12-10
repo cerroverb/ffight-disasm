@@ -2219,3 +2219,23 @@
 065BD8 hold_tables_player_0      # grip_table_set_player_data entry 0 (player character 0): word offsets by the held object's class, then longs by its type
 065CBA hold_tables_player_1
 065D9C hold_tables_player_2
+0C8DE0 scroll2_block_map_stage_0
+0C8DF0 scroll2_block_map_stage_1
+0C8E10 scroll2_block_map_stage_2
+0C8E30 scroll2_block_map_stage_3
+0C8F30 scroll2_block_map_stage_4
+0C8F70 scroll2_block_map_stage_5
+0C9370 scroll2_block_map_stage_6
+0C9380 scroll2_block_map_stage_7
+0C9390 scroll2_block_map_stage_8
+0C93D0 scroll2_block_map_stage_9
+0C93E0 scroll3_block_map_stage_0
+0C93F0 scroll3_block_map_stage_1
+0C95F0 scroll3_block_map_stage_2
+0C9610 scroll3_block_map_stage_3
+0C9650 scroll3_block_map_stage_4
+0C9660 scroll3_block_map_stage_5
+0C9760 scroll3_block_map_stage_6
+0C9770 scroll3_block_map_stage_7
+0C9780 scroll3_block_map_stage_8
+0C97C0 scroll3_block_map_stage_9

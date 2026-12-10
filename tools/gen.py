@@ -1806,6 +1806,16 @@ def attack_table_lines():
         for a in range(table + 0x40, table + 0x60, 16):
             text = "\t| obj_damage_level by obj_difficulty" if a == table + 0x40 else ""
             found[a] = (16, ["\t.byte\t" + ",".join(f"0x{b:02x}" for b in rom[a:a + 16]) + text])
+        # the damage bytes: hit_damage_apply reads the byte at the attack data index (word +8 of the
+        # attack box entry, a multiple of 0x20) from the stored address, which is past the 0x60 bytes
+        # by the difficulty, so each 0x20 bytes are one index by obj_difficulty
+        row = table + 0x60
+        while not any(b in labels or b in ins_at for b in range(row, row + 0x20)):
+            index = row - table - 0x60
+            found[row] = (16, ["\t.byte\t" + ",".join(f"0x{b:02x}" for b in rom[row:row + 16])
+                               + f"\t| damage by obj_difficulty, attack data index 0x{index:02x}"])
+            found[row + 16] = (16, ["\t.byte\t" + ",".join(f"0x{b:02x}" for b in rom[row + 16:row + 32])])
+            row += 0x20
     return found
 
 def message_lines():
@@ -1972,11 +1982,45 @@ def declared_table_lines():
 WORD_TABLES = ("target_bar_name_ptr_data",)
 
 
+def pointer_read_sizes(start, reg):
+    """Sizes ("b", "w", "l") of the reads through address register reg in the instructions after
+    start, or {"other"} when the use of the table cannot be told: the register is copied, stored or
+    still live at a call, or twelve instructions pass. The scan follows the fall-through path only
+    and ends at an rts, jmp or bra or where the register is loaded again."""
+    order_index = pointer_read_sizes.index
+    sizes = set()
+    i = order_index[start] + 1
+    for a in pointer_read_sizes.order[i:i + 12]:
+        text = texts[a]
+        mnemonic, _, operands = text.partition("\t")
+        inside = re.findall(r"\([^()]*\)\+?|-\([^()]*\)", operands)
+        outside = re.sub(r"-?\([^()]*\)\+?", "", operands)
+        if re.search(rf"\b{reg}\b", outside):
+            if mnemonic in ("lea", "movea.l", "movea.w") and operands.endswith("," + reg):
+                if not any(re.search(rf"\b{reg}\b", group) for group in inside):
+                    return sizes or {"other"}           # loaded again
+            elif not (mnemonic in ("adda.w", "adda.l", "addq.l", "addq.w", "subq.l", "suba.l") and operands.endswith("," + reg)):
+                return {"other"}
+        elif any(re.search(rf"\b{reg}\b", group) for group in inside):
+            m = re.fullmatch(r"\w+\.([bwl])", mnemonic)
+            if mnemonic in ("lea", "pea") or not m:
+                return {"other"}
+            sizes.add(m.group(1))
+        if re.match(r"(jsr|bsr)", mnemonic):
+            return {"other"}
+        if re.match(r"(rts|rte|jmp|bra)", mnemonic):
+            return sizes or {"other"}
+    return {"other"}
+
+
 def word_table_lines():
-    """{address: (length, line)} for tables that every indexed read uses as words
-    ("OP.w (TABLE,pc,dN.w)", no byte or long read): written as .short lines, 8 words each, from the
-    label to the next label or instruction when that length is even."""
+    """{address: (length, line)} for tables that every read uses with one size: "OP.w (TABLE,pc,dN.w)"
+    or reads through the register of "lea (TABLE,pc),aN" (pointer_read_sizes). Word tables are written
+    as .short lines, 8 words each, from the label to the next label or instruction when that length
+    is even; byte tables as .byte lines marked "bytes"."""
     address_of = {name: a for a, name in labels.items()}
+    pointer_read_sizes.order = sorted(ins_at)
+    pointer_read_sizes.index = {a: i for i, a in enumerate(pointer_read_sizes.order)}
     sizes = {}
     for a in ins_at:
         m = re.match(r"(\w+)\.([bwl])\t.*\((\w+),pc,d[0-7]\.w\)", texts[a])
@@ -1984,22 +2028,31 @@ def word_table_lines():
             sizes.setdefault(address_of[m.group(3)], set()).add(m.group(2))
         m = re.match(r"(lea|pea|jmp|jsr)\t\((\w+),pc", texts[a])
         if m and m.group(2) in address_of:
-            sizes.setdefault(address_of[m.group(2)], set()).add("other")
+            m2 = re.fullmatch(r"lea\t\((\w+),pc\),(a[0-6])", texts[a])
+            sizes.setdefault(address_of[m.group(2)], set()).update(
+                pointer_read_sizes(a, m2.group(2)) if m2 else {"other"})
+        m = re.fullmatch(r"(?:lea\t\((\w+)\)\.l|movea\.l\t#(\w+)),(a[0-6])", texts[a])
+        if m and (m.group(1) or m.group(2)) in address_of:
+            sizes.setdefault(address_of[m.group(1) or m.group(2)], set()).update(pointer_read_sizes(a, m.group(3)))
     found = {}
     for name in WORD_TABLES:
         sizes[address_of[name]] = {"w"}
     for table, used in sizes.items():
-        if used != {"w"} or table in ins_at or jump_tables.get(table):
+        if used not in ({"w"}, {"b"}) or table in ins_at or jump_tables.get(table):
             continue
         end = table + 1
         while end < SIZE and end not in labels and end not in ins_at and end - table < 0x1000:
             end += 1
-        if (end - table) % 2 or end - table >= 0x1000:
+        if end - table >= 0x1000 or (used == {"w"} and (end - table) % 2):
             continue
         for a in range(table, end, 16):
             stop = min(a + 16, end)
-            found[a] = (stop - a, "\t.short\t" + ",".join(f"0x{rom[b] << 8 | rom[b + 1]:04x}" for b in range(a, stop, 2))
-                        + ("\t| words" if a == table else ""))
+            if used == {"w"}:
+                found[a] = (stop - a, "\t.short\t" + ",".join(f"0x{rom[b] << 8 | rom[b + 1]:04x}" for b in range(a, stop, 2))
+                            + ("\t| words" if a == table else ""))
+            else:
+                found[a] = (stop - a, "\t.byte\t" + ",".join(f"0x{b:02x}" for b in rom[a:stop])
+                            + ("\t| bytes" if a == table else ""))
     return found
 
 
