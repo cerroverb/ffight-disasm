@@ -648,3 +648,23 @@ bf b h17_toggle      # variant 1: switched between 0 and 1 in state 2 step 0
 @scope handler 31 32
 80 w h31_80          # word from the type's _2_00_data table by +0x14, read in states 2 and 4
 82 w h31_82          # word from the type's _2_00_data_2 table, read in state 2
+
+# Container type 0a.
+@scope container 0a
+80 b cnt0a_falling   # 0 at init; 1 once the y speed turns negative in step 4. container_attack_hits_13_0a then uses its second depth range, hit_list_push_target_12_0a_13_0a tests it
+81 b cnt0a_go        # cleared at init; step 2 starts the launch when it or +0x82 is not 0. No write of a value other than 0 was found
+82 b cnt0a_no_enemy  # from container_type_0a_2_00_data by direction +0x36 (1, 0, 1). Not 0: step 0 makes no enemy and step 2 launches at once with x speed 0x300
+a8 w cnt0a_enemy     # address of the enemy made in step 0 (its +0xa8 gets this object's address); container_attack_hits_13_0a skips that enemy
+
+# Container types 0c, 0d and 0e (the parts that share ram_parts_hp).
+@scope container 0c 0d 0e
+80 w part_damage     # damage of the last player hit (player_attack_hit_a3_12_0a_a3_13_0e stores it); read and cleared every frame by state 2
+
+# Weapon type 2.
+@scope weapon 2
+88 b wpn2_no_damage  # cleared at init and on landing; player_attack_hit_a3_12_0a_a3_13_0e sets +0x88 of the object at the attacker's +0x4c to 1 when hit_damage_spot_check gives no damage. Not 0: weapon2_speeds_set takes the second 4 words, step 2 skips obj_stage_collide
+
+# Handler type 35, the objects made by variant 0.
+@scope handler 35
+90 b h35_go_c        # variant 3: cleared at init; variant 0 sub-state 2 sets it to 1 in the object at +0x88 and sub-state 8 waits for it to be 0 again (variant 3 clears it when its last wait ends)
+a0 b h35_go_ab       # variant 1: cleared at init; variant 0 sub-state 0xa sets it to 1 in the objects at +0x80 and +0x84
