@@ -139,7 +139,7 @@
 004740 obj_scroll2_tile_addr     # the same for the object's x (+6) and y (+0xa)
 004774 scroll3_tile_addr_xy      # a0 = scroll3_tile_addr for x d0 and y d1 (y inverted here)
 00476C obj_scroll3_tile_addr     # the same for the object's x (+6) and y (+0xa)
-004796 scroll3_tiles_put_8       # 8 longs from a1 into the tilemap at a0, keeping bits 12-15 of each word already there; d0 = 0
+004796 palette_put_16            # 8 longs (16 colour words) from a1 to a0, keeping bits 12-15 (brightness) of each word already there; d0 = 0; every caller passes palette RAM (0x914000 up)
 062CE8 scroll2_map_addr          # a1 = map data for d5/d6 in ROM at 0x90000 (0x400 bytes per block, block from layer_map_block); +0x22/+0x24 the offsets in the block
 062D1E scroll3_map_addr          # the same from ROM 0x80000 (0x100 bytes per block)
 062D50 layer_map_block           # d0 = map block for the layer by its routine index +0x14
@@ -676,7 +676,7 @@
 0541C4 ride_lift_obj             # container_type_0b: a0 = object; +0xe equal to +0xa: d0 = 1; else when +0x5a is nonzero adds ram_ride_y to +0xe, +0xa and +0x5a; d0 = 0
 006360 container_attack_hits     # a6 = container with +0x1 set and attack box +0x70: ram_hit_x/_y from +0x74/+0x76, then by +0x13 through container_attack_hits_13_table (types 2, 0xa, 0xf, 0x10, 0x11; others return) tests enemies with hit_target_ready, a depth window on +0xe and attack_vs_body
 006530 hit_target_ready          # a3 = target: d0 = 0 when in use, +0x1 set, state +0x2 = 2 and vulnerability box +0x78 set, unless +0x16 (attack box +0x2d of the last attacker) and +0x3c (that attacker) are set and the attacker's +0x2d is still nonzero; then +0x16 is cleared; otherwise d0 = 1
-01A646 scroll3_frame_put         # a1 = table of word offsets from a1, indexed by the byte offset in +0x60; scroll3_tiles_put_8 from the entry it selects to a0; handler_type_00 animations
+01A646 palette_frame_put         # a1 = table of word offsets from a1, indexed by the byte offset in +0x60; palette_put_16 from the entry it selects to a0; handler_type_00 animations
 062AA8 scroll2_edge_xy           # a6 = scroll 2 layer: d5 = x (+6), d6 = y (+0xa) inverted, each plus the word pair scroll_edge_offsets selects by d0 & 0xf (byte offset): -0x90/0x180, 0x200/0x180, -0x90/-0x90, -0x90/0x180 (scroll2_edge_xy_4e enters after it with +0x4e/+0x50); the start for scroll2_tile_addr, scroll2_map_addr and a column or row draw
 062AD4 scroll3_edge_xy           # the same for scroll 3 from scroll3_edge_xy_data: -0xa0/0x180, 0x200/0x180, -0xa0/-0xa0, -0xa0/0x180
 063042 scroll2_draw_row          # one row of map words from a1 to a0 (0x40 bytes per column), tile + 0x3000, scroll2_row_next between groups of 16; test mode with DSWB bit 5: scroll2_draw_row_shape instead
@@ -970,7 +970,7 @@
 015B06 p1_task_char_same         # player1_task, a4 = its player: a0 = player 1 when a6 +0 is set, else player 2; d0 = 1 when ram_players_joined is 3 and a0 +0x81 (character) is not negative and equals a4 +0x81; else 0
 016374 p2_task_char_same         # the same code in player2_task
 0181AC attract_panels_fill       # attract_task: two areas of scroll 1 (from 0x908418 and 0x909818), 8 columns of 14 tiles each, set to tile 0x4414 attribute 2; d0 = 0
-01DD2E scroll3_frame_put_80      # handler_type_13: scroll3_frame_put with the word +0x80 as the index
+01DD2E palette_frame_put_80      # handler_type_13: palette_frame_put with the word +0x80 as the index
 01DD3E scroll2_frame_put_80      # handler_type_13: the same with scroll2_block_put_flip
 028E30 enemy01_follow_fixed      # enemy_type_01: +0x98 and +0x9c (longs) from enemy01_follow_fixed_data / enemy01_follow_fixed_data_2 at the byte offset +0x29, then enemy_follow_offset without enemy_follow_speed_ease (enemy_move_to_probe_point)
 02AF44 enemy_aa_roll             # enemy_type_01 and 02: +0xab cleared; +0xaa = -1 when the word +0x2 is 0x21c; else +0xaa = -1 when the byte of enemy_aa_roll_data by rng_next & 0x1f (0 to 0x1f, each once) is below +0xa8, else 0
@@ -1323,7 +1323,7 @@
 01B6B2 scroll3_y_210_310_toggle  # handler_type_05 (after ram_boss1_started, every +0x92 frames): +0x91 bit 0 toggled; scroll 3 layer +0xa = 0x310 when it becomes 1, else 0x210
 01B872 handler07_tile_put        # handler_type_07: the long (tile + 0x980, attribute) of handler07_tile_put_data entry +0x14 * 2 + +0x84 / 2 to the tile address at +0x80
 01B97C handler08_player_block    # handler_type_08, a0 = player: when +0 is set, +0x8c clear and y +0xe differs from +0xa: inside x +6 plus or minus +0x80 and with y + handler08_player_block_data[character +0x14] not less than a6 y +0xa: within 4 of the side, x set 1 past that side; else y = a6 y minus the handler08_player_block_data value; then +0x50, +0x52, +0x54 cleared
-01A268 handler00_palette_step    # handler_type_00 variant 0: +0x60 = handler00_palette_step_data[+0x36 + +0x1f]; scroll3_frame_put of the 0x1a656 table to palette RAM 0x914940 and 0x914c60; then brightness nibble handler00_palette_step_data_2[+0x60] (0xf, 0xc, 0x8) in the 32 palettes at 0x914000
+01A268 handler00_palette_step    # handler_type_00 variant 0: +0x60 = handler00_palette_step_data[+0x36 + +0x1f]; palette_frame_put of the 0x1a656 table to palette RAM 0x914940 and 0x914c60; then brightness nibble handler00_palette_step_data_2[+0x60] (0xf, 0xc, 0x8) in the 32 palettes at 0x914000
 01CFCC handler0e_block_put       # handler_type_0e: scroll3_block_put_flip of the 4 x 4 block handler0e_block_put_data entry +0x80
 01D620 handler11_tile_toggle     # handler_type_11: every 0xe frames (+0x1e) the tile at +0x86 alternates 0xc5 and 0xc4 (+0x980) by +0x84
 01D73A handler12_parts_update    # handler_type_12: redraws the block of ram_part_0c_stage, ram_part_0d_stage or ram_part_0e_stage when it differs from +0x8c, +0x8d or +0x8e and is below 5

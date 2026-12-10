@@ -1605,6 +1605,100 @@ def tile_block_lines():
                 found.setdefault(a, (stop - a, ["\t.short\t" + ",".join(f"0x{word(b):04x}" for b in range(a, stop, 2)) + text]))
     return found
 
+# routines that copy a block of d3 columns of d4 tiles from a1: bytes per tile
+BLOCK_PUTS = {"scroll2_block_put": 2, "scroll2_block_put_group": 2, "scroll2_block_put_flip": 4,
+              "scroll2_block_put_attr": 4, "scroll2_block_put_colour": 4, "scroll3_block_put": 2,
+              "scroll3_block_put_attr": 4, "scroll3_block_put_group": 2}
+# routines that pick the source through a table of word offsets at a1: the routine they go on to
+FRAME_PUTS = {"palette_frame_put": "palette_put_16", "palette_frame_put_80": "palette_put_16",
+              "scroll2_frame_put_80": "scroll2_block_put_flip"}
+
+
+def block_source_lines():
+    """{address: (length, lines)} for the sources of the block put routines: a block is taken where
+    "move.w #N,d3", "move.w #N,d4" and "lea (LABEL,pc),a1" (or "movea.l #ADDRESS,a1") stand in the
+    eight instructions before the call; with "move.w (LABEL,pc,d0.w),d0" and
+    "lea (LABEL,pc,d0.w),a1", or a call of a FRAME_PUTS routine, LABEL is a table of word offsets
+    from itself to the blocks. palette_put_16 sources are 16 colour words."""
+    address_of = {name: a for a, name in labels.items()}
+    word = lambda a: rom[a] << 8 | rom[a + 1]
+    order = sorted(ins_at)
+    direct, tables = {}, {}                     # address -> (columns, rows, bytes per tile) or None
+    for i, a in enumerate(order):
+        m = re.match(r"(?:jsr|jmp|bsr\.[sw]|bra\.[sw])\t\(?(\w+)\)?", texts[a])
+        if not m or not (m.group(1) in BLOCK_PUTS or m.group(1) in FRAME_PUTS or m.group(1) == "palette_put_16"):
+            continue
+        routine = m.group(1)
+        columns = rows = source = indexed = None
+        for b in reversed(order[max(0, i - 8):i]):
+            text = texts[b]
+            if re.match(r"(jsr|jmp|bsr|bra|rts|b[a-z][a-z]\.)", text):
+                break
+            m = re.match(r"move\.w\t#0x([0-9a-f]+),d([34])$", text)
+            if m and m.group(2) == "3" and columns is None:
+                columns = int(m.group(1), 16)
+            if m and m.group(2) == "4" and rows is None:
+                rows = int(m.group(1), 16)
+            m = re.match(r"lea\t\((\w+),pc(,d0\.w)?\),a1$", text)
+            if m and source is None and m.group(1) in address_of:
+                source, indexed = address_of[m.group(1)], bool(m.group(2))
+                if indexed and not any(texts[c] == f"move.w\t({m.group(1)},pc,d0.w),d0" for c in order[max(0, i - 8):i]):
+                    source = None
+                    break
+            m = re.match(r"movea\.l\t#0x([0-9a-f]+),a1$", text)
+            if m and source is None:
+                source, indexed = int(m.group(1), 16), False
+            if b in labels and b != a:
+                break
+        if source is None:
+            continue
+        final = FRAME_PUTS.get(routine, routine)
+        if final == "palette_put_16":
+            block = None
+        elif columns is None or rows is None:
+            continue
+        else:
+            block = (columns, rows, BLOCK_PUTS[final])
+        (tables if indexed or routine in FRAME_PUTS else direct)[source] = block
+    first = {}                                  # table -> where its offsets must stop
+    targets = sorted({t + word(t) for t in tables})
+    found = {}
+
+    def put(start, block, what):
+        if block is None:
+            found.setdefault(start, (32, ["\t.short\t" + ",".join(f"0x{word(b):04x}" for b in range(start, start + 32, 2))
+                                          + f"\t| {what}: 16 colours"]))
+            return 32
+        columns, rows, size = block
+        lines = []
+        for column in range(columns):
+            a = start + column * rows * size
+            text = f"\t| {what}: {columns} columns of {rows} tiles" + (", tile and attribute words" if size == 4 else "") if column == 0 else ""
+            lines.append("\t.short\t" + ",".join(f"0x{word(b):04x}" for b in range(a, a + rows * size, 2)) + text)
+        found.setdefault(start, (columns * rows * size, lines))
+        return columns * rows * size
+
+    all_targets = set()
+    for table, block in sorted(tables.items()):
+        a = table
+        entries = []
+        while a not in ins_at and (a == table or a not in labels) and a not in all_targets:
+            target = table + word(a)
+            if not table < target < SIZE or word(a) % 2 or any(table < t <= a for t in all_targets | {table + word(e) for e in entries}):
+                break
+            entries.append(a)
+            if a + 2 > min(table + word(e) for e in entries) - 2 + 2 and a + 2 >= min(table + word(e) for e in entries):
+                break
+            a += 2
+        for number, e in enumerate(entries):
+            target = table + word(e)
+            all_targets.add(target)
+            found[e] = (2, [f"\t.short\t0x{word(e):04x}\t| offset 0x{2 * number:02x}: 0x{target:06X}"])
+            put(target, block, "palette" if block is None else "block")
+    for source, block in direct.items():
+        put(source, block, "palette" if block is None else "block")
+    return found
+
 
 # tables that are words throughout although an instruction also takes an address inside them:
 # target_bar_name_ptr_data is word offsets by class and type, then the words bar_name_tiles_put copies
@@ -1793,6 +1887,8 @@ spawn_lines = area_spawn_lines()
 shape_steps = shape_step_lines()
 scroll_spawns = scroll_spawn_lines()
 tile_block_data = tile_block_lines()
+for _a, _v in block_source_lines().items():
+    tile_block_data.setdefault(_a, _v)
 word_tables = word_table_lines()
 
 
