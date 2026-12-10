@@ -1323,6 +1323,27 @@ anim_entries = anim_script_entries(ANIM_SCRIPTS)
 anim_frames = anim_frame_lines(anim_entries)
 box_lines = box_table_lines()
 move_lines = move_table_lines()
+
+
+def label_data_immediates():
+    """Labels for the animation scripts, box tables and move tables that instructions load as an
+    immediate, when the address starts one of the structured lines; the immediate then shows the label."""
+    kinds = ((r"movea\.l\t#0x([0-9a-f]+),a1(\t.*)?", anim_entries, "anim"),
+             (r"move\.l\t#0x([0-9a-f]+),\(obj_box_table,a[0-6]\)", box_lines, "boxes"),
+             (r"move\.l\t#0x([0-9a-f]+),\((?:obj_move_table|0x32),a[0-6]\)", move_lines, "moves"))
+    for a in ins_at:
+        for pattern, lines, prefix in kinds:
+            m = re.fullmatch(pattern, texts[a])
+            if not m or int(m.group(1), 16) not in lines:
+                continue
+            x = int(m.group(1), 16)
+            if prefix == "anim" and x not in ANIM_SCRIPTS:
+                continue
+            labels.setdefault(x, f"{prefix}_{x:06X}")
+            texts[a] = texts[a].replace(f"#0x{x:x},", f"#{labels[x]},", 1)
+
+
+label_data_immediates()
 for a, x in task_sites.items():
     if x in labels:
         texts[a] = texts[a].replace(f"#0x{x:x},a0", f"#{labels[x]},a0")
