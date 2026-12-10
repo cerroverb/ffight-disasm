@@ -483,3 +483,36 @@ bf b h17_toggle      # variant 1: switched between 0 and 1 in state 2 step 0
 @scope handler 0d
 80 w h0d_index       # table offset stepped by 2 in step 4 of each sub-state, cleared at step 2
 82 b h0d_time        # 8 frames between two steps
+
+# Handler type 13: +0x80 is a table offset stepped by 2 in every variant.
+@scope handler 13
+80 w h13_index       # cleared at init; state 2 adds 2 each step and clears it at the variant's limit (0x1a, 4, ...)
+
+# Handler type 35, variant 0: the three objects it allocates at init.
+@scope handler 35
+80 l h35_obj_a       # first object from the init of variant 0 (a4), used by sub-states 0, 6 and 0xa
+84 l h35_obj_b       # second object, used by sub-states 0, 4 and 0xa
+88 l h35_obj_c       # third object, used by sub-states 0, 2 and 8
+
+# Handler type 18.
+@scope handler 18
+80 l h18_list        # variant 0: pointer a1 kept between frames (init and state 2)
+84 l h18_link        # variant 0 state 2: the object a4 it put; that object's +0x84 gets the previous value. Variant 1 reads its own +0x84 into a4
+88 b h18_started     # variant 0: cleared at init, set in state 2; variant 1 tests it
+
+# Handler type 27 (WINNER bonus).
+@scope handler 27
+80 l h27_step        # BCD 500: the amount moved every second frame
+84 l h27_left        # BCD 20000: the bonus still to be moved into the winner's bonus (winner_bonus_take)
+88 w h27_88          # d0 word saved at init, read by sub-states 2 and 4 and state 4
+8a w h27_8a          # d1 word saved at init, read by sub-state 0xa and state 4
+
+# Handler type 05.
+@scope handler 05
+90 b h05_time        # frames left: reloaded from +0x92 in state 2
+92 b h05_period      # reload value of +0x90 (0x14, or 9 from state 4)
+
+# Handler type 0c.
+@scope handler 0c
+80 w h0c_index       # table offset stepped by 2, cleared at init
+82 b h0c_time        # 5 frames between two steps
