@@ -721,6 +721,22 @@ be b b5_h17_go       # 1 from boss5_hit_check when it starts sub-state 0x12; sub
 90 l item_maker      # object that made it (the boss type 2 code at 0x04604C stores its own address when it makes item +0x14 = 0x23); sub-state 8 takes the depth from it
 
 @scope player
-8e b plr_rejoin      # 1 from player_rejoin_state: player_state_init then puts y 0x100 above the depth with obj_invuln 0xb4; player_sub_drop_in step 0 clears it
+8e b plr_rejoin      # 1 from player_rejoin_state: player_state_init then copies y to the depth, adds 0x100 to y and sets obj_invuln to 0xb4; player_sub_drop_in step 0 clears it
 94 b plr_pvp_wait    # 0x64 when the attack of the other player hits this one (the code after pvp_depth_check, not in the ending); player_state_play counts it down and pvp_depth_check gives no hit while it is not 0
 9b b plr_hp_neg_seen # player_state_play: set to 1 the first time HP is negative while it did not change; sub-state 6 starts then. No write of 0 by this offset was found
+
+# The work area of a target bar (ram_target_bar_p1, ram_target_bar_p2; a6 in the target_bar routines).
+# It is not an object slot: only these names apply.
+@scope targetbar
+82 w tbar_new_hp     # HP word to show next: from the target queue entry, or +0x18 of ram_boss_current when that changed; state 2 copies it to +0x18
+88 b tbar_player     # 0 for player 1's bar, 1 for player 2's (set where the bars are reset)
+90 l tbar_screen     # scroll 1 address of the bar (0x908598 or 0x909298); 0x2000 is added while ram_round_seq is set
+94 l tbar_name       # name tiles of the object shown, from target_bar_name_ptr by +0x12, +0x13 and +0x14
+
+# The object of the test mode pattern viewer (a6 in the test_pattern routines).
+@scope testpattern
+80 l tp_scripts      # table of word offsets to the animation scripts of the type picked by +0x12, +0x13 and +0x14 (test_pattern_table_load)
+84 w tp_script       # offset into that table, 2 per script (test_pattern_select adds or takes 2; test_pattern_start goes back to 0 at a 0 entry)
+86 b tp_86           # test_pattern_anim_control: counted up to 1 by a new button bit 5 press; the next animation step with it set clears it and starts the script again
+90 l tbar_screen     # 0x908710 from test_pattern_p1_init for target_bar_name_put
+94 l tbar_name       # set by target_bar_name_ptr
