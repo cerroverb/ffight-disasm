@@ -1438,6 +1438,20 @@ def emit(check):
             out.append(f"\t.long\t0x{int.from_bytes(rom[a + 4:a + 8], 'big'):08x}\t| its x and y steps")
             a += 8
             continue
+        if 0x80000 <= a < 0xc0000 and a % 32 == 0 and len(set(rom[a:a + 32])) > 1 \
+                and not any(b in labels or b in ins_at for b in range(a + 1, a + 32)) and a not in ins_at:
+            # the scroll tile blocks: scroll3_map_addr and scroll2_map_addr index them from 0x80000 and
+            # 0x90000 (rows of unused blocks are one value and stay with the .fill runs)
+            flush()
+            words = ",".join(f"0x{rom[b] << 8 | rom[b + 1]:04x}" for b in range(a, a + 32, 2))
+            if a < 0x90000:
+                where = f"scroll 3 block 0x{(a - 0x80000) >> 8:02x} row {(a & 0xff) // 32}"
+            else:
+                half = (a & 0x3f) // 32
+                where = f"scroll 2 block 0x{(a - 0x90000) >> 10:02x} row {(a & 0x3ff) // 64} tiles {half * 8} to {half * 8 + 7}"
+            out.append(f"\t.short\t{words}\t| {where}")
+            a += 32
+            continue
         if a in move_lines and not jump_tables.get(a) and a not in ptr_entry and a not in anim_pointers \
                 and a not in anim_offsets:
             flush()
