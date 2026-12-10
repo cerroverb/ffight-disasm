@@ -1662,17 +1662,22 @@ def shape_step_lines():
 
 
 def comment_anim_scripts():
+    address_of = {name: a for a, name in labels.items()}
     for a, ins in ins_at.items():
         m = re.fullmatch(r"movea\.l\t#0x([0-9a-f]+),a1", texts[a])
+        named = re.fullmatch(r"lea\t\((\w+)(?:,pc\)|\)\.[wl]),a1", texts[a])
         nxt = ins_at.get(a + ins.length)
-        if not m or nxt is None or nxt.flow not in ("call", "jump") or not set(nxt.targets) & ANIM_STARTS:
+        if not (m or named) or nxt is None or nxt.flow not in ("call", "jump") or not set(nxt.targets) & ANIM_STARTS:
             continue
         if labels.get(nxt.targets[0]) != "obj_anim_start":
             continue
-        summary = anim_script_summary(int(m.group(1), 16))
+        if named and named.group(1) not in address_of:
+            continue
+        script = int(m.group(1), 16) if m else address_of[named.group(1)]
+        summary = anim_script_summary(script)
         if summary:
             texts[a] += f"\t| {summary}"
-            ANIM_SCRIPTS.add(int(m.group(1), 16))
+            ANIM_SCRIPTS.add(script)
 
 
 def anim_pointer_tables():
