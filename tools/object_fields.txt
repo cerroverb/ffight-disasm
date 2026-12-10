@@ -784,3 +784,25 @@ be b b5_h17_go       # 1 from boss5_hit_check when it starts sub-state 0x12; sub
 1a w child1_base_y   # y at the start of state 2, plus the second path byte
 36 b child1_flip     # 0: the path x byte is negated (obj_child_type_1_spawn copies the maker's facing +0x2e here)
 3c l child1_path     # pointer into the path of 3-byte entries (0x55738 at the start)
+
+# The scroll layer work areas (ram_scroll2_layer, ram_scroll3_layer; a6 in the routines that
+# scroll_layers_run reaches). Not object slots: only these names apply.
+@scope layer
+02 b layer_state     # 0: scrollN_layer_step sets the layer up and draws the screen; 2: runs it each frame
+06 w layer_x         # x position, copied to ram_scroll2_x or ram_scroll3_x
+0a w layer_y         # y position, copied to ram_scroll2_y or ram_scroll3_y
+1a b layer_x_bit     # bit 4 of the low byte of x at the last column draw; a new column is drawn when the two differ
+1b b layer_y_bit     # the same for y and the rows
+20 b layer_x_edge    # offset of the scrollN_edge_xy table entry for the column to draw (4 after a move to the right)
+21 b layer_y_edge    # the same for the row (0 or 8 from scroll2_y_follow)
+26 w layer_x_moved   # x moved this frame (cleared at the start of state 2, set by the follow routines)
+28 w layer_y_moved   # y moved this frame
+2a w layer_x_limit   # x where scroll2_x_follow stops; "Level scroll X current limit" in zengfr/romhack FinalFightAE known_addresses
+32 b layer_x_mode    # index of scroll2_x_follow_32_table or the scroll 3 x parallax table
+33 b layer_y_mode    # index of the y follow or y parallax table
+38 w layer_x_before  # x before the follow routines of this frame
+3a w layer_y_before  # y before them
+40 b layer_stage_step # step of the stage and area routine picked by scrollN_stage_run (the _40_ tables)
+41 b layer_stage_substep # second level of those routines (the _41_ tables)
+4e w layer_kept_x    # x copied at state 0; "Preserved level scroll X-pos" in FinalFightAE known_addresses
+50 w layer_kept_y    # y copied at state 0; scroll2_y_follow mode 2 moves this word by ram_layer_y_step

@@ -553,7 +553,12 @@ name_data_by_owner()
 # Which animation they start is not known; which routines start it is.
 # routines whose name alone says what a6 points to: a player object, the object of the test mode
 # pattern viewer, the work area of a target bar (ram_target_bar_p1, ram_target_bar_p2)
-NAME_FAMILIES = (("player_", "player"), ("test_pattern_", "testpattern"), ("target_bar", "targetbar"))
+# the routines that scroll_layers_run reaches with a6 = ram_scroll2_layer or ram_scroll3_layer (other
+# scrollN_ routines are also called by handler objects, so they are named through their callers only)
+NAME_FAMILIES = (("player_", "player"), ("test_pattern_", "testpattern"), ("target_bar", "targetbar")) + tuple(
+    (prefix, "layer") for prefix in ("scroll2_layer_step", "scroll3_layer_step", "scroll2_stage_run",
+                                     "scroll3_stage_run", "scroll2_x_follow", "scroll2_y_follow",
+                                     "scroll3_x_parallax", "scroll3_y_parallax"))
 TYPE_FAMILY = re.compile(r"^(enemy|boss|weapon|container|item|child|handler|obj40)(?:_type_([0-9a-f]+)(?:_|$)|([0-9a-f]{1,2})_)")
 
 
@@ -691,8 +696,8 @@ texts = {a: resolve(i.text, i) for a, i in sorted(ins_at.items())}
 # the routine never loads a6 and every a6 offset lies inside the slot; other registers are left alone.
 # A shared routine gets the names that all the type routines reaching it agree on (routine_families).
 OBJECT_SIZE = 0xC0
-FIELD_FAMILIES = ("player", "enemy", "boss", "weapon", "container", "item", "handler", "testpattern", "targetbar", "child")
-NOT_COMMON = ("handler", "testpattern", "targetbar", "child")     # families that only use the fields listed for the family itself
+FIELD_FAMILIES = ("player", "enemy", "boss", "weapon", "container", "item", "handler", "testpattern", "targetbar", "child", "layer")
+NOT_COMMON = ("handler", "testpattern", "targetbar", "child", "layer")     # families that only use the fields listed for the family itself
 A6_FIELD = re.compile(r"\((-?0x[0-9a-f]+),a6\)")
 A6_LOADED = re.compile(r",a6$|\(a6\)\+|-\(a6\)")
 
