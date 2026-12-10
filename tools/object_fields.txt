@@ -836,3 +836,12 @@ be b b5_h17_go       # 1 from boss5_hit_check when it starts sub-state 0x12; sub
 16 l rs_mask         # 0 or a pointer to the list that round_seq_mask_paint draws (round_seq_mask_fixed, round_seq_mask_by_stage)
 1e b rs_timer        # frame counter of the steps; the band and block routines take it from a column count to draw one more each frame
 1f b rs_timer2       # second frame counter
+
+# The work area of dynamite_scene (ram_dynamite_scene; a6 in the routines it dispatches to).
+@scope dynscene
+02 b dyn_state       # index of dynamite_scene_2_table (0 dynamite_start, 2 dynamite_run, 4 dynamite_end)
+03 b dyn_substate    # index of dynamite_run_3_table
+04 b dyn_step        # index of dynamite_gray_run_4_table
+40 b dyn_saved_stage # ram_stage kept while the scene sets it to 8 (dynamite_start, dynamite_end)
+41 b dyn_saved_area  # ram_stage_area kept the same way
+46 b dyn_players     # copy of ram_players_joined taken by dynamite_start
