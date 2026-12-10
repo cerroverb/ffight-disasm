@@ -2380,6 +2380,11 @@ fallback = set()
 fb_path = os.path.join(ROOT, "build", "fallback.txt")
 
 
+# data runs with no proven layout: address -> length
+unresolved = {int(line.split()[0], 16): int(line.split()[1])
+              for line in open(os.path.join(ROOT, "tools", "unresolved_data.txt")) if line.split("#")[0].strip()}
+
+
 def label_line(a):
     """A label; a name that does not carry its address gets it as a comment, so that the address
     of any routine or table can be found in the source (and dat_/loc_ addresses in old notes)."""
@@ -2403,6 +2408,13 @@ def emit(check):
     pending = []
 
     def flush():
+        mark = ""
+        if pending and not (len(pending) >= 64 and len(set(pending)) == 1):
+            # a plain run must be listed in tools/unresolved_data.txt with its length
+            if unresolved.get(a - len(pending)) != len(pending):
+                sys.exit(f"plain data at 0x{a - len(pending):06X} ({len(pending)} bytes) is neither structured nor "
+                         "listed in tools/unresolved_data.txt")
+            mark = "\t| unresolved (tools/unresolved_data.txt)"
         while pending:
             run = 1
             while run < len(pending) and pending[run] == pending[0]:
@@ -2417,7 +2429,8 @@ def emit(check):
                     chunk = pending[:i]
                     break
             del pending[:len(chunk)]
-            out.append("\t.byte\t" + ",".join(f"0x{b:02x}" for b in chunk))
+            out.append("\t.byte\t" + ",".join(f"0x{b:02x}" for b in chunk) + mark)
+            mark = ""
     while a < SIZE:
         if a in labels and not (a in ins_at):
             flush()

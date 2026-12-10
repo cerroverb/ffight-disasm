@@ -735,3 +735,36 @@
 04E814 6 b32  # damage row of attack_04E7B4 (attack data index = row * 0x20) by obj_difficulty: hit_damage_apply reads the byte at word +8 of the attack box entry from the stored address, which the loaders set to table + 0x60 + difficulty; the rows end exactly where the next table or label starts (0x04E8D4)
 04E934 6 b32  # damage row of attack_04E8D4 (attack data index = row * 0x20) by obj_difficulty: hit_damage_apply reads the byte at word +8 of the attack box entry from the stored address, which the loaders set to table + 0x60 + difficulty; the rows end exactly where the next table or label starts (0x04E9F4)
 053EFC 1 b32  # damage row of attack_053E9C (attack data index = row * 0x20) by obj_difficulty: hit_damage_apply reads the byte at word +8 of the attack box entry from the stored address, which the loaders set to table + 0x60 + difficulty; the rows end exactly where the next table or label starts (0x053F1C)
+00BFE8 1 b10  # byte table read by player_dir_from_input (loc_00BFAC) and player_walk_anim with index obj_dir (0 to 8 from input_dir_table); negative keeps obj_facing
+01FA08 1 b14  # text read by handler21_text_erase (loc_01F9DE): one byte a tile until a 0 byte (12 spaces, 0); the last byte 0xff is not read
+041250 1 b72  # action byte lists read one byte a step from b1_script into b1_action; the 13 offsets of 0x41236 give the starts (lengths 3, 7, 3, 7, 4, 8, 7, 2, 8, 12, 3, 4, 4), the reader has no end marker, ends at boss_type_1_2_02_3_02_4_02
+046324 1 b16  # byte table read by boss_type_2_2_02_3_04_4_02 (loc_0462B4) into obj_dir with index rng_next & 0xf, target left of the object
+046334 1 b16  # byte table read by boss_type_2_2_02_3_04_4_02 (loc_0462B4) into obj_dir with index rng_next & 0xf, target right of the object
+04C296 1 b16  # byte table read by boss_type_4_2_02_3_04_4_02 (loc_04C226) into obj_dir with index rng_next & 0xf, target left of the object
+04C2A6 1 b16  # byte table read by boss_type_4_2_02_3_04_4_02 (loc_04C226) into obj_dir with index rng_next & 0xf, target right of the object
+04F1C2 1 b4  # byte table read by boss_type_5_2_02_3_06_4_00_5_02 into obj_timer with index rng_next & 3; ends at moves_04F1C6
+05077E 1 b16  # byte table read by the code before it (0x50756) and boss5_hp_change_check_3f_00 into obj_timer with index rng_next & 0xf; ends at boss5_follower_setup
+05E6A2 1 b14  # string "COLOR RAM " read by post_print_message through a2: column, row, attribute bytes, characters, 0 at the last byte (already correct as bytes)
+05E6B0 1 b12  # string " NO GOOD" read by post_print_message through a2: column, row, attribute bytes, characters, 0 at the last byte (already correct as bytes)
+05E6BC 1 b12  # string " OK     " read by post_print_message through a2: column, row, attribute bytes, characters, 0 at the last byte (already correct as bytes)
+05E6C8 1 b14  # string "WORK RAM  " read by post_print_message through a2: column, row, attribute bytes, characters, 0 at the last byte (already correct as bytes)
+05E6D6 1 b12  # string " NO GOOD" read by post_print_message through a2: column, row, attribute bytes, characters, 0 at the last byte (already correct as bytes)
+05E6E2 1 b12  # string " OK     " read by post_print_message through a2: column, row, attribute bytes, characters, 0 at the last byte (already correct as bytes)
+05E6EE 1 b14  # string "SCROLL 1  " read by post_print_message through a2: column, row, attribute bytes, characters, 0 at the last byte (already correct as bytes)
+05E6FC 1 b12  # string " NO GOOD" read by post_print_message through a2: column, row, attribute bytes, characters, 0 at the last byte (already correct as bytes)
+05E708 1 b12  # string " OK     " read by post_print_message through a2: column, row, attribute bytes, characters, 0 at the last byte (already correct as bytes)
+05E714 1 b14  # string "SCROLL 2  " read by post_print_message through a2: column, row, attribute bytes, characters, 0 at the last byte (already correct as bytes)
+05E722 1 b12  # string " NO GOOD" read by post_print_message through a2: column, row, attribute bytes, characters, 0 at the last byte (already correct as bytes)
+05E72E 1 b12  # string " OK     " read by post_print_message through a2: column, row, attribute bytes, characters, 0 at the last byte (already correct as bytes)
+05E73A 1 b14  # string "SCROLL 3  " read by post_print_message through a2: column, row, attribute bytes, characters, 0 at the last byte (already correct as bytes)
+05E748 1 b12  # string " NO GOOD" read by post_print_message through a2: column, row, attribute bytes, characters, 0 at the last byte (already correct as bytes)
+05E754 1 b12  # string " OK     " read by post_print_message through a2: column, row, attribute bytes, characters, 0 at the last byte (already correct as bytes)
+05E760 1 b14  # string "OBJ RAM   " read by post_print_message through a2: column, row, attribute bytes, characters, 0 at the last byte (already correct as bytes)
+05E76E 1 b12  # string " NO GOOD" read by post_print_message through a2: column, row, attribute bytes, characters, 0 at the last byte (already correct as bytes)
+05E77A 1 b12  # string " OK     " read by post_print_message through a2: column, row, attribute bytes, characters, 0 at the last byte (already correct as bytes)
+05E786 1 b14  # string "R O M     " read by post_print_message through a2: column, row, attribute bytes, characters, 0 at the last byte (already correct as bytes)
+05E794 1 b12  # string " NO GOOD" read by post_print_message through a2: column, row, attribute bytes, characters, 0 at the last byte (already correct as bytes)
+05E7A0 1 b12  # string " OK     " read by post_print_message through a2: column, row, attribute bytes, characters, 0 at the last byte (already correct as bytes)
+05F0CE 1 b3  # characters "OFF": test_coinage_print passes a3 to test_chars_print, which prints d6 + 1 = 3 bytes (already correct as bytes)
+05F0D1 1 b3  # characters "ON ": test_coinage_print (ram_two_coins_start set), 3 bytes through test_chars_print (already correct as bytes)
+05F10B 1 b3  # characters "OFF": test_free_play_print (ram_free_play clear), 3 bytes through test_chars_print (already correct as bytes)
