@@ -361,3 +361,25 @@ ac w b5_speed_y      # y and depth speed, 8.8 (boss5_y_add_ac, boss5_e_add_ac)
 b1 b b5_hp_low_seen  # 1 the first time HP is at most 0x32 (boss5_hit_check, sub-state 0x10 entered)
 b3 b b5_b3           # 1 from boss5_follower_setup; cleared by boss5_gripped_3_00, tested by boss5_gripped_3_02
 b6 b b5_b6           # 1 from sub-state 0x10 step 2; with it set boss5_restart enters sub-state 0x10 step 4
+
+# Boss type 3 (boss_type_3, boss3_*). Not listed: +0x9c, +0x9e, +0xa0, +0xa3,
+# +0xa7 (timers of single sub-states).
+@scope boss 3
+80 w b3_point_x      # x of the point it moves to (boss3_target_point: target x minus or plus 0x58; boss3_at_point, boss3_dir_to_point, boss3_dir_turn_to_point). State 6 saves x +6 here as a long and boss3_random_place reads it back
+84 w b3_point_depth  # depth of that point (the target's +0xe)
+88 l b3_target       # the object it acts on (boss3_target_point, boss3_target_update, boss3_dir_to_nearest, boss3_player_check); copied to +0x88 of the handler_type_2c objects it puts
+8c b b3_hit_type     # copy of the hit type +0x3f taken in sub-state 6 step 0; step 2 dispatches on it
+8d b b3_8d           # 1 when a hit while held left HP negative (boss3_held_damage) and from boss3_hp_change_check_3f_05; boss3_hit_check tests it
+8e b b3_held_hit     # 1 from boss3_held_damage; sub-state 0xa clears it at step 0 and tests it at step 2
+94 w b3_speed_y      # y speed, 8.8: boss3_fall_step adds +0x96 to it, then it << 8 to y +0xa
+96 w b3_accel_y      # y speed change per frame (negative)
+98 l b3_script       # pointer into the pattern picked by boss3_pattern_pick (boss3_player_check, sub-state 2 steps 0 and 0x10)
+a2 b b3_hp_low       # 1 once HP is at or below the boss3_hp_threshold word for ram_stage_players
+a4 b b3_trail_y_step # y offset of the next trail copy, 6 at boss3_trail_start, one less each copy
+a5 b b3_trail_left   # trail copies left to put, 6 at boss3_trail_start
+a6 b b3_trail_time   # frames to the next trail copy (4; 1 when no object was free)
+a8 w b3_side_count   # boss3_player_side_count: minus 2 for a player right of the scroll 2 position + 0xc0, plus 2 otherwise; index of boss3_x_speed_from_players_data for +0x50
+aa w b3_retarget_time # boss3_target_update: its high byte counts down; at 0 the target is picked again
+ac b b3_target_num   # player number of the target (d3 of boss3_pick_player); a change adds 0x28 to +0xaa
+ae l b3_type34       # the handler_type_34 object from boss3_type34_spawn; boss3_type34_end removes it
+b2 w b3_depth_goal   # depth the depth steps stop at (0x40 from boss3_depth_speed_40, the target's depth from boss3_depth_speed_target)
