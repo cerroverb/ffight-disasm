@@ -2203,3 +2203,4 @@
 002308 stage_area_layers_s5_a0  # stage_area_layers_init routine for ram_stage/ram_stage_area stage 5 area 0, stage 5 area 1, stage 5 area 2, stage 5 area 3, stage 5 area 4
 002314 stage_area_layers_s6_a0  # stage_area_layers_init routine for ram_stage/ram_stage_area stage 6 area 0
 002324 stage_area_layers_s8_a0  # stage_area_layers_init routine for ram_stage/ram_stage_area stage 8 area 0, stage 8 area 1, stage 8 area 2
+0646A2 obj_shape_table          # obj_draw_sprites: 104 entries of 8 bytes by frame byte 2: word number of tiles (OBJ entries taken from ram_obj_budget), word 0, long address of the x and y step words the obj_draw_fmt routines add from tile to tile

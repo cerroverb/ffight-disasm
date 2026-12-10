@@ -1142,6 +1142,7 @@ def anim_script_entries(scripts):
 
 
 SHAPE_TABLE = 0x646a2          # obj_draw_sprites: 8 bytes per shape, the first word is the number of tiles
+SHAPE_COUNT = 104              # the step words of the shapes start right after entry 103 (0x649e2)
 
 
 def anim_frame_lines(entries):
@@ -1341,6 +1342,16 @@ def emit(check):
             out.append(f"\t.short\t0x{rom[a] << 8 | rom[a + 1]:04x},0x{rom[a + 2] << 8 | rom[a + 3]:04x}"
                        f"\t| {anim_entries[a]}")
             a += 4
+            continue
+        if SHAPE_TABLE <= a < SHAPE_TABLE + 8 * SHAPE_COUNT and (a - SHAPE_TABLE) % 8 == 0:
+            flush()
+            if a in labels and a != SHAPE_TABLE:
+                sys.exit(f"label inside the shape table at 0x{a:x}")
+            number = (a - SHAPE_TABLE) // 8
+            out.append(f"\t.short\t0x{rom[a] << 8 | rom[a + 1]:04x},0x{rom[a + 2] << 8 | rom[a + 3]:04x}"
+                       f"\t| shape 0x{number:02x}: {rom[a] << 8 | rom[a + 1]} tiles")
+            out.append(f"\t.long\t0x{int.from_bytes(rom[a + 4:a + 8], 'big'):08x}\t| its x and y steps")
+            a += 8
             continue
         if a in anim_frames and not jump_tables.get(a):
             flush()
