@@ -11,7 +11,9 @@ Status
 - code is found by recursive descent from the vector table, from MAME execution traces (attract mode and bot gameplay runs in `traces/`), from `tools/entry_points.txt` and through jump tables of the form `move.w (T,pc,d0.w),d0; jmp (T,pc,d0.w)` (entries may point before or after the table; it ends at its lowest target after the table or at the next referenced address) and through pointer tables of the form `movea.l (T,pc,d0.w),a0; jmp (a0)` (32-bit entries, ending at the first entry that does not decode as code, at the next referenced address or at known code), and from routines handed to the task system (`movea.l #X,a0` followed by a call to `task_start`)
 - the entries of state dispatches (`move.b (N,a6),d0` or a work RAM variable, then `move.w (T,pc,d0.w),d1; jmp (T,pc,d1.w)`) inside a named routine are named `OWNER_N_VALUE` by the generator, so nested state machines get readable names from their structure; their tables become `OWNER_N_table`, and a data table read by a single named routine becomes `OWNER_data`. Each named label is followed by its address as a comment
 - the Z80 sound program (`ff_09.12b`) is generated into `src/audio.s` by `tools/genz80.py` and rebuilds byte-identically (checked by SHA-1). Its code is found by recursive descent. Z80 execution traces from MAME are in `traces/z80/` (all 256 sound commands sent by `bot/sound_cmds.lua`, and a gameplay run), and the coverage check runs on them too
-- names and comments are in progress (`tools/names.txt`, `tools/ram.txt`)
+- every byte of the 68000 program is written as an instruction, as a structured table or as one of the runs listed in `tools/unresolved_data.txt` (181 runs, 3927 bytes, each with what is known about it); the generator stops when a byte is none of these. Code that nothing refers to is listed in `tools/unreferenced_code.txt` and marked `no reference` in the source
+- the Z80 sound data is written from the sound table down: headers, channel data as notes and named commands, instruments. The bytes from 0x61AD to 0x7FFF are reached by no sound and are marked unresolved
+- names and comments are in progress (`tools/names.txt`, `tools/ram.txt`, `tools/object_fields.txt`): branch targets keep `loc_` names, and operands of records that have no field name yet stay numeric
 
 Requirements: m68k and Z80 cross binutils, MAME, Python 3, make and gcc. On Ubuntu 24.04:
 
@@ -56,6 +58,11 @@ Files:
 - `tools/genz80.py` Z80 source generator; GNU objdump (binutils-z80) decodes the instructions, the script follows the control flow and the inline jump tables of the dispatcher at 0x0021
 - `tools/audio_hardware.txt` Z80 sound hardware addresses (CPS1 sound map of MAME `cps1.cpp`), emitted as `.equ`
 - `tools/combine_rom.py` builds the 1 MiB 68000 image from the MAME set
+- `tools/object_fields.txt` field names of the game's object records by object family, emitted as `.equ`
+- `tools/data_tables.txt` data tables with a record layout that the reading code proves (address, count, format, evidence)
+- `tools/unreferenced_code.txt` starts of code blocks that nothing refers to, with the rule for listing them
+- `tools/unresolved_data.txt` data runs with no proven layout
+- `tools/audio_names.txt` Z80 label names and the sound data format
 - `tools/collect_pcs.c`, `tools/collect_pcs.py` reduce a MAME trace to the set of executed PCs
 - `traces/` executed-PC lists from MAME runs (addresses only)
 - `verify/` verification scripts
