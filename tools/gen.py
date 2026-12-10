@@ -1699,6 +1699,42 @@ def block_source_lines():
         put(source, block, "palette" if block is None else "block")
     return found
 
+# tables of rows of words: name -> (rows, words per row, what a row is)
+ROW_TABLES = {"damage_scale_table": (64, 32, "damage")}
+
+
+def row_table_lines():
+    """{address: (length, lines)} for ROW_TABLES: one row per two lines, 16 words each."""
+    address_of = {name: a for a, name in labels.items()}
+    word = lambda a: rom[a] << 8 | rom[a + 1]
+    found = {}
+    for name, (rows, width, what) in ROW_TABLES.items():
+        for row in range(rows):
+            start = address_of[name] + row * width * 2
+            for a in range(start, start + width * 2, 32):
+                stop = min(a + 32, start + width * 2)
+                text = f"\t| {what} 0x{row:02x}" if a == start else ""
+                found[a] = (stop - a, ["\t.short\t" + ",".join(f"0x{word(b):04x}" for b in range(a, stop, 2)) + text])
+    return found
+
+def ending_text_lines():
+    """{address: (length, lines)} for ending_text_rows (ending_text_row_put): a line per row, the
+    attribute word and the tile words up to the 0, with the text when every tile is ASCII."""
+    word = lambda a: rom[a] << 8 | rom[a + 1]
+    a = {name: b for b, name in labels.items()}["ending_text_rows"]
+    found = {}
+    while not word(a) & 0x8000:
+        end = a + 2
+        while word(end):
+            end += 2
+        tiles = [word(b) for b in range(a + 2, end, 2)]
+        text = "".join(map(chr, tiles)) if all(0x20 <= t < 0x7f for t in tiles) else ""
+        note = f"\t| attribute 0x{word(a):04x}, {len(tiles)} tiles" + (f': "{text}"' if text.strip() else "")
+        found[a] = (end + 2 - a, ["\t.short\t" + ",".join(f"0x{word(b):04x}" for b in range(a, end + 2, 2)) + note])
+        a = end + 2
+    found[a] = (2, [f"\t.short\t0x{word(a):04x}\t| end of the rows"])
+    return found
+
 
 # tables that are words throughout although an instruction also takes an address inside them:
 # target_bar_name_ptr_data is word offsets by class and type, then the words bar_name_tiles_put copies
@@ -1889,6 +1925,10 @@ scroll_spawns = scroll_spawn_lines()
 tile_block_data = tile_block_lines()
 for _a, _v in block_source_lines().items():
     tile_block_data.setdefault(_a, _v)
+for _a, _v in row_table_lines().items():
+    tile_block_data.setdefault(_a, _v)
+for _a, _v in ending_text_lines().items():
+    tile_block_data.setdefault(_a, _v)
 word_tables = word_table_lines()
 
 
@@ -1908,6 +1948,10 @@ def label_data_immediates():
                 continue
             labels.setdefault(x, f"{prefix}_{x:06X}")
             texts[a] = texts[a].replace(f"#0x{x:x},", f"#{labels[x]},", 1)
+        m = re.fullmatch(r"movea\.l\t#0x([0-9a-f]+),a[0-6]", texts[a])
+        m = m or re.fullmatch(r"move\.l\t#0x([0-9a-f]+),\(0x70,a6\)", texts[a])
+        if m and int(m.group(1), 16) in named_by_file and int(m.group(1), 16) not in ins_at:  # a table named in names.txt
+            texts[a] = texts[a].replace(f"#0x{m.group(1)},", f"#{labels[int(m.group(1), 16)]},", 1)
 
 
 label_data_immediates()

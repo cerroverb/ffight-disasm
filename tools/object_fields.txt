@@ -54,6 +54,7 @@
 30 w obj_frame_x      # frame word 6 (obj_anim_start, obj_anim_step): added to x by obj_draw_sprites (subtracted when facing +0x2e is 1)
 32 l obj_move_table  # table of x/y word pairs by direction (obj_move_by_table, player_intro_place)
 36 b obj_dir         # direction: 0x20 steps a turn for obj_angle_to users, input_dir_table values for players (player_dir_from_input); AE "Movement direction"
+37 b obj_damage_level # column of damage_scale_table for damage received (hit_damage_apply; 0 = the damage byte as it is); byte +0x40 + difficulty of the attack data table (obj_difficulty_hp_load, obj_difficulty_skip, player_difficulty_load)
 38 l obj_box_table   # box table (player_tables_set, enemy04_tables_set); beatemup-hitboxes.lua reads the box table from obj.base + 0x38
 3c w obj_attacker    # low word of the last attacker (hit routines, obj_hit_lists_update)
 3e b obj_hit_dir     # hit direction as a facing value (hit_dir_set, hit_dir_from_x)

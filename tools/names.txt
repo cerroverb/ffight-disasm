@@ -717,7 +717,7 @@
 042CB4 boss1_near_point          # boss_type_1: d0 = 1 when +0x84 is within 9 of x +6 and +0x86 within 9 of y +0xa, else 0
 042CE0 boss1_in_range            # the same with 0x80 in x and 0x27 in y
 00286A target_queue_put_44       # a3 = a6; into the queue of the player number at +0x13 of the object at +0x44
-00799A hit_damage_apply          # a1 = attacker, a2 = attack data, a3 = target: damage = byte (a2 +8) of the table at a1 +0x5c; with target +0x37 nonzero the word of the table at 0xcea74 by +0x37 and that damage instead; HP +0x18 minus it
+00799A hit_damage_apply          # a1 = attacker, a2 = attack data, a3 = target: damage = byte (a2 +8) of the table at a1 +0x5c; with target obj_damage_level nonzero the word of damage_scale_table by damage and that level instead; HP +0x18 minus it
 0079C6 hit_damage_plain          # the same without the +0x37 table
 0079FA hit_dir_set               # target +0x3e (hit direction as a facing value): with attacker +0x8b set as hit_dir_from_x; else by attacker +0x14: its facing +0x2e, for 2 reversed when its attack box +0x2d is 0xe
 007A50 hit_dir_from_x            # target +0x3e = 1 when the attacker's x is greater than the target's, else 0
@@ -1317,7 +1317,7 @@
 018D7A ending_scroll3_follow     # a6 = scroll 3 layer: x +6 plus half the scroll 2 step (+0x26), +0x20 copied from scroll 2
 018E02 ending_column_attr_clear  # 16 scroll 2 tiles from x ram_screen_left + 0xf8, y 0x8f8 (scroll2_tile_addr_xy): attribute bits 7-8 cleared (tile group, MAME cps1_v.cpp get_tile_info)
 018F14 ending_text_row_blank     # ram_scroll1_layer y +0xa plus 4: 16 scroll 1 tiles (0x80 apart) set to 0x4420 attribute 0
-018F3A ending_text_row_put       # y +0xa minus 4: from the list at +0x70 (0x18f94 from ending_task_mode_state_08_2_00): attribute word (negative ends the list, d0 = 1), then tile words (+0x4400) up to a 0; +0x70 kept past it, d0 = 0
+018F3A ending_text_row_put       # y +0xa minus 4: from the list at +0x70 (ending_text_rows from ending_task_mode_state_08_2_00): attribute word (negative ends the list, d0 = 1), then tile words (+0x4400) up to a 0; +0x70 kept past it, d0 = 0
 018F74 ending_text_row_addr      # a0 = scroll 1 address 0x909400 plus the row of y d1 (bits 3-7 / 2, bit 8 as 0x2000)
 019F60 ending_s7_tiles_put       # ending_task state 7 (ending_task_mode_state_0e, loc_019C62 step 3): 11 scroll 3 tiles from the 8-byte entries of ending_s7_tiles_put_data (x, y, tile + 0x980, attribute); when region_word is nonzero also tiles at x 0x450, y 0x230 (0xbfd) and y 0x170
 01B6B2 scroll3_y_210_310_toggle  # handler_type_05 (after ram_boss1_started, every +0x92 frames): +0x91 bit 0 toggled; scroll 3 layer +0xa = 0x310 when it becomes 1, else 0x210
@@ -2208,3 +2208,5 @@
 090000 scroll2_tile_blocks       # scroll2_map_addr: 0x400 bytes per block number (16 rows of 16 tiles, a tile word and an attribute word each)
 006330 area_spawn_lists          # area_spawn_all: a long per stage to a table of word offsets by area; each list is spawn entries of 0xe bytes (spawn_entry) ended by a negative word
 0062E0 area_step_lists           # area_spawner_step (region_word 0; area_spawner_step_2_00_data otherwise): a long per stage to word offsets by area; a list is a compare mode word (index of area_spawner_step_2_02_24_table), then spawn entries whose word 0 is the screen position that triggers them; 0x8000 and a word change the mode, another negative word ends the list
+0CEA74 damage_scale_table        # hit_damage_apply: 64 rows (damage byte 0-0x3f) of 32 words: the damage taken at obj_damage_level 0-31
+018F94 ending_text_rows          # ending_text_row_put: per row an attribute word and tile words (0x4400 added when put) up to a 0; a negative attribute word ends the list
