@@ -1377,8 +1377,19 @@ def emit(check):
 
     def flush():
         while pending:
+            run = 1
+            while run < len(pending) and pending[run] == pending[0]:
+                run += 1
+            if run >= 64:       # a long run of one value (the unused ROM space is 0xff)
+                out.append(f"\t.fill\t{run},1,0x{pending[0]:02x}\t| {run} bytes of 0x{pending[0]:02x}")
+                del pending[:run]
+                continue
             chunk = pending[:16]
-            del pending[:16]
+            for i in range(1, len(chunk)):      # stop the line where a long run starts
+                if len(pending) - i >= 64 and len(set(pending[i:i + 64])) == 1:
+                    chunk = pending[:i]
+                    break
+            del pending[:len(chunk)]
             out.append("\t.byte\t" + ",".join(f"0x{b:02x}" for b in chunk))
     while a < SIZE:
         if a in labels and not (a in ins_at):
