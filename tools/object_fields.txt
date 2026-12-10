@@ -217,3 +217,22 @@ a6 w e04_last_x      # action 8 step 4: x of the frame before, compared with the
 a1 b e06_a1          # 1 from enemy06_engage_check for a player found by enemy06_pick_near_40 on the floor; cleared on entry to sub-states 2 and 6, by the gripped states and enemy06_grip_release; sub-state 4 step 2 tests it (+0x9d of enemy type 04)
 a2 b e06_a2          # set by enemy06_hit_check; state 4 (enemy_type_06_2_04) tests it
 a4 w e06_blocked     # enemy06_collide3_timer adds a random step while the collision result +0x58 is 3 and clears it otherwise; at 0xb4 it gives d0 = 1
+
+# Enemy type 05 (enemy_type_05, enemy05_*). Not listed: +0xa0 (only cleared).
+@scope enemy 05
+80 w e05_point_x     # x of the point it walks to: target x plus +0x9a (enemy05_side_point, enemy05_retarget, enemy05_point_from_target; read by enemy05_at_point, enemy05_dir_to_point, enemy05_turn_to_point)
+84 w e05_point_depth # depth of that point (the target's +0xe)
+88 l e05_target      # the object it acts on (enemy05_retarget and enemy05_side_retarget: obj_nearest_player; enemy05_player_check: a player within enemy05_near_40)
+8e w e05_speed_x     # x speed, 8.8: enemy05_accel_x adds +0x90 to it, then it << 8 to x
+90 w e05_accel_x     # x speed change per frame (0x38 or 0xffc8 in sub-state 2 step 6)
+92 w e05_speed_y     # y speed, 8.8: enemy05_accel_y adds +0x94 to it, then it << 8 to y +0xa
+94 w e05_accel_y     # y speed change per frame (0xffa8, 0xff38 or 0xffc8)
+96 l e05_script      # pointer into the action list picked by enemy05_script_pick (enemy05_player_check skips a first byte of 0x12 or more; sub-state 2 steps 0x10 and 0x12 read from it)
+9a w e05_side_dist   # x offset of the point from the target: 0x40 or 0x90 from enemy05_retarget, 0x40 and 0x68 in sub-state 2 steps 0x12 and 0x14; subtracted when facing right; enemy05_side_point_flip stores it negated
+9c b e05_hit_type    # copy of the hit type +0x3f taken in sub-state 6 step 0; step 2 dispatches on it
+9d b e05_9d          # 1 when a hit while held left HP negative (enemy05_held_damage) and from enemy05_hp_change_check_3f_05; with it set enemy05_hit_check does not take the HP negative branch
+9e b e05_engage_time # enemy05_engage_check: countdown from 0x1e, run while +0x9f is set
+9f b e05_engage_wait # enemy05_engage_check sets it with the countdown and clears it at its end; cleared on entry to sub-states 0 and 4
+a1 b e05_target_num  # player number of the target (d3 of obj_nearest_player); first index of enemy05_side_ptr into ram_enemy05_sides (the second is facing +0x2e)
+a2 b e05_held_hit    # 1 from enemy05_held_damage; sub-state 0xa clears it at step 0 and tests it at step 2
+a4 w e05_blocked     # sub-state 0 step 8 adds a word of enemy05_a4_random_step a frame and compares it with 0xb4; cleared on entry to sub-states 0 and 4 and steps 0x12 and 0x14 of sub-state 2
