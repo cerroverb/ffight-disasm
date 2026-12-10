@@ -356,13 +356,17 @@ ba b b1_fast_time    # action 8: 4 frames with the move table 0xd37b4 (taken on 
 96 b b245_hit_type   # copy of the hit type +0x3f taken in sub-state 8 step 0; step 2 dispatches on it
 9b b b245_held_hit   # 1 from boss2/4/5_held_damage; sub-state 0xe clears it at step 0 and tests it at step 2
 
-# Boss type 2 (boss_type_2, boss2_*). Not listed: +0x82, +0x8e, +0x94, +0x97 to +0x9a.
+# Boss type 2 (boss_type_2, boss2_*). Not listed: +0x82, +0x97, +0x99 (only written).
 @scope boss 2
 85 b b2_side         # side of the target the walk point lies on: 0 = 0x40 right of +0x86, 1 = 0x40 left (boss2_dir_to_side_point, boss2_side_point_check)
 8a l b2_script       # pointer into the action list of sub-state 4
+8e w b2_side_offset  # x offset from +0x86 of the point it turns to in sub-state 2 step 4 (boss2_dir_turn_to): 0xffc0 with +0x85 = 1, 0x40 with +0x85 = 0
 90 b b2_sub6_step    # step of sub-state 6 step 0 (boss_type_2_2_02_3_06_4_00_90_table)
 91 b b2_x_side       # boss2_x_side: 2 when +0x86 is more than 0x80 away, else 1 when it is right of x or equal, 0 when left; copied to direction +0x36
 92 b b2_depth_side   # boss2_depth_side: 2 when +0x88 is within 8 of y, else 0 when it is larger, 1 when smaller; copied to direction +0x36
+94 b b2_roll_time    # sub-state 6: frames to the next random pick (0x19 between picks, 1 when a step ends)
+98 b b2_grip_hits    # gripping a player: hits left, from boss2_gripped_3_04_4_02_5_00_data by rng_next & 1; each boss2_grip_damage takes one
+9a b b2_repeats      # sub-state 6 step 2: repeats left, from boss_type_2_2_02_3_06_4_02_5_00_data by rng_next & 0x1f; each one places an object a4 ahead of the boss
 
 # Boss type 4 (boss_type_4, boss4_*). Not listed: +0x81, +0x82, +0x8e, +0x97, +0x99, +0xa0.
 @scope boss 4
