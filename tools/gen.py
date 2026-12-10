@@ -1295,6 +1295,38 @@ def data_pointer_tables():
     return found
 
 
+def text_string_lines():
+    """{address: (length, line)} for text_strings: word offsets from the table to each string, then
+    the strings text_print reads: column, row and attribute bytes, characters (ASCII), 0x5c for a new
+    position (three more bytes), 0 for the end. One line per position, with the text in the comment."""
+    address_of = {name: a for a, name in labels.items()}
+    table = address_of["text_strings"]
+    count = (rom[table] << 8 | rom[table + 1]) // 2
+    offsets = [rom[table + 2 * i] << 8 | rom[table + 2 * i + 1] for i in range(count)]
+    found = {}
+    for i, offset in enumerate(offsets):
+        found[table + 2 * i] = (2, f"\t.short\t0x{offset:04x}\t| string 0x{i:02x} at 0x{table + offset:06X}")
+    limit = min(a for a in labels if a > table)
+    for i, offset in enumerate(offsets):
+        a, first = table + offset, True
+        while a + 3 < limit and a not in found:
+            end = a + 3
+            while end < limit and rom[end] not in (0x00, 0x5c):
+                end += 1
+            if end >= limit:
+                break
+            text = "".join(chr(b) if 0x20 <= b < 0x7f and b != 0x22 else f"<{b:02x}>" for b in rom[a + 3:end])
+            data = ",".join(f"0x{b:02x}" for b in rom[a:end + 1])
+            head = f"string 0x{i:02x}: " if first else ""
+            found[a] = (end + 1 - a, f"\t.byte\t{data}\t| {head}column 0x{rom[a]:02x}, row 0x{rom[a + 1]:02x}, "
+                                    f"attribute 0x{rom[a + 2]:02x}: \"{text}\"")
+            first = False
+            if rom[end] == 0:
+                break
+            a = end + 1
+    return found
+
+
 def comment_anim_scripts():
     for a, ins in ins_at.items():
         m = re.fullmatch(r"movea\.l\t#0x([0-9a-f]+),a1", texts[a])
@@ -1376,6 +1408,7 @@ box_lines = box_table_lines()
 move_lines = move_table_lines()
 palettes = palette_lines()
 data_pointers = data_pointer_tables()
+text_lines = text_string_lines()
 
 
 def label_data_immediates():
@@ -1490,6 +1523,11 @@ def emit(check):
                        f"\t| shape 0x{number:02x}: {rom[a] << 8 | rom[a + 1]} tiles")
             out.append(f"\t.long\t0x{int.from_bytes(rom[a + 4:a + 8], 'big'):08x}\t| its x and y steps")
             a += 8
+            continue
+        if a in text_lines and not any(b in labels or b in text_lines for b in range(a + 1, a + text_lines[a][0])):
+            flush()
+            out.append(text_lines[a][1])
+            a += text_lines[a][0]
             continue
         if a in data_pointers and a not in anim_entries and a not in anim_frames and a not in anim_offsets:
             flush()
