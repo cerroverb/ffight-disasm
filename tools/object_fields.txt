@@ -1,9 +1,17 @@
 # Fields of the 0xc0-byte object slots (players, enemies, weapons, bosses,
-# containers, items and the handler objects). Reference only: tools/gen.py does
-# not read this file, because the same offsets of a0-a6 also address other work
-# areas and the generator cannot tell which structure a register points to.
+# containers, items and the handler objects).
 #
 # Format: OFFSET SIZE NAME  # meaning; routines that show it; outside sources.
+# A line "@scope WORDS" says where the names after it are valid:
+#   @scope common            every routine of the families below
+#   @scope player            routines named player_*
+#   @scope enemy 00 01 02    routines named enemy_type_NN_* or enemyNN_* for these NN
+#   @scope none              reference only
+# tools/gen.py writes "(NAME,a6)" in place of "(0xNN,a6)" only inside routines
+# whose name gives the object type (player_*, enemy/boss/weapon/container/item
+# type routines), that never load a6 and use no a6 offset outside the object;
+# the same offsets of other registers and of a6 elsewhere also address other
+# work areas, so they stay numbers.
 # Sources: beatemup-hitboxes.lua = zengfr/romhack CPS1/beatemup-hitboxes.lua
 # (mame-rr hitbox viewer, "ffight" profile); AE = zengfr/romhack ffight
 # "FinalFightAE known_addresses" (offsets there are given for player 1 at
@@ -11,6 +19,7 @@
 # A field is listed only where the code shows its use. Many offsets above 0x80
 # differ by object type and are described in the comments of tools/names.txt.
 
+@scope common
 00 b obj_active      # slot in use (0 free); the run loops skip a 0 slot, *_alloc and obj_clear set and clear it; AE "Active Status (00 = inactive, non-zero = active)"
 01 b obj_on_screen   # set by obj_check_on_screen when on screen; also gates weapon_attack_hits and container_attack_hits
 02 b obj_state       # main state (index into each type's state table, steps of 2); AE "state0", player values 0 init, 2 play, 4 dead, 6 off, 8 intro, 0xa outro, 0xc held (player_run_2_table)
@@ -70,6 +79,7 @@
 78 l obj_body_rect   # vulnerability box built by obj_boxes_update (+0x7c/+0x7e centre); 0 when none
 
 # Player only (ram_player1_obj, ram_player2_obj)
+@scope player
 80 b plr_lives       # lives (lives_draw; ffight.xml "P1 Infinite Lives" writes 0xff85e8)
 81 b plr_char_pick   # character chosen at select (select_step, player_char_set copies it to +0x14)
 82 b plr_input       # inputs of this frame (read_player_inputs_game in game, input_rec_play from a recording otherwise); AE "Input, current frame"
@@ -80,6 +90,7 @@ ae w plr_walk_frame  # walk animation frame 0-0xb (player_walk_anim); AE "Preser
 
 # Player objects only (ram_player1_obj, ram_player2_obj). Other object types use
 # these offsets for their own purposes (see the routine comments of each type).
+@scope player
 89 b plr_substate_copy # player_flags_update: sub-state +0x3 when not gripped (8, or 6 with +0x4 above 6), sub-state 0xe or more when gripped, 0xff in other states
 91 b plr_follower    # player_intro_offset: 0 for the leading player, 1 for the other one (player_other_91_set, player_outro_side_set); with it set player_outro_fade and player_intro_release skip their work
 96 b plr_take_timer  # 0x23 after player_weapon_take; player_button1_edge does not take a weapon while it is nonzero
@@ -97,12 +108,14 @@ a9 b plr_jump_once_b  # set once per jump by player_jump_b1_check (obj_sound_0a 
 
 # Enemy and boss objects. Only fields whose use is the same across several types
 # are listed; other offsets above 0x80 differ by type.
+@scope none
 80 l foe_target      # enemy 03, 04, 06 and boss 0, 1: the object it acts on, usually a player (enemy04_pick_near_50 can set an object on the floor; read as movea.l +0x80 by 21, 10, 14, 5 and 23 routines; set from obj_nearest_player, enemy03_target_nearest, enemy03_retarget and the side pickers). Enemy 05 and boss 3 keep it at +0x88 (movea.l +0x88 in 9 and 5 routines) and use +0x80/+0x84 as the walk point; handler types use +0x80 for their own tables
 84 w foe_point_x     # enemy 03, 04, 06 and boss 1: x of the point the object walks to (enemy03_side_point, enemy04_near_point, enemy06_side_point_retry, boss1_point_pick); bosses 2, 4 and 5 keep the target x at +0x86 and depth at +0x88
 86 w foe_point_depth # the depth of that point for the same types (see +0x84)
 
 # Enemy types 00, 01 and 02 (enemy_type_00, _01, _02; their init clears +0x81 to +0x9f).
 # The names below are only valid in these three types.
+@scope enemy 00 01 02
 81 b e012_dying      # 1 with HP +0x18 = -1 when ram_enemies_die is set (enemy_die_check, enemy00/01/02_die_check and _hp_check) and from enemy_type_00_2_02_42_00_3_00_4_0a (_4_06 in types 01 and 02); enemy_die_check does nothing once it is set; enemy_type_0N_2_04_3_00 tests it
 88 b e012_slot_held  # 1 while the object holds one of the counted places of ram_enemy_flag88_count (enemy_flag88_take with the limit, enemy_flag88_force without it; enemy_flag88_drop gives it back and clears +0x8a)
 89 b e012_anim_b     # which of the two walk animations runs: 0 after enemy00/02_anim_a_start, 1 after _anim_b_start (type 01: 0 from enemy01_sub8_start and _suba_start, 1 from enemy01_sub12_start); the _enter routines start the other one again only when it differs
