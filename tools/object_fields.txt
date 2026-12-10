@@ -5,6 +5,8 @@
 # A line "@scope WORDS" says where the names after it are valid:
 #   @scope common            every routine of the families below
 #   @scope player            routines named player_*
+#   @scope handler           routines of the handler object types (handler_type_NN_*); the common
+#                            names are not used there, only the ones listed for the family
 #   @scope enemy 00 01 02    routines named enemy_type_NN_* or enemyNN_* for these NN
 #   @scope none              reference only
 # tools/gen.py writes "(NAME,a6)" in place of "(0xNN,a6)" only inside routines
@@ -411,3 +413,24 @@ b2 w b3_depth_goal   # depth the depth steps stop at (0x40 from boss3_depth_spee
 84 w item_blink_mode # 2 from the item's init: item0_flash runs
 86 b item_blink_on   # frames left with palette +0x2f = 7 (1, or 5 for item +0x14 0x23 and up)
 87 b item_blink_off  # frames left with palette +0x2f = 0 (5, or 0x32 for 0x23 and up)
+
+# Handler objects (ram_handler_obj, 30 slots of 0xc0 run by handler_objs_run, and
+# the pool list_pop_a4 takes them from). Only the fields that the run loop, the
+# state dispatches and the shared animation routines fix for every type are
+# named; the names are the common ones.
+@scope handler
+00 b obj_active      # slot in use (handler_objs_run skips a 0 slot)
+02 b obj_state       # first level of the state dispatch of each handler type
+03 b obj_substate    # second level
+04 b obj_step        # third level
+05 b obj_step2       # fourth level
+06 l obj_x           # x as 16.16 (set by the routines that put a handler object, e.g. boss3_trail_put)
+0a l obj_y           # y as 16.16
+0e l obj_depth       # floor position
+13 b obj_type        # handler type: index of handler_objs_run_13_table
+14 b obj_variant     # kind within the type, set by the routine that puts the object (boss3_handler2c_put, type21_anim_by_14)
+20 l obj_anim_script # animation script pointer (obj_anim_start, obj_anim_step)
+24 l obj_anim_frame  # current frame data
+28 b obj_frame_time  # frames left of the current animation frame
+29 b obj_frame_flags # second byte of the script entry
+2e b obj_facing      # 0 right, 1 left (copied from the owner by the put routines)

@@ -687,21 +687,24 @@ texts = {a: resolve(i.text, i) for a, i in sorted(ins_at.items())}
 # the routine never loads a6 and every a6 offset lies inside the slot; other registers are left alone.
 # A shared routine gets the names that all the type routines reaching it agree on (routine_families).
 OBJECT_SIZE = 0xC0
-FIELD_FAMILIES = ("player", "enemy", "boss", "weapon", "container", "item")
+FIELD_FAMILIES = ("player", "enemy", "boss", "weapon", "container", "item", "handler")
+NOT_COMMON = ("handler",)     # families that only use the fields listed for the family itself
 A6_FIELD = re.compile(r"\((-?0x[0-9a-f]+),a6\)")
 A6_LOADED = re.compile(r",a6$|\(a6\)\+|-\(a6\)")
 
 
 def read_object_fields():
-    """{scope: {offset: name}}; scope is "common", "player" or (family, type number)."""
+    """{scope: {offset: name}}; scope is "common", a family ("player", "handler") or (family, type number)."""
     fields, scopes = {}, []
     for line in open(os.path.join(ROOT, "tools", "object_fields.txt")):
         line = line.split("#")[0].split()
         if not line:
             continue
         if line[0] == "@scope":
-            if line[1] in ("common", "player", "none"):
-                scopes = [] if line[1] == "none" else [line[1]]
+            if line[1] == "none":
+                scopes = []
+            elif len(line) == 2:
+                scopes = [line[1]]
             else:
                 scopes = [(line[1], n) for n in line[2:]]
             continue
@@ -780,10 +783,12 @@ def name_object_fields():
             name = labels[a]
         routines.setdefault(name, []).append(a)
     for name, families in routine_families(routines).items():
-        typed = [fields.get("player" if family == "player" else (family, number), {})
-                 for family, number in families]
-        scope = dict(fields.get("common", {}))
-        scope.update({o: n for o, n in typed[0].items() if all(t.get(o) == n for t in typed)})
+        typed = []
+        for family, number in families:
+            typed.append({} if family in NOT_COMMON else dict(fields.get("common", {})))
+            typed[-1].update(fields.get(family, {}))
+            typed[-1].update(fields.get((family, number), {}))
+        scope = {o: n for o, n in typed[0].items() if all(t.get(o) == n for t in typed)}
 
         def sub(m):
             field = scope.get(int(m.group(1), 16))
