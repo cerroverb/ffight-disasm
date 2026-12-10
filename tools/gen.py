@@ -1468,6 +1468,92 @@ def area_spawn_lines():
     return found
 
 
+def scroll_spawn_lines():
+    """{address: (length, lines)} for the lists of the scroll spawner (scroll_spawner_run_2_00_data and
+    _data_2: a long per stage, word offsets per area). A list is a compare mode word, then records:
+    a negative word is a list command (scroll_spawner_cmd_data: 0x8000 and a mode word, 0x8002 stop,
+    0x8004 and a long go to); any other word is the position that starts a wave, followed by the wave
+    header loc_005DC0 reads (time, +0xc word, +0x12 word, camera hold word, the address of the word
+    after the wave's entries), the 0x10-byte entries scroll_spawn_place and spawn_obj_place read, and
+    the command word 0x8000 + index of scroll_spawner_run_2_02_3_02_4_02_14_table (2: another wave
+    header follows). Parsing of a list stops at the first record that does not fit; the rest stays bytes."""
+    address_of = {name: a for a, name in labels.items()}
+    word = lambda a: rom[a] << 8 | rom[a + 1]
+    long = lambda a: int.from_bytes(rom[a:a + 4], "big")
+    found, lists = {}, []
+    for name in ("scroll_spawner_run_2_00_data", "scroll_spawner_run_2_00_data_2"):
+        table = address_of[name]
+        for stage in range(8):
+            base = long(table + 4 * stage)
+            found[table + 4 * stage] = (4, [f"\t.long\t0x{base:08x}\t| stage {stage}"])
+            offsets, lowest = [], 1 << 30
+            while 2 * len(offsets) < lowest:
+                offsets.append(word(base + 2 * len(offsets)))
+                lowest = min(lowest, offsets[-1])
+            for area, offset in enumerate(offsets):
+                found.setdefault(base + 2 * area, (2, [
+                    f"\t.short\t0x{offset:04x}\t| stage {stage} area {area}: scroll spawner list at 0x{base + offset:06X}"]))
+                lists.append(base + offset)
+            lists.append(base)
+    bounds = sorted(set(lists) | {min(a for a in labels if a > max(lists))})
+
+    def wave(a, limit):
+        """Lines for a wave header at a and its entries; the address of its command word, or None."""
+        after = long(a + 8)
+        if not a + 12 <= after < limit or (after - a - 12) % 16 or word(after) < 0x8000:
+            return None
+        if any(word(b) >= 0x8000 for b in range(a + 12, after, 16)):
+            return None
+        found[a] = (12, [f"\t.short\t0x{word(a):04x},0x{word(a + 2):04x},0x{word(a + 4):04x},0x{word(a + 6):04x}"
+                         "\t| wave: time, +0xc word, +0x12 word, camera hold word (0 holds)",
+                         f"\t.long\t0x{after:08x}\t| address of the command word after the entries"])
+        for b in range(a + 12, after, 16):
+            kind = SPAWN_CLASSES.get(rom[b + 8], f"class 0x{rom[b + 8]:02x}")
+            found[b] = (16, [
+                f"\t.short\t0x{word(b):04x},0x{word(b + 2):04x},0x{word(b + 4):04x},0x{word(b + 6):04x}"
+                f"\t| place entry: wait, wave flag, x, y; {kind} type 0x{rom[b + 9]:02x}",
+                "\t.byte\t" + ",".join(f"0x{v:02x}" for v in rom[b + 8:b + 16])
+                + "\t| class, type, variant, parameter, direction, uncounted, difficulty, last byte"])
+        return after
+
+    for start in sorted(set(lists)):
+        limit = bounds[bounds.index(start) + 1]
+        if start in found or start + 2 > limit:
+            continue
+        found[start] = (2, [f"\t.short\t0x{word(start):04x}\t| scroll spawner list: compare mode"])
+        a = start + 2
+        while a + 2 <= limit and a not in found:
+            value = word(a)
+            if value == 0x8000 and a + 4 <= limit:
+                found[a] = (4, [f"\t.short\t0x8000,0x{word(a + 2):04x}\t| list command: new compare mode"])
+                a += 4
+            elif value == 0x8002:
+                found[a] = (2, ["\t.short\t0x8002\t| list command: stop"])
+                a += 2
+            elif value == 0x8004 and a + 6 <= limit:
+                found[a] = (6, ["\t.short\t0x8004\t| list command: go to", f"\t.long\t0x{long(a + 2):08x}"])
+                break
+            elif value >= 0x8000:
+                break
+            else:
+                command = wave(a + 2, limit)
+                if command is None:
+                    break
+                found[a] = (2, [f"\t.short\t0x{value:04x}\t| position that starts the wave"])
+                while True:
+                    code = word(command)
+                    found[command] = (2, [f"\t.short\t0x{code:04x}\t| wave command 0x{code & 0xfff:x}"])
+                    a = command + 2
+                    if code != 0x8002:
+                        break
+                    command = wave(a, limit)
+                    if command is None:
+                        break
+                if command is None or code not in (0x8000, 0x8006):
+                    break
+    return found
+
+
 def shape_step_lines():
     """{address: (length, line)} for the x and y step words of the shapes (the long of each
     obj_shape_table entry): the obj_draw_fmt routines add one pair before the first tile and one after
@@ -1581,6 +1667,7 @@ typed_lines = typed_string_lines()
 attract_lines = attract_screen_lines()
 spawn_lines = area_spawn_lines()
 shape_steps = shape_step_lines()
+scroll_spawns = scroll_spawn_lines()
 
 
 def label_data_immediates():
@@ -1695,6 +1782,12 @@ def emit(check):
                        f"\t| shape 0x{number:02x}: {rom[a] << 8 | rom[a + 1]} tiles")
             out.append(f"\t.long\t0x{int.from_bytes(rom[a + 4:a + 8], 'big'):08x}\t| its x and y steps")
             a += 8
+            continue
+        if a in scroll_spawns and a not in ins_at and not any(
+                b in labels or b in ins_at or b in scroll_spawns for b in range(a + 1, a + scroll_spawns[a][0])):
+            flush()
+            out.extend(scroll_spawns[a][1])
+            a += scroll_spawns[a][0]
             continue
         if a in shape_steps and a not in ins_at and not any(
                 b in labels or b in ins_at for b in range(a + 1, a + shape_steps[a][0])):
