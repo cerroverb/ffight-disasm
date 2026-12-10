@@ -21,7 +21,6 @@
 00A7FA  # to 0x00A838: 12 instructions, 1 branches or calls to reached code
 00BD1E  # to 0x00BD6E: 23 instructions, 4 branches or calls to reached code
 00BF8C  # to 0x00BFA8: 9 instructions, 4 branches or calls to reached code
-00C0E2  # to 0x00C0F4: 7 instructions, 1 branches or calls to reached code
 00DAFC  # to 0x00DB08: 3 instructions, 1 branches or calls to reached code
 00DB08  # to 0x00DB14: 3 instructions, 1 branches or calls to reached code
 00F388  # to 0x00F3A0: 5 instructions, 2 branches or calls to reached code
@@ -54,7 +53,6 @@
 036A1C  # to 0x036A2A: 3 instructions, 2 branches or calls to reached code
 036AFE  # to 0x036B18: 6 instructions, 1 branches or calls to reached code
 036E98  # to 0x036EA4: 3 instructions, 1 branches or calls to reached code
-04A43E  # to 0x04A47C: 13 instructions, 1 branches or calls to reached code
 04A68C  # to 0x04A694: 3 instructions, 1 branches or calls to reached code
 04A702  # to 0x04A70A: 3 instructions, 1 branches or calls to reached code
 05B620  # to 0x05B62E: 4 instructions, 2 branches or calls to reached code
@@ -225,3 +223,8 @@
 02E852  # to 0x02E85E: movea.l (0x80,a6),a0 ; tst.w (0x5a,a0) ; bne.s 0x02E8AA ; bra.s 0x02E8A6; starts after the 0xff 0xff that ends the byte list before it
 03ADCA  # to 0x03ADD2: lea (0x03AEE4,pc),a1 ; jmp (0x3ae2).w; starts after the four offset words of the table before it
 0007B8  # to 0x0007CC: move.w (0x14,a5),(0xfff0).w ; jsr (0x720c4).l ; move.w (0xfff0).w,(0x14,a5) ; rts
+002ED4  # to 0x002F14: tst.b (0x82,a5) ; bne.s 0x002EF2 ; btst #7,(0x82,a6) ; ... branches into the listed blocks at 0x002F14, 0x002F30 and 0x002F3C
+00C0C6  # to 0x00C0E2: cmpi.b #0x8,(0x8f,a6) ; beq.w 0x00C10C ; move.b (0x59e,a5),d1 ; ... runs into the listed block at 0x00C0E2
+00E68A  # to 0x00E6C4: lea (0x628,a5),a0 ; tst.b (0x13,a6) ; ... move.b (0x00E6C4,pc,d0.w),d1 ; rts
+05F4FA  # to 0x05F50C: lea (0x9089b8).l,a2 ; move.b (0x5c,a5),d5 ; andi.b #0x40,d5 ; beq.w 0x05F518; runs into the listed block at 0x05F50C
+04A434  # to 0x04A43E: move.w (0x1e,a6),d0 ; andi.w #0x3,d0 ; bne.w 0x04A47E; runs into the listed block at 0x04A43E
