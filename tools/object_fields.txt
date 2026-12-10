@@ -826,3 +826,13 @@ be b b5_h17_go       # 1 from boss5_hit_check when it starts sub-state 0x12; sub
 10 w sp_time         # frame counter of the steps (0x1e from the command steps)
 14 w sp_command      # word read at the end of an entry minus 0x8000: index of the _14_ command table
 16 b sp_stopped      # cleared at state 0, 1 from scroll_spawner_cmd_stop; state 2 does nothing while it is set
+
+# The work area of round_seq_task (ram_round_seq_work; a6 in the round_seq_ routines).
+@scope roundseq
+02 b rs_state        # first level of the dispatch of round_seq_step (set together with +3 to +5 by long moves)
+03 b rs_substate     # second level
+04 b rs_step         # third level
+05 b rs_step2        # fourth level
+16 l rs_mask         # 0 or a pointer to the list that round_seq_mask_paint draws (round_seq_mask_fixed, round_seq_mask_by_stage)
+1e b rs_timer        # frame counter of the steps; the band and block routines take it from a column count to draw one more each frame
+1f b rs_timer2       # second frame counter

@@ -560,7 +560,9 @@ NAME_FAMILIES = (("player_", "player"), ("test_pattern_", "testpattern"), ("targ
                                      "scroll3_stage_run", "scroll2_x_follow", "scroll2_y_follow",
                                      "scroll3_x_parallax", "scroll3_y_parallax")) + tuple(
     # reached from scroll_spawner_run with a6 = ram_scroll_spawner
-    (prefix, "spawner") for prefix in ("scroll_spawner_run_", "scroll_spawner_cmd_", "scroll_spawner_list_next"))
+    (prefix, "spawner") for prefix in ("scroll_spawner_run_", "scroll_spawner_cmd_", "scroll_spawner_list_next")) + (
+    # round_seq_task loads a6 = ram_round_seq_work; no other routine calls a round_seq_ routine
+    ("round_seq_", "roundseq"),)
 TYPE_FAMILY = re.compile(r"^(enemy|boss|weapon|container|item|child|handler|obj40)(?:_type_([0-9a-f]+)(?:_|$)|([0-9a-f]{1,2})_)")
 
 
@@ -698,8 +700,8 @@ texts = {a: resolve(i.text, i) for a, i in sorted(ins_at.items())}
 # the routine never loads a6 and every a6 offset lies inside the slot; other registers are left alone.
 # A shared routine gets the names that all the type routines reaching it agree on (routine_families).
 OBJECT_SIZE = 0xC0
-FIELD_FAMILIES = ("player", "enemy", "boss", "weapon", "container", "item", "handler", "testpattern", "targetbar", "child", "layer", "spawner")
-NOT_COMMON = ("handler", "testpattern", "targetbar", "child", "layer", "spawner")     # families that only use the fields listed for the family itself
+FIELD_FAMILIES = ("player", "enemy", "boss", "weapon", "container", "item", "handler", "testpattern", "targetbar", "child", "layer", "spawner", "roundseq")
+NOT_COMMON = ("handler", "testpattern", "targetbar", "child", "layer", "spawner", "roundseq")     # families that only use the fields listed for the family itself
 A6_FIELD = re.compile(r"\((-?0x[0-9a-f]+),a6\)")
 A6_LOADED = re.compile(r",a6$|\(a6\)\+|-\(a6\)")
 
