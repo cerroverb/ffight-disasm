@@ -685,6 +685,7 @@ texts = {a: resolve(i.text, i) for a, i in sorted(ins_at.items())}
 # routines the object run loops dispatch to, and those carry the object type in their name (type_family).
 # A routine is the code from one named label to the next. Its (d16,a6) operands get field names only when
 # the routine never loads a6 and every a6 offset lies inside the slot; other registers are left alone.
+# A shared routine gets the names that all the type routines reaching it agree on (routine_families).
 OBJECT_SIZE = 0xC0
 FIELD_FAMILIES = ("player", "enemy", "boss", "weapon", "container", "item")
 A6_FIELD = re.compile(r"\((-?0x[0-9a-f]+),a6\)")
@@ -711,6 +712,61 @@ def read_object_fields():
     return fields
 
 
+def routine_families(routines):
+    """{routine name: set of (family, type number)} for the routines whose a6 is an object of known type.
+    A type routine (type_family) has its own family. A shared routine has the families of every routine
+    that calls, branches or falls into it, and none when one of those is unknown: a routine that loads a6
+    or uses an a6 offset outside the slot, a jump table, pointer table, task or vector entry, or a
+    routine of a family without field names."""
+    routine_of = {a: name for name, addrs in routines.items() for a in addrs}
+    callers = {name: set() for name in routines}
+    for a, ins in ins_at.items():
+        entered = [t for t in ins.targets if t in routine_of]
+        if ins.flow not in ("stop", "jump") and a + ins.length in routine_of:
+            entered.append(a + ins.length)
+        for t in entered:
+            if routine_of[t] != routine_of[a]:
+                callers[routine_of[t]].add(routine_of[a])
+    indirect = [t for targets in jump_tables.values() for t in targets]
+    indirect += list(ptr_entry.values()) + list(task_sites.values()) + list(vectors.values())
+    # code whose address is taken (lea, pea, an immediate) can be entered from anywhere
+    address_of = {name: a for a, name in labels.items()}
+    for a, ins in ins_at.items():
+        if ins.flow == "next":
+            indirect += [address_of[w] for w in re.findall(r"[(#](\w+)[,)]", texts[a]) if w in address_of]
+    for t in indirect:
+        if t in routine_of:
+            callers[routine_of[t]].add(None)
+    unknown = {None}
+    families = {}
+    for name, addrs in routines.items():
+        offsets = [int(m, 16) for a in addrs for m in A6_FIELD.findall(texts[a])]
+        family = type_family(name) if name else None
+        if (any(A6_LOADED.search(texts[a]) for a in addrs) or any(not 0 <= o < OBJECT_SIZE for o in offsets)
+                or (family and family[0] not in FIELD_FAMILIES) or (not family and not callers[name])):
+            unknown.add(name)
+        elif family:
+            families[name] = {family}
+        else:
+            families[name] = set()
+    changed = True
+    while changed:
+        changed = False
+        for name in list(families):
+            if type_family(name):
+                continue
+            if callers[name] & unknown:
+                del families[name]
+                unknown.add(name)
+                changed = True
+                continue
+            merged = set().union(*(families[c] for c in callers[name]))
+            if merged != families[name]:
+                families[name] = merged
+                changed = True
+    return {name: found for name, found in families.items() if found}
+
+
 def name_object_fields():
     fields = read_object_fields()
     names = {n for scope in fields.values() for n in scope.values()}
@@ -723,22 +779,18 @@ def name_object_fields():
         if a in labels and not labels[a].startswith("loc_"):
             name = labels[a]
         routines.setdefault(name, []).append(a)
-    for name, addrs in routines.items():
-        family = type_family(name) if name else None
-        if not family or family[0] not in FIELD_FAMILIES:
-            continue
-        offsets = [int(m, 16) for a in addrs for m in A6_FIELD.findall(texts[a])]
-        if any(A6_LOADED.search(texts[a]) for a in addrs) or any(not 0 <= o < OBJECT_SIZE for o in offsets):
-            continue
+    for name, families in routine_families(routines).items():
+        typed = [fields.get("player" if family == "player" else (family, number), {})
+                 for family, number in families]
         scope = dict(fields.get("common", {}))
-        scope.update(fields.get("player" if family[0] == "player" else family, {}))
+        scope.update({o: n for o, n in typed[0].items() if all(t.get(o) == n for t in typed)})
 
         def sub(m):
             field = scope.get(int(m.group(1), 16))
             if field:
                 used.add(field)
             return f"({field},a6)" if field else m.group(0)
-        for a in addrs:
+        for a in routines[name]:
             texts[a] = A6_FIELD.sub(sub, texts[a])
     return sorted((o, n) for scope in fields.values() for o, n in scope.items() if n in used)
 
