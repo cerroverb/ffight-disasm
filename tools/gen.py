@@ -1690,6 +1690,35 @@ anim_offsets = anim_offset_tables()
 ANIM_SCRIPTS.update(int.from_bytes(rom[a:a + 4], "big") for a in anim_pointers)
 anim_entries = anim_script_entries(ANIM_SCRIPTS)
 anim_frames = anim_frame_lines(anim_entries)
+
+
+def strict_script(script):
+    """A script that no instruction or table points to is accepted when it is well formed, does not go
+    back before its own start, and every frame it names has a format byte and shape that exist."""
+    if anim_script_summary(script) is None or script in labels or script in ins_at:
+        return False
+    entry = script
+    while not rom[entry + 2] & 0x80:
+        frame = entry + int.from_bytes(rom[entry:entry + 2], "big", signed=True)
+        if rom[frame] not in (0x00, 0x04, 0x08, 0x0c, 0x10, 0x14, 0x18) or rom[frame + 2] >= SHAPE_COUNT:
+            return False
+        if any(b in labels or b in ins_at for b in range(entry + 1, entry + 4)):
+            return False
+        entry += 4
+    return entry + int.from_bytes(rom[entry:entry + 2], "big", signed=True) >= script
+
+
+# scripts that start right where a known script or frame ends are taken too, until nothing new is found
+ANIM_FOLLOWERS = 0
+while True:
+    ends = {a + 4 for a in anim_entries if rom[a + 2] & 0x80} | {a + n for a, (n, _) in anim_frames.items()}
+    new = {a for a in ends if a not in anim_entries and a not in anim_frames and a + 8 < SIZE and strict_script(a)}
+    if not new:
+        break
+    ANIM_FOLLOWERS += len(new)
+    ANIM_SCRIPTS.update(new)
+    anim_entries = anim_script_entries(ANIM_SCRIPTS)
+    anim_frames = anim_frame_lines(anim_entries)
 box_lines = box_table_lines()
 move_lines = move_table_lines()
 palettes = palette_lines()
