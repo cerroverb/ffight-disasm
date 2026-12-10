@@ -749,7 +749,8 @@ object_field_equs = name_object_fields()
 # ---- animation scripts
 # obj_anim_start takes a1 = a script of 4-byte entries: a word offset from the entry to its frame data,
 # a time byte (+0x28) and a flag byte (+0x29). An entry with a negative second word ends the script; its
-# first word is the offset back to the entry obj_anim_step goes on with. Bytes 4 and 5 of the frame data
+# first word is the offset back to the entry obj_anim_step goes on with (scripts that start inside a
+# longer one go back to before their own start). Bytes 4 and 5 of the frame data
 # are the body box id (+0x2c) and the attack box id (+0x2d). "movea.l #SCRIPT,a1" right before a jmp or
 # jsr to obj_anim_start gets a comment with what the script itself shows.
 def anim_script_summary(script):
@@ -760,10 +761,13 @@ def anim_script_summary(script):
         time, flags = rom[entry + 2], rom[entry + 3]
         if time & 0x80:
             back = entry + offset
-            if not times or (back - script) % 4 or not script <= back < entry:
+            if not times or (back - script) % 4 or not 0x400 <= back < entry:
                 return None
             if back == entry - 4:
                 end = "then stays on the last"
+            elif back < script:
+                before = (script - back) // 4
+                end = f"then goes on {before} entr{'y' if before == 1 else 'ies'} before its start"
             else:
                 end = f"then repeats from frame {(back - script) // 4}"
             text = f"animation: {len(times)} frame{'s' if len(times) > 1 else ''}, {sum(times)} ticks, {end}"
@@ -793,7 +797,64 @@ def comment_anim_scripts():
             texts[a] += f"\t| {summary}"
 
 
+def anim_pointer_tables():
+    """{address: summary} for the longs of the tables read by "movea.l (TABLE,pc,d0.w),a1" right before
+    obj_anim_start: entries from the table label up to the next label, as long as each one is the
+    address of a well-formed script."""
+    address_of = {name: a for a, name in labels.items()}
+    found = {}
+    for a, ins in ins_at.items():
+        m = re.fullmatch(r"movea\.l\t\((\w+),pc,d0\.w\),a1", texts[a])
+        nxt = ins_at.get(a + ins.length)
+        if not m or nxt is None or not nxt.targets or labels.get(nxt.targets[0]) != "obj_anim_start":
+            continue
+        entry = address_of[m.group(1)]
+        while entry + 4 <= SIZE and not any(b in labels or b in ins_at for b in range(entry + 1, entry + 4)):
+            summary = anim_script_summary(int.from_bytes(rom[entry:entry + 4], "big"))
+            if summary is None:
+                break
+            found[entry] = summary
+            entry += 4
+            if entry in labels or entry in ins_at:
+                break
+    return found
+
+
+def anim_offset_tables():
+    """{address: summary} for the words of the tables obj_anim_start_n reads: a1 loaded by
+    "lea (TABLE,pc),a1" or "movea.l #TABLE,a1" in the four instructions before the jmp or jsr. An entry is
+    a word offset from the table to a script. The table ends at the first script it points to, at the next
+    label, or at the first word that is not the offset of a well-formed script."""
+    address_of = {name: a for a, name in labels.items()}
+    order = sorted(ins_at)
+    index = {a: i for i, a in enumerate(order)}
+    found = {}
+    for a, ins in ins_at.items():
+        if ins.flow not in ("call", "jump") or not ins.targets or labels.get(ins.targets[0]) != "obj_anim_start_n":
+            continue
+        table = None
+        for b in reversed(order[max(0, index[a] - 4):index[a]]):
+            m = re.fullmatch(r"lea\t\((\w+),pc\),a1|movea\.l\t#0x([0-9a-f]+),a1(\t.*)?", texts[b])
+            if m:
+                table = address_of[m.group(1)] if m.group(1) else int(m.group(2), 16)
+                break
+        if table is None or table in ins_at:
+            continue
+        entry, end = table, SIZE
+        while entry + 2 <= end and entry + 1 not in labels and (entry == table or entry not in labels):
+            offset = int.from_bytes(rom[entry:entry + 2], "big")
+            summary = anim_script_summary(table + offset) if offset and not offset & 1 else None
+            if summary is None:
+                break
+            found[entry] = (entry - table) // 2, summary
+            end = min(end, table + offset)
+            entry += 2
+    return found
+
+
 comment_anim_scripts()
+anim_pointers = anim_pointer_tables()
+anim_offsets = anim_offset_tables()
 for a, x in task_sites.items():
     if x in labels:
         texts[a] = texts[a].replace(f"#0x{x:x},a0", f"#{labels[x]},a0")
@@ -846,6 +907,17 @@ def emit(check):
             flush()
             out.append(f"\t.long\t{labels[t]}\t| pointer table")
             a += 4
+            continue
+        if a in anim_pointers and a not in ptr_entry:
+            flush()
+            out.append(f"\t.long\t0x{int.from_bytes(rom[a:a + 4], 'big'):08x}\t| {anim_pointers[a]}")
+            a += 4
+            continue
+        if a in anim_offsets and a not in ins_at and not jump_tables.get(a):
+            flush()
+            number, summary = anim_offsets[a]
+            out.append(f"\t.short\t0x{rom[a] << 8 | rom[a + 1]:04x}\t| entry {number}: {summary}")
+            a += 2
             continue
         if a in ins_at:
             flush()
