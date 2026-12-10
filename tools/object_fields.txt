@@ -41,6 +41,7 @@
 1a w obj_hp_last     # HP at the last check; the *_hp_change_check routines act when +0x18 differs from it
 1c w obj_hp_max      # life_bar_draw draws +0x18 against it
 1e b obj_timer       # general frame counter of the states (counted down by many state routines)
+1f b obj_timer2      # second frame counter: counted down by the player intro, enemy types 00 and 05 and the broken state 4 of the containers (below 0x10 the container_type_NN_2_04_data byte decides if the frame is drawn); counted up by boss type 2 sub-state 6. Handler type 00 uses the byte as a table offset, so the handler scope does not list it
 20 l obj_anim_script # animation script pointer (obj_anim_start, obj_anim_step)
 24 l obj_anim_frame  # current frame data; byte 1 is copied to +0x43 by the grip animations; beatemup-hitboxes.lua anim_ptr 0x24 (box ids at frame +4 and +5)
 28 b obj_frame_time  # frames left of the current animation frame (obj_anim_start, enemy04_anim_speed_set); AE "Animation frame counter"
