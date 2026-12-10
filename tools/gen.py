@@ -11,7 +11,7 @@ usage: gen.py ROM OUT.s [--check-only]
 """
 import os, re, subprocess, sys, tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from dis68k import decode
+from dis68k import decode, s16
 
 CROSS = os.environ.get("CROSS", "m68k-linux-gnu-")
 AS = [CROSS + "as", "-m68000", "--register-prefix-optional"]
@@ -1199,6 +1199,45 @@ def anim_frame_lines(entries):
     return result
 
 
+def field_tables(field):
+    """Addresses of the tables that routines store in an object field: an immediate
+    ("move.l #TABLE,(FIELD,aR)"), the entries of a table of longs ("move.l (T,pc,dN.w),(FIELD,aR)") or
+    the entries of a table of word offsets ("move.w (T,pc,d0.w),d1", "lea (T,pc,d1.w),a1",
+    "move.l a1,(FIELD,a6)"). The entries of T run to the next label or instruction."""
+    address_of = {name: a for a, name in labels.items()}
+    order = sorted(ins_at)
+    found = set()
+
+    def entries(table, size):
+        a = table
+        while a not in ins_at and (a == table or a not in labels) and a + size <= SIZE:
+            yield a
+            a += size
+
+    for i, a in enumerate(order):
+        text = texts[a]
+        m = re.fullmatch(r"move\.l\t#0x([0-9a-f]+),\(%s,a[0-6]\)" % field, text)
+        if m:
+            found.add(int(m.group(1), 16))
+        m = re.fullmatch(r"move\.l\t\((\w+),pc,d[0-7]\.w\),\(%s,a[0-6]\)" % field, text)
+        if m and m.group(1) in address_of:
+            for e in entries(address_of[m.group(1)], 4):
+                value = int.from_bytes(rom[e:e + 4], "big")
+                if value & 1 or not 0x400 <= value < SIZE:
+                    break
+                found.add(value)
+        if text == f"move.l\ta1,({field},a6)" and i >= 2:
+            m = re.fullmatch(r"lea\t\((\w+),pc,d1\.w\),a1", texts[order[i - 1]])
+            if m and m.group(1) in address_of and texts[order[i - 2]] == f"move.w\t({m.group(1)},pc,d0.w),d1":
+                table = address_of[m.group(1)]
+                for e in entries(table, 2):
+                    value = table + s16(rom[e] << 8 | rom[e + 1])
+                    if value & 1 or not 0x400 <= value < SIZE:
+                        break
+                    found.add(value)
+    return found
+
+
 def box_table_lines():
     """{address: (8, line)} for the body box part of the tables that the type routines store in
     obj_box_table ("move.l #TABLE,(obj_box_table,aR)"). obj_boxes_update reads the first word as the
@@ -1207,9 +1246,7 @@ def box_table_lines():
     compares the sums with the distance of the centres, so they are half the width and the height.
     Only the entries before that offset are written this way."""
     found = {}
-    tables = {int(m.group(1), 16) for text in texts.values()
-              for m in [re.fullmatch(r"move\.l\t#0x([0-9a-f]+),\(obj_box_table,a[0-6]\)", text)] if m}
-    for table in sorted(tables):
+    for table in sorted(box_tables):
         offset = rom[table] << 8 | rom[table + 1]
         if offset % 8 or not 8 <= offset <= 0x400 or table in ins_at:
             continue
@@ -1223,6 +1260,19 @@ def box_table_lines():
             else:
                 text = f"body box 0x{(a - table) // 8:02x}: x offset, y offset, half width, half height"
             found[a] = f"\t.short\t{words}\t| {text}"
+        # the attack box entries (0x10 bytes each, obj_boxes_update) up to the next label, instruction
+        # or script, when that distance is a multiple of 0x10
+        end = table + offset
+        while end < SIZE and end - table - offset < 0x800 and not (
+                end > table + offset and end in labels or end in ins_at or end in anim_entries or end in anim_frames):
+            end += 1
+        if (end - table - offset) % 16 or end - table - offset >= 0x800:
+            continue
+        for a in range(table + offset, end, 16):
+            first = ",".join(f"0x{rom[b] << 8 | rom[b + 1]:04x}" for b in range(a, a + 8, 2))
+            second = ",".join(f"0x{rom[b] << 8 | rom[b + 1]:04x}" for b in range(a + 8, a + 16, 2))
+            found.setdefault(a, f"\t.short\t{first}\t| attack box 0x{(a - table - offset) // 16:02x}: x offset, y offset, half width, half height")
+            found.setdefault(a + 8, f"\t.short\t{second}\t|   attack data index, word +0xa (low byte: hit type), +0xc, +0xe")
     return found
 
 
@@ -1740,6 +1790,24 @@ def ending_text_lines():
     found[a] = (2, [f"\t.short\t0x{word(a):04x}\t| end of the rows"])
     return found
 
+def attack_table_lines():
+    """{address: (length, lines)} for the first 0x60 bytes of the tables stored in obj_attack_table,
+    as obj_difficulty_hp_load, obj_difficulty_skip and player_difficulty_load read them: 32 HP words
+    by obj_difficulty and 32 obj_damage_level bytes; the damage bytes that hit_damage_apply reads
+    follow (the loaders add 0x60 and the difficulty to the stored address)."""
+    word = lambda a: rom[a] << 8 | rom[a + 1]
+    found = {}
+    for table in attack_tables:
+        if any(b in labels or b in ins_at for b in range(table + 1, table + 0x60)) or table in ins_at:
+            continue
+        for a in range(table, table + 0x40, 16):
+            text = "\t| attack data table: HP by obj_difficulty (obj_difficulty_hp_load)" if a == table else ""
+            found[a] = (16, ["\t.short\t" + ",".join(f"0x{word(b):04x}" for b in range(a, a + 16, 2)) + text])
+        for a in range(table + 0x40, table + 0x60, 16):
+            text = "\t| obj_damage_level by obj_difficulty" if a == table + 0x40 else ""
+            found[a] = (16, ["\t.byte\t" + ",".join(f"0x{b:02x}" for b in rom[a:a + 16]) + text])
+    return found
+
 
 # tables that are words throughout although an instruction also takes an address inside them:
 # target_bar_name_ptr_data is word offsets by class and type, then the words bar_name_tiles_put copies
@@ -1915,6 +1983,12 @@ while True:
     ANIM_SCRIPTS.update(new)
     anim_entries = anim_script_entries(ANIM_SCRIPTS)
     anim_frames = anim_frame_lines(anim_entries)
+attack_tables = field_tables("obj_attack_table")
+box_tables = field_tables("obj_box_table")
+for _a in attack_tables:
+    labels.setdefault(_a, f"attack_{_a:06X}")
+for _a in box_tables:
+    labels.setdefault(_a, f"boxes_{_a:06X}")
 box_lines = box_table_lines()
 move_lines = move_table_lines()
 palettes = palette_lines()
@@ -1934,6 +2008,8 @@ for _a, _v in row_table_lines().items():
     tile_block_data.setdefault(_a, _v)
 for _a, _v in ending_text_lines().items():
     tile_block_data.setdefault(_a, _v)
+for _a, _v in attack_table_lines().items():
+    tile_block_data.setdefault(_a, _v)
 word_tables = word_table_lines()
 
 
@@ -1942,6 +2018,7 @@ def label_data_immediates():
     immediate, when the address starts one of the structured lines; the immediate then shows the label."""
     kinds = ((r"movea\.l\t#0x([0-9a-f]+),a1(\t.*)?", anim_entries, "anim"),
              (r"move\.l\t#0x([0-9a-f]+),\(obj_box_table,a[0-6]\)", box_lines, "boxes"),
+             (r"move\.l\t#0x([0-9a-f]+),\(obj_attack_table,a[0-6]\)", attack_tables, "attack"),
              (r"move\.l\t#0x([0-9a-f]+),\((?:obj_move_table|0x32),a[0-6]\)", move_lines, "moves"))
     for a in ins_at:
         for pattern, lines, prefix in kinds:
