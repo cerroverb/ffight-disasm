@@ -959,3 +959,8 @@ be b b5_h17_go       # 1 from boss5_hit_check when it starts sub-state 0x12; sub
 
 @scope handler 00
 60 w h00_60          # word index of the variant: 2 is added under a mask (3, 7 or 0xf) each step; handler00_palette_step loads it from handler00_palette_step_data and uses it as the offset into handler00_palette_step_data_2
+
+# The work area of the test mode (ram_test_work; a6 in test_main_step and the pages it dispatches to).
+@scope testwork
+02 w tw_substep      # index of the _2_ tables of test_main_step
+04 w tw_page_step    # index of the _4_ table of the page shown (test_color_page_4_table, test_dip_page_4_table and the others)
