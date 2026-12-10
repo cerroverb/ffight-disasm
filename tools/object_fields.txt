@@ -735,6 +735,12 @@ be b b5_h17_go       # 1 from boss5_hit_check when it starts sub-state 0x12; sub
 # The work area of a target bar (ram_target_bar_p1, ram_target_bar_p2; a6 in the target_bar routines).
 # It is not an object slot: only these names apply.
 @scope targetbar
+02 b tbar_state      # index of target_bars_run_target_bars_step_02_2_table (0 start, 2 wait, 4 run, 6 end wait); set as a word with +3
+03 b tbar_step       # index of target_bar_step_3_table
+12 l tbar_obj_id     # copy of the long at +0x12 of the object shown (class, type, variant, +0x15); target_bar_name_ptr picks the name by its first three bytes
+18 w tbar_hp         # HP word the bar shows (target_bar_attr picks the colour word from it, 0x181 when negative); state 2 copies +0x82 here
+1e w tbar_time       # frame counter of the states (2, then 0x3c before the bar is cleared)
+3c w tbar_obj        # low word of the address of the object shown, 0 when none
 82 w tbar_new_hp     # HP word to show next: from the target queue entry, or +0x18 of ram_boss_current when that changed; state 2 copies it to +0x18
 88 b tbar_player     # 0 for player 1's bar, 1 for player 2's (set where the bars are reset)
 90 l tbar_screen     # scroll 1 address of the bar (0x908598 or 0x909298); 0x2000 is added while ram_round_seq is set
