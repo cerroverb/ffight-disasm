@@ -719,8 +719,8 @@ def routine_families(routines):
     """{routine name: set of (family, type number)} for the routines whose a6 is an object of known type.
     A type routine (type_family) has its own family. A shared routine has the families of every routine
     that calls, branches or falls into it, and none when one of those is unknown: a routine that loads a6
-    or uses an a6 offset outside the slot, a jump table, pointer table, task or vector entry, or a
-    routine of a family without field names."""
+    or uses an a6 offset outside the slot, a pointer table, task or vector entry, a jump table whose
+    jmp or jsr is not found, or a routine of a family without field names."""
     routine_of = {a: name for name, addrs in routines.items() for a in addrs}
     callers = {name: set() for name in routines}
     for a, ins in ins_at.items():
@@ -730,10 +730,24 @@ def routine_families(routines):
         for t in entered:
             if routine_of[t] != routine_of[a]:
                 callers[routine_of[t]].add(routine_of[a])
-    indirect = [t for targets in jump_tables.values() for t in targets]
+    # the entries of a word jump table are entered from the routine whose jmp or jsr reads the table
+    address_of = {name: a for a, name in labels.items()}
+    dispatchers = {}
+    for a, ins in ins_at.items():
+        m = re.fullmatch(r"j(?:mp|sr)\t\((\w+),pc,d[0-7]\.w\)", texts[a])
+        if m and m.group(1) in address_of:
+            dispatchers.setdefault(address_of[m.group(1)], set()).add(routine_of[a])
+    indirect = []
+    for table, targets in jump_tables.items():
+        for t in targets:
+            if t not in routine_of:
+                continue
+            if table in dispatchers:
+                callers[routine_of[t]] |= dispatchers[table] - {routine_of[t]}
+            else:
+                indirect.append(t)
     indirect += list(ptr_entry.values()) + list(task_sites.values()) + list(vectors.values())
     # code whose address is taken (lea, pea, an immediate) can be entered from anywhere
-    address_of = {name: a for a, name in labels.items()}
     for a, ins in ins_at.items():
         if ins.flow == "next":
             indirect += [address_of[w] for w in re.findall(r"[(#](\w+)[,)]", texts[a]) if w in address_of]
