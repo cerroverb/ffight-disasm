@@ -2213,3 +2213,9 @@
 063FCC input_rec_demo_0          # ROM recording 0 of input_rec_select_data: 0x20-byte header as input_rec_restore reads it; the two words before it are the offsets of the P1 and P2 data from header - 4 (input_rec_init)
 064100 input_rec_demo_1          # ROM recording 1
 0642A4 input_rec_demo_2          # ROM recording 2
+0655C2 hold_tables_by_holder_0   # grip_table_set_data entry 0 (holder character 0): word offsets by obj_class, then longs by obj_type to the hold tables grip_follow reads (4 bytes per grip state: x offset, y offset, facing flip, obj_grip_entry)
+065734 hold_tables_by_holder_1
+0658A6 hold_tables_by_holder_2
+065BD8 hold_tables_player_0      # grip_table_set_player_data entry 0 (player character 0): word offsets by the held object's class, then longs by its type
+065CBA hold_tables_player_1
+065D9C hold_tables_player_2

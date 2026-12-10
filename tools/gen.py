@@ -1891,6 +1891,81 @@ def input_rec_lines():
                     break
     return found
 
+def hold_table_lines():
+    """{address: (length, lines)} for the blocks of grip_table_set_data and
+    grip_table_set_player_data: 11 word offsets by class, lists of longs by type and the hold tables
+    they point to (grip_follow: 4 bytes per grip state). A list or table runs to the next start of
+    a block, list or table; the last table ends at the next label."""
+    address_of = {name: a for a, name in labels.items()}
+    word = lambda a: rom[a] << 8 | rom[a + 1]
+    long = lambda a: int.from_bytes(rom[a:a + 4], "big")
+    blocks = [long(address_of[name] + 4 * i) for name in ("grip_table_set_data", "grip_table_set_player_data")
+              for i in range(3)]
+    lo = min(blocks)
+    hi = min(a for a in labels if a > max(blocks))
+    lists = {block + word(block + 2 * i) for block in blocks for i in range(11)}
+    tables = set()
+    for start in sorted(lists):
+        a = start
+        while a == start or (a not in lists and a not in blocks and a not in tables and a < hi):
+            if not lo <= long(a) < hi:
+                sys.exit(f"hold tables: 0x{a:x} is not a pointer to a hold table")
+            tables.add(long(a))
+            a += 4
+    starts = sorted(set(blocks) | lists | tables | {hi})
+    found = {}
+    for block in blocks:
+        found[block] = (22, ["\t.short\t" + ",".join(f"0x{word(block + 2 * i):04x}" for i in range(11))
+                             + "\t| offsets of the lists by class"])
+    for start, end in zip(starts, starts[1:]):
+        if start in lists:
+            for a in range(start, end, 4):
+                found[a] = (4, [f"\t.long\t0x{long(a):08x}\t| hold table" + (" list by type" if a == start else "")])
+        elif start in tables:
+            if (end - start) % 4:
+                sys.exit(f"hold table at 0x{start:x}: length is not a multiple of 4")
+            for a in range(start, end, 16):
+                stop = min(a + 16, end)
+                text = f"\t| hold table 0x{start:06X}: x offset, y offset, facing flip, obj_grip_entry per grip state" if a == start else ""
+                found[a] = (stop - a, ["\t.byte\t" + ",".join(f"0x{b:02x}" for b in rom[a:stop]) + text])
+    return found
+
+def declared_table_lines():
+    """{address: (length, lines)} for the tables of tools/data_tables.txt. A line there is
+    "ADDRESS COUNT FORMAT  # what it is and what proves it": COUNT records, each the fields of FORMAT
+    (b, w or l with an optional repeat count, such as "w16" for a palette or "lw2b4"). A record is
+    written as one line per run of fields of the same size, the record number in the comment."""
+    found = {}
+    directive = {"b": (".byte", 1), "w": (".short", 2), "l": (".long", 4)}
+    for line in open(os.path.join(ROOT, "tools", "data_tables.txt")):
+        spec, _, what = line.partition("#")
+        if not spec.strip():
+            continue
+        address, count, layout = spec.split()
+        a = int(address, 16)
+        fields = []
+        for kind, repeat in re.findall(r"([bwl])(\d*)", layout):
+            if fields and fields[-1][0] == kind:
+                fields[-1] = (kind, fields[-1][1] + int(repeat or 1))
+            else:
+                fields.append((kind, int(repeat or 1)))
+        label = what.strip().split(":")[0]
+        for record in range(int(count)):
+            lines = []
+            start = a
+            for kind, repeat in fields:
+                name, size = directive[kind]
+                values = []
+                for _ in range(repeat):
+                    value = int.from_bytes(rom[a:a + size], "big")
+                    values.append(labels[value] if kind == "l" and value in labels and value >= 0x400
+                                  else f"0x{value:0{2 * size}x}")
+                    a += size
+                lines.append(f"\t{name}\t" + ",".join(values))
+            lines[0] += f"\t| {label}" + (f" 0x{record:02x}" if int(count) > 1 else "")
+            found[start] = (a - start, lines)
+    return found
+
 
 # tables that are words throughout although an instruction also takes an address inside them:
 # target_bar_name_ptr_data is word offsets by class and type, then the words bar_name_tiles_put copies
@@ -2096,6 +2171,10 @@ for _a, _v in attack_table_lines().items():
 for _a, _v in message_lines().items():
     tile_block_data.setdefault(_a, _v)
 for _a, _v in input_rec_lines().items():
+    tile_block_data.setdefault(_a, _v)
+for _a, _v in hold_table_lines().items():
+    tile_block_data.setdefault(_a, _v)
+for _a, _v in declared_table_lines().items():
     tile_block_data.setdefault(_a, _v)
 word_tables = word_table_lines()
 

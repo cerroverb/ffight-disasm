@@ -1,0 +1,10 @@
+# Tables whose record layout the code that reads them proves, for tools/gen.py (declared_table_lines).
+# ADDRESS COUNT FORMAT  # name of a record (the text before the first colon is put in the listing): what reads it and what proves the layout and the count
+# FORMAT: fields b (byte), w (word), l (long), each with an optional repeat count.
+
+022216 1 l  # variant 0 palette RAM address: enemy00_palette_load reads the source long (enemy00_palette_load_data) and this long by obj_variant * 8, so the two labels are one table of 4 pairs up to the next routine
+02221A 3 ll  # palette source and palette RAM address, variant 1 +: the same table
+0D5036 16 w16  # enemy 00 variant 0 palette: enemy00_palette_load copies 0x20 bytes at obj_timer * 0x20; the sources of the 4 variants are 0x200 apart
+0D5236 16 w16  # enemy 00 variant 1 palette
+0D5436 16 w16  # enemy 00 variant 2 palette
+0D5636 16 w16  # enemy 00 variant 3 palette: ends where the unused 0xff space starts (0xD5836)
