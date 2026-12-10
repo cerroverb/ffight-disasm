@@ -554,7 +554,7 @@ name_data_by_owner()
 # routines whose name alone says what a6 points to: a player object, the object of the test mode
 # pattern viewer, the work area of a target bar (ram_target_bar_p1, ram_target_bar_p2)
 NAME_FAMILIES = (("player_", "player"), ("test_pattern_", "testpattern"), ("target_bar", "targetbar"))
-TYPE_FAMILY = re.compile(r"^(enemy|boss|weapon|container|item|child|handler|obj40)(?:_type_([0-9a-f]+)_|([0-9a-f]{1,2})_)")
+TYPE_FAMILY = re.compile(r"^(enemy|boss|weapon|container|item|child|handler|obj40)(?:_type_([0-9a-f]+)(?:_|$)|([0-9a-f]{1,2})_)")
 
 
 def type_family(name):

@@ -480,6 +480,7 @@ b2 w b3_depth_goal   # depth the depth steps stop at (0x40 from boss3_depth_spee
 0e l obj_depth       # floor position
 13 b obj_type        # handler type: index of handler_objs_run_13_table
 14 b obj_variant     # kind within the type, set by the routine that puts the object (boss3_handler2c_put, type21_anim_by_14)
+1e b obj_timer       # frame counter: every handler type that uses it loads it and counts it down (types 00, 03, 21, 25 and 2d also as a word with +0x1f)
 20 l obj_anim_script # animation script pointer (obj_anim_start, obj_anim_step)
 24 l obj_anim_frame  # current frame data
 28 b obj_frame_time  # frames left of the current animation frame
