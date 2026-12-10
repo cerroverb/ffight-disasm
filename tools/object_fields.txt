@@ -524,3 +524,17 @@ bf b h17_toggle      # variant 1: switched between 0 and 1 in state 2 step 0
 # Weapon type 5 (the names wpn5_step_x and wpn5_step_y above are from the same type).
 @scope weapon 5
 80 w wpn5_count      # cleared at step 0 of sub-states 0 and 8, raised by 8 a frame; the steps change at 0x10, 0x80 and 0x100
+
+# Container type 09. container09_hit_depth (a3 = the container) writes +0x80,
+# +0x84, +0x85 and +0x87 through a3.
+@scope container 09
+84 b cnt09_attacker_type # type +0x13 of the object that hit it (container09_hit_depth); state 4 reads it
+85 b cnt09_hits_left # 2 at init; container09_hit_depth takes 1 or 2 by the depth distance, not below 0; container09_anim_start picks the animation by it
+86 b cnt09_hits_seen # +0x85 at the last check of sub-state 0, which acts when they differ
+87 b cnt09_hit_side  # 1 or 2 by the depth side of the hit, 0 for a hit that counted (container09_hit_depth); sub-state 0 reads and clears it
+88 b cnt09_no_hit    # 1 from sub-state 0, cleared by sub-state 2; with it set container09_hit_depth gives d0 = 1 and changes nothing
+89 b cnt09_89        # 1 from sub-state 0; tested in the code after container_type_09_2_02_3_00_data_2
+
+# Container type 0b (the moving floor).
+@scope container 0b
+80 b cnt0b_step      # step of state 2, by ram_stage_players (the _stage_players_NN routines set 0 to 3)
