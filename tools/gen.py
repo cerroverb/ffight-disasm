@@ -1150,7 +1150,8 @@ def anim_frame_lines(entries):
     byte 0 format (index of obj_draw_sprites_data), byte 2 shape, bytes 4 and 5 body and attack box,
     words x offset, y offset and attribute, then the tile words from +0xc: one word when the attribute
     is 0x100 or more, else one per tile of the shape (formats 0, 4, 0x10) or a tile and an attribute
-    word per tile (formats 8, 0xc, 0x18). Format 0x14 frames are left as bytes."""
+    word per tile (formats 8, 0xc, 0x18). Format 0x14 reads one tile word per tile like format 4; its
+    extra records are in the step list of the shape."""
     found, taken = {}, 0
     for entry in sorted(entries):
         if rom[entry + 2] & 0x80:
@@ -1161,7 +1162,7 @@ def anim_frame_lines(entries):
         count = rom[SHAPE_TABLE + shape * 8] << 8 | rom[SHAPE_TABLE + shape * 8 + 1]
         if attribute >= 0x100:
             words = 1
-        elif fmt in (0x00, 0x04, 0x10):
+        elif fmt in (0x00, 0x04, 0x10, 0x14):
             words = count
         elif fmt in (0x08, 0x0c, 0x18):
             words = 2 * count
