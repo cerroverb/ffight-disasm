@@ -803,6 +803,10 @@ be b b5_h17_go       # 1 from boss5_hit_check when it starts sub-state 0x12; sub
 02 b layer_state     # 0: scrollN_layer_step sets the layer up and draws the screen; 2: runs it each frame
 06 w layer_x         # x position, copied to ram_scroll2_x or ram_scroll3_x
 0a w layer_y         # y position, copied to ram_scroll2_y or ram_scroll3_y
+14 w layer_map_shape # index of layer_map_block_14_table: how the block number is made from the x and y of the position
+16 l layer_map       # block map of the area: one byte per 0x100 by 0x100 block
+1c w layer_block     # offset into that map of the block last looked up by layer_map_block
+1e w layer_block_b   # written with the same value as +0x1c
 1a b layer_x_bit     # bit 4 of the low byte of x at the last column draw; a new column is drawn when the two differ
 1b b layer_y_bit     # the same for y and the rows
 20 b layer_x_edge    # offset of the scrollN_edge_xy table entry for the column to draw (4 after a move to the right)

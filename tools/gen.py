@@ -560,7 +560,9 @@ NAME_FAMILIES = (("player_", "player"), ("test_pattern_", "testpattern"), ("targ
                                      "scroll3_stage_run", "scroll2_x_follow", "scroll2_y_follow",
                                      "scroll3_x_parallax", "scroll3_y_parallax",
                                      # every caller loads a6 with a layer right before the call
-                                     "ending_scroll2_", "ending_scroll3_")) + tuple(
+                                     "ending_scroll2_", "ending_scroll3_",
+                                     # reads the block map of the area in a6, whoever calls it
+                                     "layer_map_block")) + tuple(
     # reached from scroll_spawner_run with a6 = ram_scroll_spawner
     (prefix, "spawner") for prefix in ("scroll_spawner_run_", "scroll_spawner_cmd_", "scroll_spawner_list_next")) + (
     # round_seq_task loads a6 = ram_round_seq_work; no other routine calls a round_seq_ routine
