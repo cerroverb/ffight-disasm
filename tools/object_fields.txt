@@ -919,3 +919,22 @@ be b b5_h17_go       # 1 from boss5_hit_check when it starts sub-state 0x12; sub
 @routines obj_collide_at_dx obj_shift obj_shift_plain obj_stage_collide obj_container_block obj_check_on_screen
 @routines obj_draw_queue
 @routines obj_draw_list_0 obj_draw_list_1 obj_draw_list_2 obj_draw_list_3 obj_draw_list_4 obj_draw_list_5 obj_draw_list_6 obj_draw_list_7 obj_draw_list_8 obj_boxes_update
+
+# The 0x40-byte objects of ram_obj40 (run by obj40s_run with a6 = the slot). Only these names
+# apply to the obj40_type_N routines and the routines only they call.
+@scope obj40
+01 b o40_shown       # state 2: 1, or below 0x10 frames the obj40_type_N_2_02_data byte for the frame (0: not drawn)
+02 b obj_state       # first level of the state dispatch of each type
+03 b obj_substate    # second level, in state 0
+06 l obj_x           # x as 16.16 (obj40_move_decel adds the x speed)
+0a l obj_y           # y as 16.16
+12 b obj_class       # 0x14 from obj40_free and obj40s_clear
+13 b obj_type        # index of the type table of obj40s_run
+14 b obj_variant     # picks the list of 8-byte entries read in state 0 (obj40_type_N_2_00_3_00_data)
+15 b obj_param       # number of the entry in that list
+16 w o40_x_speed     # x speed, 8.8, from the entry (negated when +0x36 is not 0); +0x18 is taken from it each frame
+18 w o40_x_decel     # x speed change per frame (its low byte +0x19 comes from the entry)
+1a w o40_y_speed     # y speed, 8.8, from the entry; +0x1c is taken from it each frame
+1c w o40_y_decel     # y speed change per frame (low byte +0x1d from the entry)
+1e w o40_time        # frames left (low byte +0x1f from the entry); state 2 counts it down and ends below 0
+2e b o40_anim_back   # from the entry: not 0 steps the animation with obj_anim_step_back
