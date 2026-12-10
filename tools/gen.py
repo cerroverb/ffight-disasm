@@ -1220,6 +1220,30 @@ def box_table_lines():
     return found
 
 
+def move_table_lines():
+    """{address: line} for the tables that routines store in obj_move_table ("move.l #TABLE,
+    (obj_move_table,aR)"): obj_move_by_table takes the pair of words at obj_dir * 4 as the x and y step
+    (8.8). A table is written up to the next label, instruction, other table or 0x20 entries, when
+    that distance is a multiple of 4."""
+    found = {}
+    tables = sorted({int(m.group(1), 16) for text in texts.values()
+                     for m in [re.fullmatch(r"move\.l\t#0x([0-9a-f]+),\((?:obj_move_table|0x32),a[0-6]\)", text)] if m})
+    for table in tables:
+        end = table + 4
+        while (end < table + 0x80 and end not in labels and end not in ins_at and end not in tables
+               and end not in anim_entries and end not in anim_frames and end not in box_lines):
+            end += 1
+        if (end - table) % 4 or table in ins_at or table in anim_entries or table in anim_frames:
+            continue
+        if any(b in labels or b in ins_at for b in range(table + 1, table + 4)):
+            continue
+        for a in range(table, end, 4):
+            first = f"move table 0x{table:06X}, " if a == table else ""
+            found[a] = (f"\t.short\t0x{rom[a] << 8 | rom[a + 1]:04x},0x{rom[a + 2] << 8 | rom[a + 3]:04x}"
+                        f"\t| {first}direction 0x{(a - table) // 4:02x}: x step, y step")
+    return found
+
+
 def comment_anim_scripts():
     for a, ins in ins_at.items():
         m = re.fullmatch(r"movea\.l\t#0x([0-9a-f]+),a1", texts[a])
@@ -1298,6 +1322,7 @@ ANIM_SCRIPTS.update(int.from_bytes(rom[a:a + 4], "big") for a in anim_pointers)
 anim_entries = anim_script_entries(ANIM_SCRIPTS)
 anim_frames = anim_frame_lines(anim_entries)
 box_lines = box_table_lines()
+move_lines = move_table_lines()
 for a, x in task_sites.items():
     if x in labels:
         texts[a] = texts[a].replace(f"#0x{x:x},a0", f"#{labels[x]},a0")
@@ -1380,6 +1405,12 @@ def emit(check):
                        f"\t| shape 0x{number:02x}: {rom[a] << 8 | rom[a + 1]} tiles")
             out.append(f"\t.long\t0x{int.from_bytes(rom[a + 4:a + 8], 'big'):08x}\t| its x and y steps")
             a += 8
+            continue
+        if a in move_lines and not jump_tables.get(a) and a not in ptr_entry and a not in anim_pointers \
+                and a not in anim_offsets:
+            flush()
+            out.append(move_lines[a])
+            a += 4
             continue
         if a in box_lines and not jump_tables.get(a):
             flush()
