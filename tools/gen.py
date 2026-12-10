@@ -1230,11 +1230,14 @@ def field_tables(field):
             m = re.fullmatch(r"lea\t\((\w+),pc,d1\.w\),a1", texts[order[i - 1]])
             if m and m.group(1) in address_of and texts[order[i - 2]] == f"move.w\t({m.group(1)},pc,d0.w),d1":
                 table = address_of[m.group(1)]
+                first = SIZE        # the offsets end where the first table they point to starts
                 for e in entries(table, 2):
                     value = table + s16(rom[e] << 8 | rom[e + 1])
-                    if value & 1 or not 0x400 <= value < SIZE:
+                    if value & 1 or not 0x400 <= value < SIZE or e >= first:
                         break
                     found.add(value)
+                    if value > table:
+                        first = min(first, value)
     return found
 
 
@@ -1297,12 +1300,15 @@ def move_table_lines():
             if address_of[m.group(1)] not in tables:
                 tables.append(address_of[m.group(1)])
     # a routine that stores a table address may index further tables of 0x20 directions behind it (one
-    # per speed): they are taken while each starts with x = 0, y > 0 and has y = 0 at direction 8
+    # per speed): they are taken while each starts with x = 0, y > 0, has y = 0 at directions 8 and 0x18,
+    # x = 0 and y < 0 at direction 0x10 and x < 0 at direction 0x18
     for table in list(tables):
         follower = table + 0x80
         while (follower not in tables and follower + 0x80 <= SIZE and (rom[follower] << 8 | rom[follower + 1]) == 0
                and 0 < (rom[follower + 2] << 8 | rom[follower + 3]) < 0x4000
                and (rom[follower + 34] << 8 | rom[follower + 35]) == 0
+               and (rom[follower + 64] << 8 | rom[follower + 65]) == 0 and rom[follower + 66] & 0x80
+               and (rom[follower + 98] << 8 | rom[follower + 99]) == 0 and rom[follower + 96] & 0x80
                and not any(b in labels or b in ins_at for b in range(follower, follower + 0x80))):
             tables.append(follower)
             follower += 0x80
@@ -1798,7 +1804,8 @@ def attack_table_lines():
     """{address: (length, lines)} for the first 0x60 bytes of the tables stored in obj_attack_table,
     as obj_difficulty_hp_load, obj_difficulty_skip and player_difficulty_load read them: 32 HP words
     by obj_difficulty and 32 obj_damage_level bytes; the damage bytes that hit_damage_apply reads
-    follow (the loaders add 0x60 and the difficulty to the stored address)."""
+    follow (the loaders add 0x60 and the difficulty to the stored address). They stay plain bytes:
+    nothing in the table says where they end."""
     word = lambda a: rom[a] << 8 | rom[a + 1]
     found = {}
     for table in attack_tables:
@@ -1810,16 +1817,6 @@ def attack_table_lines():
         for a in range(table + 0x40, table + 0x60, 16):
             text = "\t| obj_damage_level by obj_difficulty" if a == table + 0x40 else ""
             found[a] = (16, ["\t.byte\t" + ",".join(f"0x{b:02x}" for b in rom[a:a + 16]) + text])
-        # the damage bytes: hit_damage_apply reads the byte at the attack data index (word +8 of the
-        # attack box entry, a multiple of 0x20) from the stored address, which is past the 0x60 bytes
-        # by the difficulty, so each 0x20 bytes are one index by obj_difficulty
-        row = table + 0x60
-        while not any(b in labels or b in ins_at for b in range(row, row + 0x20)):
-            index = row - table - 0x60
-            found[row] = (16, ["\t.byte\t" + ",".join(f"0x{b:02x}" for b in rom[row:row + 16])
-                               + f"\t| damage by obj_difficulty, attack data index 0x{index:02x}"])
-            found[row + 16] = (16, ["\t.byte\t" + ",".join(f"0x{b:02x}" for b in rom[row + 16:row + 32])])
-            row += 0x20
     return found
 
 def message_lines():
@@ -1997,6 +1994,35 @@ def declared_table_lines():
                 lines.append(f"\t{name}\t" + ",".join(values))
             lines[0] += f"\t| {label}" + (f" 0x{record:02x}" if int(count) > 1 else "")
             found[start] = (a - start, lines)
+    return found
+
+def exc_text_lines():
+    """{address: (length, lines)} for exc_text_strings (exc_text_print): word offsets, then per text
+    position a column, row and attribute byte and the characters up to a 0 or a 0x5c."""
+    word = lambda a: rom[a] << 8 | rom[a + 1]
+    table = {name: a for a, name in labels.items()}["exc_text_strings"]
+    found = {}
+    starts = {table + word(table + 2 * number) for number in range(word(table) // 2)}
+    for number in range(word(table) // 2):
+        a = table + 2 * number
+        start = table + word(a)
+        found[a] = (2, [f"\t.short\t0x{word(a):04x}\t| text 0x{number:02x} at 0x{start:06X}"])
+        while start not in found:
+            end = start + 3
+            while rom[end] not in (0, 0x5c) and end not in starts:
+                end += 1
+            text = "".join(chr(c) if 0x20 <= c < 0x7f else "." for c in rom[start + 3:end])
+            if end in starts:       # no end byte: exc_text_print reads on into the next text
+                found[start] = (end - start, [
+                    "\t.byte\t" + ",".join(f"0x{c:02x}" for c in rom[start:start + 3]) + "\t| column, row, attribute",
+                    "\t.byte\t" + ",".join(f"0x{c:02x}" for c in rom[start + 3:end]) + f'\t| "{text}", no end byte: runs on into the next text'])
+                break
+            found[start] = (end + 1 - start, [
+                "\t.byte\t" + ",".join(f"0x{c:02x}" for c in rom[start:start + 3]) + "\t| column, row, attribute",
+                "\t.byte\t" + ",".join(f"0x{c:02x}" for c in rom[start + 3:end + 1]) + f'\t| "{text}"'])
+            if rom[end] == 0:
+                break
+            start = end + 1
     return found
 
 
@@ -2312,6 +2338,8 @@ for _a, _v in declared_table_lines().items():
     tile_block_data.setdefault(_a, _v)
 for _a, _v in catalog_lines.items():
     tile_block_data.setdefault(_a, _v)
+for _a, _v in exc_text_lines().items():
+    tile_block_data.setdefault(_a, _v)
 word_tables = word_table_lines()
 
 
@@ -2339,6 +2367,9 @@ def label_data_immediates():
 
 
 label_data_immediates()
+for _a in unreferenced:        # every listed start gets a label, so that the "no reference" mark shows
+    if _a in ins_at:
+        labels.setdefault(_a, f"loc_{_a:06X}")
 for a, x in task_sites.items():
     if x in labels:
         texts[a] = texts[a].replace(f"#0x{x:x},a0", f"#{labels[x]},a0")

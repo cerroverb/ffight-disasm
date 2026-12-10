@@ -15,7 +15,6 @@
 00496A  # to 0x0049A2: 18 instructions, 2 branches or calls to reached code
 004BB6  # to 0x004BCE: 6 instructions, 2 branches or calls to reached code
 004ECE  # to 0x004F04: 13 instructions, 6 branches or calls to reached code
-0051D2  # to 0x0051E8: 9 instructions, 1 branches or calls to reached code
 0083EC  # to 0x00840E: 11 instructions, 3 branches or calls to reached code
 00A7C0  # to 0x00A7E6: 8 instructions, 1 branches or calls to reached code
 00A7E8  # to 0x00A7F8: 4 instructions, 1 branches or calls to reached code
@@ -222,3 +221,7 @@
 07218A  # to 0x0721D6: movem.l d0-d7/a0-a6,-(sp) ; lea (0xff167e).l,a6 ; bsr.w CODE_071B32 ; bsr.w CODE_071B58 ; 
 0721D6  # to 0x0721DA: bsr.s CODE_0721DA ; bra.s CODE_0721B6
 0721DA  # to 0x0721FC: move.l (0x5c,a5),d3 ; lsr.l #8,d3 ; move.l d3,(0x5c,a5) ; move.w (0x800000).l,d0 ; not.w d
+0720C4  # to 0x072118: movem.l d0-d7/a0-a6,-(sp) ; lea (0xff167e).l,a6 ; bsr.w 0x071B32 ; the twin of the block at 0x07218A; starts right after the 0xff that ends exc_text_strings
+02E852  # to 0x02E85E: movea.l (0x80,a6),a0 ; tst.w (0x5a,a0) ; bne.s 0x02E8AA ; bra.s 0x02E8A6; starts after the 0xff 0xff that ends the byte list before it
+03ADCA  # to 0x03ADD2: lea (0x03AEE4,pc),a1 ; jmp (0x3ae2).w; starts after the four offset words of the table before it
+0007B8  # to 0x0007CC: move.w (0x14,a5),(0xfff0).w ; jsr (0x720c4).l ; move.w (0xfff0).w,(0x14,a5) ; rts

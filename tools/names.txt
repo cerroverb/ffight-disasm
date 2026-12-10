@@ -712,7 +712,7 @@
 07195C exc_save                  # ram_exc_sr, ram_exc_pc, ram_exc_regs, ram_exc_usp, then restart_trap8; the error screen code after it (loc_07199C) is not reached
 000978 restart_trap8             # trap #8 (vector 40, trap8_restart)
 00097A trap8_restart             # vector 40: SR 0x2600, jmp post_start
-071D72 exc_text_print            # not reached (exception screen): text d0 of the word offset table at 0x71dd2: column, row, attribute, then characters as tile 0x4400 + code at 0x918000 + column * 0x80 + row * 4, 0x5c a new column/row/attribute, 0 the end
+071D72 exc_text_print            # not reached (exception screen): text d0 of exc_text_strings: column, row, attribute, then characters as tile 0x4400 + code at 0x918000 + column * 0x80 + row * 4, 0x5c a new column/row/attribute, 0 the end
 032E54 obj_face_obj_80_f         # enemy_type_04: the same effect as obj_face_obj_80 (another copy, clearing +0x2e first)
 042CB4 boss1_near_point          # boss_type_1: d0 = 1 when +0x84 is within 9 of x +6 and +0x86 within 9 of y +0xa, else 0
 042CE0 boss1_in_range            # the same with 0x80 in x and 0x27 in y
@@ -2239,3 +2239,4 @@
 0C9770 scroll3_block_map_stage_7
 0C9780 scroll3_block_map_stage_8
 0C97C0 scroll3_block_map_stage_9
+071DD2 exc_text_strings          # exc_text_print: word offsets, then per text a column byte, a row byte, an attribute byte and character bytes up to a 0; 0x5c starts a new column, row and attribute

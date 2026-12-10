@@ -32,3 +32,677 @@
 0C9780 4 b16  # scroll 3 block map of stage 8, line
 0C97C0 4 b16  # scroll 3 block map of stage 9, line
 0C3600 32 w16  # no reference, 16 words per line like the scroll 1 palettes before and after it: no entry of stage_palettes_scroll1_data points into 0xC3600-0xC3A00
+0D1AB4 32 ww  # x friction and gravity by direction: loc_04165E (boss 1) reads words 0 and 2 at ((obj_dir + 0x10) & 0x1f) * 4 into obj_x_friction and obj_gravity; 0x20 directions
+03ED9E 64 l  # rng bit mask by obj_difficulty: the reader at 0x406BA takes the long at obj_difficulty * 4 (0x80 further on with b0_hp_low) and tests bit rng & 0x1f; 32 difficulties twice
+03EE9E 64 l  # rng bit mask by obj_difficulty, three players: the same reader with ram_stage_players 3
+01E16C 2 w  # offset to the tile pair of h14_toggle: handler14_tiles_swap reads the word at h14_toggle (andi 0x2: 0 or 2) and adds it to the table address
+01E170 2 ww  # two scroll 3 tiles: handler14_tiles_swap copies 1 row of 2 words (d3 = 1, d4 = 2, both less 1 for dbf); the two offsets lead to 0x1E170 and 0x1E174, ends at handler_type_15
+01E8AC 6 ww  # x offset, y offset: handler17_follow_80 reads the word at (0x2b,a0) * 4 from handler17_follow_80_data (x) and from handler17_follow_80_data_2 (y, 2 bytes later); entry 0 is the two label words before it, 7 entries up to anim_01E8C4
+01EE26 32 w  # x of the next object: handler_type_18_14_00_2_02 reads one word from h18_list (screen left + 0x198 not below it: spawn and step 2 bytes), a negative word ends; the 0xffff is word 32, ends at the next label
+01FB34 2 w  # offset to the x, y pair of obj_variant: handler_type_23_2_00 reads the word at obj_variant * 2; the first offset 4 leaves room for 2
+01FB38 2 ww  # x, y of the enemies: handler_type_23_2_00 (loc_01FAE4) reads words 0 and 2 at a2 for each of the 3 enemies; ends at handler_type_23_2_00_data_2
+01FB40 2 w  # offset to the enemy list of obj_variant: handler_type_23_2_00 reads the word at obj_variant * 2; the first offset 4 leaves room for 2
+01FB44 3 b3  # obj_dir, obj_variant, obj_difficulty of an enemy: loc_01FAE4 reads 3 bytes and steps 3, 3 times (d3 = 2); a negative third byte takes ram_difficulty_lo; the byte 0xff at 0x1FB4D after the list is not read
+01FB4E 3 b3  # obj_dir, obj_variant, obj_difficulty of an enemy: the list of the second offset (0xe); the byte 0xff at 0x1FB57 is not read, handler_type_23_2_02 follows
+0201BE 4 b4  # child direction list of obj_variant: handler_type_2a_2_02_3_00 takes the address at obj_variant * 4, handler2a_step_next reads one byte a call, a negative byte ends; 4 rows up to handler_type_2a_2_02_3_02
+020872 8 l  # h2c_speed_y by obj_param: handler_type_2c_14_06_2_00 reads the long at obj_param * 4; 8 entries like the 8 words of handler_type_2c_14_06_2_00_data, ends at handler_type_2c_14_06_2_02
+020ACE 7 w  # offset to the path of obj_variant: handler_type_2d_2_00 reads the word at obj_variant * 2; the first offset 0xe leaves room for 7
+020ADC 23 w3  # path step, ram_ride_dx add, ram_ride_dy add, obj_timer: loc_020AA6 reads 3 words a step, a negative third word ends the path; the 7 paths (5, 5, 4, 3, 1, 2, 3 steps) follow each other up to handler_type_2e
+021798 2 ww  # animation script entry, frame data offset, ticks and flags: handler_type_37_2_00 loads the address into a1 for obj_anim_start (jmp 5 instructions later); one frame entry and the end entry 0xfffc,0xffff
+0217A0 1 b6  # frame 0x0217A0, format 0x00, byte, shape 0x67, byte, body box, attack box: the frame the script entry names (0x21798 + 8)
+0217A6 1 w3  # x offset, y offset, attribute: the three words after a format 0x00 frame header
+0217AC 112 w  # tile: shape 0x67 has 0x70 tiles (obj_shape_table entry at 0x649DA); ends exactly at handler_type_38
+021C50 5 w5  # attribute bits of a row of 5 scroll 2 tiles: handler_type_3b_2_02 calls scroll2_attr_or_block with d3 = 4 and d4 = 4 (dbf, so 5 rows of 5 words); ends at handler_type_3b_2_02_data_2
+021C8C 7 w2  # attribute bits of a row of 2 scroll 2 tiles: loc_021C2E calls scroll2_attr_or_block with d3 = 6 and d4 = 1 (7 rows of 2 words); ends at enemy_type_00
+021E1A 8 b32  # e012_attack_chance by obj_difficulty, then e012_script_again by obj_difficulty: the reader before enemy00_8e_8f_set_data takes the address at obj_variant * 0x40 + obj_difficulty and reads bytes +0 and +0x20; 4 variants, ends at the next label
+0221C6 1 l  # variant 0 palette RAM address: enemy00_palette_base_load reads the source long (enemy00_palette_base_load_data) and this long by obj_variant * 8, so the two labels are one table of 4 pairs up to enemy00_palette_load
+0221CA 3 ll  # palette source and palette RAM address, variant 1 +: the same table
+022C90 4 w  # offset to the script numbers of obj_variant: enemy00_script_pick reads the word at obj_variant * 2; the offsets are 0x20 apart and the first row starts where the 6 words of enemy00_script_pick_data_2 end
+022C98 6 w  # offset to an action list: enemy00_script_pick reads the word at the script number byte (0 to 0xa, even); 6 words up to the first row at 0x22CA4
+022CA4 4 b32  # script number * 2 by rng_next & 0x1f: enemy00_script_pick reads the byte at row + (rng_next & 0x1f); one row for each of the 4 variant offsets
+022D24 3 b7  # action list: enemy00_script_next reads one byte a step from e012_script, a negative byte ends; the 6 offsets of 0x22C98 give the starts
+022D39 1 b3  # action list
+022D3C 2 b7  # action list: the last one ends at 0x22D4A
+022F44 15 w  # offset to the animation list of obj_param: enemy_type_00_2_02_42_00_3_00_4_00_anim reads the word at obj_param * 2, 0 = none; the lowest offset 0x1e leaves room for 15
+022F62 10 w4  # animation offsets of variants 0 to 3: the list goes to obj_anim_start_n with obj_variant; the offsets of 0x22F44 name 10 lists 8 bytes apart, the last ends at enemy_anim_by_type_a_13_00
+02711A 3 ww  # obj_y_speed, obj_x_speed by obj_type: enemy_gripped_3_06_4_00 reads two words at obj_type * 4; types 0 to 2 up to enemy_gripped_3_06_4_02
+0271FC 3 ww  # obj_y_speed, obj_x_speed by obj_type: loc_0271C2 reads two words at obj_type * 4; types 0 to 2 up to enemy_gripped_3_06_4_04
+027256 3 ww  # obj_x_speed, obj_x_friction by obj_type: the reader before enemy_gripped_3_06_4_04_data reads two words at obj_type * 4; types 0 to 2 up to the next label
+0274AE 3 ww  # obj_y_speed, obj_x_speed by obj_type: enemy_hit_steps_4_08_5_00 reads two words at obj_type * 4; types 0 to 2 up to enemy_hit_steps_4_08_5_02
+02753A 3 ww  # obj_y_speed, obj_x_speed by obj_type: the reader before enemy_hit_steps_4_08_5_02_data reads two words at obj_type * 4; 3 types up to the next label
+02762A 3 ww  # obj_y_speed, obj_x_speed by obj_type: the reader before enemy_hit_steps_4_0c_5_00_data reads two words at obj_type * 4; 3 types up to the next label
+027744 3 ww  # obj_y_speed, obj_x_speed by obj_type: the reader before enemy_hit_steps_4_0e_5_00_data reads two words at obj_type * 4; 3 types up to the next label
+02785A 3 ww  # obj_y_speed, obj_x_speed by obj_type: the reader before enemy_hit_steps_4_14_5_00_data reads two words at obj_type * 4; 3 types up to the next label
+0278E6 3 ww  # obj_y_speed, obj_x_speed by obj_type: the reader before enemy_hit_steps_4_14_5_02_data reads two words at obj_type * 4; 3 types up to the next label
+027CE0 3 l  # probe byte table of e012_target_num: enemy_probe_read reads the long at e012_target_num * 4, 0 = none, else the byte at e012_probe_point from it; 3 longs up to enemy_at_probe_point
+028040 8 ww  # x offset, y offset of a probe point: player_probe_update adds the word of player_probe_update_data at (ram_frame_count & 7) * 4 (0, 4 .. 0x1c) to the table address and reads two words; ends at point_on_screen_d5
+0281C0 2 w  # offset to the rows of obj_variant: enemy01_8e_8f_a9_set reads the word at obj_variant * 2; offsets 4 and 0x64
+0281C4 6 b32  # by obj_difficulty, e012_attack_chance, then e012_script_again, then e012_a9: enemy01_8e_8f_a9_set reads bytes +0, +0x20 and +0x40 at row + obj_difficulty; 3 rows for each of the 2 variants, ends at enemy_type_01_2_04
+028DAC 2 w  # offset to the script numbers of obj_variant: enemy01_script_pick reads the word at obj_variant * 2; offsets 0x12 and 0x32
+028DB0 7 w  # offset to an action list: enemy01_script_pick reads the word at the script number byte (0 to 0xc, even); 7 words up to the first row at 0x28DBE
+028DBE 2 b32  # script number * 2 by rng_next & 0x1f: enemy01_script_pick reads the byte at row + (rng_next & 0x1f); one row for each of the 2 variant offsets
+028DFE 2 b3  # action list: one byte a step from e012_script, a negative byte ends; the 7 offsets of 0x28DB0 give the starts
+028E04 1 b7  # action list
+028E0B 1 b11  # action list
+028E16 1 b7  # action list
+028E1D 1 b11  # action list
+028E28 1 b7  # action list: the byte 0xff at 0x28E2F after it is not read, enemy01_follow_fixed follows
+028E46 1 l  # e012_speed_x of obj_frame_flags 0: enemy01_follow_fixed reads this long and the long 4 bytes later (enemy01_follow_fixed_data_2) at obj_frame_flags, so the two labels are one table of 8 byte entries
+028E4A 1 l  # e012_speed_y of obj_frame_flags 0
+028E4E 11 ll  # e012_speed_x, e012_speed_y by obj_frame_flags / 8: the same table, entries 1 to 11, ends at enemy01_press_react
+028FE6 6 w  # offset to the animation list of obj_param: enemy_type_01_2_02_42_00_3_00_4_00_anim reads the word at obj_param * 2; 6 words up to the first list dat_028FF2 (offset 0xc)
+028FF6 3 w2  # animation offsets of variants 0 and 1: the lists of the offsets 0x10, 0x14 and 0x18 of 0x28FE6, given to obj_anim_start_n with obj_variant; ends at enemy_hit_steps_4_00_hit_00_13_01
+02A3A6 2 w  # offset to the rows of obj_variant: enemy02_8e_8f_a8_set reads the word at obj_variant * 2; offsets 4 and 0x64
+02A3AA 6 b32  # by obj_difficulty, e012_attack_chance, then e012_script_again, then e012_a8: enemy02_8e_8f_a8_set reads bytes +0, +0x20 and +0x40 at row + obj_difficulty; 3 rows for each of the 2 variants, ends at enemy_type_02_2_04
+02AFFC 2 w  # offset to the script numbers of obj_variant: enemy02_script_pick reads the word at obj_variant * 2; offsets 0xe and 0x2e
+02B000 5 w  # offset to an action list: enemy02_script_pick reads the word at the script number byte (0 to 8, even); 5 words up to the first row at 0x2B00A
+02B00A 2 b32  # script number * 2 by rng_next & 0x1f: enemy02_script_pick reads the byte at row + (rng_next & 0x1f); one row for each of the 2 variant offsets
+02B04A 2 b3  # action list: one byte a step from e012_script, a negative byte ends; the 5 offsets of 0x2B000 give the starts
+02B050 3 b5  # action list: the byte 0xff at 0x2B05F after the last one is not read
+02B17E 4 w  # offset to the animation list of obj_param: enemy_type_02_2_02_42_00_3_00_4_00_anim reads the word at obj_param * 2 (obj_param 0 goes to enemy02_anim_a_start instead); the lowest offset 8 leaves room for 4
+02B186 2 w2  # animation offsets of variants 0 and 1: the lists of the offsets 8 and 0xc of 0x2B17E, given to obj_anim_start_n with obj_variant; ends at enemy_type_02_2_02_42_00_3_06_4_02_anim
+02CD7C 5 b32  # e03_93 by obj_difficulty: enemy03_93_set reads the byte at obj_variant * 0x20 + obj_difficulty; 5 variants like the 5 words of enemy03_script_pick_data, ends at enemy_type_03_2_04
+02E74C 5 w  # offset to the script numbers of obj_variant: enemy03_script_pick reads the word at obj_variant * 2; 5 words up to enemy03_script_pick_data_2 (variants 2 to 4 share the row at 0x6e)
+02E756 18 w  # offset to an action list: enemy03_script_pick reads the word at the script number byte (even); 18 words up to the first row at 0x2E77A
+02E77A 3 b32  # script number * 2 by rng_next & 0x1f: enemy03_script_pick reads the byte at row + (rng_next & 0x1f); the rows of the offsets 0x2e, 0x4e and 0x6e
+02E7DA 1 b4  # action list: enemy03_script_next reads one byte a step from e03_script, a negative byte ends; the 18 offsets of 0x2E756 give the starts
+02E7DE 3 b8  # action list
+02E7F6 1 b6  # action list
+02E7FC 1 b7  # action list
+02E803 1 b8  # action list
+02E80B 2 b4  # action list
+02E813 2 b6  # action list
+02E81F 2 b4  # action list
+02E827 1 b8  # action list
+02E82F 1 b10  # action list
+02E839 3 b8  # action list: the last one ends at 0x2E851; the byte 0xff after it is not read
+02EA3E 5 b32  # grip input count base by obj_difficulty: enemy03_grip_input_set (a0 from enemy_type_03_2_02_42_02_3_02_4_02_5_00) reads the byte at obj_variant * 0x20 + obj_difficulty; 5 variants up to the next label
+02EBB0 5 b32  # grip input count base by obj_difficulty: enemy03_grip_input_set (a0 from enemy_type_03_2_02_42_02_3_02_4_04_5_00) reads the byte at obj_variant * 0x20 + obj_difficulty; 5 variants up to the next label
+02FFF0 1 w  # word compared with the sum in d6: cmp.w (dat_02FFF0).l,d6 at loc_05E9AC (code without a reference); the word lies inside the tile words of the frame at 0x2FFCE
+02FFF2 1 w  # word compared with the sum in d6: cmp.w (dat_02FFF2).l,d6 at loc_05E9DE (code without a reference)
+02FFF4 1 w  # word compared with the sum in d6: cmp.w (dat_02FFF4).l,d6 at loc_05EA10 (code without a reference)
+02FFF6 1 w  # word compared with the sum in d6: cmp.w (dat_02FFF6).l,d6 at loc_05EA42 (code without a reference)
+0318C0 9 w  # offset to an action list: enemy_type_04_2_02_3_04_4_00 reads the word at e04_script_num * 2; the lowest offset 0x12 leaves room for 9
+0318D2 1 b2  # action list: loc_0319DA reads one byte a step from e04_script into e04_action, a negative byte ends; the 9 offsets of 0x318C0 give the starts
+0318D4 2 b4  # action list
+0318DC 1 b2  # action list
+0318DE 2 b4  # action list
+0318E6 1 b2  # action list
+0318E8 1 b3  # action list
+0318EB 1 b2  # action list: the byte 0xff at 0x318ED after it is not read
+032ADE 3 w  # offset to the masks of obj_variant: enemy04_rng_bit_check reads the word at obj_variant * 2; offsets 6, 0x46 and 0x86
+032AE4 96 w  # rng bit mask by obj_difficulty: enemy04_rng_bit_check reads the word at obj_difficulty * 2 of the variant row and tests bit rng_next & 0xf; 32 words for each of the 3 variants, ends at enemy04_target_x_check
+033038 3 w  # offset to the box table of obj_variant: enemy04_tables_set reads the word at obj_variant * 2 for obj_box_table; 3 words up to enemy04_tables_set_data_2
+03303E 3 w  # offset to the attack data table of obj_variant: enemy04_tables_set reads the word at obj_variant * 2 for obj_attack_table; 3 words up to enemy04_grip_release_anim
+03319E 3 w  # offset to the animation list of obj_variant: enemy04_gripped_3_02_anim reads the word at obj_variant * 2; offsets 6, 0x12 and 0x1e
+0331A4 3 w6  # animation offsets by obj_grip_entry: the list goes to obj_anim_start_n with obj_grip_entry; the 3 lists are 12 bytes apart and the last ends at anim_0331C8
+03658A 2 w  # offset to the masks of obj_variant: the reader at loc_03654C reads the word at obj_variant * 2; offsets 4 and 0x44
+03658E 64 w  # rng bit mask by obj_difficulty: loc_03654C reads the word at obj_difficulty * 2 of the variant row and tests bit rng_next & 0xf; 32 words for each of the 2 variants, ends at enemy05_script_pick
+03662C 2 w  # offset to the script numbers of obj_variant: enemy05_script_pick (obj_holding clear) reads the word at obj_variant * 2; offsets 4 and 0x24
+036630 2 b32  # script number by rng_next & 0x1f: loc_036698 reads the byte at row + (rng_next & 0x1f) and takes the long of enemy05_script_pick_data_2 at it * 4; one row a variant, ends at loc_036670
+0366EE 2 w  # offset to the script number rows of obj_variant: loc_036688 (obj_holding set) reads the word at obj_variant * 2; offsets 4 and 0x104
+0366F2 16 b32  # script number by rng_next & 0x1f: loc_036688 picks the row at (x distance to e05_target - 0x21, not below 0) & 0xe0 and loc_036698 reads the byte at rng_next & 0x1f; 8 rows for each of the 2 variants
+0368F2 1 b2  # action list: named by the longs of enemy05_script_pick_data_2; loc_036698 puts the first byte into obj_step, a negative byte ends (tst.b at e05_script)
+0368F4 1 b5  # action list: the byte 0xff after it is not read
+0368FA 1 b5  # action list: the byte 0xff after it is not read
+036900 1 b3  # action list: the byte 0xff after it is not read
+036904 1 b4  # action list
+036908 1 b5  # action list: the byte 0xff after it is not read
+03690E 1 b7  # action list: the byte 0xff after it is not read
+036916 1 b2  # action list
+036918 1 b3  # action list: the byte 0xff after it is not read
+03691C 1 b4  # action list
+036920 1 b2  # action list: ends at enemy05_target_5a_check
+036DBE 2 w  # offset to the box table of obj_variant: enemy05_tables_set reads the word at obj_variant * 2 for obj_box_table; 2 words up to enemy05_tables_set_data_2
+036DC2 2 w  # offset to the attack data table of obj_variant: enemy05_tables_set reads the word at obj_variant * 2 for obj_attack_table; 2 words up to enemy08_tables_set
+036F10 2 w  # offset to the animation list of obj_variant: enemy05_08_anim_n reads the word at obj_variant * 2; offsets 4 and 0x10
+036F14 2 w6  # animation offsets by obj_grip_entry: the list goes to obj_anim_start_n with obj_grip_entry; the 2 lists are 12 bytes apart and the last ends at enemy05_08_anim_alt
+038FD0 16 w  # offset to an action list: loc_038F96 reads the word at e06_script_num * 2; the lowest offset 0x20 leaves room for 16
+038FF0 3 b4  # action list: one byte a step from e06_script into e06_action, a negative byte ends; the 16 offsets of 0x38FD0 give the starts
+038FFC 1 b2  # action list
+038FFE 2 b4  # action list
+039006 1 b2  # action list
+039008 2 b3  # action list
+03900E 2 b5  # action list
+039018 1 b3  # action list
+03901B 1 b5  # action list
+039020 3 b2  # action list: the last one ends at enemy_type_06_2_02_3_04_4_02
+03A4F2 2 w  # offset to the masks of obj_variant: enemy06_rng_bit_check reads the word at obj_variant * 2 into a0; offsets 4 and 0x44
+03A4F6 64 w  # rng bit mask: enemy06_rng_bit_check tests bit rng_next & 0xf of a word; it takes that word at obj_difficulty * 2 from enemy06_rng_bit_check_data itself (pc relative), not from the variant row in a0; 32 words for each of the 2 offsets, ends at enemy06_target_y_check
+03A946 5 w3  # x step, y step, animation entry: loc_0394BA and loc_0395AE read 3 words a step from e06_step_list (x step negated by e06_side_dist, third word to obj_anim_start_n), a negative first word goes back to enemy06_step_list_a; the 5 steps run on into enemy06_step_list_b
+03A964 53 w3  # x step, y step, animation entry: enemy_type_06_2_02_3_08_4_02 reads 3 words a step from e06_step_list, a negative first word goes back to the start; record 53 is 0x8000 three times, ends at enemy06_sub8_chance_data
+03AAA2 64 l  # rng bit mask by the byte +0x60 of a3: enemy06_sub8_chance reads the long at that byte * 4 and tests bit rng_next & 0x1f; 64 longs up to enemy_type_06_2_02_3_04_4_00_data_2
+03ADC2 2 w  # offset to the box table of obj_variant: enemy06_tables_set reads the word at obj_variant * 2 for obj_box_table; 2 words up to enemy06_tables_set_data_2
+03ADC6 2 w  # offset to the attack data table of obj_variant: enemy06_tables_set reads the word at obj_variant * 2 for obj_attack_table; 2 variants like the box offsets (the 8 bytes after them are code, see skipped)
+03C112 1 w4  # box table 0x03C112, offset of the attack box entries, then 0: obj_box_table of enemy 06 variant 1 (second offset of enemy06_tables_set_data); obj_boxes_update adds the first word, 0xff90 leads to 0x3C0A2, the attack box entries of boxes_03BFEA
+03C11A 22 w4  # body box, x offset, y offset, half width, half height: obj_boxes_update takes 8 bytes at obj_body_box * 8; boxes 0x01 to 0x16 as in boxes_03BFEA, up to 0x3C1CA where 16 byte entries start
+03D698 14 w  # offset to an action list: boss_type_0_2_02_3_00_4_02 reads the word at b0_script_a_num * 2; the lowest offset 0x1c leaves room for 14
+03D6B4 2 b2  # action list: one byte a step from b0_script_a into b0_action_a, a negative byte ends; the 14 offsets of 0x3D698 give the starts
+03D6B8 9 b4  # action list
+03D6DC 2 b3  # action list
+03D6E2 1 b4  # action list: ends at boss_type_0_2_02_3_00_4_04
+03D9CE 32 w  # b0_wait by rng_next & 0x3e: boss_type_0_2_02_3_00_4_08_5_02 reads the word with b0_hp_low clear; 32 words up to the next label
+03DA0E 32 w  # b0_wait by rng_next & 0x3e, b0_hp_low set: the same reader; 32 words up to boss_type_0_2_02_3_00_4_0a
+03DBCE 6 w  # offset to an action list: boss_type_0_2_02_3_02_4_00 reads the word at b0_script_b_num * 2; the lowest offset 0xc leaves room for 6
+03DBDA 1 b4  # action list: one byte a step from b0_script_b into b0_action_b, a negative byte ends; the 6 offsets of 0x3DBCE give the starts
+03DBDE 1 b2  # action list
+03DBE0 1 b5  # action list
+03DBE5 1 b4  # action list
+03DBE9 1 b6  # action list
+03DBEF 1 b5  # action list: ends at boss_type_0_2_02_3_02_4_02
+03EF9E 16 ww  # x step, y step by obj_dir: move table of boss0_walk_29_a for obj_frame_flags 0 (obj_move_by_entry reads words 0 and 2 at obj_dir * 4); 16 directions up to the next table
+03EFDE 16 ww  # x step, y step by obj_dir: move table of boss0_walk_29_a for obj_frame_flags 4
+03F01E 16 ww  # x step, y step by obj_dir: move table of boss0_walk_29_a for obj_frame_flags 8
+03F05E 32 ww  # x step, y step by obj_dir: move table of boss0_walk_29_b for obj_frame_flags 0; 32 directions up to the next table
+03F0DE 32 ww  # x step, y step by obj_dir: move table of boss0_walk_29_b for obj_frame_flags 4
+03F15E 32 ww  # x step, y step by obj_dir: move table of boss0_walk_29_b for obj_frame_flags 8; ends at moves_03F1DE. The label attack_03F1C0 lies inside record 24 of this table (between its two words) and nothing refers to it
+040828 3 l  # move table by obj_frame_flags: boss0_walk_29_a (loc_0407FC) reads the long at obj_frame_flags (0, 4, 8; negative = no move) for obj_move_by_entry; 3 longs up to boss0_walk_29_b_data
+040834 3 l  # move table by obj_frame_flags: boss0_walk_29_b, the same reader; 3 longs up to boss0_hp_step
+0409B0 9 b16  # the 16 allowed directions of an area cell: boss0_area_dir_list takes the row at the boss0_area_dir_list_data byte * 0x10 (bytes 0 to 8); 9 rows up to boss0_table_set
+041236 13 w  # offset to an action list: boss_type_1_2_02_3_02_4_00 reads the word at b1_script_num * 2; the lowest offset 0x1a leaves room for 13
+042D0C 32 l  # rng bit mask by obj_difficulty: boss_type_1_2_02_3_02_4_04_a3_14_5_02 reads the long at obj_difficulty * 4 and tests bit rng_next & 0x1f; 32 longs up to the next label
+042D8C 32 l  # rng bit mask by obj_difficulty, two players: the same reader with ram_stage_players 2; 32 longs up to boss1_0e_chance
+042E0C 32 l  # rng bit mask by obj_difficulty: loc_04287C reads the long at obj_difficulty * 4 and tests bit rng_next & 0x1f; 32 longs up to boss1_0e_chance_3p
+042E8C 32 l  # rng bit mask by obj_difficulty, three players: the same reader with ram_stage_players 3; 32 longs up to boss1_point_pick_data
+042F0C 32 ww  # orbit point x and depth offset: boss1_point_pick reads words 0 and 2 at b1_orbit_index * 4 and adds b1_orbit_x and b1_orbit_depth; every writer of b1_orbit_index masks it with 0x1f
+042F8C 32 ww  # x friction and gravity by direction: loc_042280 (movea.l #0x42f8c) reads words 0 and 2 at ((obj_dir + 0x10) & 0x1f) * 4 into obj_x_friction and obj_gravity; ends at the next label 0x4300C
+04300C 32 ww  # probe x and y offset by direction: loc_041610 reads words 0 and 2 at obj_dir * 4 and adds obj_x and obj_y for point_collide; obj_dir is kept & 0x1f; ends at boss1_box_table_set
+043380 1 ww  # backward end entry: obj_anim_step_back reads the entry 4 bytes before the script as two words; the negative second word sends it on at this entry + word 0 (0x043398, the last entry of the script 0x043384 of boss1_anim_by_97_data, stepped by boss1_anim_step_dir)
+043700 1 ww  # backward end entry: obj_anim_step_back reads the entry 4 bytes before the script as two words; the negative second word sends it on at this entry + word 0 (0x043718, the last entry of the script 0x043704 of boss1_anim_by_97_data, stepped by boss1_anim_step_dir)
+0439F0 1 ww  # backward end entry: obj_anim_step_back reads the entry 4 bytes before the script as two words; the negative second word sends it on at this entry + word 0 (0x043A08, the last entry of the script 0x0439F4 of boss1_anim_by_97_data, stepped by boss1_anim_step_dir)
+043C18 1 ww  # backward end entry: obj_anim_step_back reads the entry 4 bytes before the script as two words; the negative second word sends it on at this entry + word 0 (0x043C30, the last entry of the script 0x043C1C that boss_type_1_2_02_3_02_4_04_a3_0a_5_anim starts; boss1_anim_step_dir at loc_04179C)
+043C1C 6 ww  # animation script entry: boss_type_1_2_02_3_02_4_04_a3_0a_5_anim (b1_weapons nonzero) passes it to obj_anim_start, which reads the frame offset word and the time and flags word; 6 entries up to the entry with a negative second word
+043C34 1 ww  # animation script end: negative second word, word 0 0xffe8 leads back to 0x043C1C (obj_anim_step)
+043C38 6 b6w57  # frame of script 0x043C1C: the 6 entries point at 0x78 byte steps; bytes format 0x14, 0, shape 0x4b, 0, body box, attack box, then words x offset, y offset, attribute and 0x36 tile words (word 0 of shape 0x4b in the shape table 0x646a2, attribute below 0x100), as the frames the listing already writes
+043F08 1 ww  # backward end entry: obj_anim_step_back reads the entry 4 bytes before the script as two words; the negative second word sends it on at this entry + word 0 (0x043F20, the last entry of the script 0x043F0C that the same routine starts with b1_weapons 0; boss1_anim_step_dir)
+046224 6 b4  # attack list of pick 0-5: boss_type_2_2_02_3_04_4_00 stores this label + byte * 4 (the bytes of boss_type_2_2_02_3_04_4_00_data are 0-5) in b2_script; boss_type_2_2_02_3_04_4_02 reads one byte at a time up to a negative byte; ends at boss_type_2_2_02_3_04_4_02
+046384 1 b32  # bit count by obj_difficulty, ram_stage_players not 3: boss2_rng_chance_players reads the byte at obj_difficulty and sets that many low bits for the test of bit rng_next & 0x1f; ends at boss2_rng_chance_players_data_2
+047642 1 b32  # byte by obj_difficulty, ram_stage_players not 3: boss2_grip_damage reads the byte at obj_difficulty into d0 and then loads d0 with 0xa (move.w #0xa,d0) before subtracting from obj_hp; ends at boss2_grip_damage_data_2
+048B0C 2 w  # x speed for b3_side_count -4 and -2: boss3_x_speed_from_players reads the word at boss3_x_speed_from_players_data + b3_side_count; boss3_player_side_count adds or subtracts 2 for each of the two player objects in use, so the index is -4 to 4 and these two words are the entries below the label
+04A58A 5 w  # palette RAM offset from 0x914000: boss3_palettes_put reads 5 words (move.w #4,d1 / dbf) with (a2)+
+04A594 5 w16  # palette for the offset of the same number: boss3_palettes_put copies 0x20 bytes (8 longs) per pass of the 5 pass loop to 0x914000 + offset; ends at boss3_trail_start
+04A960 4 w  # offset of the mask table by ram_stage_players (0-3, two bits): boss3_rng_chance reads the word at ram_stage_players * 2 and adds it to this label; values 8, 8, 8, 0x88
+04A968 32 l  # rng bit mask by obj_difficulty, ram_stage_players 0-2: boss3_rng_chance reads the long at (obj_difficulty & 0x1f) * 4 and tests bit rng_next & 0x1f
+04A9E8 32 l  # rng bit mask by obj_difficulty, ram_stage_players 3: the same reader; ends at boss3_rng_pattern
+04AA9A 4 w  # offset of the mask table by ram_stage_players (0-3, two bits): boss3_rng_pattern reads the word at ram_stage_players * 2 and adds it to this label; values 8, 8, 8, 0x88
+04AAA2 32 l  # rng bit mask by obj_difficulty, ram_stage_players 0-2: boss3_rng_pattern reads the long at (obj_difficulty & 0x1f) * 4 and tests bit rng_next & 0x1f
+04AB22 32 l  # rng bit mask by obj_difficulty, ram_stage_players 3: the same reader; ends at boss3_pattern_pick
+04AC1E 6 b32  # pattern number by rng_next & 0x1f, one row per position: boss3_pattern_pick takes the row offset (0, 0x20 .. 0xa0) from the 16 bytes of boss3_pattern_pick_data and the byte at rng_next & 0x1f as the index of the boss3_pattern_pick_data_2 longs
+04ACDE 1 b6  # obj_step list of pattern 0 and 1: boss3_pattern_pick takes the long of boss3_pattern_pick_data_2 and moves the first byte to obj_step; loc_048F92 and boss_type_3_2_02_3_02_4_10_5_02 read the next byte from b3_script up to a negative byte; the list runs to the address of the next pointer
+04ACE4 1 b6  # obj_step list of pattern 2
+04ACEA 1 b4  # obj_step list of pattern 3
+04ACEE 1 b6  # obj_step list of pattern 4
+04ACF4 1 b2  # obj_step list of pattern 5
+04ACF6 1 b2  # obj_step list of pattern 6
+04ACF8 1 b6  # obj_step list of pattern 7
+04ACFE 1 b4  # obj_step list of pattern 8: the same; ends at boss3_player_react
+04AFF6 4 w  # offset of the attack data table by ram_stage_players (0-3): boss3_attack_table_set reads the word at ram_stage_players * 2 and stores this label + word in obj_attack_table; ends at handler_type_2a_2_anim
+04B2DA 1 ww  # backward end entry: obj_anim_step_back reads the entry 4 bytes before the script as two words; the negative second word sends it on at this entry + word 0 (0x04B2F2, the last entry of the script 0x04B2DE that boss_type_3_2_02_3_00_4_00 starts; boss_type_3_2_02_3_00_4_04 calls obj_anim_step_back)
+04BC5A 32 w  # HP by obj_difficulty, ram_stage_players 0-2: attack data table 0x04BC5A (boss3_attack_table_set_data + 0xc64); obj_difficulty_hp_load reads the word at obj_difficulty * 2
+04BC9A 1 b32  # obj_damage_level by obj_difficulty, ram_stage_players 0-2: obj_difficulty_hp_load reads the byte at 0x40 + obj_difficulty
+04BCBA 4 b32  # damage by obj_difficulty, one row per attack data index 0x00-0x60, ram_stage_players 0-2: obj_difficulty_hp_load adds 0x60 + obj_difficulty to obj_attack_table and hit_damage_apply reads the byte at the attack data index (word +8 of the attack box entry; boxes_04BBB2 has 0 and 0x20); 4 rows up to the table 0x4BD3A
+04BD3A 32 w  # HP by obj_difficulty, ram_stage_players 3: attack data table 0x04BD3A (boss3_attack_table_set_data + 0xd44); obj_difficulty_hp_load reads the word at obj_difficulty * 2
+04BD7A 1 b32  # obj_damage_level by obj_difficulty, ram_stage_players 3: obj_difficulty_hp_load reads the byte at 0x40 + obj_difficulty
+04BD9A 4 b32  # damage by obj_difficulty, one row per attack data index 0x00-0x60, ram_stage_players 3: obj_difficulty_hp_load adds 0x60 + obj_difficulty to obj_attack_table and hit_damage_apply reads the byte at the attack data index (word +8 of the attack box entry; boxes_04BBB2 has 0 and 0x20); 4 rows up to boss_type_4
+04C062 7 b32  # list number by rng_next & 0x1f, one row per distance class: boss_type_4_2_02_3_04_4_00 takes the row (0-6, the bytes of boss_type_4_2_02_3_04_4_00_data_3 by (x distance >> 4) & 0x1f) << 5 and the byte at rng_next & 0x1f as the entry of the lists after it; ends at boss_type_4_2_02_3_04_4_00_data_2
+04C142 6 b4  # action list 0-5: boss_type_4_2_02_3_04_4_00 stores this label + byte * 4 in b4_script (the rows hold 0-4); boss_type_4_2_02_3_04_4_02 reads one byte at a time into b4_action up to a negative byte; ends at boss_type_4_2_02_3_04_4_00_data_3
+04C58E 8 w16  # palette by b4_palette: boss4_palette_set copies 0x20 bytes (2 x 4 longs) at b4_palette << 5 to 0x9143e0; b4_palette is masked with 7; ends at boss4_near_target
+04C998 1 b32  # bit count by obj_difficulty, ram_stage_players not 3: boss4_rng_chance_players reads the byte at obj_difficulty and sets that many low bits for the test of bit rng_next & 0x1f; ends at boss4_rng_chance_players_data_2
+04D3C4 1 b32  # byte by obj_difficulty, ram_stage_players not 3: the code at 0x4D3A0 (no label, no reference found) reads the byte at obj_difficulty and subtracts it from obj_hp of obj_grip_target; ends at dat_04D3E4
+04D786 1 ww  # backward end entry: obj_anim_step_back reads the entry 4 bytes before the script as two words; the negative second word sends it on at this entry + word 0 (0x04D79E, the last entry of anim_04D78A that boss_type_4_2_02_3_04_4_08 starts before its jmp to obj_anim_step_back)
+053096 2 w  # animation script offset by cnt09_hit_side - 1, cnt09_hits_left 2: container_type_09_2_02_3_00 (loc_053066) passes this label to obj_anim_start_n; container09_hit_depth gives side 1 or 2; ends at container_type_09_2_02_3_00_data_2
+05312A 1 b4  # BCD bonus 00005000: loc_0530C4 path with cnt09_89 0 loads a1 with container_type_09_2_02_3_00_data_3 (the address after these 4 bytes) and bcd4_add adds them to the 4 bytes below a0 with abcd -(a1),-(a0)
+05312E 1 b4  # BCD bonus 00001000: the same path with cnt09_89 set loads a1 with container_type_09_2_02_3_00_data_4 (the address after these 4 bytes) and bcd4_add adds them to the 4 bytes below a0 with abcd -(a1),-(a0)
+053132 1 b4  # BCD bonus 00000100: container_type_09_2_02_3_00 before loc_053058 loads a1 with container09_hit_depth (the address after these 4 bytes) and bcd4_add adds them to the 4 bytes below a0 with abcd -(a1),-(a0)
+0535A6 4 w  # animation script offset: handler_type_24_2_02 passes this label to obj_anim_start_n with obj_frame_flags of h_owner & 0xf; 4 words up to the first script 0x535AE (word 0 is 8)
+05437E 1 b4  # BCD bonus 00001000: part0c_bonus_add loads a1 with container_type_0c_2_02_3_00_data (the address after these 4 bytes) and bcd4_add_b adds them to the 4 bytes below a0 with abcd -(a1),-(a0)
+054382 1 b4  # BCD bonus 00002000: part0c_bonus_add loads a1 with container_type_0c_2_02_3_02_data (the address after these 4 bytes) and bcd4_add_b adds them to the 4 bytes below a0 with abcd -(a1),-(a0)
+054386 1 b4  # BCD bonus 00005000: part0c_bonus_add loads a1 with container_type_0c_2_02_3_04_data (the address after these 4 bytes) and bcd4_add_b adds them to the 4 bytes below a0 with abcd -(a1),-(a0)
+05438A 1 b4  # BCD bonus 00010000: part0c_bonus_add before loc_05432C loads a1 with container0c_anim (the address after these 4 bytes) and bcd4_add_b adds them to the 4 bytes below a0 with abcd -(a1),-(a0)
+054550 1 b4  # BCD bonus 00001000: part0d_bonus_add loads a1 with container_type_0d_2_02_3_00_data (the address after these 4 bytes) and bcd4_add_c adds them to the 4 bytes below a0 with abcd -(a1),-(a0)
+054554 1 b4  # BCD bonus 00002000: part0d_bonus_add loads a1 with container_type_0d_2_02_3_02_data (the address after these 4 bytes) and bcd4_add_c adds them to the 4 bytes below a0 with abcd -(a1),-(a0)
+054558 1 b4  # BCD bonus 00005000: part0d_bonus_add loads a1 with container_type_0d_2_02_3_04_data (the address after these 4 bytes) and bcd4_add_c adds them to the 4 bytes below a0 with abcd -(a1),-(a0)
+05455C 1 b4  # BCD bonus 00010000: part0d_bonus_add before loc_0544FE loads a1 with container0d_anim (the address after these 4 bytes) and bcd4_add_c adds them to the 4 bytes below a0 with abcd -(a1),-(a0)
+0546F2 1 b4  # BCD bonus 00002000: part0e_bonus_add loads a1 with container_type_0e_2_02_3_00_data (the address after these 4 bytes) and bcd4_add_d adds them to the 4 bytes below a0 with abcd -(a1),-(a0)
+0546F6 1 b4  # BCD bonus 00005000: part0e_bonus_add loads a1 with container_type_0e_2_02_3_02_data (the address after these 4 bytes) and bcd4_add_d adds them to the 4 bytes below a0 with abcd -(a1),-(a0)
+0546FA 1 b4  # BCD bonus 00010000: part0e_bonus_add before loc_05469C loads a1 with container0e_anim (the address after these 4 bytes) and bcd4_add_d adds them to the 4 bytes below a0 with abcd -(a1),-(a0)
+054C94 6 ww  # x and y offset of child pair 0-5: container10_child_pair reads words 0 and 2 at cnt10_pairs * 4 and adds obj_x and obj_y; cnt10_pairs starts at 5 and counts down to -1
+054F2C 88 ww  # animation script entry: container_type_11_2_00 and container_type_11_2_02_3_02 pass 0x54f2c to obj_anim_start (frame offset word, time and flags word); 88 entries of 1 tick up to the first entry with a negative second word, the same count as obj_timer 0x58 set with it
+05508C 2 ww  # animation script end entries: negative second word (obj_anim_step); words 0 are 0x002c and 0xfffc; ends at anim_055094
+0550C6 1 b6w4  # frame of script 0x054F2C (12 entries point to it): bytes format 0, 0, shape 1, 0, body box, attack box, words x offset, y offset, attribute 0x111c and one tile word (attribute 0x100 or more), as the frames the listing already writes
+0550D4 1 b6w9  # frame of script 0x054F2C (12 entries point to it): bytes format 0, 0, shape 0x3a, 0, body box, attack box, words x offset, y offset, attribute 0x1c and 6 tile words (word 0 of shape 0x3a); ends at the frame 0x550EC
+055738 33 b3  # path step: child_type_1_2_00 stores 0x55738 in child1_path; child_type_1_2_02 reads byte 0 (x, sign by child1_flip) and byte 1 (y) as signed offsets and byte 2 (0 hidden, negative ends, else the entry for obj_anim_start_n) and adds 3; record 32 is the first with a negative byte 2; one byte 0xff follows before child_type_1_2_00_anim
+0557B2 6 w  # animation script offset, obj_variant 0: child_type_1_2_02 passes this label to obj_anim_start_n with byte 2 of the path step (1-5 in the path 0x55738); 6 words up to the first script anim_0557BE (word 0 is 0xc)
+056410 8 w  # offset of the records of obj_variant 0-7: obj40_type_0_2_00_3_00 reads the word at obj_variant * 2 and adds it to this label; word 0 is 0x10
+056420 6 wwb4  # speed record of obj_variant 0: obj40_type_0_2_00_3_00 reads at obj_param * 8 the words o40_x_speed and o40_y_speed and the bytes +0x19, +0x1d, +0x1f and o40_anim_back; each group runs to the offset of the next
+056450 7 wwb4  # speed record of obj_variant 1 and 2
+056488 7 wwb4  # speed record of obj_variant 3
+0564C0 6 wwb4  # speed record of obj_variant 4
+0564F0 7 wwb4  # speed record of obj_variant 5
+056528 7 wwb4  # speed record of obj_variant 6
+056560 10 wwb4  # speed record of obj_variant 7: the same; ends at obj40_type_0_2_00_3_02
+0567BE 16 ww  # x and y offset by obj_param, obj_variant 4: obj40_0_by_variant_14_04 reads words 0 and 2 at obj_param * 4, 0x20 further on with o40_x_speed negative, and adds them to obj_x and obj_y; 2 x 8 records, ends at obj40_0_by_variant_14_05_data
+0567FE 14 ww  # x and y offset by obj_param, obj_variant 5: obj40_0_by_variant_14_05 reads words 0 and 2 at obj_param * 4; ends at obj40_0_by_variant_14_06_data
+056836 16 ww  # x and y offset by obj_param, obj_variant 6: obj40_0_by_variant_14_06 reads words 0 and 2 at obj_param * 4; ends at obj40_0_by_variant_14_07_data
+056876 20 ww  # x and y offset by obj_param, obj_variant 7: obj40_0_by_variant_14_07 reads words 0 and 2 at obj_param * 4, 0x28 further on with o40_x_speed negative; 2 x 10 records, ends at obj40_type_0_2_02
+05695A 1 ww  # backward end entry of entry 0 of the table 0x56932: obj_anim_step_back reads the entry 4 bytes before the script 0x05695E as two words; the negative second word sends it on at 0x05697A; obj40_0_anim_step_facing calls it when o40_anim_back (byte 7 of the speed record) is set, on the script that obj40_type_0_2_00_3_02 starts from the offset table 0x56932
+056982 1 ww  # backward end entry of entry 1 of the table 0x56932: obj_anim_step_back reads the entry 4 bytes before the script 0x056986 as two words; the negative second word sends it on at 0x0569A2
+0569AA 1 ww  # backward end entry of entry 2 of the table 0x56932: obj_anim_step_back reads the entry 4 bytes before the script 0x0569AE as two words; the negative second word sends it on at 0x0569BA
+0569C2 1 ww  # backward end entry of entry 3 of the table 0x56932: obj_anim_step_back reads the entry 4 bytes before the script 0x0569C6 as two words; the negative second word sends it on at 0x0569CE
+0569D6 1 ww  # backward end entry of entry 4 of the table 0x56932: obj_anim_step_back reads the entry 4 bytes before the script 0x0569DA as two words; the negative second word sends it on at 0x0569E6
+0569EE 1 ww  # backward end entry of entry 5 of the table 0x56932: obj_anim_step_back reads the entry 4 bytes before the script 0x0569F2 as two words; the negative second word sends it on at 0x0569FE
+056A06 1 ww  # backward end entry of entry 6 of the table 0x56932: obj_anim_step_back reads the entry 4 bytes before the script 0x056A0A as two words; the negative second word sends it on at 0x056A12
+056A1A 1 ww  # backward end entry of entry 7 of the table 0x56932: obj_anim_step_back reads the entry 4 bytes before the script 0x056A1E as two words; the negative second word sends it on at 0x056A1E
+056A26 1 ww  # backward end entry of entry 8 of the table 0x56932: obj_anim_step_back reads the entry 4 bytes before the script 0x056A2A as two words; the negative second word sends it on at 0x056A2A
+056A32 1 ww  # backward end entry of entry 9 of the table 0x56932: obj_anim_step_back reads the entry 4 bytes before the script 0x056A36 as two words; the negative second word sends it on at 0x056A36
+056A3E 1 ww  # backward end entry of entry 10 of the table 0x56932: obj_anim_step_back reads the entry 4 bytes before the script 0x056A42 as two words; the negative second word sends it on at 0x056A42
+056A4A 1 ww  # backward end entry of entry 11 of the table 0x56932: obj_anim_step_back reads the entry 4 bytes before the script 0x056A4E as two words; the negative second word sends it on at 0x056A4E
+056A56 1 ww  # backward end entry of entry 12 of the table 0x56932: obj_anim_step_back reads the entry 4 bytes before the script 0x056A5A as two words; the negative second word sends it on at 0x056A5A
+056A62 1 ww  # backward end entry of entry 13 of the table 0x56932: obj_anim_step_back reads the entry 4 bytes before the script 0x056A66 as two words; the negative second word sends it on at 0x056A72
+056A7A 1 ww  # backward end entry of entry 14 of the table 0x56932: obj_anim_step_back reads the entry 4 bytes before the script 0x056A7E as two words; the negative second word sends it on at 0x056A86
+056A8E 1 ww  # backward end entry of entry 15 of the table 0x56932: obj_anim_step_back reads the entry 4 bytes before the script 0x056A92 as two words; the negative second word sends it on at 0x056A96
+056A9E 1 ww  # backward end entry of entry 16 of the table 0x56932: obj_anim_step_back reads the entry 4 bytes before the script 0x056AA2 as two words; the negative second word sends it on at 0x056AA6
+056AAE 1 ww  # backward end entry of entry 17 of the table 0x56932: obj_anim_step_back reads the entry 4 bytes before the script 0x056AB2 as two words; the negative second word sends it on at 0x056ACE
+056AD6 1 ww  # backward end entry of entry 18 of the table 0x56932: obj_anim_step_back reads the entry 4 bytes before the script 0x056ADA as two words; the negative second word sends it on at 0x056AF6
+056AFE 1 ww  # backward end entry of entry 19 of the table 0x56932: obj_anim_step_back reads the entry 4 bytes before the script 0x056B02 as two words; the negative second word sends it on at 0x056B1E
+056E6E 9 w  # offset of the records of obj_variant 0-8: obj40_type_1_2_00_3_00 reads the word at obj_variant * 2 and adds it to this label; word 0 is 0x12
+056E80 7 wwb4  # speed record of obj_variant 0: obj40_type_1_2_00_3_00 reads at obj_param * 8 the words o40_x_speed and o40_y_speed and the bytes +0x19, +0x1d, +0x1f and o40_anim_back; each group runs to the offset of the next
+056EB8 4 wwb4  # speed record of obj_variant 1 and 2
+056ED8 7 wwb4  # speed record of obj_variant 3
+056F10 4 wwb4  # speed record of obj_variant 4 and 5
+056F30 7 wwb4  # speed record of obj_variant 6
+056F68 4 wwb4  # speed record of obj_variant 7 and 8: the same; ends at obj40_type_1_2_00_3_02
+0570BC 9 w  # offset of the positions of obj_variant 0-8: obj40_1_place reads the word at obj_variant * 2 and adds it to this label; word 0 is 0x12
+0570CE 7 ww  # x and y of obj_variant 0: obj40_1_place reads at obj_param * 4 word 0 into obj_x and word 1 into obj_y and +0xe; each group runs to the offset of the next
+0570EA 4 ww  # x and y of obj_variant 1 and 2
+0570FA 7 ww  # x and y of obj_variant 3
+057116 4 ww  # x and y of obj_variant 4 and 5
+057126 7 ww  # x and y of obj_variant 6
+057142 4 ww  # x and y of obj_variant 7 and 8: the same; ends at obj40_type_1_2_02
+0571BE 66 w  # animation script offset from 0x571BE: weapon_follow_holder (movea.l #0x571be,a1) passes it to obj_anim_start_n with byte 2 of the obj_hold_table entry; 65 offsets and a word 0xffff up to anim_057242; the index is not bounded by the code
+058212 2 w8  # attack box entry: obj_boxes_update takes the 0x10 bytes at word 0 of the box table (0x10) + obj_attack_box * 0x10; words x offset, y offset, half width, half height (attack_vs_body), attack data index (hit_damage_apply), +0xa, +0xc, +0xe; entry 0 is not read (obj_attack_box 0 clears obj_attack_rect); boxes_058202, the frames of the script list 0x58232 after it use id 1; ends at that list
+058AA0 2 w8  # attack box entry of boxes_058A90, as boxes_058202: entries 0 and 1 up to the script offset list 0x58AC0; the frames of that list all have attack box 0
+058C8A 2 w4  # x speed, x friction, y speed, gravity: weapon_type_2_2_02_42_00_3_02_4_00 passes this label to weapon2_speeds_set, which reads 4 words with (a0)+, 8 further on with wpn2_no_damage set; ends at weapon_type_2_2_02_42_00_3_02_4_02
+058D28 2 w4  # x speed, x friction, y speed, gravity: loc_058CEE passes this label to weapon2_speeds_set (4 words, 8 further on with wpn2_no_damage set); ends at weapon_type_2_2_02_42_00_3_02_4_04
+0592E4 2 w8  # attack box entry of boxes_0592D4, as boxes_058202: entries 0 and 1 up to the script offset list 0x59304; the frames of that list all have attack box 0
+0594F0 3 w8  # attack box entry of boxes_0594E0, as boxes_058202: entries 0 to 2 up to the script offset list 0x59520; the frames of that list use id 1
+05985C 4 w  # offset of the animation offset table by word 2 of the obj_hold_table entry: weapon4_follow_holder_anim reads the word at that value * 2 and adds it to this label; 4 words up to the first table 0x59864 (word 0 is 8)
+059864 4 w  # animation script offset by wpn4_frame, table 0 of weapon4_follow_holder_data: obj_anim_start_n with wpn4_frame, which is masked with 3; ends at the script 0x5986C
+059880 4 w  # animation offset by wpn4_frame, table 1: weapon4_follow_holder takes this table by the word offset of weapon4_follow_holder_data and obj_anim_start_n reads the word at wpn4_frame * 2; the first offset 8 is the length of 4 words
+05989C 4 w  # animation offset by wpn4_frame, table 2: weapon4_follow_holder takes this table by the word offset of weapon4_follow_holder_data and obj_anim_start_n reads the word at wpn4_frame * 2; the first offset 8 is the length of 4 words
+0599EC 4 w  # animation offset by wpn4_frame, table 3: weapon4_follow_holder takes this table by the word offset of weapon4_follow_holder_data and obj_anim_start_n reads the word at wpn4_frame * 2; the first offset 8 is the length of 4 words
+059AAE 2 w8  # attack box: x offset, y offset, half width, half height, attack data index, words +0xa, +0xc, +0xe: obj_boxes_update takes 0x10 bytes at word 0 of boxes_059A9E (0x10) + (obj_attack_box & 0x7f) * 0x10; 2 entries up to the animation offset words at 0x059ACE
+05A1F0 5 w8  # attack box: x offset, y offset, half width, half height, attack data index, words +0xa, +0xc, +0xe: obj_boxes_update, 0x10 bytes at word 0 of boxes_05A1E0 (0x10) + (obj_attack_box & 0x7f) * 0x10; 5 entries up to the animation offset words at 0x05A240
+05C722 3 l  # scroll 1 address of the frame by cursor: select_cursor_draw and select_cursor_erase read the long at the cursor word (a1) * 2; 3 longs up to select_cursor_draw_data
+05C736 2 w28  # player 1 cursor row, 14 tile and attribute pairs: select_cursor_draw takes the long of select_cursor_draw_data by d7 * 4 and reads 2 rows of 14 pairs (d4 = 1, d5 = 0xd); ends at the player 2 pointer 0x5C7A6
+05C7A6 2 w28  # player 2 cursor row, 14 tile and attribute pairs: the same; ends at select_cursor_erase
+05D496 11 w  # offset of the mask by ram_stage: round_seq_mask_by_stage reads the word at ram_stage * 2 and adds it to the table address; the first offset 0x16 is the length of 11 words
+05D4AC 1 lww  # mask at 0x05D4AC: scroll 1 address, columns - 1, rows - 1: round_seq_mask_paint reads a long and two words (a1, d5, d4)
+05D4B4 3 b10  # mask at 0x05D4AC column, one byte per row: round_seq_mask_paint reads d4 + 1 = 10 bytes for each of d5 + 1 = 3 columns; ends at 0x05D4D2
+05D4D2 1 lww  # mask at 0x05D4D2: scroll 1 address, columns - 1, rows - 1: round_seq_mask_paint reads a long and two words (a1, d5, d4)
+05D4DA 8 b16  # mask at 0x05D4D2 column, one byte per row: round_seq_mask_paint reads d4 + 1 = 16 bytes for each of d5 + 1 = 8 columns; ends at 0x05D55A
+05D55A 1 lww  # mask at 0x05D55A: scroll 1 address, columns - 1, rows - 1: round_seq_mask_paint reads a long and two words (a1, d5, d4)
+05D562 3 b18  # mask at 0x05D55A column, one byte per row: round_seq_mask_paint reads d4 + 1 = 18 bytes for each of d5 + 1 = 3 columns; ends at 0x05D598
+05D598 1 lww  # mask at 0x05D598: scroll 1 address, columns - 1, rows - 1: round_seq_mask_paint reads a long and two words (a1, d5, d4)
+05D5A0 3 b8  # mask at 0x05D598 column, one byte per row: round_seq_mask_paint reads d4 + 1 = 8 bytes for each of d5 + 1 = 3 columns; ends at 0x05D5B8
+05D5B8 1 lww  # mask at 0x05D5B8: scroll 1 address, columns - 1, rows - 1: round_seq_mask_paint reads a long and two words (a1, d5, d4)
+05D5C0 7 b14  # mask at 0x05D5B8 column, one byte per row: round_seq_mask_paint reads d4 + 1 = 14 bytes for each of d5 + 1 = 7 columns; ends at 0x05D622
+05D622 1 lww  # mask at 0x05D622: scroll 1 address, columns - 1, rows - 1: round_seq_mask_paint reads a long and two words (a1, d5, d4)
+05D62A 6 b14  # mask at 0x05D622 column, one byte per row: round_seq_mask_paint reads d4 + 1 = 14 bytes for each of d5 + 1 = 6 columns; ends at 0x05D67E
+05D67E 1 lww  # mask at 0x05D67E: scroll 1 address, columns - 1, rows - 1 (also set by round_seq_mask_fixed): round_seq_mask_paint reads a long and two words (a1, d5, d4)
+05D686 14 b32  # mask at 0x05D67E column, one byte per row: round_seq_mask_paint reads d4 + 1 = 32 bytes for each of d5 + 1 = 14 columns; ends at 0x05D846
+05DCCA 1 ww  # block for 3 players (dyn_players 3): rows, tiles per row: dynamite_scroll3_draw loads the address, dynamite_block_put reads two words (d3 = 8, d4 = 2)
+05DCCE 8 ll  # block row, 2 tile and attribute longs: dynamite_block_put copies d4 longs for each of d3 rows; 8 rows end at 0x05DD0E
+05DD0E 1 ww  # block for other player counts: rows, tiles per row: dynamite_scroll3_draw loads the address, dynamite_block_put reads two words (d3 = 8, d4 = 2)
+05DD12 8 ll  # block row, 2 tile and attribute longs: dynamite_block_put copies d4 longs for each of d3 rows; 8 rows end at 0x05DD52
+05DEA8 12 bbbb  # player 1 x, player 1 +8, player 2 x, player 2 +8: dynamite_pair_place reads 4 bytes at ram_dynamite_p1 +0x14 * 16 + ram_dynamite_p2 +0x14 * 4; 3 player 1 characters of 4 entries (dynamite_player_setup_data_4 has 3 longs), ends at dynamite_pair_place_data_2
+05DED8 12 ww  # added to player 1 +0x18, added to player 2 +0x18: dynamite_pair_place reads 2 words at the same index as dynamite_pair_place_data; ends at dynamite_video_save
+05E2F8 3 w  # offset of the frame list by +0x14: dynamite_part_frame_next reads the word at +0x14 * 2 and adds it to the table address; the first offset 6 is the length of 3 words
+05E2FE 20 w  # frame list 0 entry: dynamite_part_frame_next reads the word at +0x22 into +0x24, a negative word restarts at entry 1; the list ends with 0xffff at 0x05E324
+05E326 10 w  # frame list 1 entry: dynamite_part_frame_next reads the word at +0x22 into +0x24, a negative word restarts at entry 1; the list ends with 0xffff at 0x05E338
+05E33A 8 w  # frame list 2 entry: dynamite_part_frame_next reads the word at +0x22 into +0x24, a negative word restarts at entry 1; the list ends with 0xffff at 0x05E348
+05E624 63 bb  # x low byte, y low byte: dynamite_obj2_run_2_02 reads 2 bytes at +0x36 (stepped by 2) into +0x7 and +0xb, a 0 first byte ends a part; the second 0 pair ends the table at post_msg_color_ram
+05EB8E 1 l8  # palette as 8 longs (two colour words each): post_set_palette loads them with movem.l and writes them to 0xc0 palettes of 0x20 bytes from 0x914000
+05F4EA 2 b8  # 6 characters and 2 unread bytes: test_coin_lock_toggle prints 6 bytes (test_chars_print, d6 = 5) at ram_coin_control bit 2 * 8 or bit 3 * 8 (0 or 8)
+060312 2 b4  # 4 characters: print_off_on and print_off_on_down print 4 bytes at d0 * 4 (d3 = 3); 2 entries up to print_off_on_down
+060D52 1 w16  # palette: test_b2_palette_load copies 16 words (d5 = 0xf) to 0x914800
+06270A 10 w  # offset of the stage's entries: scroll_area_bytes_set reads the word at ram_stage * 2 and adds it to the table address; the first offset 0x14 is the length of 10 words
+06271E 3 bbbb  # stage 0 area: scroll 2 +0x32, +0x33, scroll 3 +0x32, +0x33: scroll_area_bytes_set reads 4 bytes at ram_stage_area * 4; the entries end at the next stage's offset
+06272A 4 bbbb  # stage 1 area: scroll 2 +0x32, +0x33, scroll 3 +0x32, +0x33: scroll_area_bytes_set reads 4 bytes at ram_stage_area * 4; the entries end at the next stage's offset
+06273A 3 bbbb  # stage 2 area: scroll 2 +0x32, +0x33, scroll 3 +0x32, +0x33: scroll_area_bytes_set reads 4 bytes at ram_stage_area * 4; the entries end at the next stage's offset
+062746 2 bbbb  # stage 3 area: scroll 2 +0x32, +0x33, scroll 3 +0x32, +0x33: scroll_area_bytes_set reads 4 bytes at ram_stage_area * 4; the entries end at the next stage's offset
+06274E 1 bbbb  # stage 4 area: scroll 2 +0x32, +0x33, scroll 3 +0x32, +0x33: scroll_area_bytes_set reads 4 bytes at ram_stage_area * 4; the entries end at the next stage's offset
+062752 3 bbbb  # stage 5 area: scroll 2 +0x32, +0x33, scroll 3 +0x32, +0x33: scroll_area_bytes_set reads 4 bytes at ram_stage_area * 4; the entries end at the next stage's offset
+06275E 3 bbbb  # stage 6 area: scroll 2 +0x32, +0x33, scroll 3 +0x32, +0x33: scroll_area_bytes_set reads 4 bytes at ram_stage_area * 4; the entries end at the next stage's offset
+06276A 3 bbbb  # stage 7 area: scroll 2 +0x32, +0x33, scroll 3 +0x32, +0x33: scroll_area_bytes_set reads 4 bytes at ram_stage_area * 4; the entries end at the next stage's offset
+062776 3 bbbb  # stage 8 area: scroll 2 +0x32, +0x33, scroll 3 +0x32, +0x33: scroll_area_bytes_set reads 4 bytes at ram_stage_area * 4; the entries end at the next stage's offset
+062782 3 bbbb  # stage 9 area: scroll 2 +0x32, +0x33, scroll 3 +0x32, +0x33: scroll_area_bytes_set reads 4 bytes at ram_stage_area * 4; the entries end at the next stage's offset (scroll2_area_limits_set_data)
+0629F4 6 w  # offset of the stage's entries: loc_062966 (ram_stage below 6) reads the word at ram_stage * 2 and adds it to the table address; the first offset 0xc is the length of 6 words
+062A00 3 ww  # stage 0 area: x, y of the type 0x22 variant 0 object: loc_062966 reads 2 words at ram_stage_area * 4 into obj_x and obj_y; the entries end at the next stage's offset
+062A0C 4 ww  # stage 1 area: x, y of the type 0x22 variant 0 object: loc_062966 reads 2 words at ram_stage_area * 4 into obj_x and obj_y; the entries end at the next stage's offset
+062A1C 3 ww  # stage 2 area: x, y of the type 0x22 variant 0 object: loc_062966 reads 2 words at ram_stage_area * 4 into obj_x and obj_y; the entries end at the next stage's offset
+062A28 2 ww  # stage 3 area: x, y of the type 0x22 variant 0 object: loc_062966 reads 2 words at ram_stage_area * 4 into obj_x and obj_y; the entries end at the next stage's offset
+062A30 3 ww  # stage 4 area: x, y of the type 0x22 variant 0 object: loc_062966 reads 2 words at ram_stage_area * 4 into obj_x and obj_y; the entries end at the next stage's offset
+062A3C 3 ww  # stage 5 area: x, y of the type 0x22 variant 0 object: loc_062966 reads 2 words at ram_stage_area * 4 into obj_x and obj_y; the entries end at the next stage's offset (scroll2_layer_step_2_00_data_2)
+062AC4 4 ww  # x, y added to the layer position: scroll2_edge_xy reads 2 words at d0 & 0xf; 16 bytes up to scroll3_edge_xy
+062AF0 4 ww  # x, y added to the layer position: scroll3_edge_xy reads 2 words at d0 & 0xf; 16 bytes up to scroll2_draw_screen
+062F76 10 ww  # step, mask for the map block index +0x1c: scroll2_column_next and scroll3_column_next read 2 words at layer +0x14 * 2; 10 pairs up to scroll3_column_next
+063110 10 ww  # low mask, kept mask for the map block index +0x1e: scroll2_row_next and scroll3_row_next read 2 words at layer +0x14 * 2; 10 pairs up to scroll3_row_next
+063456 10 w  # offset of the list by a2 +0x1a: test_b1_scenery_spawn reads the word at +0x1a * 2 and adds it to the table address; the first offset 0x14 is the length of 10 words (as test_b1_scenery_spawn_data)
+06346A 8 www  # list 0 entry: x, y, variant: test_b1_scenery_spawn reads 3 words per object, test_b1_scenery_spawn_data word 0 + 1 = 8 objects
+06349A 1 www  # list 1 entry: x, y, variant: test_b1_scenery_spawn reads 3 words per object, test_b1_scenery_spawn_data word 1 + 1 = 1 objects
+0634A0 6 www  # list 2 entry: x, y, variant: test_b1_scenery_spawn reads 3 words per object, test_b1_scenery_spawn_data word 2 + 1 = 6 objects
+0634C4 2 www  # list 5 entry: x, y, variant: test_b1_scenery_spawn reads 3 words per object, test_b1_scenery_spawn_data word 5 + 1 = 2 objects
+063614 10 ww  # scroll 2 view masks +0x2c, +0x2e by stage: test_b1_step_a2_2_02_a2_3_04_1_06_2_00 reads 2 words at ram_stage * 4; 10 stages, ends at the next routine
+06377C 10 ww  # scroll 3 view masks +0x2c, +0x2e by stage: test_b1_scroll3_view_start reads 2 words at ram_stage * 4; 10 stages, ends at the next routine
+063CA6 4 w4  # 4 characters: test_scroll3_speed_step prints 4 words (d1 = 3) at +0x2a * 8, +0x2a 0 to 3; ends at test_scroll2_pos_print
+063EA8 10 ww  # step, mask for the map block index +0x1c: scroll2_column_next_b reads 2 words at layer +0x14 * 2; 10 pairs up to scroll2_draw_row_shape
+063FA0 10 ww  # low mask, kept mask for the map block index +0x1e: scroll2_row_next_b reads 2 words at layer +0x14 * 2; 10 pairs up to the offset words of recording 0
+064666 1 l8  # palette as 8 longs (two colour words each): palette_fill_32 loads them with movem.l and writes them to 32 palettes of 0x20 bytes from a1
+06F3C4 1 w  # position word 0x7fff: follows wave command 0x8000, after which scroll_spawner_run_2_02_3_00 goes on at the word after the command (scroll_spawner_list_next reads it and compares it with the screen position); the next list follows
+06F59C 1 w  # position word 0x7fff: first word of the scroll spawner list whose compare mode word is at 0x06F59A (mode 2); scroll_spawner_list_next reads the word at the list pointer and compares it with the screen position; the next stage's offsets or the next routine follow
+06F764 1 w  # position word 0x7fff: follows wave command 0x8000, after which scroll_spawner_run_2_02_3_00 goes on at the word after the command (scroll_spawner_list_next reads it and compares it with the screen position); the next list follows
+06F908 1 wl  # list command go to 0x06F7AC: follows wave command 0x800a, after which the list goes on at this word; scroll_spawner_cmd_goto reads the long after the negative word
+06FB9A 1 w  # position word 0x7fff: first word of the scroll spawner list whose compare mode word is at 0x06FB98 (mode 0); scroll_spawner_list_next reads the word at the list pointer and compares it with the screen position; the next stage's offsets or the next routine follow
+070006 1 wl  # list command go to 0x06FEEA: follows wave command 0x800a, after which the list goes on at this word; scroll_spawner_cmd_goto reads the long after the negative word
+07057A 1 wl  # list command go to 0x07049E: follows wave command 0x800a, after which the list goes on at this word; scroll_spawner_cmd_goto reads the long after the negative word
+070586 1 w  # position word 0x7fff: first word of the scroll spawner list whose compare mode word is at 0x070584 (mode 2); scroll_spawner_list_next reads the word at the list pointer and compares it with the screen position; the next stage's offsets or the next routine follow
+07058C 1 w  # position word 0x7fff: first word of the scroll spawner list whose compare mode word is at 0x07058A (mode 2); scroll_spawner_list_next reads the word at the list pointer and compares it with the screen position; the next stage's offsets or the next routine follow
+070712 1 w  # position word 0x7fff: follows wave command 0x8000, after which scroll_spawner_run_2_02_3_00 goes on at the word after the command (scroll_spawner_list_next reads it and compares it with the screen position); the next list follows
+0708EA 1 w  # position word 0x7fff: first word of the scroll spawner list whose compare mode word is at 0x0708E8 (mode 2); scroll_spawner_list_next reads the word at the list pointer and compares it with the screen position; the next stage's offsets or the next routine follow
+070AB2 1 w  # position word 0x7fff: follows wave command 0x8000, after which scroll_spawner_run_2_02_3_00 goes on at the word after the command (scroll_spawner_list_next reads it and compares it with the screen position); the next list follows
+070C56 1 wl  # list command go to 0x070AFA: follows wave command 0x800a, after which the list goes on at this word; scroll_spawner_cmd_goto reads the long after the negative word
+070EE8 1 w  # position word 0x7fff: first word of the scroll spawner list whose compare mode word is at 0x070EE6 (mode 0); scroll_spawner_list_next reads the word at the list pointer and compares it with the screen position; the next stage's offsets or the next routine follow
+071354 1 wl  # list command go to 0x071238: follows wave command 0x800a, after which the list goes on at this word; scroll_spawner_cmd_goto reads the long after the negative word
+0718C8 1 wl  # list command go to 0x0717EC: follows wave command 0x800a, after which the list goes on at this word; scroll_spawner_cmd_goto reads the long after the negative word
+0718D4 1 w  # position word 0x7fff: first word of the scroll spawner list whose compare mode word is at 0x0718D2 (mode 2); scroll_spawner_list_next reads the word at the list pointer and compares it with the screen position; the next stage's offsets or the next routine follow
+0718DA 1 w  # position word 0x7fff: first word of the scroll spawner list whose compare mode word is at 0x0718D8 (mode 2); scroll_spawner_list_next reads the word at the list pointer and compares it with the screen position; the next stage's offsets or the next routine follow
+071CA6 4 bb  # two text numbers for exc_text_print: exc_title_draw reads 2 bytes at (word +0x16 & 0x18) >> 2; 4 pairs up to exc_sr_pc_draw
+071CF0 17 w  # scroll 1 offset of a register value: exc_regs_draw reads 17 words (d7 = 0x10), one per long from +0x20; ends at exc_hex_2
+071DD2 22 w  # offset of exception screen text: exc_text_print reads the word at (d0 & 0xff) * 2 and adds it to 0x71dd2; the first offset 0x2c is the length of 22 words
+072200 41 bbw  # demo input 0: unread byte, input byte, frame count: ram_demo_input_ptr from demo_setup_data_4 long 0 (demo_setup by ram_demo_number); loc_002D08 reads byte +1 into ram_p1_input and word +2 into ram_demo_input_frames, 4 bytes per entry; 41 entries with a nonzero count, zero bytes follow up to 0x72300
+072300 37 bbw  # demo input 1: unread byte, input byte, frame count: ram_demo_input_ptr from demo_setup_data_4 long 1 (demo_setup by ram_demo_number); loc_002D08 reads byte +1 into ram_p1_input and word +2 into ram_demo_input_frames, 4 bytes per entry; 37 entries with a nonzero count, zero bytes follow up to 0x72400
+072400 41 bbw  # demo input 2: unread byte, input byte, frame count: ram_demo_input_ptr from demo_setup_data_4 long 2 (demo_setup by ram_demo_number); loc_002D08 reads byte +1 into ram_p1_input and word +2 into ram_demo_input_frames, 4 bytes per entry; 41 entries with a nonzero count, zero bytes follow up to 0x72500
+072500 19 bbw  # demo input 3: unread byte, input byte, frame count: ram_demo_input_ptr from attract_state10_screen (0x018BE4); loc_002D08 reads byte +1 into ram_p1_input and word +2 into ram_demo_input_frames, 4 bytes per entry; 19 entries with a nonzero count, zero bytes follow up to region_word
+072600 1 w  # region word: read as a word by region_warning_screen (index of region_warning_screen_data) and tested by 25 other routines
+080EA0 1 w16  # scroll 3 block 0x0e row 5: all zero row of the 0x100-byte blocks scroll3_map_addr indexes (8 rows of 8 tile and attribute word pairs)
+081240 1 w16  # scroll 3 block 0x12 row 2: all zero row of the 0x100-byte blocks scroll3_map_addr indexes (8 rows of 8 tile and attribute word pairs)
+081400 1 w16  # scroll 3 block 0x14 row 0: all zero row of the 0x100-byte blocks scroll3_map_addr indexes (8 rows of 8 tile and attribute word pairs)
+0ADCE0 1 w16  # scroll 2 block 0x77 row 3 tiles 8 to 15: all zero half row of the 0x400-byte blocks scroll2_map_addr indexes (16 rows of 16 tile and attribute word pairs)
+0ADD20 1 w16  # scroll 2 block 0x77 row 4 tiles 8 to 15: all zero half row of the 0x400-byte blocks scroll2_map_addr indexes (16 rows of 16 tile and attribute word pairs)
+0ADD60 1 w16  # scroll 2 block 0x77 row 5 tiles 8 to 15: all zero half row of the 0x400-byte blocks scroll2_map_addr indexes (16 rows of 16 tile and attribute word pairs)
+0ADDA0 1 w16  # scroll 2 block 0x77 row 6 tiles 8 to 15: all zero half row of the 0x400-byte blocks scroll2_map_addr indexes (16 rows of 16 tile and attribute word pairs)
+0ADDE0 1 w16  # scroll 2 block 0x77 row 7 tiles 8 to 15: all zero half row of the 0x400-byte blocks scroll2_map_addr indexes (16 rows of 16 tile and attribute word pairs)
+0ADE20 1 w16  # scroll 2 block 0x77 row 8 tiles 8 to 15: all zero half row of the 0x400-byte blocks scroll2_map_addr indexes (16 rows of 16 tile and attribute word pairs)
+0B1920 1 w16  # scroll 2 block 0x86 row 4 tiles 8 to 15: all zero half row of the 0x400-byte blocks scroll2_map_addr indexes (16 rows of 16 tile and attribute word pairs)
+0B1960 1 w16  # scroll 2 block 0x86 row 5 tiles 8 to 15: all zero half row of the 0x400-byte blocks scroll2_map_addr indexes (16 rows of 16 tile and attribute word pairs)
+0B1A60 1 w16  # scroll 2 block 0x86 row 9 tiles 8 to 15: all zero half row of the 0x400-byte blocks scroll2_map_addr indexes (16 rows of 16 tile and attribute word pairs)
+0CA420 30 w16  # 8 tile and attribute pairs of tile block 0x02: the tile_blocks entry at 0x066F8E (mode 6, tile_block_draw_own_attr_skip_20) gives source 0xCA390 with 22 columns of 48 pairs, which covers 0xCA390-0xCB40F; this run is the part up to the source of tile block 0x03 (0xCA7E0); columns start every 0xc0 bytes from 0xCA390, so the 32-byte lines do not start on column starts
+0CE5E0 10 w7  # character 0 picture row, 7 tiles: dynamite_player_setup stores the long 0 of dynamite_player_setup_data_4 in +0x18; dynamite_part_draw reads +0xc = 7 words for each of +0x8 = 10 rows (pair mode: one row further, one row less); ends at 0x0CE66C
+0CE66C 10 w7  # character 1 picture row, 7 tiles: dynamite_player_setup stores the long 1 of dynamite_player_setup_data_4 in +0x18; dynamite_part_draw reads +0xc = 7 words for each of +0x8 = 10 rows (pair mode: one row further, one row less); ends at 0x0CE6F8
+0CE6F8 10 w7  # character 2 picture row, 7 tiles: dynamite_player_setup stores the long 2 of dynamite_player_setup_data_4 in +0x18; dynamite_part_draw reads +0xc = 7 words for each of +0x8 = 10 rows (pair mode: one row further, one row less); ends at 0x0CE784
+0CE784 12 w3  # character 0 frame row, 3 tiles: dynamite_part_frame_draw reads 3 words per row from 0xce784 + the offset word of dynamite_part_frame_draw_data at +0x14 * 16 + +0x24 * 4, rows from the word after it; 4 frames of 3 rows, ends at 0x0CE7CC
+0CE7CC 16 w3  # character 1 frame row, 3 tiles: dynamite_part_frame_draw reads 3 words per row from 0xce784 + the offset word of dynamite_part_frame_draw_data at +0x14 * 16 + +0x24 * 4, rows from the word after it; 4 frames of 4 rows, ends at 0x0CE82C
+0CE82C 12 w3  # character 2 frame row, 3 tiles: dynamite_part_frame_draw reads 3 words per row from 0xce784 + the offset word of dynamite_part_frame_draw_data at +0x14 * 16 + +0x24 * 4, rows from the word after it; 4 frames of 3 rows, ends at 0x0CE874
+0004CE 16 l  # task slot long 0xc: game_init copies 16 longs (dbf 0xf) to ram_task_slots + 0xc, one per 0x10-byte slot; ends at debug_char_column
+0007E4 3 l  # task resume routine: loc_0007CC jumps through the long at 0x7e0 + byte 0 of the task slot (4 or more by the compare before it); 3 longs up to loc_0007F0
+000CF6 5 ll  # hiscore entry, 2 longs: hiscore_init copies 5 entries of 2 longs (dbf 4) to ram_hiscore_table; long 0 of entry 0 also goes to ram_top_score
+000DF2 4 w  # bonus life record offset: game_dips_load takes the word at (ram_dsw_b & 0x60) >> 4 and adds it to the table address for ram_bonus_life_table; 4 settings, the first record is at offset 8
+000DFA 4 ww  # bonus life scores, first and next: players_clear copies word 0 to plr_next_life, bonus_life_update_90_02 tests word 2 and bonus_life_next adds bytes 2 and 3 with abcd; the 4 offsets point at these 4 records, ends at dsw_c_load
+000F1C 2 b3  # coin control and mask, or mask, eor mask: coin_counter_pulse ands byte 0 into ram_coin_control, ors byte 1 and eors byte 2; coin_task passes the two records (slot 1, slot 2), ends at coin_counter_pulse
+001AEC 34 w  # score offset: score_add takes the word at (d0 & 0x7f) * 2 and adds it to the table address; 34 offsets (0x48 to 0xcc) fill the space before the first score
+001B30 34 l  # BCD score: score_add adds with abcd the 4 bytes before the offset address, so offset 0x48 reads the long at 0x44; 34 longs end where the table ends (0xcc)
+00203E 8 w  # life bar tile, full part: life_bar_draw passes the table to life_bar_run_put (word 0) and life_bar_tile_put (word at (d1 & 7) * 2); 8 words up to the next label
+00204E 8 w  # life bar tile, part below the old value: life_bar_draw, the same readers
+00205E 8 w  # life bar tile, lost part: life_bar_draw, the same readers with d3
+00206E 8 w8  # life bar tile row: life_bar_draw reads the word at (d1 & 7) * 16 + (d3 & 7) * 2 through life_bar_tile_put_d2; 8 rows of 8 words end at life_bar_run_put
+00228C 10 w  # stage offset: stage_area_layers_init takes the word at ram_stage * 2 and adds it to the table address; 10 stages, the first offset list is at 0x14
+0022A0 3 w  # stage 0, 7, 9 area routine offset: stage_area_layers_init takes the word at ram_stage_area * 2 of the stage list and calls list + offset; the list ends at the first routine
+0022B4 4 w  # stage 1 area routine offset: the same; ends at the next routine
+0022CA 3 w  # stage 2 area routine offset: the same; ends at the next routine
+0022DA 2 w  # stage 3 area routine offset: the same; ends at the next routine
+0022F2 1 w  # stage 4 area routine offset: the same; ends at the next routine
+0022FE 5 w  # stage 5 area routine offset: the same; ends at the next routine
+002312 1 w  # stage 6 area routine offset: the same; ends at the next routine
+00231E 3 w  # stage 8 area routine offset: the same; ends at the next routine
+002352 10 w  # stage offset: stage_area_priority_load takes the word at ram_stage * 2 and adds it to the table address; 10 stages, the first record is at 0x14
+002366 3 ll  # stage 0, 6, 9 area priority masks: stage_area_priority_load copies 2 longs at ram_stage_area * 8 to ram_priority0 and ram_priority2; up to the records of the next stage offset
+00237E 4 ll  # stage 1 area priority masks: the same
+00239E 3 ll  # stage 2 area priority masks: the same
+0023B6 2 ll  # stage 3 area priority masks: the same
+0023C6 1 ll  # stage 4 area priority masks: the same
+0023CE 6 ll  # stage 5 area priority masks: the same
+0023FE 1 ll  # stage 7 area priority masks: the same
+002406 3 ll  # stage 8 area priority masks: the same; ends at layers_disable_c
+003FC0 7 w  # sound by obj_type: held_damage reads the word at obj_type * 2 (obj_class 2) or obj_type * 2 + 0x12 (other classes) from held_damage_data_2 for obj_sound; the obj_type range is not bounded, 7 words up to the animation entry at 0x3FCE
+0044E0 2 w  # child x offset: obj_child_type_1_spawn adds word 0 (obj_facing not 0) or word 1 (obj_facing 0) to obj_x of the child; ends at obj_debris_spawn
+004542 20 wwb4  # debris count - 1, y offset, bytes (byte 5 is obj_variant): obj_debris_spawn_entry takes the record at d5 * 8 (obj_type from obj_debris_spawn), reads word 0 as the dbf count, adds word 2 to obj_y and copies byte 5 to obj_variant; debris_spawn_4552, debris_spawn_45da and obj_debris_spawn_at read records 2, 19 and 4 by their labels; 20 records end at debris_spawn_4552; bytes 4, 6 and 7 are not read
+0046DC 9 w  # parts debris count - 1: parts_debris_spawn_d4 reads the word at (parts_debris_spawn_d4_data[(d4 & 0xf) - 0xc] + (d5 & 0xf)) * 2, negative spawns none; the base is 0, 3 or 6, 9 words end at parts_debris_spawn_d4_data_3
+0051D2 10 b4  # time of the stage areas, BCD: time_init reads the byte at ram_stage * 4 + ram_stage_area into ram_time and ram_time_start; 10 stages of 4 areas end at time_count (the listing decodes the first 0x16 bytes as code)
+0055B6 10 w4  # time digit tiles, top left, bottom left, top right, bottom right: time_digit_put takes the record at (d1 & 0xf) * 8 and writes the 4 words at tile offsets 0, 0x80, 4 and 0x84; 10 digits end at the next label
+0066B0 2 b19  # score code by (0x13,a6): hit_score_by_type reads the byte at (0x13,a6) from row 0 ((0x18,a3) negative) or from row 1 at 0x13 and passes it to score_queue_put when not 0; 2 rows of 0x13 bytes end at the next label
+006E86 3 w  # obj_class offset: hit_box_build takes the word at obj_class (0, 2 or 4) and adds it to the table address; 3 words up to the first list at offset 6
+006E8C 2 w  # obj_class 0 hit box offset by obj_type: hit_box_build takes the word at obj_type * 2 of the class list and adds it to the list address; the list ends where the next one starts
+006E90 9 w  # obj_class 2 hit box offset by obj_type: the same
+006EA2 6 w  # obj_class 4 hit box offset by obj_type: the same; ends at the first hit box (offset 0x28)
+006EAE 16 w4  # hit box x offset, y offset, x extent, y extent: hit_box_build stores the record address in ram_hit_box and adds words 0 and 2 to obj_x (subtracts when obj_facing is set) and obj_y; hit_box_vs_body reads words 4 and 6 as the extents; the offsets point at 0x28 to 0xa0 in steps of 8, ends at player_attack_lists_run
+00809E 1 b16  # map shape 07 edge by x: loc_008216 (and loc_008238, loc_008260, loc_008282 for shapes 0a, 1a, 1d) reads the byte at d4 & 0xf, negative is no collision; 16 bytes up to the next label
+0080CE 1 b16  # map shape 08 edge by x: the same readers (shapes 08, 0b, 1b, 1e)
+008100 1 b16  # map shape 0c edge by x: loc_008216 and loc_008238 (shape 10) read the byte at d4 & 0xf
+008120 1 b16  # map shape 0d edge by x: the same (shape 11)
+008140 1 b16  # map shape 0e edge by x: the same (shape 12)
+008160 1 b16  # map shape 0f edge by x: the same (shape 13)
+0081AE 1 b16  # map shape 21 edge by x: loc_008238 reads the byte at d4 & 0xf
+0081C6 1 b16  # map shape 22 edge by x: loc_008238 reads the byte at d4 & 0xf
+0081E6 1 b16  # map shape 23 edge by x: loc_008216 and loc_008238 (shape 24) read the byte at d4 & 0xf
+008206 1 b16  # map shape 25 edge by x: loc_008216 and loc_008238 (shape 26) read the byte at d4 & 0xf
+008394 1 b16  # map5a shape 17 edge by x: loc_00840E reads the byte at d4 & 0xf, negative gives collide_result_neg
+0083AC 1 b16  # map5a shape 18 edge by x: loc_00840E reads the byte at d4 & 0xf
+0084E4 19 w4  # container box x extent, y extent, y offset, word 6: container_point_hit_a0_13_01 and container_top_check_a0_13_01 take the record at obj_type * 8, compare the x distance with word 0 and the y distance less word 4 with word 2, and copy word 6 to ram_collide_tmp; container_point_hit_a0_13_0b reads record 0x0b by its label; 19 records end at the next label
+0090B0 3 ww  # player x extent and extent of +0xe: players_overlap takes the record at byte 0x14 of each player * 4 and adds the two words 0 for the x distance and the two words 2 for the +0xe distance; 3 records end at the next label
+0091EA 8 w  # stage offset: stage_music_cues_run_0_00 takes the word at ram_stage * 2 (stage below 8 by the compare) and adds it to the table address
+0091FA 3 w  # stage 0 area offset: stage_music_cues_run_0_00 takes the word at ram_stage_area * 2 of the stage list and adds it to the list address; the list ends at its first target
+009200 1 w  # stage 0 area 0 compare mode: stage_music_cues_run_0_00 copies the word to (0x2,a6), the index of stage_music_cues_run_0_02_2_table, and keeps the address of the cues after it
+009202 3 wl  # stage 0 area 0 cue position and music code or command: the mode routine compares word 0 with the scroll position, stage_music_cue_fire reads the long at 2 (negative is a command) and steps 6 bytes; the list ends at a negative word
+009214 1 w  # stage 0 area 0 cue list end: a negative position word makes the mode routines stop (loc_009194)
+009216 1 w  # stage 0 area 1 compare mode: the same
+009218 1 wl  # stage 0 area 1 cue position and music code or command: the same
+00921E 1 w  # stage 0 area 1 cue list end: the same
+009220 1 w  # stage 0 area 2 compare mode: the same
+009222 1 wl  # stage 0 area 2 cue position and music code or command: the same
+009228 1 w  # stage 0 area 2 cue list end: the same
+00922A 4 w  # stage 1 area offset: the same
+009232 1 w  # stage 1 area 0 compare mode: the same
+009234 1 wl  # stage 1 area 0 cue position and music code or command: the same
+00923A 1 w  # stage 1 area 0 cue list end: the same
+00923C 1 w  # stage 1 area 1 compare mode: the same
+00923E 1 wl  # stage 1 area 1 cue position and music code or command: the same
+009244 1 w  # stage 1 area 1 cue list end: the same
+009246 1 w  # stage 1 area 2 compare mode: the same
+009248 1 wl  # stage 1 area 2 cue position and music code or command: the same
+00924E 1 w  # stage 1 area 2 cue list end: the same
+009250 1 w  # stage 1 area 3 compare mode: the same
+009252 1 wl  # stage 1 area 3 cue position and music code or command: the same
+009258 1 w  # stage 1 area 3 cue list end: the same
+00925A 3 w  # stage 2 area offset: the same
+009260 1 w  # stage 2 area 0 compare mode: the same
+009262 1 wl  # stage 2 area 0 cue position and music code or command: the same
+009268 1 w  # stage 2 area 0 cue list end: the same
+00926A 1 w  # stage 2 area 1 compare mode: the same
+00926C 1 wl  # stage 2 area 1 cue position and music code or command: the same
+009272 1 w  # stage 2 area 1 cue list end: the same
+009274 1 w  # stage 2 area 2 compare mode: the same
+009276 2 wl  # stage 2 area 2 cue position and music code or command: the same
+009282 1 w  # stage 2 area 2 cue list end: the same
+009284 2 w  # stage 3 area offset: the same
+009288 1 w  # stage 3 area 0 compare mode: the same
+00928A 1 wl  # stage 3 area 0 cue position and music code or command: the same
+009290 1 w  # stage 3 area 0 cue list end: the same
+009292 1 w  # stage 3 area 1 compare mode: the same
+009294 1 wl  # stage 3 area 1 cue position and music code or command: the same
+00929A 1 w  # stage 3 area 1 cue list end: the same
+00929C 1 w  # stage 4 area offset: the same
+00929E 1 w  # stage 4 area 0 compare mode: the same
+0092A0 3 wl  # stage 4 area 0 cue position and music code or command: the same
+0092B2 1 w  # stage 4 area 0 cue list end: the same
+0092B4 3 w  # stage 5 area offset: the same
+0092BA 1 w  # stage 5 area 0 compare mode: the same
+0092BC 2 wl  # stage 5 area 0 cue position and music code or command: the same
+0092C8 1 w  # stage 5 area 0 cue list end: the same
+0092CA 1 w  # stage 5 area 1 compare mode: the same
+0092CC 1 wl  # stage 5 area 1 cue position and music code or command: the same
+0092D2 1 w  # stage 5 area 1 cue list end: the same
+0092D4 1 w  # stage 5 area 2 compare mode: the same
+0092D6 1 wl  # stage 5 area 2 cue position and music code or command: the same
+0092DC 1 w  # stage 5 area 2 cue list end: the same
+0092DE 1 w  # stage 6 area offset: the same
+0092E0 1 w  # stage 6 area 0 compare mode: the same
+0092E2 1 wl  # stage 6 area 0 cue position and music code or command: the same
+0092E8 1 w  # stage 6 area 0 cue list end: the same
+0092EA 1 w  # stage 7 area offset: the same
+0092EC 1 w  # stage 7 area 0 compare mode: the same
+0092EE 1 wl  # stage 7 area 0 cue position and music code or command: the same
+0092F4 1 w  # stage 7 area 0 cue list end: the same
+00960C 10 w  # stage offset: area_objs_reset takes the word at ram_stage * 2 and adds it to the table address; 10 stages, the first list is at 0x14
+009620 1 b3  # stage 0 area flags: area_objs_reset tests the byte at ram_stage_area of the stage list, not 0 resets the objects; the list ends where the next one starts
+009623 1 b3  # stage 1 area flags: the same
+009626 1 b3  # stage 2 area flags: the same
+009629 1 b2  # stage 3 area flags: the same
+00962B 1 b5  # stage 5 area flags: the same
+009630 1 b4  # stage 4, 6, 7, 8, 9 area flags: the same; ends at draw_lists_init
+009D7C 10 w  # stage offset: player_start_place takes the word at ram_stage * 2 and adds it to the table address; 10 stages, all point at 0x14
+009D90 5 w4  # player 1 x, y and player 2 x, y start offsets: player_start_place takes the record at ram_stage_area * 8, skips 4 bytes for player 2 and adds the two words to (0x6,a6) and (0xa,a6); 5 records end at player_damage_by_44
+00A408 10 w  # stage offset: loc_00A3D6 (player_place_start) takes the word at ram_stage * 2 and adds it to the table address; 10 stages, the first list is at 0x14
+00A41C 3 l  # stage 0, 2, 3, 4, 6, 7, 8, 9 area obj_state long: loc_00A3D6 reads the long at ram_stage_area * 4 of the stage list into obj_state, negative skips; the list ends where the next one starts
+00A428 4 l  # stage 1 area obj_state long: the same
+00A438 5 l  # stage 5 area obj_state long: the same; ends at ending_players_clear
+00C19A 27 w9  # player step by obj_dir: player_move_by_dir reads the word at obj_dir * 2 (0 to 8 from input_dir_table) of plr_move_table_x and plr_move_table_y; dat_00C11A and dat_00C15A point at rows 2, 4, 5, 26 and 16, 18, 19, 26; rows of 9 words end at player_grip_sub_e_4_00_anim
+00DBE6 10 w  # stage offset: player_intro_run takes the word at ram_stage * 2 and adds it to the table address; 10 stages, the first list is at 0x14
+00DBFA 3 w  # stage 0 area routine offset: player_intro_run takes the word at ram_stage_area * 2 of the stage list and calls list + offset; the list ends where the next one starts
+00DC00 4 w  # stage 1 area routine offset: the same
+00DC08 3 w  # stage 2 area routine offset: the same
+00DC0E 2 w  # stage 3 area routine offset: the same
+00DC12 1 w  # stage 4 area routine offset: the same
+00DC14 3 w  # stage 5 area routine offset: the same
+00DC1A 1 w  # stage 6 area routine offset: the same
+00DC1C 1 w  # stage 7 area routine offset: the same
+00DC1E 6 w  # stage 8, 9 area routine offset: the same; ends at player_intro_s0_a0
+00DEDC 3 w  # obj_variant offset: player_intro_s0_a2_3_04 takes the word at obj_variant * 2 and adds it to the table address; 3 words up to the first list at 6
+00DEE2 12 bb  # variant 0 x step, y step by obj_frame_flags: the same reader adds the signed bytes 0 and 1 at obj_frame_flags * 2 to obj_x and obj_y; the list ends where the next one starts
+00DEFA 12 bb  # variant 1 x step, y step by obj_frame_flags: the same
+00DF12 12 bb  # variant 2 x step, y step by obj_frame_flags: the same; ends at player_intro_s0_a2_3_06
+00E518 3 w  # palette RAM offset: palette_rgb_rom_put reads one word with (a2)+ per call and palette_rgb_rom_put_3 runs it 3 times; ends at palette_rgb_put_e5c8
+00E560 3 w  # palette RAM offset: palette_rgb_put reads one word with (a2)+ per call and palette_rgb_put_e568 runs it 3 times; ends at the next label
+00E566 1 w  # palette RAM offset: palette_rgb_put_e5c8 runs palette_rgb_put once with it; ends at the next label
+00E568 3 l8  # palette colours, 8 longs: palette_rgb_put copies 8 longs (dbf 7, (a0)+) per call and palette_rgb_put_e568 runs it 3 times; ends at the next label
+00E5C8 1 l8  # palette colours, 8 longs: palette_rgb_put_e5c8 runs palette_rgb_put once with it; ends at the next label
+00E7E0 10 w  # stage offset: player_intro_offset (loc_00E732) takes the word at ram_stage * 2 and adds it to the table address; 10 stages, the first list is at 0x14
+00E7F4 4 w4  # stage 8, 9 area x, y offsets of the leader and the follower: player_intro_offset takes the record at ram_stage_area * 8 when the other player is active, skips 4 bytes when d1 (obj_type, inverted by player_intro_offset_swap) is not 0 and adds the two words to obj_x and obj_y; the list ends where the next one starts
+00E814 3 w4  # stage 0 area x, y offsets of the leader and the follower: the same
+00E82C 4 w4  # stage 1 area x, y offsets of the leader and the follower: the same
+00E84C 3 w4  # stage 2 area x, y offsets of the leader and the follower: the same
+00E864 2 w4  # stage 3 area x, y offsets of the leader and the follower: the same
+00E874 1 w4  # stage 4 area x, y offsets of the leader and the follower: the same
+00E87C 3 w4  # stage 5 area x, y offsets of the leader and the follower: the same
+00E894 1 w4  # stage 6 area x, y offsets of the leader and the follower: the same (player_intro_offset also reads the second pair of this record by the address 0xe898)
+00E89C 1 w4  # stage 7 area x, y offsets of the leader and the follower: the same; ends at player_outro_run
+00E9A4 10 w  # stage offset: player_outro_run_3_02_4_02 takes the word at ram_stage * 2 and adds it to the table address; 10 stages, the first list is at 0x14
+00E9B8 1 b3  # stage 0 area routine index: player_outro_run_3_02_4_02 reads the byte at ram_stage_area of the stage list as the index into player_outro_run_3_02_4_02_data; the list ends where the next one starts
+00E9BB 1 b4  # stage 1 area routine index: the same
+00E9BF 1 b3  # stage 2 area routine index: the same
+00E9C2 1 b  # stage 6 area routine index: the same
+00E9C3 1 b  # stage 7 area routine index: the same
+00E9C4 1 b2  # stage 3 area routine index: the same
+00E9C6 1 b6  # stage 4, 5, 8, 9 area routine index: the same; ends at player_outro_run_3_02_4_02_kind_00
+00ED8C 10 w  # stage offset: player_outro_run_3_04 takes the word at ram_stage * 2 and adds it to the table address; 10 stages, the first list is at 0x14
+00EDA0 3 w  # stage 0 area routine offset: player_outro_run_3_04 takes the word at ram_stage_area * 2 of the stage list and calls list + offset; the list ends where the next one starts
+00EDA6 4 w  # stage 1 area routine offset: the same
+00EDAE 3 w  # stage 2 area routine offset: the same
+00EDB4 2 w  # stage 3 area routine offset: the same
+00EDB8 1 w  # stage 4 area routine offset: the same
+00EDBA 1 w  # stage 6 area routine offset: the same
+00EDBC 1 w  # stage 7 area routine offset: the same
+00EDBE 6 w  # stage 5, 8, 9 area routine offset: the same; ends at player_outro_s0_a0
+00EE70 3 w  # variant offset: player_outro_s0_a0_4_04 takes the word at obj_variant * 2 and adds it to the table address; 3 words up to the first list at 6
+00EE76 12 bb  # variant 0 x step, y step by obj_frame_flags: player_outro_s0_a0_4_04 adds the signed byte 0 at obj_frame_flags * 2 to obj_x and subtracts byte 1 from obj_y; the list ends where the next one starts
+00EE8E 12 bb  # variant 1 x step, y step by obj_frame_flags: the same
+00EEA6 12 bb  # variant 2 x step, y step by obj_frame_flags: the same; ends at player_outro_s0_a1
+00F444 10 w  # stage offset: player_outro_target_set takes the word at ram_stage * 2 and adds it to the table address; 10 stages, the first list is at 0x14
+00F458 3 w4  # stage 0 area target x, depth of the leader and the follower: player_outro_target_set takes the record at ram_stage_area * 8, 4 further on with plr_follower, copies word 0 to plr_target_x and, when it is not negative, word 2 to plr_target_depth; the list ends where the next one starts
+00F470 4 w4  # stage 1 area target x, depth of the leader and the follower: the same
+00F490 3 w4  # stage 2 area target x, depth of the leader and the follower: the same
+00F4A8 2 w4  # stage 3 area target x, depth of the leader and the follower: the same
+00F4B8 1 w4  # stage 6 area target x, depth of the leader and the follower: the same
+00F4C0 1 w4  # stage 7 area target x, depth of the leader and the follower: the same
+00F4C8 1 w4  # stage 4 area target x, depth of the leader and the follower: the same
+00F4D0 5 w4  # stage 5, 8, 9 area target x, depth of the leader and the follower: the same; ends at player_outro_side_set
+00F7A8 12 w  # walk animation script offset, character 0: player_sub_walk_4_00_anim passes the table (player_sub_walk_4_00_anim_data by obj_variant) and plr_walk_frame to obj_anim_start_n, which adds the word at entry * 2 to the table address; plr_walk_frame is 0 to 0xb (player_walk_anim), the 12 offsets point at the 12 entries of the script at 0xF7C4
+00FFEA 1 b6  # frame 0x00FFEA format, byte 1, shape, byte 3, body box, attack box: the script at 0xFF86 points at this frame (offset 0x60 of its entry 1); laid out like the frame at 0xFFB6 of the same format 0x04 and shape 0x0d, written in parts because the label dat_010000 falls inside the tiles
+00FFF0 1 w3  # x offset, y offset, attribute: frame 0x00FFEA
+00FFF6 5 w  # tiles (a negative word leaves the place empty): frame 0x00FFEA, tiles 0 to 4 of 20
+010000 15 w  # tiles (a negative word leaves the place empty): frame 0x00FFEA, tiles 5 to 19; dat_010000 is a label of the ROM sum code at 0x5E9C8, not of a table
+0109DA 4 w  # animation script offset, character 0: player_sub_hurt_hit_05_anim (entry 2) and player_grip_sub_4_4_02_anim (entry obj_grip_entry) pass the table to obj_anim_start_n, which adds the word at entry * 2 to the table address; 4 words up to the first script at offset 8
+010C7A 30 w8  # attack box x offset, y offset, half width, half height, attack data index, word +0xa (low byte is the hit type), +0xc, +0xe: obj_boxes_update takes the entry at (obj_attack_box & 0x7f) * 0x10 + word 0 of obj_box_table (0x148 in boxes_010B32); the same 0x10-byte layout as the attack boxes of boxes_0128CC; entries 0x00 to 0x1d end at the hold table at 0x10E5A and the frames of this character use ids up to 0x1d
+01129E 12 w  # walk animation script offset, character 1: the same
+0125AE 4 w  # animation script offset, character 1: the same
+012DC4 12 w  # walk animation script offset, character 2: the same
+014998 5 w  # animation script offset, character 2: the same; 5 words up to the first script at offset 0xa
+014D5E 19 w8  # attack box x offset, y offset, half width, half height, attack data index, word +0xa (low byte is the hit type), +0xc, +0xe: the same reader with boxes_014CB6 (word 0 is 0xa8); the frames of this character use ids up to 0x12, the 4-byte records from 0x14E8E on are not attack boxes
+015204 2 l  # rank text tile address by byte 0 of the task: hiscore_rank_erase and hiscore_rank_draw take the long at (0x0,a6) * 4; 2 longs up to hiscore_rank_draw_data
+01520C 5 b8  # rank text, 8 characters: hiscore_rank_draw takes the record at (hs_rank - 1) * 8 and puts 8 bytes (dbf 7) with message_char_put; 5 ranks end at hiscore_letter_blink
+0152F8 2 l  # letter tile address by byte 0 of the task: hiscore_letter_alt and hiscore_letter_draw take the long at (0x0,a6) * 4 and add hs_position * 0x100; 2 longs up to the next label
+015702 1 l  # digit tile address: p1_continue_digit_draw reads this long
+01570A 9 w4  # big digit tiles, top left, bottom left, top right, bottom right: p1_continue_digit_draw and p1_select_digit_draw take the record at (0xa,a6) * 8 and loc_0156E2 writes the 4 words at tile offsets 0, 0x80, 4 and 0x84; 9 records end at the next label
+015B82 2 l  # portrait tile address by player: p1_char_portrait_draw and p1_task_area_erase take the long at d0 * 4 with d0 set to 0; 2 longs up to the next label
+015C90 2 l  # digit tile address by player: p1_select_digit_draw reads long 0, the code after it at 0x15C6C takes the long at d0 * 4 with d0 set to 0; 2 longs up to player1_task_2_06
+015F7A 1 l  # digit tile address: p2_continue_digit_draw reads this long
+015F7E 9 w4  # big digit tiles, top left, bottom left, top right, bottom right: p2_continue_digit_draw and p2_select_digit_draw take the record at (0xa,a6) * 8 and loc_015F56 writes the 4 words at tile offsets 0, 0x80, 4 and 0x84; 9 records end at the next label
+0163F0 2 l  # portrait tile address by player: p2_char_portrait_draw and p2_task_area_erase take the long at d0 * 4 with d0 set to 1; 2 longs up to the next label
+0164FE 2 l  # digit tile address by player: the code at 0x164DA (after p2_select_digit_draw) takes the long at d0 * 4 with d0 set to 1, p2_select_digit_draw reads that long by its label p2_select_digit_draw_data; 2 longs up to player2_task_2_06
+0180FC 3 l  # demo input start address, test mode with dip A bit 6: demo_setup takes the long at ram_demo_number * 4 for ram_demo_input_ptr; 3 demos as in demo_setup_data_4, ends at demo_setup_data_6
+018108 3 l  # demo input end address: demo_setup takes the long at ram_demo_number * 4 for ram_demo_input_end in the same case; 3 longs up to the next label
+018C8C 3 w4  # ending scene scroll words: ending_scene_view_set takes the record at ram_ending_scene * 8 and copies words 0, 2, 4 and 6 to ram_screen_left, ram_screen_y, ram_scroll3_layer+0x6 and ram_scroll3_layer+0xa; 3 scenes end at ending_scene_view_set_data_2
+018CA4 3 ww  # ending scene scroll 2 words: ending_scene_view_set takes the record at ram_ending_scene * 4 and copies words 0 and 2 to ram_scroll2_layer+0x2c and ram_scroll2_layer+0x2a; 3 scenes end at the next label
+01A088 73 ww  # trail x, y: scroll3_trail_draw reads word pairs from the address 0x1a088 for scroll3_tile_addr_xy until a negative y; 72 points and the end pair 0xffff 0xffff, ends at handler_type_00
+01AAD0 18 w  # block offset by obj_variant: handler_type_01_2_02 takes the word at obj_variant * 2 and adds it to the table address for a1; 18 words up to handler_type_01_2_02, as many as the size pairs of handler_type_01_2_02_data_3 and the routines of handler_type_01_2_02_data_2
+01ABBC 18 ww  # block columns and rows by obj_variant: handler_type_01_2_02 reads the two words at obj_variant * 4 into d3 and d4 for the put routine of handler_type_01_2_02_data_2; 18 records end at handler_type_01_2_04
+01AC14 16 ww  # variant 0 block, tile and flip bits (attribute bits 5-6): scroll2_block_put_flip reads 2 x 8 pairs (d3 x d4 from handler_type_01_2_02_data_3) from the address handler_type_01_2_02 forms with offset 0 of handler_type_01_2_02_data; ends where the next block starts
+01AC54 16 ww  # variant 1 block, tile and flip bits (attribute bits 5-6): scroll2_block_put_flip, 2 x 8 pairs; ends where the next block starts
+01AC94 56 ww  # variant 2 block, tile and flip bits (attribute bits 5-6): scroll2_block_put_flip, 7 x 8 pairs; ends where the next block starts
+01AD74 7 w11  # variant 3 block, column of tile group bits (attribute bits 7-8): scroll2_block_put_group reads 7 columns of 11 (d3 x d4 from handler_type_01_2_02_data_3) from the address handler_type_01_2_02 forms with offset 3 of handler_type_01_2_02_data; 44 bytes up to the next block at 0x1AE3A are not read with this size
+01AE3A 3 w10  # variant 4 block, column of tile group bits (attribute bits 7-8): scroll2_block_put_group, 3 columns of 10; ends where the next block starts
+01AE76 3 w10  # variant 5 block, column of tile group bits (attribute bits 7-8): scroll2_block_put_group, 3 columns of 10; ends where the next block starts
+01AEB2 7 w11  # variant 6 block, column of tile group bits (attribute bits 7-8): scroll2_block_put_group, 7 columns of 11; 44 bytes up to the next block at 0x1AF78 are not read with this size
+01AF78 8 w8  # variant 7 block, column of tile group bits (attribute bits 7-8): scroll2_block_put_group, 8 columns of 8; ends where the next block starts
+01AFF8 2 w4  # variant 8 block, column of tiles: scroll2_block_put reads 2 columns of 4 (d3 x d4 from handler_type_01_2_02_data_3) from the address handler_type_01_2_02 forms with offset 8 of handler_type_01_2_02_data; ends where the next block starts
+01B008 4 l9  # variant 9 block, column of tile and attribute longs: scroll2_block_put_attr reads 4 columns of 9 (d3 x d4 from handler_type_01_2_02_data_3) from the address handler_type_01_2_02 forms with offset 9 of handler_type_01_2_02_data; ends where the next block starts
+01B0A8 4 l9  # variant 10 block, column of tile and attribute longs: scroll2_block_put_attr, 4 columns of 9; ends where the next block starts
+01B138 4 l9  # variant 11 block, column of tile and attribute longs: scroll2_block_put_attr, 4 columns of 9; ends where the next block starts
+01B1C8 1 w8  # variant 12 block, column of tile group bits: scroll3_block_put_group reads 1 column of 8 (d3 x d4 from handler_type_01_2_02_data_3) from the address handler_type_01_2_02 forms with offset 12 of handler_type_01_2_02_data; ends where the next block starts
+01B1D8 1 w8  # variant 13 block, column of tile group bits: scroll3_block_put_group, 1 column of 8; ends where the next block starts
+01B1E8 2 w16  # variant 14 block, column of tile group bits (attribute bits 7-8): scroll2_block_put_group, 2 columns of 16; ends where the next block starts
+01B228 2 l2  # variant 15 block, column of tile and attribute longs: scroll3_block_put_attr reads 2 columns of 2 (d3 x d4 from handler_type_01_2_02_data_3) from the address handler_type_01_2_02 forms with offset 15 of handler_type_01_2_02_data; ends where the next block starts
+01B238 20 ww  # variant 16 block, tile and flip bits (attribute bits 5-6): scroll2_block_put_flip, 2 x 10 pairs; ends where the next block starts
+01B288 4 w4  # variant 17 block, column of tile group bits (attribute bits 7-8): scroll2_block_put_group, 4 columns of 4; ends at handler_type_02
+01B384 4 w4  # sign tiles, column: handler02_block_put writes 4 columns (dbf 3) of 4 words (dbf 3) with 0x4400 added; handler02_sign_a_draw passes this block; ends at the next label
+01B3A4 4 w4  # sign tiles, column: handler02_sign_b_draw passes this block to handler02_block_put
+01B3C4 4 w4  # sign erase tiles, column: handler02_sign_erase passes this block to handler02_block_put; ends at the next label
+01B792 7 ww  # block columns and rows by obj_variant: handler06_block_put reads the two words at obj_variant * 4 into d3 and d4 for scroll2_block_put; 7 records end at handler06_block_put_data_2
+01B7AE 14 w  # block offset by obj_variant and (0x70,a6): handler06_block_put takes the word at obj_variant * 4 + (0x70,a6) and adds it to the table address; 14 words up to the first block at 0x1c
+01B7CA 8 w2  # block of variant 0 to 3, column of 2 tiles: scroll2_block_put reads d3 x d4 = 1 x 2 words from the offset address; two blocks per variant, the offsets are 4 apart
+01B7EA 4 w  # block of variant 4 and 5, 1 tile: the same with 1 x 1; the offsets are 2 apart
+01B7F2 4 w2  # block of variant 6, column of 2 tiles: the same with 2 x 2; two blocks of 2 columns, ends at handler_type_07
+01B894 20 w  # tile offset by obj_variant and h07_toggle: handler07_tile_put takes the word at obj_variant * 4 + h07_toggle (0 or 2) and adds it to the table address; 20 words up to the first tile at 0x28
+01B8BC 20 l  # tile and attribute long: handler07_tile_put copies the long at the offset address to the tile address in h07_tiles and adds 0x980 to the tile; the 20 offsets are 4 apart, ends at handler_type_08
+01B944 1 l  # variant 0 h08_half_width long: handler_type_08_2_00 copies the long at obj_variant * 8 from here to h08_half_width and the long at obj_variant * 8 from handler_type_08_2_00_data_2 to h08_84, so the two labels are one table of 3 pairs up to handler08_player_block_data
+01B948 2 ll  # h08_84 long of the variant and h08_half_width long of the next variant: the same table
+01B958 1 l  # variant 2 h08_84 long: the same table
+01BAEC 24 w8  # frame column of 8 tiles: loc_01BAB2 (handler_type_09_2_02_3_02) takes the record at obj_variant * 0x80 + h_frame_index * 0x10 (h_frame_index & 7) and writes 8 words (dbf 7) with 0x980 added; 3 variants of 8 frames end at handler_type_0a
+01BD16 3 w4  # frame block of 2 x 2 tiles: loc_01BCE4 (handler_type_0a_2_02_3_02) takes the record at h0a_index * 8 (0 to 2 by the compare with 3) for scroll2_block_put with d3 = d4 = 2; 3 records end at handler_type_0b
+01CFE4 3 w  # block offset by h0e_index: handler0e_block_put takes the word at h0e_index (stepped by 2) and adds it to the table address; 3 words up to handler_type_0e_2_04
+01CFEE 48 ww  # tile and flip bits (attribute bits 5-6): scroll3_block_put_flip reads 4 x 4 pairs (d3 = d4 = 4) from the offset address; the 3 offsets are 0x40 apart, 3 blocks of 16 pairs end at handler_type_0f
+01D40C 20 w8  # frame column of 8 tiles: loc_01D3D2 (handler_type_10_2_02_3_02) takes the record at obj_variant * 0x40 + h_frame_index * 0x10 (h_frame_index & 3) and writes 8 words (dbf 7) with 0x980 added; 5 variants of 4 frames end at handler_type_11
+01D828 5 w  # tile list offset by stage: part_0c_block_put takes the word at d0 * 2 and adds it to the table address; 5 words up to the first list at 0xa
+01D832 5 w3  # 3 tiles: part_0c_block_put writes the 3 words of the list at tile offsets 0, 4 and 0x20 with 0x980 added; the 5 offsets are 6 apart, ends at part_0d_block_put_data
+01D878 5 w  # tile list offset by stage: part_0e_block_put takes the word at d0 * 2 and adds it to the table address; 5 words up to the first list at 0xa
+01D882 5 w10  # 5 rows of 2 tiles: part_0e_block_put writes 5 rows (dbf 4) of 2 words with 0x980 added; the 5 offsets are 0x14 apart, ends at handler_type_13
