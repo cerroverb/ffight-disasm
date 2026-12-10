@@ -737,6 +737,48 @@ def read_object_fields():
     return fields
 
 
+# work areas that a routine loads into a6 itself, and the scope their fields are listed under
+AREA_FAMILIES = {"ram_scroll1_layer": "layer", "ram_scroll2_layer": "layer", "ram_scroll3_layer": "layer",
+                 "ram_target_bar_p1": "targetbar", "ram_target_bar_p2": "targetbar",
+                 "ram_round_seq_work": "roundseq", "ram_dynamite_scene": "dynscene",
+                 "ram_scroll_spawner": "spawner"}
+A6_AREA = re.compile(r"lea\t\((\w+)-RAM_A5_BASE,a5\),a6$")
+A6_USED = re.compile(r"[(,]a6\)")
+
+
+def area_family(addrs):
+    """(family, calls_safe) when every a6 load of the routine is "lea AREA,a6" with areas of one
+    AREA_FAMILIES family and no path from its start reads through a6 before such a load; else None.
+    calls_safe is False when a path leaves the routine (call, branch, fall through) before a load."""
+    inside = set(addrs)
+    found, calls_safe = set(), True
+    state = {addrs[0]: False}            # address: a6 is loaded on every path seen so far
+    work = [addrs[0]]
+    while work:
+        a = work.pop()
+        ins, text, loaded = ins_at[a], texts[a], state[a]
+        m = A6_AREA.search(text)
+        if m:
+            if m.group(1) not in AREA_FAMILIES:
+                return None
+            found.add(AREA_FAMILIES[m.group(1)])
+            loaded = True
+        elif A6_LOADED.search(text):
+            return None
+        elif A6_USED.search(text) and not loaded:
+            return None
+        following = list(ins.targets)
+        if ins.flow not in ("stop", "jump"):
+            following.append(a + ins.length)
+        for t in following:
+            if t not in inside:
+                calls_safe = calls_safe and loaded
+            elif t not in state or (state[t] and not loaded):
+                state[t] = loaded
+                work.append(t)
+    return (found.pop(), calls_safe) if len(found) == 1 else None
+
+
 def routine_families(routines):
     """{routine name: set of (family, type number)} for the routines whose a6 is an object of known type.
     A type routine (type_family) has its own family. A shared routine has the families of every routine
@@ -777,22 +819,31 @@ def routine_families(routines):
         if t in routine_of:
             callers[routine_of[t]].add(None)
     unknown = {None}
-    families = {}
+    families, fixed = {}, set()
     for name, addrs in routines.items():
         offsets = [int(m, 16) for a in addrs for m in A6_FIELD.findall(texts[a])]
         family = type_family(name) if name else None
-        if (any(A6_LOADED.search(texts[a]) for a in addrs) or any(not 0 <= o < OBJECT_SIZE for o in offsets)
+        loaded = any(A6_LOADED.search(texts[a]) for a in addrs)
+        area = area_family(addrs) if name and loaded else None
+        if area and all(0 <= o < OBJECT_SIZE for o in offsets):
+            # its own operands are named; what it calls is not followed (a6 may be unset at a call)
+            families[name] = {(area[0], "")}
+            fixed.add(name)
+            if not area[1]:
+                unknown.add(name)
+        elif (loaded or any(not 0 <= o < OBJECT_SIZE for o in offsets)
                 or (family and family[0] not in FIELD_FAMILIES) or (not family and not callers[name])):
             unknown.add(name)
         elif family:
             families[name] = {family}
+            fixed.add(name)
         else:
             families[name] = set()
     changed = True
     while changed:
         changed = False
         for name in list(families):
-            if type_family(name):
+            if name in fixed:
                 continue
             if callers[name] & unknown:
                 del families[name]
