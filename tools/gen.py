@@ -1264,6 +1264,37 @@ def palette_lines():
     return found
 
 
+def data_pointer_tables():
+    """{address: line} for tables of long addresses that code reads as data: "movea.l/move.l
+    (TABLE,pc,dN.w),..." or "lea (TABLE,pc),aM" followed within three instructions by a long read
+    "(0x0,aM,dN.w)". Entries run from the table label to the next label or instruction while each long
+    is an even address inside the ROM; an entry shows the label of its target when there is one."""
+    address_of = {name: a for a, name in labels.items()}
+    order = sorted(ins_at)
+    tables = set()
+    for i, a in enumerate(order):
+        m = re.match(r"movea?\.l\t\((\w+),pc,d[0-7]\.w\),", texts[a])
+        if m and m.group(1) in address_of:
+            tables.add(address_of[m.group(1)])
+        m = re.fullmatch(r"lea\t\((\w+),pc\),(a[0-6])", texts[a])
+        if m and m.group(1) in address_of:
+            for b in order[i + 1:i + 4]:
+                if re.match(r"movea?\.l\t\(0x0,%s,d[0-7]\.w\)," % m.group(2), texts[b]):
+                    tables.add(address_of[m.group(1)])
+    found = {}
+    for table in sorted(tables):
+        a = table
+        while (a not in ins_at and a not in ptr_entry and a not in anim_pointers and not jump_tables.get(a)
+               and (a == table or a not in labels)
+               and not any(b in labels or b in ins_at for b in range(a + 1, a + 4))):
+            value = int.from_bytes(rom[a:a + 4], "big")
+            if value & 1 or not 0x400 <= value < SIZE:
+                break
+            found[a] = f"\t.long\t{labels.get(value, f'0x{value:08x}')}\t| data pointer"
+            a += 4
+    return found
+
+
 def comment_anim_scripts():
     for a, ins in ins_at.items():
         m = re.fullmatch(r"movea\.l\t#0x([0-9a-f]+),a1", texts[a])
@@ -1344,6 +1375,7 @@ anim_frames = anim_frame_lines(anim_entries)
 box_lines = box_table_lines()
 move_lines = move_table_lines()
 palettes = palette_lines()
+data_pointers = data_pointer_tables()
 
 
 def label_data_immediates():
@@ -1458,6 +1490,11 @@ def emit(check):
                        f"\t| shape 0x{number:02x}: {rom[a] << 8 | rom[a + 1]} tiles")
             out.append(f"\t.long\t0x{int.from_bytes(rom[a + 4:a + 8], 'big'):08x}\t| its x and y steps")
             a += 8
+            continue
+        if a in data_pointers and a not in anim_entries and a not in anim_frames and a not in anim_offsets:
+            flush()
+            out.append(data_pointers[a])
+            a += 4
             continue
         if a in palettes and a not in ins_at and not any(b in labels or b in ins_at for b in range(a + 1, a + 32)):
             flush()
