@@ -744,6 +744,56 @@ def name_object_fields():
 
 
 object_field_equs = name_object_fields()
+
+
+# ---- animation scripts
+# obj_anim_start takes a1 = a script of 4-byte entries: a word offset from the entry to its frame data,
+# a time byte (+0x28) and a flag byte (+0x29). An entry with a negative second word ends the script; its
+# first word is the offset back to the entry obj_anim_step goes on with. Bytes 4 and 5 of the frame data
+# are the body box id (+0x2c) and the attack box id (+0x2d). "movea.l #SCRIPT,a1" right before a jmp or
+# jsr to obj_anim_start gets a comment with what the script itself shows.
+def anim_script_summary(script):
+    """Text for a well-formed script, else None."""
+    times, attack_boxes, entry = [], set(), script
+    while entry + 4 <= SIZE:
+        offset = int.from_bytes(rom[entry:entry + 2], "big", signed=True)
+        time, flags = rom[entry + 2], rom[entry + 3]
+        if time & 0x80:
+            back = entry + offset
+            if not times or (back - script) % 4 or not script <= back < entry:
+                return None
+            if back == entry - 4:
+                end = "then stays on the last"
+            else:
+                end = f"then repeats from frame {(back - script) // 4}"
+            text = f"animation: {len(times)} frame{'s' if len(times) > 1 else ''}, {sum(times)} ticks, {end}"
+            if attack_boxes:
+                text += "; attack box " + ", ".join(f"0x{b:x}" for b in sorted(attack_boxes))
+            return text
+        frame = entry + offset
+        if offset & 1 or not 0x400 <= frame <= SIZE - 8 or time == 0:
+            return None
+        times.append(time)
+        if rom[frame + 5]:
+            attack_boxes.add(rom[frame + 5])
+        entry += 4
+    return None
+
+
+def comment_anim_scripts():
+    for a, ins in ins_at.items():
+        m = re.fullmatch(r"movea\.l\t#0x([0-9a-f]+),a1", texts[a])
+        nxt = ins_at.get(a + ins.length)
+        if not m or nxt is None or nxt.flow not in ("call", "jump") or not set(nxt.targets) & ANIM_STARTS:
+            continue
+        if labels.get(nxt.targets[0]) != "obj_anim_start":
+            continue
+        summary = anim_script_summary(int(m.group(1), 16))
+        if summary:
+            texts[a] += f"\t| {summary}"
+
+
+comment_anim_scripts()
 for a, x in task_sites.items():
     if x in labels:
         texts[a] = texts[a].replace(f"#0x{x:x},a0", f"#{labels[x]},a0")
