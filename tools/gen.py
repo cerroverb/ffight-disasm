@@ -1587,6 +1587,35 @@ def tile_block_lines():
     return found
 
 
+def word_table_lines():
+    """{address: (length, line)} for tables that every indexed read uses as words
+    ("OP.w (TABLE,pc,dN.w)", no byte or long read): written as .short lines, 8 words each, from the
+    label to the next label or instruction when that length is even."""
+    address_of = {name: a for a, name in labels.items()}
+    sizes = {}
+    for a in ins_at:
+        m = re.match(r"(\w+)\.([bwl])\t.*\((\w+),pc,d[0-7]\.w\)", texts[a])
+        if m and m.group(3) in address_of:
+            sizes.setdefault(address_of[m.group(3)], set()).add(m.group(2))
+        m = re.match(r"(lea|pea|jmp|jsr)\t\((\w+),pc", texts[a])
+        if m and m.group(2) in address_of:
+            sizes.setdefault(address_of[m.group(2)], set()).add("other")
+    found = {}
+    for table, used in sizes.items():
+        if used != {"w"} or table in ins_at or jump_tables.get(table):
+            continue
+        end = table + 1
+        while end < SIZE and end not in labels and end not in ins_at and end - table < 0x1000:
+            end += 1
+        if (end - table) % 2 or end - table >= 0x1000:
+            continue
+        for a in range(table, end, 16):
+            stop = min(a + 16, end)
+            found[a] = (stop - a, "\t.short\t" + ",".join(f"0x{rom[b] << 8 | rom[b + 1]:04x}" for b in range(a, stop, 2))
+                        + ("\t| words" if a == table else ""))
+    return found
+
+
 def shape_step_lines():
     """{address: (length, line)} for the x and y step words of the shapes (the long of each
     obj_shape_table entry): the obj_draw_fmt routines add one pair before the first tile and one after
@@ -1733,6 +1762,7 @@ spawn_lines = area_spawn_lines()
 shape_steps = shape_step_lines()
 scroll_spawns = scroll_spawn_lines()
 tile_block_data = tile_block_lines()
+word_tables = word_table_lines()
 
 
 def label_data_immediates():
@@ -1942,6 +1972,15 @@ def emit(check):
                 out.append(f"\t{texts[a]}")
             a += ins.length
         else:
+            claimed = (anim_entries, anim_frames, anim_offsets, anim_pointers, ptr_entry, box_lines, move_lines,
+                       palettes, data_pointers, text_lines, typed_lines, attract_lines, spawn_lines,
+                       shape_steps, scroll_spawns, tile_block_data)
+            if a in word_tables and not any(b in table for table in claimed
+                                            for b in range(a, a + word_tables[a][0])):
+                flush()
+                out.append(word_tables[a][1])
+                a += word_tables[a][0]
+                continue
             pending.append(rom[a])
             a += 1
     flush()
