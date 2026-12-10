@@ -1193,6 +1193,31 @@ def anim_frame_lines(entries):
     return result
 
 
+def box_table_lines():
+    """{address: (8, line)} for the body box part of the tables that the type routines store in
+    obj_box_table ("move.l #TABLE,(obj_box_table,aR)"). obj_boxes_update reads the first word as the
+    offset of the attack box entries and takes the body box of id N from the 8 bytes at N * 8, adding
+    its first two words to x and y. Only the entries before that offset are written this way."""
+    found = {}
+    tables = {int(m.group(1), 16) for text in texts.values()
+              for m in [re.fullmatch(r"move\.l\t#0x([0-9a-f]+),\(obj_box_table,a[0-6]\)", text)] if m}
+    for table in sorted(tables):
+        offset = rom[table] << 8 | rom[table + 1]
+        if offset % 8 or not 8 <= offset <= 0x400 or table in ins_at:
+            continue
+        if any(b in labels or b in ins_at or b in anim_entries or b in anim_frames
+               for b in range(table + 1, table + offset)):
+            continue
+        for a in range(table, table + offset, 8):
+            words = ",".join(f"0x{rom[b] << 8 | rom[b + 1]:04x}" for b in range(a, a + 8, 2))
+            if a == table:
+                text = f"box table 0x{table:06X}: offset of the attack box entries, then 0"
+            else:
+                text = f"body box 0x{(a - table) // 8:02x}: x offset, y offset and two more words"
+            found[a] = f"\t.short\t{words}\t| {text}"
+    return found
+
+
 def comment_anim_scripts():
     for a, ins in ins_at.items():
         m = re.fullmatch(r"movea\.l\t#0x([0-9a-f]+),a1", texts[a])
@@ -1270,6 +1295,7 @@ anim_offsets = anim_offset_tables()
 ANIM_SCRIPTS.update(int.from_bytes(rom[a:a + 4], "big") for a in anim_pointers)
 anim_entries = anim_script_entries(ANIM_SCRIPTS)
 anim_frames = anim_frame_lines(anim_entries)
+box_lines = box_table_lines()
 for a, x in task_sites.items():
     if x in labels:
         texts[a] = texts[a].replace(f"#0x{x:x},a0", f"#{labels[x]},a0")
@@ -1351,6 +1377,11 @@ def emit(check):
             out.append(f"\t.short\t0x{rom[a] << 8 | rom[a + 1]:04x},0x{rom[a + 2] << 8 | rom[a + 3]:04x}"
                        f"\t| shape 0x{number:02x}: {rom[a] << 8 | rom[a + 1]} tiles")
             out.append(f"\t.long\t0x{int.from_bytes(rom[a + 4:a + 8], 'big'):08x}\t| its x and y steps")
+            a += 8
+            continue
+        if a in box_lines and not jump_tables.get(a):
+            flush()
+            out.append(box_lines[a])
             a += 8
             continue
         if a in anim_frames and not jump_tables.get(a):
