@@ -743,3 +743,14 @@ be b b5_h17_go       # 1 from boss5_hit_check when it starts sub-state 0x12; sub
 86 b tp_86           # test_pattern_anim_control: counted up to 1 by a new button bit 5 press; the next animation step with it set clears it and starts the script again
 90 l tbar_screen     # 0x908710 from test_pattern_p1_init for target_bar_name_put
 94 l tbar_name       # set by target_bar_name_ptr
+
+# Handler types that move with obj_move_by_table (types 13, 17, 2c and 35 call it, type 21 through
+# type21_walk_step): the table pointer and the direction byte it reads.
+@scope handler 13 17 21 2c 35
+32 l obj_move_table  # table of x/y word pairs read by obj_move_by_table
+36 b obj_dir         # entry number in that table
+
+# Handler type 16 variant 1 (rise of sub-state 2).
+@scope handler 16
+54 w obj_y_speed     # y speed, 8.8: +0x56 is taken from it each frame (not below 0xfc00) and it is added to y
+56 w obj_gravity     # 0x18
