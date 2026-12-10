@@ -1244,6 +1244,26 @@ def move_table_lines():
     return found
 
 
+def palette_lines():
+    """{address: comment} for the palettes (16 colour words) that stage_palettes_load copies: the
+    entries of the four pointer tables by ram_stage, 32 palettes each for the object, scroll 2 and
+    scroll 3 pages, 16 for scroll 1, and the 16 scroll 1 palettes of stage_palettes_scroll1_data_2."""
+    address_of = {name: a for a, name in labels.items()}
+    found = {}
+    fixed = address_of["stage_palettes_scroll1_data_2"]
+    blocks = [(fixed, 16, "scroll 1 palette (all stages)")]
+    for name, count, page in (("stage_palettes_obj_data", 32, "object"), ("stage_palettes_scroll1_data", 16, "scroll 1"),
+                              ("stage_palettes_scroll2_data", 32, "scroll 2"), ("stage_palettes_scroll3_data", 32, "scroll 3")):
+        table = address_of[name]
+        for stage in range(10):
+            blocks.append((int.from_bytes(rom[table + 4 * stage:table + 4 * stage + 4], "big"), count,
+                           f"{page} palette, stage {stage}"))
+    for start, count, text in blocks:
+        for i in range(count):
+            found.setdefault(start + 32 * i, f"{text}, number 0x{i:02x}")
+    return found
+
+
 def comment_anim_scripts():
     for a, ins in ins_at.items():
         m = re.fullmatch(r"movea\.l\t#0x([0-9a-f]+),a1", texts[a])
@@ -1323,6 +1343,7 @@ anim_entries = anim_script_entries(ANIM_SCRIPTS)
 anim_frames = anim_frame_lines(anim_entries)
 box_lines = box_table_lines()
 move_lines = move_table_lines()
+palettes = palette_lines()
 
 
 def label_data_immediates():
@@ -1437,6 +1458,12 @@ def emit(check):
                        f"\t| shape 0x{number:02x}: {rom[a] << 8 | rom[a + 1]} tiles")
             out.append(f"\t.long\t0x{int.from_bytes(rom[a + 4:a + 8], 'big'):08x}\t| its x and y steps")
             a += 8
+            continue
+        if a in palettes and a not in ins_at and not any(b in labels or b in ins_at for b in range(a + 1, a + 32)):
+            flush()
+            words = ",".join(f"0x{rom[b] << 8 | rom[b + 1]:04x}" for b in range(a, a + 32, 2))
+            out.append(f"\t.short\t{words}\t| {palettes[a]}")
+            a += 32
             continue
         if 0x80000 <= a < 0xc0000 and a % 32 == 0 and len(set(rom[a:a + 32])) > 1 \
                 and not any(b in labels or b in ins_at for b in range(a + 1, a + 32)) and a not in ins_at:
