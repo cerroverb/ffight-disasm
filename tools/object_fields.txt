@@ -882,3 +882,15 @@ be b b5_h17_go       # 1 from boss5_hit_check when it starts sub-state 0x12; sub
 2e l hs_initials     # the three letters and a 0 byte (0x20202000 at the start); hiscore_letter_store writes at offset +0x34
 32 b hs_letter       # index into hiscore_letter_set
 34 b hs_position     # which of the letters is being entered
+
+# The class 0xc object (ram_unique_obj; a6 in the unique_obj_run routines).
+@scope unique
+02 b obj_state       # first level of the dispatch of each type
+03 b obj_substate    # second level
+04 b obj_step        # third level
+05 b obj_step2       # fourth level
+0a l obj_y           # y as 16.16 (type 1 adds +0x80 to it)
+13 b obj_type        # index of unique_obj_run_13_table
+1e b obj_timer       # frame counter, counted down by the steps
+1f b obj_timer2      # type 1: frames before sound 0x31 in step 4
+80 l uq1_step_y      # type 1: 16.16 step added each frame to its y and, in step 4, to the y and depth of both players (0xfffd0000 going down by 0x40 a frame in step 0, 0x30000 in step 4)

@@ -566,7 +566,9 @@ NAME_FAMILIES = (("player_", "player"), ("test_pattern_", "testpattern"), ("targ
     # round_seq_task loads a6 = ram_round_seq_work; no other routine calls a round_seq_ routine
     ("round_seq_", "roundseq"),
     # hiscore_entry_run is called by player1_task and player2_task with a6 = their task work area
-    ("hiscore_", "hiscore")) + tuple(
+    ("hiscore_", "hiscore"),
+    # obj_groups_run runs unique_obj_run with a6 = ram_unique_obj
+    ("unique_obj_run", "unique")) + tuple(
     # reached from dynamite_scene with a6 = ram_dynamite_scene (the dynamite_objN routines get other areas)
     (prefix, "dynscene") for prefix in ("dynamite_start", "dynamite_end", "dynamite_run", "dynamite_gray_",
                                         "dynamite_continue_check", "dynamite_scroll3_draw",
@@ -708,9 +710,9 @@ texts = {a: resolve(i.text, i) for a, i in sorted(ins_at.items())}
 # the routine never loads a6 and every a6 offset lies inside the slot; other registers are left alone.
 # A shared routine gets the names that all the type routines reaching it agree on (routine_families).
 OBJECT_SIZE = 0xC0
-FIELD_FAMILIES = ("player", "enemy", "boss", "weapon", "container", "item", "handler", "testpattern", "targetbar", "child", "layer", "spawner", "roundseq", "dynscene", "hiscore")
+FIELD_FAMILIES = ("player", "enemy", "boss", "weapon", "container", "item", "handler", "testpattern", "targetbar", "child", "layer", "spawner", "roundseq", "dynscene", "hiscore", "unique")
 NOT_COMMON = ("handler", "testpattern", "targetbar", "child", "layer", "spawner", "roundseq", "dynscene",
-              "hiscore")     # families that only use the fields listed for the family itself
+              "hiscore", "unique")     # families that only use the fields listed for the family itself
 A6_FIELD = re.compile(r"\((-?0x[0-9a-f]+),a6\)")
 A6_LOADED = re.compile(r",a6$|\(a6\)\+|-\(a6\)")
 
