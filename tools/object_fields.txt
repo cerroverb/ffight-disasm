@@ -388,3 +388,26 @@ b2 w b3_depth_goal   # depth the depth steps stop at (0x40 from boss3_depth_spee
 @scope boss 7
 80 w b7_player       # low word of the address of the player from boss7_pick_right_player, read with movea.w into a4 in state 2
 82 w b7_goal_x       # x it moves to (boss7_move_to_82 and boss7_move_to_82_43 compare it with x)
+
+# Weapon types 0, 1 and 2 (weapon_type_N, weaponN_*).
+@scope weapon 0 1 2
+84 w wpn_blink_mode  # 2 from the weapon's init: weaponN_palette_cycle then runs weaponN_palette_blink; 0: nothing
+86 b wpn_blink_on    # frames left with palette +0x2f = 7 (5 each time)
+87 b wpn_blink_off   # frames left with palette +0x2f = 0 (0x32 each time)
+
+# Weapon type 0 only.
+@scope weapon 0
+88 w wpn0_flash_mode # 2 when the holder is a player with character +0x14 = 1: weapon0_holder_flash then runs; 0: nothing
+8a b wpn0_flash_time # weapon0_holder_flash: 2 frames per palette change (5 at the start)
+8b b wpn0_flash_count # weapon0_holder_flash: counted down from 5
+
+# Weapon type 5.
+@scope weapon 5
+84 l wpn5_step_x     # 16.16 x step a frame (weapon5_speed_from_table: the x word of entry +0x36 of the table at +0x32; weapon5_move adds it to x)
+88 l wpn5_step_y     # 16.16 step added to y +0xa and depth +0xe
+
+# Item type 0.
+@scope item 0
+84 w item_blink_mode # 2 from the item's init: item0_flash runs
+86 b item_blink_on   # frames left with palette +0x2f = 7 (1, or 5 for item +0x14 0x23 and up)
+87 b item_blink_off  # frames left with palette +0x2f = 0 (5, or 0x32 for 0x23 and up)
