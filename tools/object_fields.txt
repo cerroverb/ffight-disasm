@@ -462,3 +462,24 @@ b2 w b3_depth_goal   # depth the depth steps stop at (0x40 from boss3_depth_spee
 
 @scope container 11
 80 b cnt11_pause     # frames of sub-state 2, from container_type_11_2_00_data by variant +0x14 (0x3c, 0x5a, 0x78, 0x96); copied to +0x1e when the 0x58 frames of sub-state 0 end
+
+# Handler type 2c (put by boss3_handler2c_put and its variants).
+@scope handler 2c
+80 w h2c_speed_y     # y speed, 8.8: type2c_fall_step adds +0x82 to it, then it << 8 to y +0xa. Variant +0x14 6 loads a long here from a table at init
+82 w h2c_accel_y     # y speed change per frame (negative)
+84 w h2c_speed_x     # x speed, 8.8 (type2c_move_x); negated by variant 4 to turn round
+88 l h2c_owner       # +0x88 of the boss that put it (boss3_handler2c_put: its target), or the boss itself (boss3_handler2c_6_put)
+
+# Handler type 17.
+@scope handler 17
+80 w h17_follow      # variant 0: low word of the address of the object it follows (handler17_follow_80)
+82 w h17_follow_x    # variant 0: x of that object when it started
+84 b h17_84          # variant 0: cleared at init, set and tested in state 2
+ae w h17_owner       # variants 1 and 2: low word of the address of the object it is placed by (handler17_owner_place)
+bd b h17_bd          # variant 2: last value compared in state 2
+bf b h17_toggle      # variant 1: switched between 0 and 1 in state 2 step 0
+
+# Handler type 0d.
+@scope handler 0d
+80 w h0d_index       # table offset stepped by 2 in step 4 of each sub-state, cleared at step 2
+82 b h0d_time        # 8 frames between two steps
