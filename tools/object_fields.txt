@@ -236,3 +236,16 @@ a4 w e06_blocked     # enemy06_collide3_timer adds a random step while the colli
 a1 b e05_target_num  # player number of the target (d3 of obj_nearest_player); first index of enemy05_side_ptr into ram_enemy05_sides (the second is facing +0x2e)
 a2 b e05_held_hit    # 1 from enemy05_held_damage; sub-state 0xa clears it at step 0 and tests it at step 2
 a4 w e05_blocked     # sub-state 0 step 8 adds a word of enemy05_a4_random_step a frame and compares it with 0xb4; cleared on entry to sub-states 0 and 4 and steps 0x12 and 0x14 of sub-state 2
+
+# Enemy type 08 (enemy_type_08, enemy08_*). Enemy type 07 uses no field above +0x80.
+@scope enemy 08
+80 b e08_leave_dir   # direction +0x36 saved at init and, reversed (eor 0x10), when the walk of sub-state 0 hits the stage; sub-state 4 step 0 copies it back to +0x36
+81 b e08_hit_type    # copy of the hit type +0x3f taken in sub-state 6 step 0; step 2 dispatches on it
+82 b e08_82          # 1 when a hit while held left HP negative (enemy08_held_damage) and from enemy08_hp_change_check_3f_05; with it set enemy08_hp_check does not take the HP negative branch
+83 b e08_held_hit    # 1 from enemy08_held_damage; sub-state 0xa clears it at step 0 and tests it at step 2
+84 w e08_stop_x      # x, as an offset from ram_screen_left, where the walk of sub-state 0 ends (0x40 to 0x140 from enemy_type_08_2_02_3_00_4_00_data by rng_next & 0x3e)
+86 l e08_target      # the object enemy08_held_speeds_set throws the held object at (set at init and in sub-state 2 step 0)
+8a b e08_walking_in  # 1 during the walk of sub-state 0, cleared when it ends; enemy08_grip_release and sub-state 8 step 4 go back to the walk while it is set
+8b b e08_walked_in   # 1 once the walk of sub-state 0 has ended; cleared by sub-state 2 step 2
+8c w e08_speed_y     # y speed, 8.8: enemy08_y_fall adds +0x8e to it, then it << 8 to y +0xa (0x880 from sub-state 4 step 2)
+8e w e08_accel_y     # y speed change per frame (0xffa8)
