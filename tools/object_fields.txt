@@ -352,14 +352,16 @@ ba b b1_fast_time    # action 8: 4 frames with the move table 0xd37b4 (taken on 
 # +0x86, +0x88 and +0x93).
 @scope boss 2 4 5
 80 w b245_timer      # frames until the next decision: 1 from boss2_sub2_start, boss4_sub2_start and boss5_restart, a random word from boss2/4/5_random_80; sub-state 2 step 0 counts it down
+82 w b245_pick_time  # 0xf0 at init; boss_target_update (types 2 and 4) counts it down with both players in use and then picks the target at random (boss_target_update_data); boss type 5 only sets it
 86 w b245_target_x   # x of the target player (boss_target_p1, boss_target_p2; obj_face_x86 faces it)
 88 w b245_target_depth # depth +0xe of the target player
 93 b b245_target_num # 0: the target is player 1, 1: player 2 (boss2/4/5_target_89 read that player's +0x89)
 95 b b245_95         # 1 when a hit while held left HP negative (boss2/4/5_held_damage), from the _hp_change_check_3f_05 routines and sub-state 0xe step 0; the _hit_check routines test it
 96 b b245_hit_type   # copy of the hit type +0x3f taken in sub-state 8 step 0; step 2 dispatches on it
+99 b b245_hold_time  # 1 at init; boss_target_update (types 2 and 4) keeps the target while it counts down, 0xb4 after a player came within 0x30 in x and depth; boss type 5 only sets it
 9b b b245_held_hit   # 1 from boss2/4/5_held_damage; sub-state 0xe clears it at step 0 and tests it at step 2
 
-# Boss type 2 (boss_type_2, boss2_*). Not listed: +0x82, +0x97, +0x99 (only written).
+# Boss type 2 (boss_type_2, boss2_*). Not listed: +0x97 (only cleared).
 @scope boss 2
 85 b b2_side         # side of the target the walk point lies on: 0 = 0x40 right of +0x86, 1 = 0x40 left (boss2_dir_to_side_point, boss2_side_point_check)
 8a l b2_script       # pointer into the action list of sub-state 4
@@ -371,7 +373,7 @@ ba b b1_fast_time    # action 8: 4 frames with the move table 0xd37b4 (taken on 
 98 b b2_grip_hits    # gripping a player: hits left, from boss2_gripped_3_04_4_02_5_00_data by rng_next & 1; each boss2_grip_damage takes one
 9a b b2_repeats      # sub-state 6 step 2: repeats left, from boss_type_2_2_02_3_06_4_02_5_00_data by rng_next & 0x1f; each one places an object a4 ahead of the boss
 
-# Boss type 4 (boss_type_4, boss4_*). Not listed: +0x81, +0x82, +0x97, +0x99 (only written).
+# Boss type 4 (boss_type_4, boss4_*). Not listed: +0x81, +0x97 (only written).
 @scope boss 4
 85 b b4_side         # side of the target the walk point lies on (boss4_side_point_check)
 8a l b4_script       # pointer into the action list of sub-state 4
@@ -384,11 +386,12 @@ ba b b1_fast_time    # action 8: 4 frames with the move table 0xd37b4 (taken on 
 9d b b4_palette      # entry (0 to 7) of boss4_palette_set_data that boss4_palette_set copies to palette RAM; stepped in sub-state 4 step 4, cleared by boss4_hit_check
 a0 b b4_dashing      # 1 when the _5_04 step of sub-state 4 starts its move with x speed 0x300; cleared when a list is picked and by boss4_gripped_3_04_4_02_5_02_anim
 
-# Boss type 5 (boss_type_5, boss5_*). Not listed: +0x82, +0x90, +0x97, +0x99,
-# +0x9c, +0x9d, +0xb0, +0xb2, +0xb4, +0xbd, +0xbe.
+# Boss type 5 (boss_type_5, boss5_*). Not listed: +0x90, +0x97, +0xbd, +0xbe (only written).
 @scope boss 5
 91 b b5_dir_case     # boss5_dir_to_point_set: 0 when +0x86 is left of x, 2 when right, plus 1 when +0x88 is above y (boss5_dir_y_adjust); index of boss5_dir_turn_data
 92 b b5_dir_goal     # direction +0x36 turns toward this one (boss5_dir_turn), from boss5_dir_y_adjust_data by +0x91
+9c b b5_repeats      # 4 from the start of sub-state 6 (loc_04F108); action 2 of its step 0xe takes one and repeats step 2 until it is 0
+9d b b5_time_up      # 1 once +0x9e has run out in sub-states 6 and 0x10; the next step then ends the sub-state's loop (timer +0x80 set, step cleared); cleared when the loop starts
 9e w b5_9e           # from a table in boss5_target_keep; counted down in sub-states 6 and 0x10
 a0 w b5_a0           # 0x708 at init; sub-state 6 counts it down and sets it back to 1; boss5_target_keep compares it with 1
 a2 b b5_action       # action of sub-state 6 step 2 (the _a2_ tables), picked by boss5_target_keep
@@ -399,8 +402,11 @@ a6 w b5_point_x      # x of the point of sub-states 6 and 0x10 (a player's x, x 
 a8 w b5_point_depth  # depth of that point; boss5_near_y compares it with y
 aa w b5_speed_x      # x speed, 8.8 (boss5_x_add_aa; boss5_near_y copies it to +0x50)
 ac w b5_speed_y      # y and depth speed, 8.8 (boss5_y_add_ac, boss5_e_add_ac)
+b0 b b5_slowing      # sub-state 4: 0 while x speed +0x50 rises by 0x20 a frame to 0x300, then 1 while it falls back to 0
+b2 b b5_bounces      # sub-state 0x14: 4, one less each time its timer runs out
 b1 b b5_hp_low_seen  # 1 the first time HP is at most 0x32 (boss5_hit_check, sub-state 0x10 entered)
 b3 b b5_b3           # 1 from boss5_follower_setup; cleared by boss5_gripped_3_00, tested by boss5_gripped_3_02
+b4 b b5_in_jump      # 1 while a jump or throw of sub-state 6 runs (set at its start, cleared at its end and by sub-state 0x14); with it set sub-state 6 does not enter sub-state 0x14 for a player within boss5_player_near_30
 b5 b b5_move_from    # timer value +0x1e from which the jump moves (0x10 with timer 0x1a, 0x20 with timer 0x2a); above it only the animation steps
 b6 b b5_b6           # 1 from sub-state 0x10 step 2; with it set boss5_restart enters sub-state 0x10 step 4
 bc b b5_sound_time   # countdown in state 2: obj_sound_3d when it reaches 0; cleared at init
