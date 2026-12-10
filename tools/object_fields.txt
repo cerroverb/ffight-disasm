@@ -275,8 +275,7 @@ a4 w e05_blocked     # sub-state 0 step 8 adds a word of enemy05_a4_random_step 
 8c w e08_speed_y     # y speed, 8.8: enemy08_y_fall adds +0x8e to it, then it << 8 to y +0xa (0x880 from sub-state 4 step 2)
 8e w e08_accel_y     # y speed change per frame (0xffa8)
 
-# Boss type 0 (boss_type_0, boss0_*). Not listed: +0x8c, +0x99, +0xa6, +0xac,
-# +0xaf (values of single sub-states).
+# Boss type 0 (boss_type_0, boss0_*). Not listed: +0xaf (a flag of sub-state 0xc).
 @scope boss 0
 80 l b0_target       # the player it acts on (boss0_hit_check; the sub-state 0 entries by ram_stage_players; sub-state 2 step 2)
 84 w b0_point_x      # x of the point it walks to (boss0_at_point; sub-state 2 step 2: target x plus +0x9e)
@@ -284,6 +283,7 @@ a4 w e05_blocked     # sub-state 0 step 8 adds a word of enemy05_a4_random_step 
 88 b b0_retarget_time # sub-state 0 with two players: 0xb4 frames before the target is picked again
 89 b b0_retarget_time_b # sub-state 0 with two players: a second countdown from 0xf0 (as +0x89 of boss type 1)
 8a b b0_target_num   # which player the target is, 0 or 1 (d3 of boss0_pick_player, boss0_hit_check)
+8c b b0_script_a_num # number of the action list at +0x8e, from boss_type_0_2_02_3_00_4_02_data by rng_next & 0x1f
 8d b b0_action_a     # current action of sub-state 0 step 6 (boss_type_0_2_02_3_00_4_06_8d_table), the next byte of the list at +0x8e
 8e l b0_script_a     # pointer into the action list of sub-state 0
 92 w b0_wait         # sub-state 0 step 8 sets it from a table, step 0xa counts it down
@@ -291,6 +291,7 @@ a4 w e05_blocked     # sub-state 0 step 8 adds a word of enemy05_a4_random_step 
 95 b b0_95           # 1 from sub-state 2 step 0, cleared by its step 8; sub-states 4, 6, 8 and 0xa test it
 96 w b0_sub2_time    # sub-state 2: frames left, from boss_type_0_2_02_3_02_4_00_data
 98 b b0_action_b     # current action of sub-state 2 step 6 (boss_type_0_2_02_3_02_4_06_98_table), the next byte of the list at +0x9a
+99 b b0_script_b_num # number of the action list at +0x9a, from boss_type_0_2_02_3_02_4_00_data_2 by +0x94 and a random value
 9a l b0_script_b     # pointer into the action list of sub-state 2
 9e w b0_side_dist    # x offset of the walk point from the target; negated to change the side
 a0 b b0_was_hit      # 1 from boss0_hit_check; sub-state 2 step 2 tests it; cleared by sub-state 4 step 0, boss0_grip_release and the gripped state
@@ -299,9 +300,11 @@ a2 b b0_hit_type     # copy of the hit type +0x3f taken in sub-state 4 step 0; s
 a3 b b0_players      # ram_stage_players at init: the sub-state 0 entry by it (boss_type_0_2_00_3_06) and the HP limits of boss0_hp_step (3 = two players)
 a4 b b0_hp_stepped   # 1 when boss0_hp_step moved to its next step; sub-states 4, 6, 8 and 0xa test and clear it
 a5 b b0_hp_step      # step of boss0_hp_step (0, 2, 4)
+a6 w b0_sub_c_time   # sub-state 0xc step 6: 0x12c frames, then the next step
 a8 b b0_a8           # set by sub-states 4, 6, 8 and 0xa after their +0xa4 test, cleared by sub-state 0xc step 8
 a9 b b0_hp_step_b    # step of boss0_hp_step_b (0, 2)
 aa b b0_held_hit     # 1 from boss0_held_damage; sub-state 0xa clears it at step 0 and tests it at step 2
+ac w b0_land_depth   # sub-state 0xc: depth +0xe of the player it jumps at; the jump ends when y +0xa is no longer above it
 ae b b0_ae           # set at the start and cleared at the end of some actions (0 and 2 of sub-state 0, 8 of sub-state 2, sub-state 0xc); sub-states 0 and 2 test it each frame
 
 # Boss type 1 (boss_type_1, boss1_*).
@@ -368,16 +371,18 @@ ba b b1_fast_time    # action 8: 4 frames with the move table 0xd37b4 (taken on 
 98 b b2_grip_hits    # gripping a player: hits left, from boss2_gripped_3_04_4_02_5_00_data by rng_next & 1; each boss2_grip_damage takes one
 9a b b2_repeats      # sub-state 6 step 2: repeats left, from boss_type_2_2_02_3_06_4_02_5_00_data by rng_next & 0x1f; each one places an object a4 ahead of the boss
 
-# Boss type 4 (boss_type_4, boss4_*). Not listed: +0x81, +0x82, +0x8e, +0x97, +0x99, +0xa0.
+# Boss type 4 (boss_type_4, boss4_*). Not listed: +0x81, +0x82, +0x97, +0x99 (only written).
 @scope boss 4
 85 b b4_side         # side of the target the walk point lies on (boss4_side_point_check)
 8a l b4_script       # pointer into the action list of sub-state 4
+8e b b4_action       # action byte read from the list at +0x8a in sub-state 4 step 2 (boss4_anim_by_d0 starts its animation); the steps compare it with 0 and 4
 90 b b4_sub4_step    # step inside the actions of sub-state 4 step 4 (the _90_ tables); boss4_anim_by_d0 clears it
 91 b b4_x_dir        # boss4_side_flags: 1 when the point 0x50 beside +0x86 is left of x, else 0; direction +0x36 of boss4_move_x_table
 92 b b4_depth_dir    # boss4_side_flags: 1 when +0x88 is smaller than y, else 0; direction +0x36 of the depth move of boss4_move_to_target
 94 b b4_94           # a byte of boss4_94_pick_data by rng_next & 0xf (boss4_94_pick); index of boss4_94_pick_data_2 for +0x1e
 9c b b4_9c           # 0xa from boss4_9c_set_a; counted down in sub-state 4 step 4
 9d b b4_palette      # entry (0 to 7) of boss4_palette_set_data that boss4_palette_set copies to palette RAM; stepped in sub-state 4 step 4, cleared by boss4_hit_check
+a0 b b4_dashing      # 1 when the _5_04 step of sub-state 4 starts its move with x speed 0x300; cleared when a list is picked and by boss4_gripped_3_04_4_02_5_02_anim
 
 # Boss type 5 (boss_type_5, boss5_*). Not listed: +0x82, +0x90, +0x97, +0x99,
 # +0x9c, +0x9d, +0xb0, +0xb2, +0xb4, +0xbd, +0xbe.
@@ -400,8 +405,7 @@ b5 b b5_move_from    # timer value +0x1e from which the jump moves (0x10 with ti
 b6 b b5_b6           # 1 from sub-state 0x10 step 2; with it set boss5_restart enters sub-state 0x10 step 4
 bc b b5_sound_time   # countdown in state 2: obj_sound_3d when it reaches 0; cleared at init
 
-# Boss type 3 (boss_type_3, boss3_*). Not listed: +0x9c, +0x9e, +0xa0, +0xa3,
-# +0xa7 (timers of single sub-states).
+# Boss type 3 (boss_type_3, boss3_*).
 @scope boss 3
 80 w b3_point_x      # x of the point it moves to (boss3_target_point: target x minus or plus 0x58; boss3_at_point, boss3_dir_to_point, boss3_dir_turn_to_point). State 6 saves x +6 here as a long and boss3_random_place reads it back
 84 w b3_point_depth  # depth of that point (the target's +0xe)
@@ -412,10 +416,15 @@ bc b b5_sound_time   # countdown in state 2: obj_sound_3d when it reaches 0; cle
 94 w b3_speed_y      # y speed, 8.8: boss3_fall_step adds +0x96 to it, then it << 8 to y +0xa
 96 w b3_accel_y      # y speed change per frame (negative)
 98 l b3_script       # pointer into the pattern picked by boss3_pattern_pick (boss3_player_check, sub-state 2 steps 0 and 0x10)
+9c w b3_sub0_delay   # sub-state 0: 0x1e at step 0, counted down in step 2
+9e w b3_wait         # sub-state 2 action 0: frames from boss_type_3_2_02_3_02_4_00_5_00_data, counted down in its step 2
+a0 w b3_sub0_time    # sub-state 0: frames from boss_type_3_2_02_3_00_4_00_data, counted down in steps 2, 4 and 6
 a2 b b3_hp_low       # 1 once HP is at or below the boss3_hp_threshold word for ram_stage_players
+a3 b b3_repeats      # sub-state 4 action 0xa: 3, one less each time its step 2 runs out
 a4 b b3_trail_y_step # y offset of the next trail copy, 6 at boss3_trail_start, one less each copy
 a5 b b3_trail_left   # trail copies left to put, 6 at boss3_trail_start
 a6 b b3_trail_time   # frames to the next trail copy (4; 1 when no object was free)
+a7 b b3_count_a7     # sub-state 4 action 6: count from boss_type_3_2_02_3_04_4_06_5_00_data, one less in its step 4
 a8 w b3_side_count   # boss3_player_side_count: minus 2 for a player right of the scroll 2 position + 0xc0, plus 2 otherwise; index of boss3_x_speed_from_players_data for +0x50
 aa w b3_retarget_time # boss3_target_update: its high byte counts down; at 0 the target is picked again
 ac b b3_target_num   # player number of the target (d3 of boss3_pick_player); a change adds 0x28 to +0xaa
