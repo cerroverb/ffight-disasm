@@ -247,6 +247,144 @@ texts = {a: resolve(a) for a in sorted(ins_at)}
 fallback = set()
 
 
+# ---------------------------------------------------------------- sound data
+# argument bytes of the channel commands 0x00-0x19 (chan_command_table): 0x0e-0x15 take a count or mode
+# byte and a jump address, 0x16 a jump address, 0x17 ends the channel
+COMMAND_ARGS = [0, 0, 0, 0, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 3, 3, 3, 3, 3, 3, 3, 3, 2, 0, 1, 1]
+
+
+def sound_data_lines():
+    """{address: (length, lines)} for the sound data, followed from sound_table: the count byte, the
+    instrument table pointer, the 96 big-endian header pointers, the headers (sound_command: a first
+    byte with bit 7 set is an OKI sample header of 5 bytes, otherwise a priority byte and 12
+    big-endian channel pointers), the channel data (fm_next_event: bytes of 0x20 and up are notes,
+    lower bytes commands with the argument bytes of COMMAND_ARGS; commands 0x0e-0x16 name another
+    place in the data, which is followed too) and the instruments that command 0x08 names in the
+    YM2151 channels (0x20 bytes each). Returns the lines and the labels to add."""
+    hexb = lambda a, n: ",".join(f"0x{b:02x}" for b in rom[a:a + n])
+    be = lambda a: rom[a] << 8 | rom[a + 1]
+    command_names = [names.get(t, f"command 0x{i:02x}") for i, t in enumerate(dispatch_tables[0x08A1])] \
+        if 0x08A1 in dispatch_tables else [f"command 0x{i:02x}" for i in range(26)]
+    found, new_labels = {}, {}
+    count = rom[0x1000]
+    found[0x1000] = (1, [f"\t.byte\t{hexb(0x1000, 1)}\t; number of sounds"])
+    found[0x1001] = (2, [f"\t.byte\t{hexb(0x1001, 2)}\t; instrument table at 0x{be(0x1001):04X} (big-endian)"])
+    events = {}                 # address -> (length, text) of one note or command
+    starts = {}                 # channel data start or jump target -> first sound and channel using it
+    instruments = set()
+    work = []
+    for number in range(count):
+        a = 0x1003 + 2 * number
+        header = be(a)
+        found[a] = (2, [f"\t.byte\t{hexb(a, 2)}\t; sound 0x{number:02x}: header at 0x{header:04X}" if header
+                        else f"\t.byte\t{hexb(a, 2)}\t; sound 0x{number:02x}: none"])
+        if not header or header in found:
+            continue
+        if not 0x1003 + 2 * count <= header < CODE_END:
+            sys.exit(f"sound 0x{number:02x}: header pointer 0x{header:04x}")
+        new_labels.setdefault(header, f"sound_{number:02x}_header")
+        if rom[header] & 0x80:
+            found[header] = (5, [f"\t.byte\t{hexb(header, 5)}\t; OKI sample sound: flags, sample, volume, channel bit, priority"])
+            continue
+        lines = [f"\t.byte\t{hexb(header, 1)}\t; priority (0: the sound plays in set B)"]
+        for channel in range(12):
+            pointer = be(header + 1 + 2 * channel)
+            if not 0x1003 <= pointer < CODE_END:
+                sys.exit(f"sound 0x{number:02x} channel {channel}: pointer 0x{pointer:04x}")
+            lines.append(f"\t.byte\t{hexb(header + 1 + 2 * channel, 2)}\t; channel {channel}: 0x{pointer:04X}"
+                         + (" (ends at once)" if rom[pointer] == 0x17 else ""))
+            if pointer not in starts:
+                starts[pointer] = (number, channel)
+                work.append((pointer, channel < 8))
+        found[header] = (25, lines)
+    while work:
+        a, fm = work.pop()
+        while a not in events:
+            b = rom[a]
+            if b >= 0x20:
+                events[a] = (1, None)
+                a += 1
+                continue
+            if b >= len(COMMAND_ARGS):
+                sys.exit(f"channel data at 0x{a:04x}: command 0x{b:02x}")
+            n = 1 + COMMAND_ARGS[b]
+            text = command_names[b]
+            if 0x0e <= b <= 0x16:
+                target = be(a + n - 2)
+                if not 0x1003 <= target < CODE_END:
+                    sys.exit(f"channel data at 0x{a:04x}: jump to 0x{target:04x}")
+                text += f" to 0x{target:04X}" + (f", {rom[a + 1]} times" if b < 0x12 else
+                                                 ", on the last pass, mode byte first" if b < 0x16 else "")
+                starts.setdefault(target, None)
+                work.append((target, fm))
+            if b == 0x08 and fm:
+                instruments.add(rom[a + 1])
+            events[a] = (n, text)
+            if b in (0x16, 0x17):
+                break
+            a += n
+    covered = {}
+    for a, (n, text) in events.items():
+        for b in range(a, a + n):
+            if b in covered:
+                sys.exit(f"channel data: events at 0x{covered[b]:04x} and 0x{a:04x} overlap")
+            covered[b] = a
+    for a in starts:
+        if a not in events:
+            sys.exit(f"channel data start 0x{a:04x} is inside another event")
+        new_labels.setdefault(a, f"chan_data_{a:04X}")
+    a_list = sorted(events)
+    i = 0
+    while i < len(a_list):
+        a = a_list[i]
+        n, text = events[a]
+        if text is not None:
+            found[a] = (n, [f"\t.byte\t{hexb(a, n)}\t; {text}"])
+            i += 1
+            continue
+        j = i       # a run of notes, up to 16 a line, cut at labels
+        while (j + 1 < len(a_list) and j + 1 - i < 16 and a_list[j + 1] == a_list[j] + 1
+               and events[a_list[j + 1]][1] is None and a_list[j + 1] not in starts):
+            j += 1
+        found[a] = (j + 1 - i, [f"\t.byte\t{hexb(a, j + 1 - i)}\t; notes"])
+        i = j + 1
+    # the instrument table runs from instrument_table_ptr to the first sound header, 0x20 bytes each
+    table = be(0x1001)
+    first_header = min(a for a, name in new_labels.items() if name.endswith("_header"))
+    if (first_header - table) % 0x20 or max(instruments) >= (first_header - table) // 0x20:
+        sys.exit("instrument table does not end at the first sound header")
+    for number in range((first_header - table) // 0x20):
+        a = table + 0x20 * number
+        used = "" if number in instruments else " (no sound uses it)"
+        found[a] = (0x20, [f"\t.byte\t{hexb(a, 16)}\t; instrument 0x{number:02x}{used}", f"\t.byte\t{hexb(a + 16, 16)}"])
+    # an end command right after a jump command is never read
+    for a, (n, text) in events.items():
+        if rom[a] == 0x16 and a + n not in events and rom[a + n] == 0x17:
+            found[a + n] = (1, [f"\t.byte\t{hexb(a + n, 1)}\t; end command after the jump, not reached"])
+    # tables of the program and the data no sound header leads to
+    for a, n, text in ((0x0006, 14, 'text " version 2.00 ", no reader found'),
+                       (0x01BB, 20, "voice_silence_regs: the 20 operator register values ym_voice_silence writes"),
+                       (0x0707, 97, "key_code_table: YM2151 key code by note value - 1 (fm_freq_write)"),
+                       (0x0B51, 7, "note lengths by length index 1-7"),
+                       (0x0B58, 7, "note lengths with mode bit 5"),
+                       (0x0B5F, 6, "note lengths with mode bit 4")):
+        found[a] = (n, [f"\t.byte\t{hexb(b, min(16, a + n - b))}" + (f"\t; {text}" if b == a else "")
+                        for b in range(a, a + n, 16)])
+    if any(rom[0x0B65:0x1000]):
+        sys.exit("0x0B65-0x0FFF is not zero")
+    found[0x0B65] = (0x1000 - 0x0B65, [f"\t.fill\t{0x1000 - 0x0B65},1,0x00\t; unused, zero up to the sound table at 0x1000"])
+    last = max(a + n for a, (n, lines) in found.items() if a < 0x6000 or a in events)
+    found[last] = (CODE_END - last, [f"\t.byte\t{hexb(b, min(16, CODE_END - b))}"
+                                     + ("\t; unresolved from here to 0x7FFF: no sound header or jump leads here; the bytes have the form of channel data"
+                                        if b == last else "") for b in range(last, CODE_END, 16)])
+    return found, new_labels
+
+
+sound_lines, _sound_labels = sound_data_lines()
+for _a, _name in _sound_labels.items():
+    labels.setdefault(_a, _name)
+
+
 def emit(check):
     out = ["; Final Fight (World, MAME set ffight) Z80 sound program, ff_09.12b",
            "; generated by tools/genz80.py, instructions decoded by GNU objdump (binutils-z80)", ""]
@@ -255,6 +393,8 @@ def emit(check):
     pending = []
 
     def flush():
+        if any(b != 0xff for b in pending):
+            sys.exit(f"plain data before 0x{a:04x} is not accounted for (sound_data_lines)")
         while pending:
             chunk = pending[:16]
             del pending[:16]
@@ -264,6 +404,11 @@ def emit(check):
         if a in labels and a not in ins_at:
             flush()
             out.append(f"{labels[a]}:")
+        if a in sound_lines and a not in ins_at:
+            flush()
+            out.extend(sound_lines[a][1])
+            a += sound_lines[a][0]
+            continue
         if dispatch_tables.get(a):
             flush()
             for t in dispatch_tables[a]:
