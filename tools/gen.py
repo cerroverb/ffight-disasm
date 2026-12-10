@@ -1229,6 +1229,14 @@ def move_table_lines():
     found = {}
     tables = sorted({int(m.group(1), 16) for text in texts.values()
                      for m in [re.fullmatch(r"move\.l\t#0x([0-9a-f]+),\((?:obj_move_table|0x32),a[0-6]\)", text)] if m})
+    # the same tables loaded with "lea (TABLE,pc),aR" right before "move.l aR,(obj_move_table,a6)"
+    address_of = {name: a for a, name in labels.items()}
+    order = sorted(ins_at)
+    for i, a in enumerate(order[:-1]):
+        m = re.fullmatch(r"lea\t\((\w+)(?:,pc\)|\)\.[wl]),(a[0-5])", texts[a])
+        if m and m.group(1) in address_of and texts[order[i + 1]] == f"move.l\t{m.group(2)},(obj_move_table,a6)":
+            if address_of[m.group(1)] not in tables:
+                tables.append(address_of[m.group(1)])
     # a routine that stores a table address may index further tables of 0x20 directions behind it (one
     # per speed): they are taken while each starts with x = 0, y > 0 and has y = 0 at direction 8
     for table in list(tables):
