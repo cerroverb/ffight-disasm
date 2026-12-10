@@ -964,3 +964,17 @@ be b b5_h17_go       # 1 from boss5_hit_check when it starts sub-state 0x12; sub
 @scope testwork
 02 w tw_substep      # index of the _2_ tables of test_main_step
 04 w tw_page_step    # index of the _4_ table of the page shown (test_color_page_4_table, test_dip_page_4_table and the others)
+
+# The work area of select_task (ram_select_screen; a6 in the select_step routines).
+@scope select
+02 w sel_state       # index of the select_step_2_table dispatch
+0a w sel_countdown   # 0x258 at the start, counted down by state 2; "Charsel countdown timer" in zengfr/romhack FinalFightAE known_addresses
+0c b sel_players     # bit 0 player 1, bit 1 player 2: which players the states handle
+0e b sel_stage       # copied to ram_stage by state 4
+0f b sel_area        # copied to ram_stage_area by state 4
+
+# The work area of area_spawner_run (ram_area_spawner).
+@scope areaspawner
+02 b asp_state       # index of the area_spawner_step_2_table dispatch
+20 l asp_list        # pointer into the list the spawner runs
+24 w asp_command     # word of the current list entry: index of the _24_ table

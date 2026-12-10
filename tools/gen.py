@@ -572,7 +572,9 @@ NAME_FAMILIES = (("player_", "player"), ("test_pattern_", "testpattern"), ("targ
     # obj_groups_run runs unique_obj_run with a6 = ram_unique_obj
     ("unique_obj_run", "unique"),
     # player1_task and player2_task load a6 with their own work area and dispatch to these
-    ("player1_task", "ptask"), ("player2_task", "ptask")) + tuple(
+    ("player1_task", "ptask"), ("player2_task", "ptask"),
+    # select_task runs select_step with a6 = ram_select_screen; area_spawner_run loads ram_area_spawner
+    ("select_step", "select"), ("area_spawner_step", "areaspawner")) + tuple(
     # test_main_step loads a6 = ram_test_work and dispatches to the pages
     (prefix, "testwork") for prefix in ("test_main_step_", "test_color_page", "test_dip_page", "test_io_page",
                                         "test_dot_cross_page", "test_char_page")) + tuple(
@@ -717,9 +719,9 @@ texts = {a: resolve(i.text, i) for a, i in sorted(ins_at.items())}
 # the routine never loads a6 and every a6 offset lies inside the slot; other registers are left alone.
 # A shared routine gets the names that all the type routines reaching it agree on (routine_families).
 OBJECT_SIZE = 0xC0
-FIELD_FAMILIES = ("player", "enemy", "boss", "weapon", "container", "item", "handler", "testpattern", "targetbar", "child", "layer", "spawner", "roundseq", "dynscene", "hiscore", "unique", "ptask", "obj40", "testwork")
+FIELD_FAMILIES = ("player", "enemy", "boss", "weapon", "container", "item", "handler", "testpattern", "targetbar", "child", "layer", "spawner", "roundseq", "dynscene", "hiscore", "unique", "ptask", "obj40", "testwork", "select", "areaspawner")
 NOT_COMMON = ("handler", "targetbar", "child", "layer", "spawner", "roundseq", "dynscene",
-              "hiscore", "unique", "ptask", "obj40", "testwork")     # families that only use the fields listed for the family itself
+              "hiscore", "unique", "ptask", "obj40", "testwork", "select", "areaspawner")     # families that only use the fields listed for the family itself
 A6_FIELD = re.compile(r"\((-?0x[0-9a-f]+),a6\)")
 A6_LOADED = re.compile(r",a6$|\(a6\)\+|-\(a6\)")
 
@@ -757,7 +759,7 @@ AREA_FAMILIES = {"ram_scroll1_layer": "layer", "ram_scroll2_layer": "layer", "ra
                  "ram_target_bar_p1": "targetbar", "ram_target_bar_p2": "targetbar",
                  "ram_round_seq_work": "roundseq", "ram_dynamite_scene": "dynscene",
                  "ram_scroll_spawner": "spawner", "ram_p1_task": "ptask", "ram_p2_task": "ptask",
-                 "ram_test_work": "testwork"}
+                 "ram_test_work": "testwork", "ram_area_spawner": "areaspawner"}
 A6_AREA = re.compile(r"lea\t\((\w+)-RAM_A5_BASE,a5\),a6$")
 A6_USED = re.compile(r"[(,]a6\)")
 
