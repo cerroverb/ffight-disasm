@@ -538,3 +538,47 @@ bf b h17_toggle      # variant 1: switched between 0 and 1 in state 2 step 0
 # Container type 0b (the moving floor).
 @scope container 0b
 80 b cnt0b_step      # step of state 2, by ram_stage_players (the _stage_players_NN routines set 0 to 3)
+
+# More handler types. Each section lists what the type's own routines show.
+@scope handler 04
+80 w h04_saved_34    # word +0x34 of ram_scroll2_layer saved at init; variant 2 of state 2 writes it back
+82 b h04_saved_32    # byte +0x32 of ram_scroll2_layer saved at init and written back with it
+
+@scope handler 07
+80 l h07_tiles       # pointer a0 kept from init; handler07_tile_put reads through it
+84 w h07_toggle      # 0 or 2, switched in sub-state 2 of state 2; added to the offset handler07_tile_put uses
+
+@scope handler 09 10
+80 l h_frames        # pointer a0 kept from init; state 4 reads the entry +0x84 through it
+84 w h_frame_index   # entry counter of state 4, one on each time (& 7 in type 09, & 3 in type 10)
+
+@scope handler 0a
+84 w h0a_index       # counter of state 4, 0 to 2
+
+@scope handler 0e 0f
+80 w h0e_index       # table offset stepped by 2 (handler0e_block_put reads it; type 0e sets 4 in sub-state 6)
+82 b h0e_time        # frames between two steps (4 in type 0e, 5 in type 0f)
+
+@scope handler 11
+84 w h11_toggle      # 0 or 1, switched by handler11_tile_toggle
+86 l h11_tiles       # pointer a0 kept from init
+
+@scope handler 14
+84 w h14_toggle      # 0 or 2, switched by handler14_tiles_swap
+
+@scope handler 28
+80 l h28_step        # BCD 500, as +0x80 of handler type 27
+84 l h28_left        # BCD 20000, as +0x84 of handler type 27
+
+@scope handler 2a
+80 l h2a_list        # pointer into its step list (handler2a_step_next)
+84 b h2a_child_dir   # byte from the list; handler2a_child_spawn copies it to +0x36 of the child
+
+@scope handler 2f
+80 b h2f_count       # 0 at init, one on each time in state 2
+
+@scope handler 34
+80 l h34_owner       # the object that put it (enemy05_type34_spawn, boss3_type34_spawn store a6 here); state 2 reads it into a3
+
+@scope handler 37
+80 w h37_value       # 0x180 at init; lowered by 2 to 0x100 in sub-state 4 and raised by 2 to 0x180 in sub-state 8; added in state 2
