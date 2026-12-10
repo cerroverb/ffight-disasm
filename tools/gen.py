@@ -1394,6 +1394,46 @@ def attract_screen_lines():
     return found
 
 
+SPAWN_CLASSES = {0x02: "enemy", 0x04: "boss", 0x06: "weapon", 0x08: "handler", 0x0a: "container",
+                 0x0c: "unique object", 0x10: "scroll spawner", 0x12: "item", 0x14: "obj40"}
+
+
+def area_spawn_lines():
+    """{address: (length, lines)} for the lists area_spawn_all walks: area_spawn_lists has a long per
+    stage to word offsets by area (spawn_list_for_area); a list is spawn entries of 0xe bytes ended by a
+    negative word. spawn_entry reads an entry as: word 0, x, y (0x8000 or more: a random part is added),
+    class code byte (index of spawn_entry_a3_6_table), type, variant and parameter bytes, direction,
+    the uncounted flag, the difficulty byte (negative: ram_difficulty_lo) and one more byte. The byte
+    names are those of the enemy path (loc_0061BA); the other classes were not checked field by field."""
+    address_of = {name: a for a, name in labels.items()}
+    table = address_of["area_spawn_lists"]
+    word = lambda a: rom[a] << 8 | rom[a + 1]
+    found = {}
+    for stage in range(10):
+        lists = int.from_bytes(rom[table + 4 * stage:table + 4 * stage + 4], "big")
+        found[table + 4 * stage] = (4, [f"\t.long\t0x{lists:08x}\t| stage {stage}"])
+        offsets, lowest = [], 1 << 30
+        while 2 * len(offsets) < lowest:
+            offsets.append(word(lists + 2 * len(offsets)))
+            lowest = min(lowest, offsets[-1])
+        for area, offset in enumerate(offsets):
+            found[lists + 2 * area] = (2, [f"\t.short\t0x{offset:04x}\t| stage {stage} area {area}: list at 0x{lists + offset:06X}"])
+        for area, offset in enumerate(offsets):
+            a = lists + offset
+            while a not in found:
+                if word(a) >= 0x8000:
+                    found[a] = (2, [f"\t.short\t0x{word(a):04x}\t| end of the list"])
+                    break
+                kind = SPAWN_CLASSES.get(rom[a + 6], "nothing")
+                found[a] = (14, [
+                    f"\t.short\t0x{word(a):04x},0x{word(a + 2):04x},0x{word(a + 4):04x}"
+                    f"\t| spawn entry: word 0, x, y; {kind} type 0x{rom[a + 7]:02x}",
+                    "\t.byte\t" + ",".join(f"0x{b:02x}" for b in rom[a + 6:a + 14])
+                    + "\t| class code, type, variant, parameter, direction, uncounted, difficulty, last byte"])
+                a += 14
+    return found
+
+
 def comment_anim_scripts():
     for a, ins in ins_at.items():
         m = re.fullmatch(r"movea\.l\t#0x([0-9a-f]+),a1", texts[a])
@@ -1478,6 +1518,7 @@ data_pointers = data_pointer_tables()
 text_lines = text_string_lines()
 typed_lines = typed_string_lines()
 attract_lines = attract_screen_lines()
+spawn_lines = area_spawn_lines()
 
 
 def label_data_immediates():
@@ -1592,6 +1633,12 @@ def emit(check):
                        f"\t| shape 0x{number:02x}: {rom[a] << 8 | rom[a + 1]} tiles")
             out.append(f"\t.long\t0x{int.from_bytes(rom[a + 4:a + 8], 'big'):08x}\t| its x and y steps")
             a += 8
+            continue
+        if a in spawn_lines and a not in ins_at and not any(
+                b in labels or b in ins_at for b in range(a + 1, a + spawn_lines[a][0])):
+            flush()
+            out.extend(spawn_lines[a][1])
+            a += spawn_lines[a][0]
             continue
         if a in attract_lines and not any(b in labels or b in ins_at for b in range(a + 1, a + attract_lines[a][0])):
             flush()

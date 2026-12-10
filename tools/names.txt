@@ -2206,3 +2206,4 @@
 0646A2 obj_shape_table          # obj_draw_sprites: 104 entries of 8 bytes by frame byte 2: word number of tiles (OBJ entries taken from ram_obj_budget), word 0, long address of the x and y step words the obj_draw_fmt routines add from tile to tile
 080000 scroll3_tile_blocks       # scroll3_map_addr: 0x100 bytes per block number of layer_map_block (8 rows of 8 tiles, a tile word and an attribute word each)
 090000 scroll2_tile_blocks       # scroll2_map_addr: 0x400 bytes per block number (16 rows of 16 tiles, a tile word and an attribute word each)
+006330 area_spawn_lists          # area_spawn_all: a long per stage to a table of word offsets by area; each list is spawn entries of 0xe bytes (spawn_entry) ended by a negative word
