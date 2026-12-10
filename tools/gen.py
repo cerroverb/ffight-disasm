@@ -1261,7 +1261,8 @@ def box_table_lines():
                 text = f"body box 0x{(a - table) // 8:02x}: x offset, y offset, half width, half height"
             found[a] = f"\t.short\t{words}\t| {text}"
         # the attack box entries (0x10 bytes each, obj_boxes_update) up to the next label, instruction
-        # or script, when that distance is a multiple of 0x10
+        # or script, when that distance is a multiple of 0x10; the list is cut at the first entry
+        # whose word +8 is not a multiple of 0x20 below 0x1000 (the attack data rows are 0x20 apart)
         end = table + offset
         while end < SIZE and end - table - offset < 0x800 and not (
                 end > table + offset and end in labels or end in ins_at or end in anim_entries or end in anim_frames):
@@ -1269,6 +1270,9 @@ def box_table_lines():
         if (end - table - offset) % 16 or end - table - offset >= 0x800:
             continue
         for a in range(table + offset, end, 16):
+            index = rom[a + 8] << 8 | rom[a + 9]
+            if index % 0x20 or index >= 0x1000:     # not an attack data index: other data from here on
+                break
             first = ",".join(f"0x{rom[b] << 8 | rom[b + 1]:04x}" for b in range(a, a + 8, 2))
             second = ",".join(f"0x{rom[b] << 8 | rom[b + 1]:04x}" for b in range(a + 8, a + 16, 2))
             found.setdefault(a, f"\t.short\t{first}\t| attack box 0x{(a - table - offset) // 16:02x}: x offset, y offset, half width, half height")
