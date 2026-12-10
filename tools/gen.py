@@ -1554,6 +1554,36 @@ def scroll_spawn_lines():
     return found
 
 
+def tile_block_lines():
+    """{address: (length, lines)} for tile_blocks (tile_block_draw): word offsets, 16-byte entries
+    (mode, scroll 1 address, columns - 1, rows - 1, attribute, source address) and the source data:
+    for each column a run of rows, a tile word each (modes 0 and 4) or a tile and an attribute word
+    (modes 2 and 6)."""
+    address_of = {name: a for a, name in labels.items()}
+    table = address_of["tile_blocks"]
+    word = lambda a: rom[a] << 8 | rom[a + 1]
+    long = lambda a: int.from_bytes(rom[a:a + 4], "big")
+    found = {}
+    count = word(table) // 2
+    for block in range(count):
+        entry = table + word(table + 2 * block)
+        found[table + 2 * block] = (2, [f"\t.short\t0x{word(table + 2 * block):04x}\t| tile block 0x{block:02x} at 0x{entry:06X}"])
+        mode, columns, rows, source = word(entry), word(entry + 6) + 1, word(entry + 8) + 1, long(entry + 12)
+        found.setdefault(entry, (16, [
+            f"\t.short\t0x{mode:04x}\t| tile block 0x{block:02x}: mode",
+            f"\t.long\t0x{long(entry + 2):08x}\t| scroll 1 address",
+            f"\t.short\t0x{columns - 1:04x},0x{rows - 1:04x},0x{word(entry + 10):04x}\t| columns - 1, rows - 1, attribute",
+            f"\t.long\t0x{source:08x}\t| source: {columns} columns of {rows} tiles"]))
+        size = 4 if mode in (2, 6) else 2
+        for column in range(columns):
+            start = source + column * rows * size
+            for a in range(start, start + rows * size, 32):
+                stop = min(a + 32, start + rows * size)
+                text = f"\t| tile block 0x{block:02x} column {column}" if a == start else ""
+                found.setdefault(a, (stop - a, ["\t.short\t" + ",".join(f"0x{word(b):04x}" for b in range(a, stop, 2)) + text]))
+    return found
+
+
 def shape_step_lines():
     """{address: (length, line)} for the x and y step words of the shapes (the long of each
     obj_shape_table entry): the obj_draw_fmt routines add one pair before the first tile and one after
@@ -1668,6 +1698,7 @@ attract_lines = attract_screen_lines()
 spawn_lines = area_spawn_lines()
 shape_steps = shape_step_lines()
 scroll_spawns = scroll_spawn_lines()
+tile_block_data = tile_block_lines()
 
 
 def label_data_immediates():
@@ -1782,6 +1813,12 @@ def emit(check):
                        f"\t| shape 0x{number:02x}: {rom[a] << 8 | rom[a + 1]} tiles")
             out.append(f"\t.long\t0x{int.from_bytes(rom[a + 4:a + 8], 'big'):08x}\t| its x and y steps")
             a += 8
+            continue
+        if a in tile_block_data and a not in ins_at and a not in attract_lines and not any(
+                b in labels or b in ins_at or b in tile_block_data for b in range(a + 1, a + tile_block_data[a][0])):
+            flush()
+            out.extend(tile_block_data[a][1])
+            a += tile_block_data[a][0]
             continue
         if a in scroll_spawns and a not in ins_at and not any(
                 b in labels or b in ins_at or b in scroll_spawns for b in range(a + 1, a + scroll_spawns[a][0])):
