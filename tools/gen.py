@@ -904,16 +904,22 @@ def routine_families(routines):
 ALLOCATORS = {"list_pop_a4": "handler", "obj_child_alloc": "child", "obj_child_alloc_a3": "child",
               "obj40_alloc": "obj40", "enemy_alloc": "common", "boss_alloc": "common",
               "weapon_alloc": "common", "item_alloc": "common", "container_alloc": "common"}
-PLAYER_LOADED = re.compile(r"lea\t\(ram_player[12]_obj-RAM_A5_BASE,a5\),(a[0-4])")
+# object pools whose address a routine loads into a0 to a4, and the scope of their slots
+POOL_LOADED = re.compile(r"lea\t\((ram_\w+)-RAM_A5_BASE,a5\),(a[0-4])")
+POOLS = {"ram_player1_obj": "player", "ram_player2_obj": "player", "ram_enemy_obj": "common",
+         "ram_weapon_obj": "common", "ram_boss_obj": "common", "ram_container_obj": "common",
+         "ram_item_obj": "common", "ram_handler_obj": "handler"}
 
 
 def name_new_objects(fields, used, routines):
     """Names for (0xNN,aR) operands, R = 0 to 4, where every path from the start of the routine (the
     code from one named label to the next) gives aR the same kind of object: a4 after an allocator
-    call is a slot of that pool, a register loaded with "lea ram_player1_obj" or "lea ram_player2_obj"
-    is a player. Any other write to the register, and any other call, ends the knowledge; where paths
+    call is a slot of that pool, a register loaded with the address of an object pool (POOLS) is a slot
+    of it and stays one over "lea (0xc0,aR),aR". Any other write to the register, and any other call, ends the knowledge; where paths
     with different knowledge meet, nothing is named."""
     scopes = {kind: fields.get(kind, {}) for kind in set(ALLOCATORS.values())}
+    scopes["common"] = fields.get("common", {})
+    scopes["handler"] = fields.get("handler", {})
     scopes["player"] = dict(fields.get("common", {}))
     scopes["player"].update(fields.get("player", {}))
     regs = ("a0", "a1", "a2", "a3", "a4")
@@ -923,6 +929,37 @@ def name_new_objects(fields, used, routines):
     entered = set()                         # addresses that another routine branches or calls to
     for a, ins in ins_at.items():
         entered.update(t for t in ins.targets if routine_of.get(t) != routine_of[a])
+    # registers a routine may change: those its own code writes, those of every routine it calls,
+    # jumps or falls into, and all of them when it calls or jumps through a register or a table
+    clobbers = {}
+    leaves = {}
+    for name, addrs in routines.items():
+        inside = set(addrs)
+        own, out = set(), set()
+        for a in addrs:
+            ins, text = ins_at[a], texts[a]
+            own.update(r for r in regs if writes[r].search(text))
+            following = list(ins.targets)
+            if ins.flow not in ("stop", "jump"):
+                following.append(a + ins.length)
+            elif ins.flow == "jump" and not ins.targets:
+                own.update(regs)
+            if text.startswith(("jsr", "bsr")) and not ins.targets:
+                own.update(regs)
+            if re.search(r"\(a[0-6]\)$|,pc,d[0-7]\.w\)$", text) and text.startswith(("jsr", "jmp")):
+                own.update(regs)
+            out.update(routine_of[t] for t in following if t in routine_of and t not in inside)
+            if any(t not in routine_of for t in following):
+                own.update(regs)
+        clobbers[name], leaves[name] = own, out
+    changed = True
+    while changed:
+        changed = False
+        for name in routines:
+            merged = set(clobbers[name]).union(*(clobbers[n] for n in leaves[name]))
+            if merged != clobbers[name]:
+                clobbers[name] = merged
+                changed = True
     for name, addrs in routines.items():
         if name is None:
             continue
@@ -941,14 +978,23 @@ def name_new_objects(fields, used, routines):
             ins, text = ins_at[a], texts[a]
             after = dict(state[a])
             for r in regs:
-                if writes[r].search(text):
+                if text == "lea\t(0xc0,%s),%s" % (r, r) and after.get(r) in ("player", "common", "handler"):
+                    # the next slot of the pool; the enemy slots follow the two players
+                    after[r] = "common" if after[r] == "player" else after[r]
+                elif writes[r].search(text):
                     after.pop(r, None)
-            p = PLAYER_LOADED.fullmatch(text)
+            p = POOL_LOADED.fullmatch(text)
+            if p and p.group(1) not in POOLS:
+                p = None
             call = re.fullmatch(r"(?:jsr|bsr(?:\.[sw])?)\t\(?(\w+)\)?(?:\.w|\.l)?", text)
             if p:
-                after[p.group(1)] = "player"
+                after[p.group(2)] = POOLS[p.group(1)]
             elif ins.flow == "call" or text.startswith(("jsr", "bsr")):
-                after = {}
+                called = [routine_of.get(t) for t in ins.targets]
+                lost = set(regs) if not called or None in called else set().union(*(clobbers[n] for n in called))
+                if re.search(r"\(a[0-6]\)$|,pc,d[0-7]\.w\)$", text):
+                    lost = set(regs)
+                after = {r: k for r, k in after.items() if r not in lost}
                 if call and call.group(1) in ALLOCATORS:
                     after["a4"] = ALLOCATORS[call.group(1)]
             following = [t for t in ins.targets if t in inside and ins.flow != "call"]
