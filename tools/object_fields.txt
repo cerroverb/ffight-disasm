@@ -868,3 +868,17 @@ be b b5_h17_go       # 1 from boss5_hit_check when it starts sub-state 0x12; sub
 3e w dyn_p2_82       # +0x82 of ram_player2_obj
 42 w dyn_screen_left # ram_screen_left
 44 w dyn_screen_y    # ram_screen_y
+
+# High score entry: fields of the player task work area (ram_p1_task, ram_p2_task; a6 in the
+# hiscore_ routines, which player1_task and player2_task call through hiscore_entry_run).
+@scope hiscore
+20 w hs_step         # index of hiscore_entry_step_20_table (0 rank check, 2 entry, 4 wait, 6 end)
+22 w hs_blink_step   # index of hiscore_letter_blink_22_table; cleared when the letter or the position changes
+28 b hs_running      # 1 from hiscore_entry_run, cleared by step 6: the run loop ends
+29 b hs_rank         # d0 of hiscore_rank (4 or more: no entry)
+2a w hs_time         # 0x384 frames for the entry, then 0x78 for the wait of step 4; hiscore_blink_rate takes the blink time from its bits 7 to 9
+2c b hs_blink_time   # frames of a blink step, from hiscore_blink_rate_data
+2d b hs_repeat_time  # frames before a held direction moves again (0xa after a new press, then 7)
+2e l hs_initials     # the three letters and a 0 byte (0x20202000 at the start); hiscore_letter_store writes at offset +0x34
+32 b hs_letter       # index into hiscore_letter_set
+34 b hs_position     # which of the letters is being entered
