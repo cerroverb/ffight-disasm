@@ -731,6 +731,11 @@ A6_FIELD = re.compile(r"\((-?0x[0-9a-f]+),a6\)")
 A6_LOADED = re.compile(r",a6$|\(a6\)\+|-\(a6\)")
 
 
+# object pools whose address a routine loads into a0 to a4, and the scope of their slots
+POOL_LOADED = re.compile(r"lea\t\((ram_\w+)-RAM_A5_BASE,a5\),(a[0-4])")
+POOLS = {"ram_player1_obj": "player", "ram_player2_obj": "player", "ram_enemy_obj": "common",
+         "ram_weapon_obj": "common", "ram_boss_obj": "common", "ram_container_obj": "common",
+         "ram_item_obj": "common", "ram_handler_obj": "handler"}
 ENTRY_KINDS = {}               # "@entry NAME REG KIND ...": what a0 to a4 point to when the routine NAME, or a
                                # routine named NAME_..., starts
 COMMON_ROUTINES = set()        # "@routines" lines: shared routines that use the common names for any caller
@@ -745,6 +750,9 @@ def read_object_fields():
             continue
         if line[0] == "@entry":
             ENTRY_KINDS[line[1]] = dict(zip(line[2::2], line[3::2]))
+            continue
+        if line[0] == "@pool":          # "@pool RAM_NAME KIND": a register loaded with this address is a KIND record
+            POOLS[line[1]] = line[2]
             continue
         if line[0] == "@routines":
             COMMON_ROUTINES.update(line[1:])
@@ -923,11 +931,6 @@ POINTER_LOADED = re.compile(r"movea\.[wl]\t\((\w+),a6\),(a[0-4])")
 ALLOCATORS = {"list_pop_a4": "handler", "obj_child_alloc": "child", "obj_child_alloc_a3": "child",
               "obj40_alloc": "obj40", "enemy_alloc": "common", "boss_alloc": "common",
               "weapon_alloc": "common", "item_alloc": "common", "container_alloc": "common"}
-# object pools whose address a routine loads into a0 to a4, and the scope of their slots
-POOL_LOADED = re.compile(r"lea\t\((ram_\w+)-RAM_A5_BASE,a5\),(a[0-4])")
-POOLS = {"ram_player1_obj": "player", "ram_player2_obj": "player", "ram_enemy_obj": "common",
-         "ram_weapon_obj": "common", "ram_boss_obj": "common", "ram_container_obj": "common",
-         "ram_item_obj": "common", "ram_handler_obj": "handler"}
 
 
 def name_new_objects(fields, used, routines):
@@ -941,6 +944,8 @@ def name_new_objects(fields, used, routines):
     scopes["handler"] = fields.get("handler", {})
     scopes["player"] = dict(fields.get("common", {}))
     scopes["player"].update(fields.get("player", {}))
+    for kind in set(POOLS.values()) | {k for kinds in ENTRY_KINDS.values() for k in kinds.values()}:
+        scopes.setdefault(kind, fields.get(kind, {}))       # records with only their own fields
     regs = ("a0", "a1", "a2", "a3", "a4")
     writes = {r: re.compile(r",%s$|\(%s\)\+|-\(%s\)|movem\.[wl]\t\S+,\S*%s" % (r, r, r, r)) for r in regs}
     field_of = {r: re.compile(r"\((0x[0-9a-f]+),%s\)" % r) for r in regs}

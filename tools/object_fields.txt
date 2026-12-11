@@ -1236,3 +1236,71 @@ be b b5_h17_go       # 1 from boss5_hit_check when it starts sub-state 0x12; sub
 @entry ride_lift_obj a0 player
 @entry select_cursor_move a4 player
 @entry select_confirm a4 player
+
+# Records outside the object slots. '@pool RAM_NAME KIND' says that a register loaded with that address points to a KIND record.
+@scope taskslot
+00 b task_state      # 0 free; 1 waiting (irq2_vblank and queue_task count +1 down and set 4 at 0); 2 from trap3_handler with d0 = 0; 4 resumed by task_scheduler from the saved sr/pc/usp (trap4_handler sets it); 8 running (set by both resume routines); 0xc new, started at the routine +4 with the stack +0xc (task_start_gfx, trap7_handler write the word 0x0c00 at +0); task_scheduler runs a slot when it is 4 or more
+01 b task_wait       # frames left in state 1 (trap3_handler stores d0 as the low byte of the word at +0; irq2_vblank and queue_task count it down); task_start_gfx stores the argument d0 here and the started routine reads it from a0 (typed_text_run, palette_fade_task)
+02 w task_sr         # sr saved from the exception frame by trap3_handler and trap4_handler; pushed again by the state 4 resume code before rte
+04 l task_pc         # pc saved by trap3_handler and trap4_handler (state 4 resume pushes it); start routine for state 0xc (task_start_gfx and trap7_handler store a0, the start code jumps to it)
+08 l task_usp        # usp saved by trap3_handler and trap4_handler, loaded by the state 4 resume code
+0c l task_stack      # long from game_init_data, one per slot (game_init); loaded into usp by the state 0xc start code
+@pool ram_task_slots taskslot
+@scope coinslot
+00 w coin_history    # coin input bit of the last 4 frames, newest in bit 0 (coin_edge_detect builds it from ram_system_inputs +3 to +0); state 0 waits for bits 0-1 = 01, state 2 for bit 0 = 0
+02 b coin_uncounted  # coins not yet sent to the coin counter: coin_insert adds one, coin_counter_pulse takes one and sets the counter bit
+03 b coin_partial    # coins toward the next credit (coin_insert adds one while ram_credits is below 9, clears it when it reaches +6)
+04 b coin_pulse_time # 0x3c from coin_counter_pulse when it sets the counter bit; counted down each call, the bit is cleared at 0x1e
+05 b coin_state      # index of coin_slot_update_a0_5_table (0 wait for the input, 2 input held, 4 reset)
+06 b coin_per_credit # coins for one step of credits: high byte of the coin_dips_load_data word (coin_dips_load writes +6/+7 as a word; 0x0101 with ram_two_coins_start); coin_insert compares +3 with it
+07 b coin_credits    # credits added to ram_credits when +3 reaches +6 (coin_insert)
+08 b coin_hold_time  # 0x31 when state 0 sees the input; state 2 counts it down while the input is held and calls coin_insert at release only when it is not 0; state 4 clears it
+@pool ram_coin_slot1 coinslot
+@pool ram_coin_slot2 coinslot
+@scope recwork
+00 l rec_ptr         # pointer to the current (count, input) byte pair; 2 is added for each new pair
+04 w rec_left        # bytes left for recording: 0x7ffe from input_rec_start, 2 taken per new pair; input_rec_put ends the recording at 0 (outside test mode with DSWA bit 6)
+06 w rec_frames      # input_rec_put in test mode with DSWA bit 6: word counted down each frame, the recording ends at 0; input_rec_play_one uses the byte at +6 as the frames left of the current pair (loaded from the pair's count byte)
+@pool ram_rec_p1 recwork
+@pool ram_rec_p2 recwork
+@scope hitlist
+00 w hl_room         # free entries: tested before a push, one taken per push (hit_list_push_target_12_02 loc_00341C, hit_list_push_attacker_12_02 loc_0035A2)
+02 l hl_top          # stack pointer of the list: the object address word is pushed with move.w a6,-(a3) and the pointer stored back
+06 w hl_depth_min    # targets list only: a negative depth difference (object minus player) is accepted when it is not below this word (unsigned compare)
+08 w hl_depth_max    # targets list only: a positive depth difference is accepted up to this word; obj_hit_lists_push does nothing while it is 0
+0a w hl_x_add        # targets list only: added to the x difference (object minus player) before the compare with +0xc
+0c w hl_x_width      # targets list only: the x difference plus +0xa must not be above it (unsigned)
+@pool ram_p1_attack_targets hitlist
+@pool ram_p2_attack_targets hitlist
+@pool ram_p1_attackers hitlist
+@pool ram_p2_attackers hitlist
+@scope hitbox
+00 l hbox_data       # pointer to the box data picked from hit_box_build_data by class +0x12 and type +0x13
+04 w hbox_x          # object x plus the first box data word (minus it when facing +0x2e is set); copied to ram_hit_x by the two callers
+06 w hbox_y          # object y plus the second box data word; copied to ram_hit_y
+@pool ram_hit_box hitbox
+@scope dynpart
+00 b dp_active       # 1 from dynamite_player_setup, cleared by dynamite_players_setup; dynamite_player_run returns while it is 0 (raw-encoded lines)
+02 b dp_state        # index of dynamite_player_run_a4_2_table; cleared as a long with +3 to +5 by dynamite_player_setup, set to 4 by the long 0x4000000 in dynamite_player_run_a4_2_02 once dyn_gray_go or dyn_continue is set
+03 b dp_substate     # index of dynamite_player_run_a4_2_02_a4_3_table and dynamite_player_run_a4_2_04_a4_3_table
+06 w dp_x            # x that dynamite_part_scroll2_addr passes to dynamite_scroll2_addr; from dynamite_player_setup_data_2 by character (dynamite_player_setup)
+08 w dp_columns      # 0xa from dynamite_player_setup: outer loop count of dynamite_part_draw (a0 + 0x40 each)
+0a w dp_y            # y for dynamite_scroll2_addr (dynamite_part_scroll2_addr, dynamite_part_frame_draw); from dynamite_player_setup_data_3
+0c w dp_rows         # 7 from dynamite_player_setup: inner loop count of dynamite_part_draw (a2 + 4 each)
+13 b dp_player       # copy of +0x13 of the player object (dynamite_player_setup); dynamite_part_draw tests it for 0
+14 b dp_char         # player +0x81 & 0x7f (dynamite_player_setup); index of dynamite_part_frame_next_data, dynamite_part_frame_draw_data and dynamite_player_run_a4_2_04_a4_3_02_data
+18 l dp_tiles        # pointer to the tile words dynamite_part_draw copies (long of dynamite_player_setup_data_4 by character)
+1c w dp_attr         # attribute word written after each tile by dynamite_part_draw; loaded into d5 by dynamite_part_frame_draw; from dynamite_player_setup_data
+1e w dp_frame_time   # counted down each frame by dynamite_player_run_a4_2_02_a4_3_02 and reloaded from +0x26; 0x1e from dynamite_player_run_a4_2_04_a4_3_00, counted down by _3_02
+20 w dp_frame_x      # x that dynamite_part_frame_draw passes to dynamite_scroll2_addr; +6 plus 0x30 (dynamite_player_setup)
+22 w dp_frame_pos    # offset into the frame list of dynamite_part_frame_next_data for +0x14: cleared by dynamite_player_run_a4_2_00, 2 added per step, set to 2 at a negative word (dynamite_part_frame_next)
+24 w dp_frame        # frame number that dynamite_part_frame_draw multiplies by 4 into dynamite_part_frame_draw_data; from the frame list (dynamite_part_frame_next); 3 when dyn_continue is set (dynamite_player_run_a4_2_04_a4_3_02), else that routine writes a byte of its _data table to +0x24 (the high byte of this word)
+26 w dp_frame_period # 0xf from dynamite_player_run_a4_2_02_a4_3_00, 4 once dyn_time is 0 (dynamite_part_frame_next); copied to +0x1e after each step
+@pool ram_dynamite_p1 dynpart
+@pool ram_dynamite_p2 dynpart
+@entry dynamite_player_run a4 dynpart
+@entry dynamite_part_draw a4 dynpart
+@entry dynamite_part_scroll2_addr a4 dynpart
+@entry dynamite_part_frame_next a4 dynpart
+@entry dynamite_part_frame_draw a4 dynpart
+@entry dynamite_player_setup a1 player a2 dynpart

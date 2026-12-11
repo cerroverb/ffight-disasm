@@ -72,3 +72,5 @@ Tool files in more detail:
 - `tools/ram.txt` work RAM variable names, used for absolute operands and, outside the power-on self test, for `(d16,a5)` operands (the game keeps a5 at 0xffff8000); an optional size field makes operands inside a table or structure print as NAME+offset
 - `tools/hardware.txt` CPS1 hardware addresses, emitted as `.equ` and used for absolute operands; from MAME `cps1.cpp`, `cps1.h` and `cps1_v.cpp`
 - `tools/genz80.py` Z80 source generator; GNU objdump (binutils-z80) decodes the instructions, the script follows the control flow and the inline jump tables of the dispatcher at 0x0021
+
+Records outside the object slots (task slots, coin slots, input recording work areas, hit lists, the hit box, the dynamite scene parts) have their own scopes in `tools/object_fields.txt`. A line `@pool RAM_NAME KIND` there says that a register loaded with that address points to a record of that kind; `@entry` lines accept these kinds too.
