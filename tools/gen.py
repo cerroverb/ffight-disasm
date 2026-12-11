@@ -1172,6 +1172,47 @@ def name_new_objects(fields, used, routines, known):
                 texts[a] = field_of[r].sub(sub, texts[a])
 
 
+def name_observed_kinds(fields, used):
+    """Names for "(0xNN,aR)" operands that are still numbers, from tools/operand_kinds.txt: lines
+    "ADDRESS REGISTER KIND  # ..." say what the register pointed to at that instruction in MAME runs
+    (bot/reg_taps.lua). KIND is "player", "common", "handler", a family with a type ("enemy 03",
+    "handler 1b") or a record scope of tools/object_fields.txt. This is what was seen, not what every
+    path proves, so it is used last and only where the rules above left a number."""
+    path = os.path.join(ROOT, "tools", "operand_kinds.txt")
+    if not os.path.exists(path):
+        return
+
+    def scope_of(kind):
+        words = kind.split()
+        if words[0] == "player":
+            scope = dict(fields.get("common", {}))
+            scope.update(fields.get("player", {}))
+            return scope
+        if len(words) == 1:
+            return dict(fields.get(words[0], {}))
+        scope = {} if words[0] in NOT_COMMON else dict(fields.get("common", {}))
+        scope.update(fields.get(words[0], {}))
+        number = int(words[1], 16)
+        scope.update(fields.get((words[0], "%02x" % number), fields.get((words[0], "%x" % number), {})))
+        return scope
+
+    for line in open(path):
+        spec = line.split("#")[0].split()
+        if not spec:
+            continue
+        a, reg, kind = int(spec[0], 16), spec[1], " ".join(spec[2:])
+        if a not in texts:
+            sys.exit(f"operand_kinds.txt: no instruction at 0x{a:06x}")
+        scope = scope_of(kind)
+
+        def sub(m):
+            field = scope.get(int(m.group(1), 16))
+            if field:
+                used.add(field)
+            return f"({field},{reg})" if field else m.group(0)
+        texts[a] = re.sub(r"\((0x[0-9a-f]+),%s\)" % reg, sub, texts[a])
+
+
 def name_object_fields():
     fields = read_object_fields()
     names = {n for scope in fields.values() for n in scope.values()}
@@ -1221,6 +1262,7 @@ def name_object_fields():
                 used.add(ending[0])
                 texts[a] = f"lea\t({ending[0]}+0x{FIELD_SIZE[ending[0]]:x},a6),{m.group(2)}"
     name_new_objects(fields, used, routines, known)
+    name_observed_kinds(fields, used)
     return sorted({(o, n) for scope in fields.values() for o, n in scope.items() if n in used})
 
 
