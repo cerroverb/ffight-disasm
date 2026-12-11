@@ -2240,3 +2240,16 @@
 0C9780 scroll3_block_map_stage_8
 0C97C0 scroll3_block_map_stage_9
 071DD2 exc_text_strings          # exc_text_print: word offsets, then per text a column byte, a row byte, an attribute byte and character bytes up to a 0; 0x5c starts a new column, row and attribute
+00746C player_attack_hit_tail    # shared end of the player attack hit routines: entered from player_attack_hit_a3_12_04, _13_01 and _13_02 as well as from the code before it; a1 = attacking player, a3 = target
+0076C2 attacker_hit_player_tail_a # shared code of the attacker_hit_player routines (entered from attacker_hit_player_a1_12_02 too); a1 = attacker, a3 = the player hit
+0076F6 attacker_hit_player_tail_b # the same, entered from attacker_hit_player
+0077EC pvp_depth_check_tail      # entered from player_vs_player_hits (bne.w, twice) with a1 = attacking player, a3 = the other player
+0078F8 box_vs_body               # attack_vs_body from its second instruction: hit_box_vs_body enters here with a0 already set; a3 = target
+00BE84 player_grip_scan_found    # entered from player_grip_scan_list with a0 = the enemy or boss slot found
+016C56 obj_draw_fmt_10_shared    # part of obj_draw_fmt_10 that obj_draw_fmt_14 also enters (beq.s)
+016FCA debug_body_box_xy_shared  # part of debug_body_box_xy that debug_attack_box_xy also enters
+01700C debug_body_box_xy_left_shared # part of debug_body_box_xy_left that debug_attack_box_xy_left also enters
+006568 hit_tail_006568           # tail inside hit_target_ready, entered from container_attack_hits_13_02 and other _13_ entries after attack_vs_body; a1 = attacker (the container), a3 = target
+00659C hit_tail_00659C           # the same kind of tail with hit_damage_by_distance
+00660C hit_tail_00660C           # tail after hit_damage_by_distance_data, entered from container_attack_hits_13_10 after attack_vs_body
+006644 hit_tail_006644           # tail entered from container_attack_hits_13_0a

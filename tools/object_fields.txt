@@ -1367,3 +1367,9 @@ be b b5_h17_go       # 1 from boss5_hit_check when it starts sub-state 0x12; sub
 6c w exc_video_control # ram_video_control
 7e w exc_layer_control # ram_layer_control
 @routines test_obj_init
+@entry box_vs_body a3 common
+@entry player_grip_scan_found a0 common
+@entry hit_tail_006568 a1 common a3 common
+@entry hit_tail_00659C a1 common a3 common
+@entry hit_tail_00660C a1 common a3 common
+@entry hit_tail_006644 a1 common a3 common
