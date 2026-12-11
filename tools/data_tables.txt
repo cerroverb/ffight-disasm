@@ -821,3 +821,4 @@
 02FFCE 1 b6w14  # frame data (format, shape, body box, attack box bytes; x offset, y offset, attribute words; tile words): read by obj_anim_start, obj_draw_sprites, obj_draw_fmt_00 and obj_draw_fmt_04; the labels dat_02FFF0 to dat_030000 of the ROM test cut the frame; read in MAME runs of the game (bot/read_taps.lua logs the reading instruction)
 02FFF8 4 w  # tile word of the same frame: read by obj_draw_fmt_00 and obj_draw_fmt_04; read in MAME runs of the game (bot/read_taps.lua logs the reading instruction)
 030000 16 w  # tile word of the same frame: read by obj_draw_fmt_00 and obj_draw_fmt_04; read in MAME runs of the game (bot/read_taps.lua logs the reading instruction)
+012D8C 1 ww  # animation end entry before the script after it: obj_anim_step_back reads it when it steps back from the first entry; read in a MAME run of the game (bot/read_taps.lua logs the reading instruction)

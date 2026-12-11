@@ -2,137 +2,141 @@
 # bound them. tools/gen.py writes them as plain .byte lines marked "unresolved" and stops when a plain
 # run is neither here nor declared in tools/data_tables.txt, so every byte of the ROM is an
 # instruction, a structured table or listed here with what is known about it.
-# ADDRESS LENGTH  # what was found
+# ADDRESS LENGTH [COUNT FORMAT]  # what was found
+# With COUNT and FORMAT (as in tools/data_tables.txt) the run is written by its form: the layout is how the
+# bytes look, not something a reader proves, and the listing marks each such line "unresolved".
 
-000D1E 40  # (tail of the run at 0xCF6) 5 more 8-byte entries after the 5 that hiscore_init copies (dbf 4); no reader found, the longs that point here are inside tile data
-00F73C 4  # no reference found; words 0x0030 0xffff between the last frame and anim_00F740
-00F7C0 4  # (tail of the run at 0xF7A8) words 0x0030 0xffff after the 12 walk script offsets; plr_walk_frame does not reach entry 12, no other reference found
-011232 4  # no reference found; words 0x0030 0xffff before the script at 0x11236
-0112B6 4  # (tail of the run at 0x1129E) words 0x0030 0xffff after the 12 walk script offsets, as at 0xF7C0
-012D8C 4  # no reference found; words 0x0030 0xffff before the script at 0x12D90
-012DDC 4  # (tail of the run at 0x12DC4) words 0x0030 0xffff after the 12 walk script offsets, as at 0xF7C0
-0133D0 4  # no reference found; words 0x0004 0x0018 are the offsets of the two scripts after them (0x133D4, 0x133E8)
-014E8E 124  # (tail of the run at 0x14D5E) 31 records of 4 bytes of the hold table kind after attack box 0x12; no reference found
-015706 4  # (tail of the run at 0x15702) long 0x00909a8c after the long p1_continue_digit_draw reads; not read (the player 2 copy reads its own at 0x15F7A)
-015904 4  # rest of the run that was listed at its start address: no reference found; words 0x0188 0x0188 0x0188 after the rts of loc_015900
-016178 4  # rest of the run that was listed at its start address: no reference found; words 0x0188 0x0188 0x0188 after the rts of loc_016174
-01AE0E 44  # (inside the run at 0x1AC14) 22 words after the 7 x 11 block of variant 3 of handler_type_01_2_02_data; scroll2_block_put_group does not read them with d3 = 7, d4 = 11
-01AF4C 44  # (inside the run at 0x1AC14) 22 words after the 7 x 11 block of variant 6, the same
-01E8AA 2  # zero word before the table after it; no reader found
-01F368 4  # words 0xffdc, 0x0000 after the frame of handler_type_1e_2_00_data: 0x1F368 - 0x24 is the script start 0x1F344; no reader found
-01F484 10  # words 0xff94, 0xff9c, 0xffa4, 0xffac, 0 after the frames of handler_type_1f_2_00_data: relative to 0x1F484 they name the 4 scripts 0x1F418 to 0x1F430; no reader found
-01FB4D 1  # one 0xff after the end of the list before it; no reader found
-01FB57 1  # one 0xff after the end of the list before it; no reader found
-020F06 4  # words 0xffdc, 0x0000 after the frame of handler_type_33_2_00_data, the same form as 0x1F368; no reader found
-028E2F 1  # one 0xff after the end of the list before it; no reader found
-02B05F 1  # one 0xff after the end of the list before it; no reader found
-02B0B6 8  # words 0x0000, 0x01d0, 0x0000, 0x01d0 after the one decoded entry of the obj_anim_start_n list dat_02B0B4; the reader passes obj_variant, a bound for it was not found
-02F8A4 2  # word 0xffff after the 7 entries of enemy03_anim_table; no read of entry 7 found
-02F936 112  # 56 tile words (0x08xx and 0xffff) between the decoded tiles of the frame before it and the frame at 0x2F9A6: the generator ended that frame early; no separate reader
-030290 12  # 6 words 0x0c to 0x20 naming script entries from 0x3029C (boss_type_7_2_02_3_00_anim_data): the form of an obj_anim_start_n list; no reader found
-030C32 2  # word 0xffff after the 13 entries of enemy03_anim_table_c; no read of entry 13 found
-0318ED 1  # one 0xff after the end of the list before it; no reader found
-033318 4  # words 0xffe0, 0xffff in the form of an animation script end entry; no reader found
-03332C 4  # words 0xffd8, 0xffff, the same
-033340 4  # words 0xffd0, 0xffff, the same
-0368F9 1  # one 0xff after the end of the list before it; no reader found
-0368FF 1  # one 0xff after the end of the list before it; no reader found
-036903 1  # one 0xff after the end of the list before it; no reader found
-03690D 1  # one 0xff after the end of the list before it; no reader found
-036915 1  # one 0xff after the end of the list before it; no reader found
-03691B 1  # one 0xff after the end of the list before it; no reader found
-03C1CA 112  # 7 entries of 16 bytes in the form of the attack box entries of boxes_03BFEA; the offset word 0xff90 of this box table does not lead here, no reader found
-0440E4 76  # has the form of frame data (format 4, shape 0x1f with 0x20 tile words = 76 bytes); no script entry within +-0x8000 points to it
-0477CC 4  # 00 20 ff ff has the form of a backward end entry for the script anim_0477D0 (word 0 leads to its last entry 0x0477EC), but no boss_type_2 routine calls obj_anim_step_back
-04855A 96  # has the form of frame data (format 4, shape 0x13); the script anim_04854E before it points to 0x48808 and 0x485BA, no script entry points here
-048602 72  # has the form of frame data (format 4, shape 0x0a, 30 tile words = 72 bytes); no script entry points to it
-048E0A 4  # 05 00 fb 00 between the bra of loc_048DF8 and boss3_1e_random; no reference found
-04D5A8 4  # 00 10 ff ff has the form of a backward end entry for the script anim_04D5AC; the only obj_anim_step_back call of boss_type_4 (boss_type_4_2_02_3_04_4_08) runs on anim_04D78A
-04DEA6 128  # 124 bytes in the form of frame data (format 4, shape 0x24) that no script entry points to, then 00 10 ff ff in the form of a backward end entry for the script 0x04DF26, which no obj_anim_step_back caller runs
-04E5B2 60  # has the form of frame data (format 4, shape 0x09, 24 tile words = 60 bytes); the script anim_04E5A2 before it points to 0x4E5EE and 0x4E4F2, no script entry points here
-04F402 16  # 16 bytes 0x01 between the rts of loc_04F3FE and boss_type_5_2_02_3_06_4_02_5_08; no reference found
-050940 4  # 00 0c ff ff has the form of a backward end entry for the script anim_050944; no boss_type_5 routine calls obj_anim_step_back
-050F06 82  # has the form of frame data (format 4, shape 0x0f); the script anim_050EF6 before it points to 0x50FE8 and 0x50F58, no script entry points here
-05138C 6  # ff 04 ff b4 00 00 between the frame of anim_051340 and boxes_051392; no reference found
-0513A2 10  # 10 zero bytes at the attack box offset (word 0) of the box table before it; obj_boxes_update does not read entry 0 (obj_attack_box 0 clears obj_attack_rect) and an entry is 0x10 bytes, which do not fit before the next label
-051550 10  # 10 zero bytes at the attack box offset (word 0) of the box table before it; obj_boxes_update does not read entry 0 (obj_attack_box 0 clears obj_attack_rect) and an entry is 0x10 bytes, which do not fit before the next label
-051760 10  # 10 zero bytes at the attack box offset (word 0) of the box table before it; obj_boxes_update does not read entry 0 (obj_attack_box 0 clears obj_attack_rect) and an entry is 0x10 bytes, which do not fit before the next label
-051BA6 10  # 10 zero bytes at the attack box offset (word 0) of the box table before it; obj_boxes_update does not read entry 0 (obj_attack_box 0 clears obj_attack_rect) and an entry is 0x10 bytes, which do not fit before the next label
-052290 10  # 10 zero bytes at the attack box offset (word 0) of the box table before it; obj_boxes_update does not read entry 0 (obj_attack_box 0 clears obj_attack_rect) and an entry is 0x10 bytes, which do not fit before the next label
-052420 10  # 10 zero bytes at the attack box offset (word 0) of the box table before it; obj_boxes_update does not read entry 0 (obj_attack_box 0 clears obj_attack_rect) and an entry is 0x10 bytes, which do not fit before the next label
-05269E 10  # 10 zero bytes at the attack box offset (word 0) of the box table before it; obj_boxes_update does not read entry 0 (obj_attack_box 0 clears obj_attack_rect) and an entry is 0x10 bytes, which do not fit before the next label
-052936 10  # 10 zero bytes at the attack box offset (word 0) of the box table before it; obj_boxes_update does not read entry 0 (obj_attack_box 0 clears obj_attack_rect) and an entry is 0x10 bytes, which do not fit before the next label
-052CE8 10  # 10 zero bytes at the attack box offset (word 0) of the box table before it; obj_boxes_update does not read entry 0 (obj_attack_box 0 clears obj_attack_rect) and an entry is 0x10 bytes, which do not fit before the next label
-052F2E 10  # 10 zero bytes at the attack box offset (word 0) of the box table before it; obj_boxes_update does not read entry 0 (obj_attack_box 0 clears obj_attack_rect) and an entry is 0x10 bytes, which do not fit before the next label
-053634 10  # 10 zero bytes at the attack box offset (word 0) of the box table before it; obj_boxes_update does not read entry 0 (obj_attack_box 0 clears obj_attack_rect) and an entry is 0x10 bytes, which do not fit before the next label
-053B06 4  # 00 3c ff ff has the form of a backward end entry for the script anim_053B0A; no container_type_0a routine calls obj_anim_step_back
-0543B4 10  # 10 zero bytes at the attack box offset (word 0) of the box table before it; obj_boxes_update does not read entry 0 (obj_attack_box 0 clears obj_attack_rect) and an entry is 0x10 bytes, which do not fit before the next label
-054586 10  # 10 zero bytes at the attack box offset (word 0) of the box table before it; obj_boxes_update does not read entry 0 (obj_attack_box 0 clears obj_attack_rect) and an entry is 0x10 bytes, which do not fit before the next label
-0546EE 4  # 00 00 10 00 in the form of the BCD bonus values after it; no lea of 0x546F2 found (bcd4_add_d reads the 4 bytes below a1)
-054724 10  # 10 zero bytes at the attack box offset (word 0) of the box table before it; obj_boxes_update does not read entry 0 (obj_attack_box 0 clears obj_attack_rect) and an entry is 0x10 bytes, which do not fit before the next label
-055124 70  # has the form of 5 frames of 14 bytes (format 0, attribute 0x100 or more, one tile word); no script entry points to 0x55124, 0x55132, 0x55140, 0x5514E or 0x5515C
-0554C4 12  # 12 bytes 0xff between the frame 0x5547C and the script offset list 0x554D0; no reference found
-0554E4 10  # 10 zero bytes at the attack box offset (word 0) of the box table before it; obj_boxes_update does not read entry 0 (obj_attack_box 0 clears obj_attack_rect) and an entry is 0x10 bytes, which do not fit before the next label
-05579B 1  # one 0xff after the end of the list before it; no reader found
-056384 4  # ff 5c 00 00 has the form of a script offset list (0xff5c leads to the offset table 0x562E0, then a 0 word); no pointer to 0x56384 found
-0571BC 2  # word 0x0084 before the offset table 0x571BE; as its entry -1 it leads to the script anim_057242; no reader with that index found
-058954 4  # 00 20 ff ff has the form of a backward end entry for the script anim_058958; no weapon_type_1 routine calls obj_anim_step_back
-05901E 20  # 10 words between the jmp of loc_05901A and anim_059032; the first 8 are the offsets from 0x5901E to the frames of anim_059032, then 0x0040 and 0xffff; no reference found
-059336 4  # 00 10 00 30 between the bra of weapon_type_3_2_00 and weapon_type_3_2_04; no reference found
-0603AC 6  # after the 0 long that ends the variant list of class 0x00 type 0x00 (test_pattern_table_load stops there); no offset of test_pattern_table_load_data points here; together with the listed words and 0x0603C2 the bytes are the longs 0x000126c6, 0x000128cc, 0, 0x00014b14, 0x00014cb6, 0 up to class 0x02 at 0x0603C4
-0603C2 2  # last 2 bytes of the same unreferenced longs before class 0x02 at 0x0603C4
-06406A 2  # zero bytes after the count 0 that ends the recording data; input_rec_play_one stops at a count byte of 0 and does not advance
-0640FA 2  # zero bytes after the count 0 that ends the recording data; input_rec_play_one stops at a count byte of 0 and does not advance
-0641B4 12  # zero bytes after the count 0 that ends the recording data; input_rec_play_one stops at a count byte of 0 and does not advance
-0643DA 10  # zero bytes after the count 0 that ends the recording data; input_rec_play_one stops at a count byte of 0 and does not advance
-0644F8 12  # zero bytes after the count 0 that ends the recording data; input_rec_play_one stops at a count byte of 0 and does not advance
-065172 12  # 3 x, y word pairs (0, 0x10) between the step pairs listed for the shape before it and the steps of shape 0x64 at 0x06517E; no obj_shape_table long points here, no read proven
-066B43 1  # 0xff after the 0 that ends a text string; the next string starts at 0x066B44 (offset in text_strings); text_print stops at the 0
-066F3D 1  # 0xff after the 0 that ends the last text string, before tile_blocks at 0x066F3E; text_print stops at the 0
-068187 1  # 0xff after the 0 that ends a message string; the next string starts at the even address 0x068188 (offset in message_strings); message_print stops at the 0
-0681B9 1  # 0xff after the 0 that ends a message string; the next string starts at the even address 0x0681BA (offset in message_strings); message_print stops at the 0
-0681CB 1  # 0xff after the 0 that ends a message string; the next string starts at the even address 0x0681CC (offset in message_strings); message_print stops at the 0
-068267 1  # 0xff after the 0 that ends a message string; the next string starts at the even address 0x068268 (offset in message_strings); message_print stops at the 0
-068285 1  # 0xff after the 0 that ends a message string; the next string starts at the even address 0x068286 (offset in message_strings); message_print stops at the 0
-0682D5 1  # 0xff after the 0 that ends a message string; the next string starts at the even address 0x0682D6 (offset in message_strings); message_print stops at the 0
-0682FD 1  # 0xff after the 0 that ends a message string; the next string starts at the even address 0x0682FE (offset in message_strings); message_print stops at the 0
-068309 1  # 0xff after the 0 that ends a message string; the next string starts at the even address 0x06830A (offset in message_strings); message_print stops at the 0
-0684A3 1  # 0xff after the 0 that ends a message string; the next string starts at the even address 0x0684A4 (offset in message_strings); message_print stops at the 0
-0684DF 1  # 0xff after the 0 that ends a message string; the next string starts at the even address 0x0684E0 (offset in message_strings); message_print stops at the 0
-0684F1 1  # 0xff after the 0 that ends a message string; the next string starts at the even address 0x0684F2 (offset in message_strings); message_print stops at the 0
-068535 1  # 0xff after the 0 that ends a message string; the next string starts at the even address 0x068536 (offset in message_strings); message_print stops at the 0
-068541 1  # 0xff after the 0 that ends a message string; the next string starts at the even address 0x068542 (offset in message_strings); message_print stops at the 0
-068553 1  # 0xff after the 0 that ends a message string; the next string starts at the even address 0x068554 (offset in message_strings); message_print stops at the 0
-068565 1  # 0xff after the 0 that ends the last message string, before typed_strings at 0x068566; message_print stops at the 0
-06886A 2  # zero word after the 0 word that ends typed string 0x05 (typed_text_run stops at the first 0 tile word); typed string at 0x06886C follows
-069ABA 2  # zero word after the 0 word that ends typed string 0x23 at 0x069AB2; typed_text_run stops at the first 0 tile word
-069AC4 2  # zero word after the 0 word that ends typed string 0x24 at 0x069ABC; typed_text_run stops at the first 0 tile word
-069ACE 2  # zero word after the 0 word that ends typed string 0x22 at 0x069AC6; typed_text_run stops at the first 0 tile word
-06F2A8 2  # word 0x7fff after wave command 0x8004; that command adds 2 to sp_state (scroll_spawner_run_2_04 is rts), no read of the word found
-06F2FC 2  # word 0x7fff after wave command 0x8004; that command adds 2 to sp_state (scroll_spawner_run_2_04 is rts), no read of the word found
-06F440 2  # word 0x7fff after wave command 0x8004; that command adds 2 to sp_state (scroll_spawner_run_2_04 is rts), no read of the word found
-06F514 2  # word 0x7fff after wave command 0x8004; that command adds 2 to sp_state (scroll_spawner_run_2_04 is rts), no read of the word found
-06F598 2  # word 0x7fff after wave command 0x8004; that command adds 2 to sp_state (scroll_spawner_run_2_04 is rts), no read of the word found
-06F7A8 2  # word 0x7fff after wave command 0x8004; that command adds 2 to sp_state (scroll_spawner_run_2_04 is rts), no read of the word found
-06F90E 2  # word 0x7fff after the go to list command; scroll_spawner_cmd_goto leaves the list here, no read found
-06FB96 2  # word 0x7fff after wave command 0x8008; that command adds 2 to sp_state (scroll_spawner_run_2_04 is rts), no read of the word found
-07000C 2  # word 0x7fff after the go to list command; scroll_spawner_cmd_goto leaves the list here, no read found
-0701A6 2  # word 0x7fff after wave command 0x8004; that command adds 2 to sp_state (scroll_spawner_run_2_04 is rts), no read of the word found
-07032A 2  # word 0x7fff after wave command 0x8004; that command adds 2 to sp_state (scroll_spawner_run_2_04 is rts), no read of the word found
-070580 2  # word 0x7fff after the go to list command; scroll_spawner_cmd_goto leaves the list here, no read found
-0705F6 2  # word 0x7fff after wave command 0x8004; that command adds 2 to sp_state (scroll_spawner_run_2_04 is rts), no read of the word found
-07064A 2  # word 0x7fff after wave command 0x8004; that command adds 2 to sp_state (scroll_spawner_run_2_04 is rts), no read of the word found
-07078E 2  # word 0x7fff after wave command 0x8004; that command adds 2 to sp_state (scroll_spawner_run_2_04 is rts), no read of the word found
-070862 2  # word 0x7fff after wave command 0x8004; that command adds 2 to sp_state (scroll_spawner_run_2_04 is rts), no read of the word found
-0708E6 2  # word 0x7fff after wave command 0x8004; that command adds 2 to sp_state (scroll_spawner_run_2_04 is rts), no read of the word found
-070AF6 2  # word 0x7fff after wave command 0x8004; that command adds 2 to sp_state (scroll_spawner_run_2_04 is rts), no read of the word found
-070C5C 2  # word 0x7fff after the go to list command; scroll_spawner_cmd_goto leaves the list here, no read found
-070EE4 2  # word 0x7fff after wave command 0x8008; that command adds 2 to sp_state (scroll_spawner_run_2_04 is rts), no read of the word found
-07135A 2  # word 0x7fff after the go to list command; scroll_spawner_cmd_goto leaves the list here, no read found
-0714F4 2  # word 0x7fff after wave command 0x8004; that command adds 2 to sp_state (scroll_spawner_run_2_04 is rts), no read of the word found
-071678 2  # word 0x7fff after wave command 0x8004; that command adds 2 to sp_state (scroll_spawner_run_2_04 is rts), no read of the word found
-0718CE 2  # word 0x7fff after the go to list command; scroll_spawner_cmd_goto leaves the list here, no read found
-0720C3 1  # one 0xff, then from 0x0720C4 bytes that decode as code (movem.l d0-d7/a0-a6,-(sp); lea 0xff167e,a6; ...), target of the long 0x000720C4 at 0x0007C0; not data
-0D19F0 196  # no reference found (no long in the ROM, no immediate in the listing); word pairs: 7 at 0xD19F0 that continue the pair at 0xD19EC (8 pairs), 2 zero words, 8 pairs at 0xD1A10, 2 zero words, 32 pairs at 0xD1A34 up to the table at 0xD1AB4
-0D1B34 512  # no reference found; four 0x80-byte blocks of 32 word pairs between the table at 0xD1AB4 (read by loc_04165E and enemy03_speed_toward_zero) and moves_0D1D34
-0D4C34 1026  # no reference found: groups of 9 words (0, v, v, v, 0, -v, -v, -v, 0) from 0xD4C34 to 0xD4E2C and again from 0xD4E3C to 0xD5022, then data up to the enemy 00 palettes at 0xD5036
+000D1E 40 5 lb4  # (tail of the run at 0xCF6) 5 more 8-byte entries after the 5 that hiscore_init copies (dbf 4); no reader found, the longs that point here are inside tile data
+00F73C 4 1 w2  # no reference found; words 0x0030 0xffff between the last frame and anim_00F740
+00F7C0 4 1 w2  # (tail of the run at 0xF7A8) words 0x0030 0xffff after the 12 walk script offsets; plr_walk_frame does not reach entry 12, no other reference found
+011232 4 1 w2  # no reference found; words 0x0030 0xffff before the script at 0x11236
+0112B6 4 1 w2  # (tail of the run at 0x1129E) words 0x0030 0xffff after the 12 walk script offsets, as at 0xF7C0
+012DDC 4 1 w2  # (tail of the run at 0x12DC4) words 0x0030 0xffff after the 12 walk script offsets, as at 0xF7C0
+0133D0 4 1 w2  # no reference found; words 0x0004 0x0018 are the offsets of the two scripts after them (0x133D4, 0x133E8)
+014E8E 124 1 w62  # (tail of the run at 0x14D5E) 31 records of 4 bytes of the hold table kind after attack box 0x12; no reference found
+015706 4 1 w2  # (tail of the run at 0x15702) long 0x00909a8c after the long p1_continue_digit_draw reads; not read (the player 2 copy reads its own at 0x15F7A)
+015904 4 1 w2  # rest of the run that was listed at its start address: no reference found; words 0x0188 0x0188 0x0188 after the rts of loc_015900
+016178 4 1 w2  # rest of the run that was listed at its start address: no reference found; words 0x0188 0x0188 0x0188 after the rts of loc_016174
+01AE0E 44 1 w22  # (inside the run at 0x1AC14) 22 words after the 7 x 11 block of variant 3 of handler_type_01_2_02_data; scroll2_block_put_group does not read them with d3 = 7, d4 = 11
+01AF4C 44 1 b44  # zero fill: (inside the run at 0x1AC14) 22 words after the 7 x 11 block of variant 6, the same
+01E8AA 2 1 b2  # zero fill: zero word before the table after it; no reader found
+01F368 4 1 w2  # words 0xffdc, 0x0000 after the frame of handler_type_1e_2_00_data: 0x1F368 - 0x24 is the script start 0x1F344; no reader found
+01F484 10 1 w5  # words 0xff94, 0xff9c, 0xffa4, 0xffac, 0 after the frames of handler_type_1f_2_00_data: relative to 0x1F484 they name the 4 scripts 0x1F418 to 0x1F430; no reader found
+01FB4D 1 1 b1  # 0xff fill: one 0xff after the end of the list before it; no reader found
+01FB57 1 1 b1  # 0xff fill: one 0xff after the end of the list before it; no reader found
+020F06 4 1 w2  # words 0xffdc, 0x0000 after the frame of handler_type_33_2_00_data, the same form as 0x1F368; no reader found
+028E2F 1 1 b1  # 0xff fill: one 0xff after the end of the list before it; no reader found
+02B05F 1 1 b1  # 0xff fill: one 0xff after the end of the list before it; no reader found
+02B0B6 8 1 w4  # words 0x0000, 0x01d0, 0x0000, 0x01d0 after the one decoded entry of the obj_anim_start_n list dat_02B0B4; the reader passes obj_variant, a bound for it was not found
+02F8A4 2 1 b2  # 0xff fill: word 0xffff after the 7 entries of enemy03_anim_table; no read of entry 7 found
+02F936 112 7 w8  # 56 tile words (0x08xx and 0xffff) between the decoded tiles of the frame before it and the frame at 0x2F9A6: the generator ended that frame early; no separate reader
+030290 12 1 w6  # 6 words 0x0c to 0x20 naming script entries from 0x3029C (boss_type_7_2_02_3_00_anim_data): the form of an obj_anim_start_n list; no reader found
+030C32 2 1 b2  # 0xff fill: word 0xffff after the 13 entries of enemy03_anim_table_c; no read of entry 13 found
+0318ED 1 1 b1  # 0xff fill: one 0xff after the end of the list before it; no reader found
+033318 4 1 w2  # words 0xffe0, 0xffff in the form of an animation script end entry; no reader found
+03332C 4 1 w2  # words 0xffd8, 0xffff, the same
+033340 4 1 w2  # words 0xffd0, 0xffff, the same
+0368F9 1 1 b1  # 0xff fill: one 0xff after the end of the list before it; no reader found
+0368FF 1 1 b1  # 0xff fill: one 0xff after the end of the list before it; no reader found
+036903 1 1 b1  # 0xff fill: one 0xff after the end of the list before it; no reader found
+03690D 1 1 b1  # 0xff fill: one 0xff after the end of the list before it; no reader found
+036915 1 1 b1  # 0xff fill: one 0xff after the end of the list before it; no reader found
+03691B 1 1 b1  # 0xff fill: one 0xff after the end of the list before it; no reader found
+03C1CA 112 7 w8  # 7 entries of 16 bytes in the form of the attack box entries of boxes_03BFEA; the offset word 0xff90 of this box table does not lead here, no reader found
+0440E4 76 1 b6w35  # has the form of frame data (format 4, shape 0x1f with 0x20 tile words = 76 bytes); no script entry within +-0x8000 points to it
+0477CC 4 1 w2  # 00 20 ff ff has the form of a backward end entry for the script anim_0477D0 (word 0 leads to its last entry 0x0477EC), but no boss_type_2 routine calls obj_anim_step_back
+04855A 96 1 b6w45  # has the form of frame data (format 4, shape 0x13); the script anim_04854E before it points to 0x48808 and 0x485BA, no script entry points here
+048602 72 1 b6w33  # has the form of frame data (format 4, shape 0x0a, 30 tile words = 72 bytes); no script entry points to it
+048E0A 4 1 w2  # 05 00 fb 00 between the bra of loc_048DF8 and boss3_1e_random; no reference found
+04D5A8 4 1 w2  # 00 10 ff ff has the form of a backward end entry for the script anim_04D5AC; the only obj_anim_step_back call of boss_type_4 (boss_type_4_2_02_3_04_4_08) runs on anim_04D78A
+04DEA6 128 1 b6w61  # 124 bytes in the form of frame data (format 4, shape 0x24) that no script entry points to, then 00 10 ff ff in the form of a backward end entry for the script 0x04DF26, which no obj_anim_step_back caller runs
+04E5B2 60 1 b6w27  # has the form of frame data (format 4, shape 0x09, 24 tile words = 60 bytes); the script anim_04E5A2 before it points to 0x4E5EE and 0x4E4F2, no script entry points here
+04F402 16 1 w8  # 16 bytes 0x01 between the rts of loc_04F3FE and boss_type_5_2_02_3_06_4_02_5_08; no reference found
+050940 4 1 w2  # 00 0c ff ff has the form of a backward end entry for the script anim_050944; no boss_type_5 routine calls obj_anim_step_back
+050F06 82 1 b6w38  # has the form of frame data (format 4, shape 0x0f); the script anim_050EF6 before it points to 0x50FE8 and 0x50F58, no script entry points here
+05138C 6 1 w3  # ff 04 ff b4 00 00 between the frame of anim_051340 and boxes_051392; no reference found
+0513A2 10 1 b10  # zero fill: 10 zero bytes at the attack box offset (word 0) of the box table before it; obj_boxes_update does not read entry 0 (obj_attack_box 0 clears obj_attack_rect) and an entry is 0x10 bytes, which do not fit before the next label
+051550 10 1 b10  # zero fill: 10 zero bytes at the attack box offset (word 0) of the box table before it; obj_boxes_update does not read entry 0 (obj_attack_box 0 clears obj_attack_rect) and an entry is 0x10 bytes, which do not fit before the next label
+051760 10 1 b10  # zero fill: 10 zero bytes at the attack box offset (word 0) of the box table before it; obj_boxes_update does not read entry 0 (obj_attack_box 0 clears obj_attack_rect) and an entry is 0x10 bytes, which do not fit before the next label
+051BA6 10 1 b10  # zero fill: 10 zero bytes at the attack box offset (word 0) of the box table before it; obj_boxes_update does not read entry 0 (obj_attack_box 0 clears obj_attack_rect) and an entry is 0x10 bytes, which do not fit before the next label
+052290 10 1 b10  # zero fill: 10 zero bytes at the attack box offset (word 0) of the box table before it; obj_boxes_update does not read entry 0 (obj_attack_box 0 clears obj_attack_rect) and an entry is 0x10 bytes, which do not fit before the next label
+052420 10 1 b10  # zero fill: 10 zero bytes at the attack box offset (word 0) of the box table before it; obj_boxes_update does not read entry 0 (obj_attack_box 0 clears obj_attack_rect) and an entry is 0x10 bytes, which do not fit before the next label
+05269E 10 1 b10  # zero fill: 10 zero bytes at the attack box offset (word 0) of the box table before it; obj_boxes_update does not read entry 0 (obj_attack_box 0 clears obj_attack_rect) and an entry is 0x10 bytes, which do not fit before the next label
+052936 10 1 b10  # zero fill: 10 zero bytes at the attack box offset (word 0) of the box table before it; obj_boxes_update does not read entry 0 (obj_attack_box 0 clears obj_attack_rect) and an entry is 0x10 bytes, which do not fit before the next label
+052CE8 10 1 b10  # zero fill: 10 zero bytes at the attack box offset (word 0) of the box table before it; obj_boxes_update does not read entry 0 (obj_attack_box 0 clears obj_attack_rect) and an entry is 0x10 bytes, which do not fit before the next label
+052F2E 10 1 b10  # zero fill: 10 zero bytes at the attack box offset (word 0) of the box table before it; obj_boxes_update does not read entry 0 (obj_attack_box 0 clears obj_attack_rect) and an entry is 0x10 bytes, which do not fit before the next label
+053634 10 1 b10  # zero fill: 10 zero bytes at the attack box offset (word 0) of the box table before it; obj_boxes_update does not read entry 0 (obj_attack_box 0 clears obj_attack_rect) and an entry is 0x10 bytes, which do not fit before the next label
+053B06 4 1 w2  # 00 3c ff ff has the form of a backward end entry for the script anim_053B0A; no container_type_0a routine calls obj_anim_step_back
+0543B4 10 1 b10  # zero fill: 10 zero bytes at the attack box offset (word 0) of the box table before it; obj_boxes_update does not read entry 0 (obj_attack_box 0 clears obj_attack_rect) and an entry is 0x10 bytes, which do not fit before the next label
+054586 10 1 b10  # zero fill: 10 zero bytes at the attack box offset (word 0) of the box table before it; obj_boxes_update does not read entry 0 (obj_attack_box 0 clears obj_attack_rect) and an entry is 0x10 bytes, which do not fit before the next label
+0546EE 4 1 w2  # 00 00 10 00 in the form of the BCD bonus values after it; no lea of 0x546F2 found (bcd4_add_d reads the 4 bytes below a1)
+054724 10 1 b10  # zero fill: 10 zero bytes at the attack box offset (word 0) of the box table before it; obj_boxes_update does not read entry 0 (obj_attack_box 0 clears obj_attack_rect) and an entry is 0x10 bytes, which do not fit before the next label
+055124 70 1 w35  # has the form of 5 frames of 14 bytes (format 0, attribute 0x100 or more, one tile word); no script entry points to 0x55124, 0x55132, 0x55140, 0x5514E or 0x5515C
+0554C4 12 1 b12  # 0xff fill: 12 bytes 0xff between the frame 0x5547C and the script offset list 0x554D0; no reference found
+0554E4 10 1 b10  # zero fill: 10 zero bytes at the attack box offset (word 0) of the box table before it; obj_boxes_update does not read entry 0 (obj_attack_box 0 clears obj_attack_rect) and an entry is 0x10 bytes, which do not fit before the next label
+05579B 1 1 b1  # 0xff fill: one 0xff after the end of the list before it; no reader found
+056384 4 1 w2  # ff 5c 00 00 has the form of a script offset list (0xff5c leads to the offset table 0x562E0, then a 0 word); no pointer to 0x56384 found
+0571BC 2 1 w1  # word 0x0084 before the offset table 0x571BE; as its entry -1 it leads to the script anim_057242; no reader with that index found
+058954 4 1 w2  # 00 20 ff ff has the form of a backward end entry for the script anim_058958; no weapon_type_1 routine calls obj_anim_step_back
+05901E 20 1 w10  # 10 words between the jmp of loc_05901A and anim_059032; the first 8 are the offsets from 0x5901E to the frames of anim_059032, then 0x0040 and 0xffff; no reference found
+059336 4 1 w2  # 00 10 00 30 between the bra of weapon_type_3_2_00 and weapon_type_3_2_04; no reference found
+0603AC 6 1 w3  # after the 0 long that ends the variant list of class 0x00 type 0x00 (test_pattern_table_load stops there); no offset of test_pattern_table_load_data points here; together with the listed words and 0x0603C2 the bytes are the longs 0x000126c6, 0x000128cc, 0, 0x00014b14, 0x00014cb6, 0 up to class 0x02 at 0x0603C4
+0603C2 2 1 b2  # zero fill: last 2 bytes of the same unreferenced longs before class 0x02 at 0x0603C4
+06406A 2 1 b2  # zero fill: zero bytes after the count 0 that ends the recording data; input_rec_play_one stops at a count byte of 0 and does not advance
+0640FA 2 1 b2  # zero fill: zero bytes after the count 0 that ends the recording data; input_rec_play_one stops at a count byte of 0 and does not advance
+0641B4 12 1 b12  # zero fill: zero bytes after the count 0 that ends the recording data; input_rec_play_one stops at a count byte of 0 and does not advance
+0643DA 10 1 b10  # zero fill: zero bytes after the count 0 that ends the recording data; input_rec_play_one stops at a count byte of 0 and does not advance
+0644F8 12 1 b12  # zero fill: zero bytes after the count 0 that ends the recording data; input_rec_play_one stops at a count byte of 0 and does not advance
+065172 12 1 w6  # 3 x, y word pairs (0, 0x10) between the step pairs listed for the shape before it and the steps of shape 0x64 at 0x06517E; no obj_shape_table long points here, no read proven
+066B43 1 1 b1  # 0xff fill: 0xff after the 0 that ends a text string; the next string starts at 0x066B44 (offset in text_strings); text_print stops at the 0
+066F3D 1 1 b1  # 0xff fill: 0xff after the 0 that ends the last text string, before tile_blocks at 0x066F3E; text_print stops at the 0
+068187 1 1 b1  # 0xff fill: 0xff after the 0 that ends a message string; the next string starts at the even address 0x068188 (offset in message_strings); message_print stops at the 0
+0681B9 1 1 b1  # 0xff fill: 0xff after the 0 that ends a message string; the next string starts at the even address 0x0681BA (offset in message_strings); message_print stops at the 0
+0681CB 1 1 b1  # 0xff fill: 0xff after the 0 that ends a message string; the next string starts at the even address 0x0681CC (offset in message_strings); message_print stops at the 0
+068267 1 1 b1  # 0xff fill: 0xff after the 0 that ends a message string; the next string starts at the even address 0x068268 (offset in message_strings); message_print stops at the 0
+068285 1 1 b1  # 0xff fill: 0xff after the 0 that ends a message string; the next string starts at the even address 0x068286 (offset in message_strings); message_print stops at the 0
+0682D5 1 1 b1  # 0xff fill: 0xff after the 0 that ends a message string; the next string starts at the even address 0x0682D6 (offset in message_strings); message_print stops at the 0
+0682FD 1 1 b1  # 0xff fill: 0xff after the 0 that ends a message string; the next string starts at the even address 0x0682FE (offset in message_strings); message_print stops at the 0
+068309 1 1 b1  # 0xff fill: 0xff after the 0 that ends a message string; the next string starts at the even address 0x06830A (offset in message_strings); message_print stops at the 0
+0684A3 1 1 b1  # 0xff fill: 0xff after the 0 that ends a message string; the next string starts at the even address 0x0684A4 (offset in message_strings); message_print stops at the 0
+0684DF 1 1 b1  # 0xff fill: 0xff after the 0 that ends a message string; the next string starts at the even address 0x0684E0 (offset in message_strings); message_print stops at the 0
+0684F1 1 1 b1  # 0xff fill: 0xff after the 0 that ends a message string; the next string starts at the even address 0x0684F2 (offset in message_strings); message_print stops at the 0
+068535 1 1 b1  # 0xff fill: 0xff after the 0 that ends a message string; the next string starts at the even address 0x068536 (offset in message_strings); message_print stops at the 0
+068541 1 1 b1  # 0xff fill: 0xff after the 0 that ends a message string; the next string starts at the even address 0x068542 (offset in message_strings); message_print stops at the 0
+068553 1 1 b1  # 0xff fill: 0xff after the 0 that ends a message string; the next string starts at the even address 0x068554 (offset in message_strings); message_print stops at the 0
+068565 1 1 b1  # 0xff fill: 0xff after the 0 that ends the last message string, before typed_strings at 0x068566; message_print stops at the 0
+06886A 2 1 b2  # zero fill: zero word after the 0 word that ends typed string 0x05 (typed_text_run stops at the first 0 tile word); typed string at 0x06886C follows
+069ABA 2 1 b2  # zero fill: zero word after the 0 word that ends typed string 0x23 at 0x069AB2; typed_text_run stops at the first 0 tile word
+069AC4 2 1 b2  # zero fill: zero word after the 0 word that ends typed string 0x24 at 0x069ABC; typed_text_run stops at the first 0 tile word
+069ACE 2 1 b2  # zero fill: zero word after the 0 word that ends typed string 0x22 at 0x069AC6; typed_text_run stops at the first 0 tile word
+06F2A8 2 1 w1  # word 0x7fff after wave command 0x8004; that command adds 2 to sp_state (scroll_spawner_run_2_04 is rts), no read of the word found
+06F2FC 2 1 w1  # word 0x7fff after wave command 0x8004; that command adds 2 to sp_state (scroll_spawner_run_2_04 is rts), no read of the word found
+06F440 2 1 w1  # word 0x7fff after wave command 0x8004; that command adds 2 to sp_state (scroll_spawner_run_2_04 is rts), no read of the word found
+06F514 2 1 w1  # word 0x7fff after wave command 0x8004; that command adds 2 to sp_state (scroll_spawner_run_2_04 is rts), no read of the word found
+06F598 2 1 w1  # word 0x7fff after wave command 0x8004; that command adds 2 to sp_state (scroll_spawner_run_2_04 is rts), no read of the word found
+06F7A8 2 1 w1  # word 0x7fff after wave command 0x8004; that command adds 2 to sp_state (scroll_spawner_run_2_04 is rts), no read of the word found
+06F90E 2 1 w1  # word 0x7fff after the go to list command; scroll_spawner_cmd_goto leaves the list here, no read found
+06FB96 2 1 w1  # word 0x7fff after wave command 0x8008; that command adds 2 to sp_state (scroll_spawner_run_2_04 is rts), no read of the word found
+07000C 2 1 w1  # word 0x7fff after the go to list command; scroll_spawner_cmd_goto leaves the list here, no read found
+0701A6 2 1 w1  # word 0x7fff after wave command 0x8004; that command adds 2 to sp_state (scroll_spawner_run_2_04 is rts), no read of the word found
+07032A 2 1 w1  # word 0x7fff after wave command 0x8004; that command adds 2 to sp_state (scroll_spawner_run_2_04 is rts), no read of the word found
+070580 2 1 w1  # word 0x7fff after the go to list command; scroll_spawner_cmd_goto leaves the list here, no read found
+0705F6 2 1 w1  # word 0x7fff after wave command 0x8004; that command adds 2 to sp_state (scroll_spawner_run_2_04 is rts), no read of the word found
+07064A 2 1 w1  # word 0x7fff after wave command 0x8004; that command adds 2 to sp_state (scroll_spawner_run_2_04 is rts), no read of the word found
+07078E 2 1 w1  # word 0x7fff after wave command 0x8004; that command adds 2 to sp_state (scroll_spawner_run_2_04 is rts), no read of the word found
+070862 2 1 w1  # word 0x7fff after wave command 0x8004; that command adds 2 to sp_state (scroll_spawner_run_2_04 is rts), no read of the word found
+0708E6 2 1 w1  # word 0x7fff after wave command 0x8004; that command adds 2 to sp_state (scroll_spawner_run_2_04 is rts), no read of the word found
+070AF6 2 1 w1  # word 0x7fff after wave command 0x8004; that command adds 2 to sp_state (scroll_spawner_run_2_04 is rts), no read of the word found
+070C5C 2 1 w1  # word 0x7fff after the go to list command; scroll_spawner_cmd_goto leaves the list here, no read found
+070EE4 2 1 w1  # word 0x7fff after wave command 0x8008; that command adds 2 to sp_state (scroll_spawner_run_2_04 is rts), no read of the word found
+07135A 2 1 w1  # word 0x7fff after the go to list command; scroll_spawner_cmd_goto leaves the list here, no read found
+0714F4 2 1 w1  # word 0x7fff after wave command 0x8004; that command adds 2 to sp_state (scroll_spawner_run_2_04 is rts), no read of the word found
+071678 2 1 w1  # word 0x7fff after wave command 0x8004; that command adds 2 to sp_state (scroll_spawner_run_2_04 is rts), no read of the word found
+0718CE 2 1 w1  # word 0x7fff after the go to list command; scroll_spawner_cmd_goto leaves the list here, no read found
+0720C3 1 1 b1  # 0xff fill: one 0xff, then from 0x0720C4 bytes that decode as code (movem.l d0-d7/a0-a6,-(sp); lea 0xff167e,a6; ...), target of the long 0x000720C4 at 0x0007C0; not data
+0D19F0 196 49 ww  # word pair: no reference found (no long in the ROM, no immediate in the listing); word pairs: 7 at 0xD19F0 that continue the pair at 0xD19EC (8 pairs), 2 zero words, 8 pairs at 0xD1A10, 2 zero words, 32 pairs at 0xD1A34 up to the table at 0xD1AB4
+0D1B34 512 128 ww  # word pair (four blocks of 32 after the table read by loc_04165E), no reference found
+0D4C34 504 28 w9  # group of 9 words (0, v, v, v, 0, -v, -v, -v, 0), no reference found
+0D4E2C 16 1 w8  # 8 words between the two runs of 9-word groups, no reference found
+0D4E3C 486 27 w9  # group of 9 words of the second run, no reference found
+0D5022 20 1 w10  # 10 words before the enemy 00 palettes, no reference found

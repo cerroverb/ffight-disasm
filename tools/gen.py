@@ -2101,18 +2101,26 @@ def hold_table_lines():
     return found
 
 
-def declared_table_lines():
-    """{address: (length, lines)} for the tables of tools/data_tables.txt. A line there is
+def declared_table_lines(file="data_tables.txt"):
+    """{address: (length, lines)} for the tables of tools/data_tables.txt, and for the runs of
+    tools/unresolved_data.txt that carry a format ("ADDRESS LENGTH COUNT FORMAT  # ..."): those have no
+    proven reader and are written by their form, marked "unresolved". A line of data_tables.txt is
     "ADDRESS COUNT FORMAT  # what it is and what proves it": COUNT records, each the fields of FORMAT
     (b, w or l with an optional repeat count, such as "w16" for a palette or "lw2b4"). A record is
     written as one line per run of fields of the same size, the record number in the comment."""
     found = {}
     directive = {"b": (".byte", 1), "w": (".short", 2), "l": (".long", 4)}
-    for line in open(os.path.join(ROOT, "tools", "data_tables.txt")):
+    for line in open(os.path.join(ROOT, "tools", file)):
         spec, _, what = line.partition("#")
         if not spec.strip():
             continue
-        address, count, layout = spec.split()
+        length = None
+        if file == "unresolved_data.txt":
+            if len(spec.split()) != 4:
+                continue
+            address, length, count, layout = spec.split()
+        else:
+            address, count, layout = spec.split()
         a = int(address, 16)
         fields = []
         for kind, repeat in re.findall(r"([bwl])(\d*)", layout):
@@ -2121,6 +2129,11 @@ def declared_table_lines():
             else:
                 fields.append((kind, int(repeat or 1)))
         label = what.strip().split(":")[0]
+        if length is not None:
+            label = "unresolved, written by its form: " + label
+            size = sum(directive[kind][1] * repeat for kind, repeat in fields)
+            if size * int(count) != int(length):
+                sys.exit(f"unresolved_data.txt: {address} format does not fill the length")
         for record in range(int(count)):
             lines = []
             start = a
@@ -2479,6 +2492,8 @@ for _a, _v in input_rec_lines().items():
 for _a, _v in hold_table_lines().items():
     tile_block_data.setdefault(_a, _v)
 for _a, _v in declared_table_lines().items():
+    tile_block_data.setdefault(_a, _v)
+for _a, _v in declared_table_lines("unresolved_data.txt").items():
     tile_block_data.setdefault(_a, _v)
 for _a, _v in catalog_lines.items():
     tile_block_data.setdefault(_a, _v)
