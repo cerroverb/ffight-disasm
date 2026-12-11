@@ -767,6 +767,7 @@ POOL_LOADED = re.compile(r"lea\t\((ram_\w+)-RAM_A5_BASE,a5\),(a[0-4])")
 POOLS = {"ram_player1_obj": "player", "ram_player2_obj": "player", "ram_enemy_obj": "common",
          "ram_weapon_obj": "common", "ram_boss_obj": "common", "ram_container_obj": "common",
          "ram_item_obj": "common", "ram_handler_obj": "handler"}
+FIELD_SIZE = {}                # field name -> bytes
 POINTER_VARS = {}
 RETURN_KINDS = {}
 ENTRY_KINDS = {}               # "@entry NAME REG KIND ...": what a0 to a4 point to when the routine NAME, or a
@@ -808,6 +809,7 @@ def read_object_fields():
             if int(line[0], 16) in fields.setdefault(scope, {}):
                 sys.exit(f"object_fields.txt: +0x{line[0]} named twice in scope {scope}")
             fields[scope][int(line[0], 16)] = line[2]
+        FIELD_SIZE[line[2]] = {"b": 1, "w": 2, "l": 4}[line[1]]
     return fields
 
 
@@ -1182,6 +1184,19 @@ def name_object_fields():
             return f"({field},a6)" if field else m.group(0)
         for a in routines[name]:
             texts[a] = A6_FIELD.sub(sub, texts[a])
+        # "lea (FIELD,a6),aR" right before a predecrement use of aR takes the end address of the field
+        # that stops there (BCD adds work from the last byte down): written as that field plus its size
+        order_of = routines[name]
+        for i, a in enumerate(order_of[:-1]):
+            m = re.fullmatch(r"lea\t\((\w+),a6\),(a[0-4])", texts[a])
+            if not m or f"-({m.group(2)})" not in texts[order_of[i + 1]] + texts[order_of[min(i + 2, len(order_of) - 1)]]:
+                continue
+            offset = int(m.group(1), 16) if m.group(1).startswith("0x") else \
+                next((o for o, n in scope.items() if n == m.group(1)), None)
+            ending = [n for o, n in scope.items() if offset is not None and o + FIELD_SIZE[n] == offset]
+            if ending:
+                used.add(ending[0])
+                texts[a] = f"lea\t({ending[0]}+0x{FIELD_SIZE[ending[0]]:x},a6),{m.group(2)}"
     name_new_objects(fields, used, routines, known)
     return sorted({(o, n) for scope in fields.values() for o, n in scope.items() if n in used})
 
