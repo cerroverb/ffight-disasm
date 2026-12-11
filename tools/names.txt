@@ -2253,3 +2253,4 @@
 00659C hit_tail_00659C           # the same kind of tail with hit_damage_by_distance
 00660C hit_tail_00660C           # tail after hit_damage_by_distance_data, entered from container_attack_hits_13_10 after attack_vs_body
 006644 hit_tail_006644           # tail entered from container_attack_hits_13_0a
+0061BA spawn_entry_place         # shared placing code of the spawn_entry_a3_6_NN entries: a4 = the slot the entry allocated, a3 = the spawn entry (x, y, type, variant, direction, difficulty copied to the slot)

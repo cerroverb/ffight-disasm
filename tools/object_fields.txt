@@ -1434,3 +1434,28 @@ be b b5_h17_go       # 1 from boss5_hit_check when it starts sub-state 0x12; sub
 @entry coin_insert a0 coinslot
 @entry input_rec_put a3 recwork
 @entry input_rec_play_one a3 recwork a4 player
+
+# Spawn list records (0xe bytes in the area lists, 0x10 bytes in the scroll spawner lists).
+@scope spawnentry
+00 w ase_at          # position word: negative ends the list for area_spawn_all; the _24_ steps compare it with ram_screen_left (_02 places while it is not above, _06 while it is not below) or ram_screen_y (_00, _04; _00 uses +0x50 of ram_scroll2_layer in stage 3); 0x8000 = command, the word at +2 is the new asp_command and the list goes on at +4
+02 w ase_x           # x of the object; negative: minus 0x8000 plus a random -0xf to 0x10 (spawn_entry_a3_6_02 loc_0061BA)
+04 w ase_y           # y of the object, same rule
+06 b ase_class       # index of spawn_entry_a3_6_table
+07 b ase_type        # copied to +0x13 of the object; passed to enemy_count_take by spawn_entry_a3_6_02
+08 w ase_variant     # copied as a word to +0x14/+0x15 of the object
+0a b ase_dir         # copied to +0x36 of the object
+0b b ase_uncounted   # copied to +0x62; not 0: spawn_entry_a3_6_02 does not call enemy_count_take
+0c b ase_difficulty  # copied to +0x60; negative: ram_difficulty_lo instead
+0d b ase_two_players # not 0: spawn_entry_skip gives 1 (not placed) unless both player slots are in use
+@scope scrollentry
+00 w sse_wait        # frames before the object is placed (copied to sp_place_wait); negative: no more entries (sp_step2 = 4)
+02 w sse_counted     # not 0: a placed object is pushed on ram_wave_ptr, a failed placement on ram_spawn_retry_ptr, and an entry left out takes one from +0xc of the spawner (scroll_spawn_place, scroll_spawn_alloc)
+04 w sse_x           # x of the object; negative: minus 0x8000 plus a random -0xf to 0x10 (spawn_obj_place)
+06 w sse_y           # y of the object, same rule
+08 l sse_obj_id      # copied as a long to +0x12 of the object (class, type, variant, +0x15); scroll_spawn_alloc picks the pool by the byte at +8 (2 enemy, 4 boss, 0xa container) and passes the byte at +9 to enemy_count_take
+0c b sse_dir         # copied to +0x36 of the object
+0d b sse_uncounted   # copied to +0x62 of the object; not 0: scroll_spawn_alloc does not call enemy_count_take
+0e b sse_difficulty  # copied to +0x60 of the object; negative: ram_difficulty_lo instead
+0f b sse_two_players # not 0: the entry is left out unless both player slots are in use (spawn_entry_two_check)
+@entry spawn_entry a3 spawnentry
+@entry spawn_entry_two_check a3 scrollentry
