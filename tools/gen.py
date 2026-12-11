@@ -587,6 +587,29 @@ NAME_FAMILIES = (("player_", "player"), ("test_pattern_", "testpattern"), ("targ
     (prefix, "dynscene") for prefix in ("dynamite_start", "dynamite_end", "dynamite_run", "dynamite_gray_",
                                         "dynamite_continue_check", "dynamite_scroll3_draw",
                                         "dynamite_players_setup", "dynamite_video_", "dynamite_screen_init"))
+NAME_FAMILIES += tuple(
+    # every caller has a6 = ram_test_work: the test menu and page routines (test_main_step dispatches to them)
+    (prefix, "testwork") for prefix in ("test_menu_move", "test_menu_select", "test_row_mark_clear", "test_exit_check",
+                                        "test_io_menu_move", "test_char_menu_move", "test_cursor_erase",
+                                        "test_cursor_draw", "test_io_item", "test_sound_code", "test_char_object",
+                                        "test_char_scroll1", "test_char_scroll2", "test_char_scroll3",
+                                        "test_obj_view_draw", "test_obj_grid_put", "test_palette_next")) + tuple(
+    # every caller loads a layer into a6 before the call
+    (prefix, "layer") for prefix in ("scroll2_edge_xy", "scroll3_edge_xy", "scroll2_map_addr", "scroll3_map_addr",
+                                     "scroll2_draw_screen", "scroll3_draw_screen", "scroll2_column_next",
+                                     "scroll3_column_next", "scroll2_row_next", "scroll3_row_next")) + (
+    # test_b2_run loads a6 = ram_player1_obj and dispatches to these
+    ("test_b2_run_game_step", "player"), ("test_b2_p1_facing_set", "player"),
+    # dynamite_objs_run loads a6 with a slot of ram_dynamite_objs for each
+    ("dynamite_obj0_run", "dynobj"), ("dynamite_obj1_run", "dynobj"),
+    ("dynamite_obj2_run", "dynobj2"), ("dynamite_obj3_run", "dynobj3"),
+    # reached from stage_music_cues_run with a6 = ram_music_cues
+    ("stage_music_cues_run_", "musiccue"), ("stage_music_cue_", "musiccue"),
+    # reached with a6 = ram_scroll1_layer, used as the work area of the ending text
+    ("ending_task_mode_state_08_2_", "endtext"), ("ending_text_row_", "endtext")) + tuple(
+    # the exception screen: a6 = ram_exception_code from exc_save
+    (prefix, "exc") for prefix in ("exc_screen_", "exc_page_", "exc_memory_", "exc_video_save", "exc_video_restore",
+                                   "exc_title_draw", "exc_sr_pc_draw", "exc_regs_draw"))
 TYPE_FAMILY = re.compile(r"^(enemy|boss|weapon|container|item|child|handler|obj40)(?:_type_([0-9a-f]+)(?:_|$)|([0-9a-f]{1,2})_)")
 
 
@@ -724,7 +747,8 @@ texts = {a: resolve(i.text, i) for a, i in sorted(ins_at.items())}
 # the routine never loads a6 and every a6 offset lies inside the slot; other registers are left alone.
 # A shared routine gets the names that all the type routines reaching it agree on (routine_families).
 OBJECT_SIZE = 0xC0
-FIELD_FAMILIES = ("player", "enemy", "boss", "weapon", "container", "item", "handler", "testpattern", "targetbar", "child", "layer", "spawner", "roundseq", "dynscene", "hiscore", "unique", "ptask", "obj40", "testwork", "select", "areaspawner")
+FIELD_FAMILIES = ("player", "enemy", "boss", "weapon", "container", "item", "handler", "testpattern", "targetbar", "child", "layer", "spawner", "roundseq", "dynscene", "hiscore", "unique", "ptask", "obj40", "testwork", "select", "areaspawner",
+              "dynobj", "dynobj2", "dynobj3", "musiccue", "endtext", "exc")
 NOT_COMMON = ("handler", "targetbar", "child", "layer", "spawner", "roundseq", "dynscene",
               "hiscore", "unique", "ptask", "obj40", "testwork", "select", "areaspawner")     # families that only use the fields listed for the family itself
 A6_FIELD = re.compile(r"\((-?0x[0-9a-f]+),a6\)")

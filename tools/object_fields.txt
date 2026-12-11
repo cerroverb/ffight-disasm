@@ -1304,3 +1304,66 @@ be b b5_h17_go       # 1 from boss5_hit_check when it starts sub-state 0x12; sub
 @entry dynamite_part_frame_next a4 dynpart
 @entry dynamite_part_frame_draw a4 dynpart
 @entry dynamite_player_setup a1 player a2 dynpart
+
+# Work areas reached in a6 by the routines the generator lists for each family (NAME_FAMILIES in tools/gen.py).
+@scope musiccue
+00 b mc_step         # index of stage_music_cues_run_0_table (0 list setup, 2 run; 6 once the list ended, loc_009194)
+02 w mc_mode         # compare mode, index of stage_music_cues_run_0_02_2_table: first word of the list (stage_music_cues_run_0_00), later the low word of a mode command (stage_music_cue_mode_set)
+04 l mc_list         # pointer to the current 6-byte list entry (loaded to a3 and stored back by stage_music_cues_run_0_02)
+@scope endtext
+02 b et_state        # index of ending_task_mode_state_08_2_table
+03 b et_substate     # index of ending_task_mode_state_08_2_04_3_table
+06 w et_x            # copied to ram_scroll1_x each frame of states 2 and 4; 0 at state 0
+0a l et_y            # 16.16: 0x8000 added each frame of states 2 and 4, word copied to ram_scroll1_y; ending_text_row_blank and ending_text_row_put take the row address from it
+1a b et_1a           # cleared at state 0; no other use in these routines
+1b b et_row_bit      # 8 at state 0; state 2 draws a text row and flips bit 3 when bit 3 of the low byte of the y word (+0xb) equals it
+38 w et_x_before     # copy of +0x6 taken before the step of this frame
+3a w et_y_before     # copy of the +0xa word taken before the step
+70 l et_rows         # pointer into ending_text_rows: ending_text_row_put reads an attribute word (negative: end, d0 = 1) and tile words up to a 0 and stores the pointer back
+74 w et_end_y        # y word at the start of state 4; state 4 ends when y is 0x110 past it
+@scope dynobj2
+00 b obj_active      # word 0x101 written at +0 by the _2_00 routines, word cleared by dynamite_obj0_run_2_04 (raw-encoded lines)
+02 b obj_state       # index of dynamite_objN_run_2_table; 2 from the _2_00 routines, 4 from loc_05E5E6
+03 b obj_substate    # index of dynamite_obj3_run_2_02_3_table and dynamite_obj2_run_2_02_3_table; ram_dynamite_objs+0x183 compared with 6 by obj 2
+06 l obj_x           # x word set by the _2_00 routines (0xbc, 0xd4, 0xdc); byte +7 written from dynamite_obj2_positions
+0a l obj_y           # y word set by the _2_00 routines; obj 3 compares it with 0x78 and 0x52 after obj_move_by_table; byte +0xb written from dynamite_obj2_positions
+12 b obj_class       # long 0x8000000 written at +0x12 by the _2_00 routines (class 8, +0x13 to +0x15 cleared)
+1e b obj_timer       # 0xe from dynamite_obj2_run_2_00, counted down by dynamite_obj2_run_2_02_3_00 and reloaded with 0xe
+36 b dobj2_pos       # offset into dynamite_obj2_positions, 2 added per read (dynamite_obj2_run_2_02_3_00 and _3_02); cleared by dynamite_obj2_run_2_00
+@scope dynobj
+00 b obj_active      # word 0x101 written at +0 by the _2_00 routines, word cleared by dynamite_obj0_run_2_04 (raw-encoded lines)
+02 b obj_state       # index of dynamite_objN_run_2_table; 2 from the _2_00 routines, 4 from loc_05E5E6
+03 b obj_substate    # index of dynamite_obj3_run_2_02_3_table and dynamite_obj2_run_2_02_3_table; ram_dynamite_objs+0x183 compared with 6 by obj 2
+06 l obj_x           # x word set by the _2_00 routines (0xbc, 0xd4, 0xdc); byte +7 written from dynamite_obj2_positions
+0a l obj_y           # y word set by the _2_00 routines; obj 3 compares it with 0x78 and 0x52 after obj_move_by_table; byte +0xb written from dynamite_obj2_positions
+12 b obj_class       # long 0x8000000 written at +0x12 by the _2_00 routines (class 8, +0x13 to +0x15 cleared)
+@scope dynobj3
+00 b obj_active      # word 0x101 written at +0 by the _2_00 routines, word cleared by dynamite_obj0_run_2_04 (raw-encoded lines)
+02 b obj_state       # index of dynamite_objN_run_2_table; 2 from the _2_00 routines, 4 from loc_05E5E6
+03 b obj_substate    # index of dynamite_obj3_run_2_02_3_table and dynamite_obj2_run_2_02_3_table; ram_dynamite_objs+0x183 compared with 6 by obj 2
+06 l obj_x           # x word set by the _2_00 routines (0xbc, 0xd4, 0xdc); byte +7 written from dynamite_obj2_positions
+0a l obj_y           # y word set by the _2_00 routines; obj 3 compares it with 0x78 and 0x52 after obj_move_by_table; byte +0xb written from dynamite_obj2_positions
+12 b obj_class       # long 0x8000000 written at +0x12 by the _2_00 routines (class 8, +0x13 to +0x15 cleared)
+32 l obj_move_table  # moves_05E4B2 from dynamite_obj3_run_2_00 for obj_move_by_table (_3_02, _3_04)
+36 b obj_dir         # cleared by dynamite_obj3_run_2_00: entry 0 of the move table
+@scope exc
+00 b exc_number      # high byte of the word the vector handlers write to ram_exception_code: index of exc_title_draw_data (raw-encoded line)
+01 b exc_group0      # low byte of that word; negative: exc_title_draw also prints the access address, operation word and the ssw texts
+02 w exc_step        # index of exc_screen_step_2_table (0 exc_screen_init, 2 exc_screen_run); in the loc_0720C4 code index of dat_07213E; cleared as a long with +4
+04 w exc_page        # index of exc_screen_run_4_table; exc_page_next_check adds 2, back to 0 past 4
+06 w exc_page_step   # index of the _6_ tables of the pages (0 draws once, then 2); cleared as a long with +8
+0a w exc_sr          # ram_exc_sr (0xff1688), printed by exc_sr_pc_draw
+0c l exc_pc          # ram_exc_pc (0xff168a)
+10 l exc_access      # ram_exc_access (0xff168e), printed by exc_title_draw
+14 w exc_ir          # ram_exc_ir (0xff1692)
+16 w exc_ssw         # ram_exc_ssw (0xff1694); bits 3 and 4 pick the texts of exc_title_draw_data_2
+18 w exc_vblank      # ram_vblank_count at the last pass; the loops wait until the count differs
+1a l exc_dump_addr   # address shown by exc_memory_addresses_draw and exc_memory_bytes_draw: 0xff8000 from exc_save, changed by exc_memory_scroll
+20 l exc_regs        # ram_exc_regs (0xff169e): exc_regs_draw takes its address (lea) and prints 17 longs
+64 w exc_scroll1_x   # words exc_video_save keeps and exc_video_restore puts back: ram_scroll1_x
+66 w exc_scroll1_x_vbl # ram_scroll1_x_vbl
+68 w exc_scroll1_y   # ram_scroll1_y
+6a w exc_scroll1_y_vbl # ram_scroll1_y_vbl
+6c w exc_video_control # ram_video_control
+7e w exc_layer_control # ram_layer_control
+@routines test_obj_init
