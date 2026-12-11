@@ -752,7 +752,7 @@ FIELD_FAMILIES = ("player", "enemy", "boss", "weapon", "container", "item", "han
 NOT_COMMON = ("handler", "targetbar", "child", "layer", "spawner", "roundseq", "dynscene",
               "hiscore", "unique", "ptask", "obj40", "testwork", "select", "areaspawner")     # families that only use the fields listed for the family itself
 A6_FIELD = re.compile(r"\((-?0x[0-9a-f]+),a6\)")
-A6_LOADED = re.compile(r",a6$|\(a6\)\+|-\(a6\)")
+A6_LOADED = re.compile(r"^(?!cmpa\.).*(?:,a6$|\(a6\)\+|-\(a6\))")      # a compare with a6 does not load it
 
 
 # object pools whose address a routine loads into a0 to a4, and the scope of their slots
@@ -760,6 +760,7 @@ POOL_LOADED = re.compile(r"lea\t\((ram_\w+)-RAM_A5_BASE,a5\),(a[0-4])")
 POOLS = {"ram_player1_obj": "player", "ram_player2_obj": "player", "ram_enemy_obj": "common",
          "ram_weapon_obj": "common", "ram_boss_obj": "common", "ram_container_obj": "common",
          "ram_item_obj": "common", "ram_handler_obj": "handler"}
+RETURN_KINDS = {}
 ENTRY_KINDS = {}               # "@entry NAME REG KIND ...": what a0 to a4 point to when the routine NAME, or a
                                # routine named NAME_..., starts
 COMMON_ROUTINES = set()        # "@routines" lines: shared routines that use the common names for any caller
@@ -777,6 +778,9 @@ def read_object_fields():
             continue
         if line[0] == "@pool":          # "@pool RAM_NAME KIND": a register loaded with this address is a KIND record
             POOLS[line[1]] = line[2]
+            continue
+        if line[0] == "@returns":       # "@returns ROUTINE REG KIND ...": what the registers point to after a call of it
+            RETURN_KINDS[line[1]] = dict(zip(line[2::2], line[3::2]))
             continue
         if line[0] == "@routines":
             COMMON_ROUTINES.update(line[1:])
@@ -971,7 +975,8 @@ def name_new_objects(fields, used, routines, known):
     scopes["handler"] = fields.get("handler", {})
     scopes["player"] = dict(fields.get("common", {}))
     scopes["player"].update(fields.get("player", {}))
-    for kind in set(POOLS.values()) | {k for kinds in ENTRY_KINDS.values() for k in kinds.values()}:
+    for kind in set(POOLS.values()) | {k for kinds in list(ENTRY_KINDS.values()) + list(RETURN_KINDS.values())
+                                       for k in kinds.values()}:
         scopes.setdefault(kind, fields.get(kind, {}))       # records with only their own fields
     regs = ("a0", "a1", "a2", "a3", "a4")
     writes = {r: re.compile(r",%s$|\(%s\)\+|-\(%s\)|movem\.[wl]\t\S+,\S*%s" % (r, r, r, r)) for r in regs}
@@ -1046,6 +1051,8 @@ def name_new_objects(fields, used, routines, known):
                 if text == "lea\t(0xc0,%s),%s" % (r, r) and after.get(r) in ("player", "common", "handler"):
                     # the next slot of the pool; the enemy slots follow the two players
                     after[r] = "common" if after[r] == "player" else after[r]
+                elif text == "lea\t(0x40,%s),%s" % (r, r) and after.get(r) == "child":
+                    pass                # the next child slot (0x40 bytes each)
                 elif writes[r].search(text):
                     after.pop(r, None)
             # "movea.l a6,aR" in a routine whose a6 is an object gives aR the same object
@@ -1088,6 +1095,8 @@ def name_new_objects(fields, used, routines, known):
                 after = {r: k for r, k in after.items() if r not in lost and r[0] == "a"}
                 if call and call.group(1) in ALLOCATORS:
                     after["a4"] = ALLOCATORS[call.group(1)]
+                if call and call.group(1) in RETURN_KINDS:
+                    after.update(RETURN_KINDS[call.group(1)])
             following = [t for t in ins.targets if t in inside and ins.flow != "call"]
             if ins.flow not in ("stop", "jump") and a + ins.length in inside:
                 following.append(a + ins.length)

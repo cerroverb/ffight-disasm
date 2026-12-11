@@ -1004,7 +1004,7 @@ be b b5_h17_go       # 1 from boss5_hit_check when it starts sub-state 0x12; sub
 @entry debug_body_box a0 common
 @entry attack_vs_body a1 common a3 common
 @entry attack_vs_attack a1 common a3 common
-@entry hit_damage_apply a1 common a3 common
+@entry hit_damage_apply a1 common a3 common a2 attackbox
 @entry hit_damage_by_distance a1 common a3 common
 @entry player_attack_clash a1 player a3 player
 @entry player_grip_scan_list a0 common
@@ -1136,7 +1136,7 @@ be b b5_h17_go       # 1 from boss5_hit_check when it starts sub-state 0x12; sub
 @entry hit_sound_by_class a3 common
 @entry hit_damage_spot_check a1 player
 @entry container_hit_sound a3 common
-@entry hit_damage_plain a1 common a3 common
+@entry hit_damage_plain a1 common a3 common a2 attackbox
 @entry hit_damage_1 a3 player
 @entry hit_damage_eighth a1 player a3 player
 @entry hit_dir_set a1 player a3 common
@@ -1373,3 +1373,20 @@ be b b5_h17_go       # 1 from boss5_hit_check when it starts sub-state 0x12; sub
 @entry hit_tail_00659C a1 common a3 common
 @entry hit_tail_00660C a1 common a3 common
 @entry hit_tail_006644 a1 common a3 common
+
+# Entries of an object's box table. "@returns ROUTINE REG KIND" says what a register points to after a call of ROUTINE.
+@scope attackbox
+00 w abox_x          # x offset from obj_x, subtracted when facing left (obj_boxes_update, debug_attack_box_xy / _xy_left)
+02 w abox_y          # y offset from obj_y (obj_boxes_update)
+04 w abox_half_w     # half width: attack_vs_body and attack_vs_attack add it to the other box's word 4 and compare with the x distance of the centres
+06 w abox_half_h     # half height, used the same way with the y distance
+08 w abox_damage     # offset of the damage byte in the attacker's obj_attack_table (hit_damage_apply, hit_damage_plain, hit_damage_eighth, hit_damage_spot_check); >> 4 it is the word index of hit_score_put
+0b b abox_hit_type   # copied to the target's obj_hit_type (player_attack_hit_*, attacker_hit_player_a1_12_02, code after pvp_depth_check); negative takes the other branch there (bit 7 then cleared in obj_hit_type); player_attack_clash needs it negative in both boxes; hit_damage_spot_check tests the sign
+0c w abox_sound      # word passed to sound_play by hit_sound_play
+@scope bodybox
+00 w bbox_x          # x offset from obj_x, subtracted when facing left
+02 w bbox_y          # y offset from obj_y
+04 w bbox_half_w     # half width (attack_vs_body; debug_body_box draws corners at centre +- it)
+06 w bbox_half_h     # half height
+@returns attack_vs_body a2 attackbox a4 bodybox
+@returns attack_vs_attack a2 attackbox a4 attackbox
