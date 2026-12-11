@@ -977,6 +977,14 @@ def name_new_objects(fields, used, routines, known):
     entered = set()                         # addresses that another routine branches or calls to
     for a, ins in ins_at.items():
         entered.update(t for t in ins.targets if routine_of.get(t) != routine_of[a])
+    address_of = {name: a for a, name in labels.items()}
+
+    def table_targets(text):
+        """The entries of the word table a "jmp (T,pc,dN.w)" or "jsr (T,pc,dN.w)" goes through, when
+        the table is a known jump table."""
+        m = re.fullmatch(r"(?:jsr|jmp)\t\((\w+),pc,d[0-7]\.w\)", text)
+        return list(jump_tables.get(address_of.get(m.group(1)), ())) if m else []
+
     # registers a routine may change: those its own code writes, those of every routine it calls,
     # jumps or falls into, and all of them when it calls or jumps through a register or a table
     clobbers = {}
@@ -988,13 +996,16 @@ def name_new_objects(fields, used, routines, known):
             ins, text = ins_at[a], texts[a]
             own.update(r for r in regs if writes[r].search(text))
             following = list(ins.targets)
+            through = table_targets(text)       # a jmp or jsr through a word table with known entries
+            if through:
+                following += through
             if ins.flow not in ("stop", "jump"):
                 following.append(a + ins.length)
-            elif ins.flow == "jump" and not ins.targets:
+            elif ins.flow == "jump" and not ins.targets and not through:
                 own.update(regs)
-            if text.startswith(("jsr", "bsr")) and not ins.targets:
+            if text.startswith(("jsr", "bsr")) and not ins.targets and not through:
                 own.update(regs)
-            if re.search(r"\(a[0-6]\)$|,pc,d[0-7]\.w\)$", text) and text.startswith(("jsr", "jmp")):
+            if re.search(r"\(a[0-6]\)$|,pc,d[0-7]\.w\)$", text) and text.startswith(("jsr", "jmp")) and not through:
                 own.update(regs)
             out.update(routine_of[t] for t in following if t in routine_of and t not in inside)
             if any(t not in routine_of for t in following):
@@ -1066,9 +1077,10 @@ def name_new_objects(fields, used, routines, known):
             elif p:
                 after[p.group(2)] = POOLS[p.group(1)]
             elif ins.flow == "call" or text.startswith(("jsr", "bsr")):
-                called = [routine_of.get(t) for t in ins.targets]
+                through = table_targets(text)
+                called = [routine_of.get(t) for t in ins.targets or through]
                 lost = set(regs) if not called or None in called else set().union(*(clobbers[n] for n in called))
-                if re.search(r"\(a[0-6]\)$|,pc,d[0-7]\.w\)$", text):
+                if re.search(r"\(a[0-6]\)$|,pc,d[0-7]\.w\)$", text) and not through:
                     lost = set(regs)
                 after = {r: k for r, k in after.items() if r not in lost and r[0] == "a"}
                 if call and call.group(1) in ALLOCATORS:
