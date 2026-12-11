@@ -899,7 +899,10 @@ def routine_families(routines):
     # code whose address is taken (lea, pea, an immediate) can be entered from anywhere
     for a, ins in ins_at.items():
         if ins.flow == "next":
-            indirect += [address_of[w] for w in re.findall(r"[(#](\w+)[,)]", texts[a]) if w in address_of]
+            # (the ROM test loads 0x10000, 0x20000 and 0x30000 as the starts of the blocks it sums:
+            # data addresses that happen to lie in code or data of other routines)
+            indirect += [address_of[w] for w in re.findall(r"[(#](\w+)[,)]", texts[a])
+                         if w in address_of and address_of[w] not in (0x10000, 0x20000, 0x30000)]
     for t in indirect:
         if t in routine_of:
             callers[routine_of[t]].add(None)
@@ -2054,7 +2057,10 @@ def declared_table_lines():
                 values = []
                 for _ in range(repeat):
                     value = int.from_bytes(rom[a:a + size], "big")
-                    values.append(labels[value] if kind == "l" and value in labels and value >= 0x400
+                    # a long shows a label only when the label has a name of its own: a number can
+                    # equal the address of a loc_ or dat_ label by accident
+                    values.append(labels[value] if kind == "l" and value >= 0x400
+                                  and not labels.get(value, "loc_").startswith(("loc_", "dat_"))
                                   else f"0x{value:0{2 * size}x}")
                     a += size
                 lines.append(f"\t{name}\t" + ",".join(values))
