@@ -1429,3 +1429,8 @@ be b b5_h17_go       # 1 from boss5_hit_check when it starts sub-state 0x12; sub
 @entry test_cursor_move_y a2 testb1
 @entry test_cursor_pos_print a2 testb1
 @entry test_b1_scroll3_view_start a2 testb1
+@entry coin_counter_pulse a0 coinslot
+@entry coin_slot_update a0 coinslot
+@entry coin_insert a0 coinslot
+@entry input_rec_put a3 recwork
+@entry input_rec_play_one a3 recwork a4 player
