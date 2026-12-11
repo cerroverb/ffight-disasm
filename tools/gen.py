@@ -957,7 +957,7 @@ ALLOCATORS = {"list_pop_a4": "handler", "obj_child_alloc": "child", "obj_child_a
               "weapon_alloc": "common", "item_alloc": "common", "container_alloc": "common"}
 
 
-def name_new_objects(fields, used, routines):
+def name_new_objects(fields, used, routines, known):
     """Names for (0xNN,aR) operands, R = 0 to 4, where every path from the start of the routine (the
     code from one named label to the next) gives aR the same kind of object: a4 after an allocator
     call is a slot of that pool, a register loaded with the address of an object pool (POOLS) is a slot
@@ -1034,6 +1034,16 @@ def name_new_objects(fields, used, routines):
                     after[r] = "common" if after[r] == "player" else after[r]
                 elif writes[r].search(text):
                     after.pop(r, None)
+            # "movea.l a6,aR" in a routine whose a6 is an object gives aR the same object
+            copied = re.fullmatch(r"movea\.l\ta6,(a[0-4])", text)
+            if copied and name in known:
+                families = {family for family, number in known[name]}
+                if families <= {"player"}:
+                    after[copied.group(1)] = "player"
+                elif families <= {"player", "enemy", "boss", "weapon", "container", "item", "common"}:
+                    after[copied.group(1)] = "common"
+                elif len(families) == 1 and families <= {"handler", "child", "obj40"}:
+                    after[copied.group(1)] = families.pop()
             # an object address that goes through a data register: "move.w (FIELD,a6),dN" then
             # "movea.w dN,aR"; any other write to dN ends it
             moved = re.fullmatch(r"movea\.[wl]\t(d[0-7]),(a[0-4])", text)
@@ -1123,7 +1133,7 @@ def name_object_fields():
             return f"({field},a6)" if field else m.group(0)
         for a in routines[name]:
             texts[a] = A6_FIELD.sub(sub, texts[a])
-    name_new_objects(fields, used, routines)
+    name_new_objects(fields, used, routines, known)
     return sorted({(o, n) for scope in fields.values() for o, n in scope.items() if n in used})
 
 
