@@ -1095,6 +1095,15 @@ def name_new_objects(fields, used, routines, known):
                 p = None
             call = re.fullmatch(r"(?:jsr|bsr(?:\.[sw])?)\t\(?(\w+)\)?(?:\.w|\.l)?", text)
             q = POINTER_LOADED.fullmatch(text)
+            # the box entries obj_boxes_update stored for the object: "movea.l (obj_attack_rect,aB),aR"
+            # (the field of a0 to a4 is still a number here; it counts when aB is a known object)
+            rect = re.fullmatch(r"movea\.l\t\((\w+),(a[0-6])\),(a[0-4])", text)
+            if rect:
+                field = rect.group(1)
+                if field.startswith("0x") and state[a].get(rect.group(2)) in ("common", "player"):
+                    field = scopes[state[a][rect.group(2)]].get(int(field, 16))
+                if field in ("obj_attack_rect", "obj_body_rect"):
+                    after[rect.group(3)] = "attackbox" if field == "obj_attack_rect" else "bodybox"
             v = re.fullmatch(r"movea\.l\t\((ram_\w+)-RAM_A5_BASE,a5\),(a[0-4])", text)
             if v and v.group(1) in POINTER_VARS:
                 after[v.group(2)] = POINTER_VARS[v.group(1)]

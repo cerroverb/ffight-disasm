@@ -1376,18 +1376,18 @@ be b b5_h17_go       # 1 from boss5_hit_check when it starts sub-state 0x12; sub
 
 # Entries of an object's box table. "@returns ROUTINE REG KIND" says what a register points to after a call of ROUTINE.
 @scope attackbox
-00 w abox_x          # x offset from obj_x, subtracted when facing left (obj_boxes_update, debug_attack_box_xy / _xy_left)
-02 w abox_y          # y offset from obj_y (obj_boxes_update)
-04 w abox_half_w     # half width: attack_vs_body and attack_vs_attack add it to the other box's word 4 and compare with the x distance of the centres
-06 w abox_half_h     # half height, used the same way with the y distance
+00 w box_x          # x offset from obj_x, subtracted when facing left (obj_boxes_update, debug_attack_box_xy / _xy_left)
+02 w box_y          # y offset from obj_y (obj_boxes_update)
+04 w box_half_w     # half width: attack_vs_body and attack_vs_attack add it to the other box's word 4 and compare with the x distance of the centres
+06 w box_half_h     # half height, used the same way with the y distance
 08 w abox_damage     # offset of the damage byte in the attacker's obj_attack_table (hit_damage_apply, hit_damage_plain, hit_damage_eighth, hit_damage_spot_check); >> 4 it is the word index of hit_score_put
 0b b abox_hit_type   # copied to the target's obj_hit_type (player_attack_hit_*, attacker_hit_player_a1_12_02, code after pvp_depth_check); negative takes the other branch there (bit 7 then cleared in obj_hit_type); player_attack_clash needs it negative in both boxes; hit_damage_spot_check tests the sign
 0c w abox_sound      # word passed to sound_play by hit_sound_play
 @scope bodybox
-00 w bbox_x          # x offset from obj_x, subtracted when facing left
-02 w bbox_y          # y offset from obj_y
-04 w bbox_half_w     # half width (attack_vs_body; debug_body_box draws corners at centre +- it)
-06 w bbox_half_h     # half height
+00 w box_x          # x offset from obj_x, subtracted when facing left
+02 w box_y          # y offset from obj_y
+04 w box_half_w     # half width (attack_vs_body; debug_body_box draws corners at centre +- it)
+06 w box_half_h     # half height
 @returns attack_vs_body a2 attackbox a4 bodybox
 @returns attack_vs_attack a2 attackbox a4 attackbox
 @scope testview
@@ -1459,10 +1459,10 @@ be b b5_h17_go       # 1 from boss5_hit_check when it starts sub-state 0x12; sub
 0f b sse_two_players # not 0: the entry is left out unless both player slots are in use (spawn_entry_two_check)
 @entry spawn_entry a3 spawnentry
 @entry spawn_entry_two_check a3 scrollentry
-@returns debug_body_box_xy a1 bodybox
-@returns debug_body_box_xy_left a1 bodybox
-@returns debug_attack_box_xy a1 attackbox
-@returns debug_attack_box_xy_left a1 attackbox
+@returns debug_body_box_xy a1 box
+@returns debug_body_box_xy_left a1 box
+@returns debug_attack_box_xy a1 box
+@returns debug_attack_box_xy_left a1 box
 
 # The header of an input recording (RAM at 0x91c000 or one of the ROM recordings). '@pointer RAM_NAME KIND': the long at RAM_NAME is the address of a KIND record.
 @scope recheader
@@ -1480,3 +1480,10 @@ be b b5_h17_go       # 1 from boss5_hit_check when it starts sub-state 0x12; sub
 1a w rech_difficulty_rate # ram_difficulty_rate
 1c b rech_stage_seq_flag # ram_stage_seq_flag
 @pointer ram_rec_header recheader
+# The four words that attack box and body box entries share, for code that takes either (the debug box drawing).
+@scope box
+00 w box_x           # x offset of the box centre from the object, subtracted when the object faces left
+02 w box_y           # y offset of the box centre
+04 w box_half_w      # half width
+06 w box_half_h      # half height
+@entry debug_box_corners a1 box

@@ -2254,3 +2254,5 @@
 00660C hit_tail_00660C           # tail after hit_damage_by_distance_data, entered from container_attack_hits_13_10 after attack_vs_body
 006644 hit_tail_006644           # tail entered from container_attack_hits_13_0a
 0061BA spawn_entry_place         # shared placing code of the spawn_entry_a3_6_NN entries: a4 = the slot the entry allocated, a3 = the spawn entry (x, y, type, variant, direction, difficulty copied to the slot)
+016EDA debug_box_corners         # the four corner marks of the box entry in a1 around the centre d3/d4 (debug_corner_put); entered from debug_body_box and debug_attack_box, object facing right
+016F24 debug_box_corners_left    # the same for an object facing left
