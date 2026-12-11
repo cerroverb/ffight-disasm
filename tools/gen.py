@@ -1034,6 +1034,18 @@ def name_new_objects(fields, used, routines):
                     after[r] = "common" if after[r] == "player" else after[r]
                 elif writes[r].search(text):
                     after.pop(r, None)
+            # an object address that goes through a data register: "move.w (FIELD,a6),dN" then
+            # "movea.w dN,aR"; any other write to dN ends it
+            moved = re.fullmatch(r"movea\.[wl]\t(d[0-7]),(a[0-4])", text)
+            via = after.get(moved.group(1)) if moved else None
+            for d in [k for k in after if k[0] == "d"]:
+                if re.search(r"[,\t]%s$" % d, text) and not text.startswith(("tst", "cmp", "btst")):
+                    del after[d]
+            held = re.fullmatch(r"move\.w\t\((\w+),a6\),(d[0-7])", text)
+            if held and held.group(1) in POINTER_FIELDS:
+                after[held.group(2)] = POINTER_FIELDS[held.group(1)]
+            if via:
+                after[moved.group(2)] = via
             p = POOL_LOADED.fullmatch(text)
             if p and p.group(1) not in POOLS:
                 p = None
@@ -1048,7 +1060,7 @@ def name_new_objects(fields, used, routines):
                 lost = set(regs) if not called or None in called else set().union(*(clobbers[n] for n in called))
                 if re.search(r"\(a[0-6]\)$|,pc,d[0-7]\.w\)$", text):
                     lost = set(regs)
-                after = {r: k for r, k in after.items() if r not in lost}
+                after = {r: k for r, k in after.items() if r not in lost and r[0] == "a"}
                 if call and call.group(1) in ALLOCATORS:
                     after["a4"] = ALLOCATORS[call.group(1)]
             following = [t for t in ins.targets if t in inside and ins.flow != "call"]
@@ -1065,6 +1077,9 @@ def name_new_objects(fields, used, routines):
                         work.append(t)
         for a in addrs:
             for r, kind in state.get(a, {}).items():
+                if r[0] != "a":
+                    continue
+
                 def sub(m):
                     field = scopes[kind].get(int(m.group(1), 16))
                     if field:
