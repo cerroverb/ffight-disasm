@@ -767,6 +767,7 @@ POOL_LOADED = re.compile(r"lea\t\((ram_\w+)-RAM_A5_BASE,a5\),(a[0-4])")
 POOLS = {"ram_player1_obj": "player", "ram_player2_obj": "player", "ram_enemy_obj": "common",
          "ram_weapon_obj": "common", "ram_boss_obj": "common", "ram_container_obj": "common",
          "ram_item_obj": "common", "ram_handler_obj": "handler"}
+POINTER_VARS = {}
 RETURN_KINDS = {}
 ENTRY_KINDS = {}               # "@entry NAME REG KIND ...": what a0 to a4 point to when the routine NAME, or a
                                # routine named NAME_..., starts
@@ -788,6 +789,9 @@ def read_object_fields():
             continue
         if line[0] == "@returns":       # "@returns ROUTINE REG KIND ...": what the registers point to after a call of it
             RETURN_KINDS[line[1]] = dict(zip(line[2::2], line[3::2]))
+            continue
+        if line[0] == "@pointer":       # "@pointer RAM_NAME KIND": the long at RAM_NAME is the address of a KIND record
+            POINTER_VARS[line[1]] = line[2]
             continue
         if line[0] == "@routines":
             COMMON_ROUTINES.update(line[1:])
@@ -982,7 +986,7 @@ def name_new_objects(fields, used, routines, known):
     scopes["handler"] = fields.get("handler", {})
     scopes["player"] = dict(fields.get("common", {}))
     scopes["player"].update(fields.get("player", {}))
-    for kind in set(POOLS.values()) | {k for kinds in list(ENTRY_KINDS.values()) + list(RETURN_KINDS.values())
+    for kind in set(POOLS.values()) | set(POINTER_VARS.values()) | {k for kinds in list(ENTRY_KINDS.values()) + list(RETURN_KINDS.values())
                                        for k in kinds.values()}:
         scopes.setdefault(kind, fields.get(kind, {}))       # records with only their own fields
     regs = ("a0", "a1", "a2", "a3", "a4")
@@ -1060,6 +1064,8 @@ def name_new_objects(fields, used, routines, known):
                     after[r] = "common" if after[r] == "player" else after[r]
                 elif text == "lea\t(0x40,%s),%s" % (r, r) and after.get(r) == "child":
                     pass                # the next child slot (0x40 bytes each)
+                elif text == "lea\t(0x10,%s),%s" % (r, r) and after.get(r) == "taskslot":
+                    pass                # the next task slot (16 slots of 0x10 bytes at ram_task_slots)
                 elif writes[r].search(text):
                     after.pop(r, None)
             # "movea.l a6,aR" in a routine whose a6 is an object gives aR the same object
@@ -1089,7 +1095,10 @@ def name_new_objects(fields, used, routines, known):
                 p = None
             call = re.fullmatch(r"(?:jsr|bsr(?:\.[sw])?)\t\(?(\w+)\)?(?:\.w|\.l)?", text)
             q = POINTER_LOADED.fullmatch(text)
-            if q and q.group(1) in POINTER_FIELDS:
+            v = re.fullmatch(r"movea\.l\t\((ram_\w+)-RAM_A5_BASE,a5\),(a[0-4])", text)
+            if v and v.group(1) in POINTER_VARS:
+                after[v.group(2)] = POINTER_VARS[v.group(1)]
+            elif q and q.group(1) in POINTER_FIELDS:
                 after[q.group(2)] = POINTER_FIELDS[q.group(1)]
             elif p:
                 after[p.group(2)] = POOLS[p.group(1)]

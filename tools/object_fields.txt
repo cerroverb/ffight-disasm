@@ -1459,3 +1459,24 @@ be b b5_h17_go       # 1 from boss5_hit_check when it starts sub-state 0x12; sub
 0f b sse_two_players # not 0: the entry is left out unless both player slots are in use (spawn_entry_two_check)
 @entry spawn_entry a3 spawnentry
 @entry spawn_entry_two_check a3 scrollentry
+@returns debug_body_box_xy a1 bodybox
+@returns debug_body_box_xy_left a1 bodybox
+@returns debug_attack_box_xy a1 attackbox
+@returns debug_attack_box_xy_left a1 attackbox
+
+# The header of an input recording (RAM at 0x91c000 or one of the ROM recordings). '@pointer RAM_NAME KIND': the long at RAM_NAME is the address of a KIND record.
+@scope recheader
+00 b rech_state      # 0 after input_rec_start: input_rec_put then starts the first pair; 1 set by read_player_inputs_game after the first frame; 0xff set by input_rec_put when the space or the frame limit runs out (it then returns at once)
+04 w rech_vblank_count # ram_vblank_count (input_rec_start stores, input_rec_restore loads)
+06 w rech_frame_count # ram_frame_count
+08 b rech_rng_feedback # ram_rng_feedback
+0a w rech_rng        # ram_rng
+0c b rech_players    # ram_players_joined (input_rec_start stores; input_rec_select loads it from the header it picks)
+0d b rech_stage      # ram_stage
+0e b rech_area       # ram_stage_area
+10 l rech_p1_data    # 0x920000 from input_rec_start; loc_002A94 loads ram_rec_p1 from it
+14 l rech_p2_data    # 0x928000 from input_rec_start; loc_002A94 loads ram_rec_p2 from it
+18 w rech_difficulty # ram_difficulty (input_rec_restore also copies it to ram_difficulty_start)
+1a w rech_difficulty_rate # ram_difficulty_rate
+1c b rech_stage_seq_flag # ram_stage_seq_flag
+@pointer ram_rec_header recheader
