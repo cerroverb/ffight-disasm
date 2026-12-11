@@ -536,7 +536,7 @@ bf b h17_toggle      # variant 1: switched between 0 and 1 in state 2 step 0
 
 # Handler type 35, variant 0: the three objects it allocates at init.
 @scope handler 35
-80 l h35_obj_a       # first object from the init of variant 0 (a4), used by sub-states 0, 6 and 0xa
+80 l h35_obj_a       # first object from the init of variant 0 (a4), used by sub-states 0, 6 and 0xa; in the variant 1, 2 and 3 objects that this init makes the same long is the variant 0 object itself (move.l a6,(0x80,a4) in handler_type_35_14_00_2_00)
 84 l h35_obj_b       # second object, used by sub-states 0, 4 and 0xa
 88 l h35_obj_c       # third object, used by sub-states 0, 2 and 8
 
