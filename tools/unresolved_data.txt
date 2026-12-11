@@ -12,12 +12,10 @@
 012D8C 4  # no reference found; words 0x0030 0xffff before the script at 0x12D90
 012DDC 4  # (tail of the run at 0x12DC4) words 0x0030 0xffff after the 12 walk script offsets, as at 0xF7C0
 0133D0 4  # no reference found; words 0x0004 0x0018 are the offsets of the two scripts after them (0x133D4, 0x133E8)
-014432 2  # word 0xffff after the 13 script offsets at 0x14418 (table pointed to from 0xD068); no reader of it found
 014E8E 124  # (tail of the run at 0x14D5E) 31 records of 4 bytes of the hold table kind after attack box 0x12; no reference found
 015706 4  # (tail of the run at 0x15702) long 0x00909a8c after the long p1_continue_digit_draw reads; not read (the player 2 copy reads its own at 0x15F7A)
-015902 6  # no reference found; words 0x0188 0x0188 0x0188 after the rts of loc_015900
-015F76 4  # no reference found; long 0x00908d0c before p2_continue_digit_draw_data (the player 1 copy reads its own at 0x15702)
-016176 6  # no reference found; words 0x0188 0x0188 0x0188 after the rts of loc_016174
+015904 4  # rest of the run that was listed at its start address: no reference found; words 0x0188 0x0188 0x0188 after the rts of loc_015900
+016178 4  # rest of the run that was listed at its start address: no reference found; words 0x0188 0x0188 0x0188 after the rts of loc_016174
 01AE0E 44  # (inside the run at 0x1AC14) 22 words after the 7 x 11 block of variant 3 of handler_type_01_2_02_data; scroll2_block_put_group does not read them with d3 = 7, d4 = 11
 01AF4C 44  # (inside the run at 0x1AC14) 22 words after the 7 x 11 block of variant 6, the same
 01E8AA 2  # zero word before the table after it; no reader found
@@ -26,56 +24,14 @@
 01FB4D 1  # one 0xff after the end of the list before it; no reader found
 01FB57 1  # one 0xff after the end of the list before it; no reader found
 020F06 4  # words 0xffdc, 0x0000 after the frame of handler_type_33_2_00_data, the same form as 0x1F368; no reader found
-023162 4  # words 0x0018, 0xffff in the form of an animation script end entry (goes on at 0x2317A); no label, no reader found
-023182 32  # 8 word pairs in the form of an animation script (0x0018,0xffff, six frame entries with 4 ticks naming the frames 0x231A2 to 0x232F6, 0xffe8,0xffff); no label, no reader found
-02332C 4  # words 0x0010, 0xffff in the form of an animation script end entry; no reader found
-023C8A 14  # 7 words 0x0e to 0x3e, 8 apart: the form of an obj_anim_start_n list naming the scripts from 0x23C98; no label, no reader found
-024108 4  # words 0x0018, 0xffff in the form of an animation script end entry before the script after it; no reader found
-024128 32  # the same form as the run at 0x023182: 8 word pairs in the form of an animation script (0x0018,0xffff, six frame entries with 4 ticks naming the frames 0x231A2 to 0x232F6, 0xffe8,0xffff); no label, no reader found
-0242D2 4  # words 0x0010, 0xffff in the form of an animation script end entry before the script after it; no reader found
-024C28 14  # the same form as the run at 0x023C8A: 7 words 0x0e to 0x3e, 8 apart: the form of an obj_anim_start_n list naming the scripts from 0x23C98; no label, no reader found
-0250A6 4  # words 0x0018, 0xffff in the form of an animation script end entry before the script after it; no reader found
-0250C6 32  # the same form as the run at 0x023182: 8 word pairs in the form of an animation script (0x0018,0xffff, six frame entries with 4 ticks naming the frames 0x231A2 to 0x232F6, 0xffe8,0xffff); no label, no reader found
-025270 4  # words 0x0010, 0xffff in the form of an animation script end entry before the script after it; no reader found
-025BCE 14  # first 4 of 7 words 0x0e to 0x3e in the same form as 0x23C8A; the region is listed as attack_024E86 with attack data comments but holds frame and script data like anim_023166
-02604C 4  # words 0x0018, 0xffff in the form of an animation script end entry before the script after it; no reader found
-02606C 32  # the same form as the run at 0x023182: 8 word pairs in the form of an animation script (0x0018,0xffff, six frame entries with 4 ticks naming the frames 0x231A2 to 0x232F6, 0xffe8,0xffff); no label, no reader found
-026216 4  # words 0x0010, 0xffff in the form of an animation script end entry before the script after it; no reader found
-026B74 14  # the same as 0x25BCE inside attack_025E2C
 028E2F 1  # one 0xff after the end of the list before it; no reader found
-0290DE 2  # word 0xffff after the 3 entries of the obj_anim_start_n list enemy_type_01_2_02_42_00_3_00_4_06_5_04_data; no read with obj_variant 3 found
-0290F8 4  # words 0x0014, 0xffff in the form of an animation script end entry between two scripts; no reader found
-029114 4  # words 0x0014, 0xffff, the same
-029130 12  # word pairs 0x0014,0xffff, 0x0018,0x0248, 0x0050,0x0350 in the form of animation script entries; no reader found
-0296A4 14  # 7 words 0x0e to 0x3e in the form of an obj_anim_start_n list naming the scripts from 0x296B2; no reader found
-029990 68  # damage bytes after the 0x60-byte header of the attack data table before it, 68 bytes up to the next table: not whole rows of 0x20, so the rows are not declared
-0299EC 4  # words 0x0014, 0xffff inside attack_029930, which repeats the script data of 0x290F8 under attack data comments
-029A08 4  # words 0x0014, 0xffff, the same
-029A24 12  # the same three word pairs as 0x29130, inside attack_029930
-029FA0 14  # the same form as the run at 0x0296A4: 7 words 0x0e to 0x3e in the form of an obj_anim_start_n list naming the scripts from 0x296B2; no reader found
 02B05F 1  # one 0xff after the end of the list before it; no reader found
 02B0B6 8  # words 0x0000, 0x01d0, 0x0000, 0x01d0 after the one decoded entry of the obj_anim_start_n list dat_02B0B4; the reader passes obj_variant, a bound for it was not found
-02B274 16  # words 0x10, 0x14, 0x18, 0x1c, 0x20, 0x24, 0x18, 0xffff after the 2 entries of the obj_anim_start_n list at 0x2B270: the form of further list entries; no reader of them found
-02B2A0 16  # the same 8 words again, between two scripts; no reader found
-02B924 12  # 6 words 0x0c to 0x5c, 0x10 apart, naming the scripts from 0x2B930: the form of an obj_anim_start_n list; no reader found
-02BC1C 14  # 7 words 0x0e to 0x3e in the form of an obj_anim_start_n list naming the scripts from 0x2BC2A; no reader found
-02BF4C 80  # damage bytes after the 0x60-byte header of the attack data table before it, 80 bytes up to the next table: not whole rows of 0x20, so the rows are not declared
-02BFB8 16  # words 0x0010, 0x0014 inside attack_02BEEC, which repeats the list of 0x2B274 under attack data comments
-02C63C 12  # the same form as the run at 0x02B924: 6 words 0x0c to 0x5c, 0x10 apart, naming the scripts from 0x2B930: the form of an obj_anim_start_n list; no reader found
-02C934 14  # first 4 of 7 words 0x0e to 0x3e inside attack_02BEEC, the same form as 0x2BC1C
-02E851 1  # one 0xff after the end of the list before it; no reader found
 02F8A4 2  # word 0xffff after the 7 entries of enemy03_anim_table; no read of entry 7 found
 02F936 112  # 56 tile words (0x08xx and 0xffff) between the decoded tiles of the frame before it and the frame at 0x2F9A6: the generator ended that frame early; no separate reader
-02FAFE 2  # word 0xffff after the 7 entries of enemy03_anim_table_b; no read of entry 7 found
-02FFCE 34  # frame data of the script enemy_type_03_2_02_42_00_3_00_15_anim_data (bytes 0x04,0x13,0x0f,0x00,0x06,0x00, three words, then tile words); the labels dat_02FFF0 to dat_030000 cut it, the byte 1 value 0x13 was not checked against the draw code
-02FFF8 8  # tile words of the same frame after the word at dat_02FFF6
-030000 32  # tile words of the same frame up to 0x30020; dat_030000 is only an address loaded by lea at loc_05EA10 (start of a summed ROM block)
 030290 12  # 6 words 0x0c to 0x20 naming script entries from 0x3029C (boss_type_7_2_02_3_00_anim_data): the form of an obj_anim_start_n list; no reader found
 030C32 2  # word 0xffff after the 13 entries of enemy03_anim_table_c; no read of entry 13 found
 0318ED 1  # one 0xff after the end of the list before it; no reader found
-0331E0 4  # words 0x0010, 0xffff in the form of an animation script end entry; no reader found
-0331F8 4  # words 0x0010, 0xffff, the same
-033210 4  # words 0x0010, 0xffff, the same
 033318 4  # words 0xffe0, 0xffff in the form of an animation script end entry; no reader found
 03332C 4  # words 0xffd8, 0xffff, the same
 033340 4  # words 0xffd0, 0xffff, the same
@@ -85,17 +41,12 @@
 03690D 1  # one 0xff after the end of the list before it; no reader found
 036915 1  # one 0xff after the end of the list before it; no reader found
 03691B 1  # one 0xff after the end of the list before it; no reader found
-036F3E 2  # word 0xffff after the 3 entries of enemy05_08_anim_alt_data; no read of entry 3 found
-037C74 4  # words 0x0018, 0xffff in the form of an animation script end entry before the script after it; no reader found
-03AF28 4  # words 0x0018, 0xffff in the form of an animation script end entry; no reader found
 03C1CA 112  # 7 entries of 16 bytes in the form of the attack box entries of boxes_03BFEA; the offset word 0xff90 of this box table does not lead here, no reader found
-03F3CE 4  # words 0x0018, 0xffff in the form of an animation script end entry before boss0_anim_03f3d2_data; no reader found
 0440E4 76  # has the form of frame data (format 4, shape 0x1f with 0x20 tile words = 76 bytes); no script entry within +-0x8000 points to it
 0477CC 4  # 00 20 ff ff has the form of a backward end entry for the script anim_0477D0 (word 0 leads to its last entry 0x0477EC), but no boss_type_2 routine calls obj_anim_step_back
 04855A 96  # has the form of frame data (format 4, shape 0x13); the script anim_04854E before it points to 0x48808 and 0x485BA, no script entry points here
 048602 72  # has the form of frame data (format 4, shape 0x0a, 30 tile words = 72 bytes); no script entry points to it
 048E0A 4  # 05 00 fb 00 between the bra of loc_048DF8 and boss3_1e_random; no reference found
-04B0C2 4  # 00 10 ff ff has the form of a backward end entry for the script 0x04B0C6 (boss_type_3_2_00_3_00_data); the only obj_anim_step_back call of boss_type_3 (boss_type_3_2_02_3_00_4_04) runs on the script 0x04B2DE
 04D5A8 4  # 00 10 ff ff has the form of a backward end entry for the script anim_04D5AC; the only obj_anim_step_back call of boss_type_4 (boss_type_4_2_02_3_04_4_08) runs on anim_04D78A
 04DEA6 128  # 124 bytes in the form of frame data (format 4, shape 0x24) that no script entry points to, then 00 10 ff ff in the form of a backward end entry for the script 0x04DF26, which no obj_anim_step_back caller runs
 04E5B2 60  # has the form of frame data (format 4, shape 0x09, 24 tile words = 60 bytes); the script anim_04E5A2 before it points to 0x4E5EE and 0x4E4F2, no script entry points here
