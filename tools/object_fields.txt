@@ -1487,3 +1487,4 @@ be b b5_h17_go       # 1 from boss5_hit_check when it starts sub-state 0x12; sub
 04 w box_half_w      # half width
 06 w box_half_h      # half height
 @entry debug_box_corners a1 box
+@entry boss3_trail_put a4 handler

@@ -762,6 +762,9 @@ A6_FIELD = re.compile(r"\((-?0x[0-9a-f]+),a6\)")
 A6_LOADED = re.compile(r"^(?!cmpa\.).*(?:,a6$|\(a6\)\+|-\(a6\))")      # a compare with a6 does not load it
 
 
+# the class of the slot an allocator returns in a4
+ALLOC_FAMILY = {"enemy_alloc": "enemy", "boss_alloc": "boss", "weapon_alloc": "weapon", "item_alloc": "item",
+                "container_alloc": "container"}
 # object pools whose address a routine loads into a0 to a4, and the scope of their slots
 POOL_LOADED = re.compile(r"lea\t\((ram_\w+)-RAM_A5_BASE,a5\),(a[0-4])")
 POOLS = {"ram_player1_obj": "player", "ram_player2_obj": "player", "ram_enemy_obj": "common",
@@ -1070,6 +1073,24 @@ def name_new_objects(fields, used, routines, known):
                     pass                # the next task slot (16 slots of 0x10 bytes at ram_task_slots)
                 elif writes[r].search(text):
                     after.pop(r, None)
+                    after.pop(r + ":family", None)
+            # a handler slot whose type the routine sets: the fields of that handler type apply from there
+            typed = re.fullmatch(r"move\.b\t#0x([0-9a-f]+),\((?:obj_type|0x13),(a[0-4])\)", text)
+            family = after.get(typed.group(2) + ":family") if typed else None
+            if typed and after.get(typed.group(2)) == "common" and family:
+                # a slot from enemy_alloc, boss_alloc, ...: the fields of that type of the class apply
+                number = int(typed.group(1), 16)
+                kind = "%s %02x" % (family, number)
+                if kind not in scopes:
+                    scopes[kind] = dict(scopes["common"])
+                    scopes[kind].update(fields.get((family, "%02x" % number), fields.get((family, "%x" % number), {})))
+                after[typed.group(2)] = kind
+            if typed and after.get(typed.group(2)) == "handler":
+                kind = "handler %02x" % int(typed.group(1), 16)
+                if kind not in scopes:
+                    scopes[kind] = dict(scopes["handler"])
+                    scopes[kind].update(fields.get(("handler", kind[-2:]), {}))
+                after[typed.group(2)] = kind
             # "movea.l a6,aR" in a routine whose a6 is an object gives aR the same object
             copied = re.fullmatch(r"movea\.l\ta6,(a[0-4])", text)
             if copied and name in known:
@@ -1119,9 +1140,11 @@ def name_new_objects(fields, used, routines, known):
                 lost = set(regs) if not called or None in called else set().union(*(clobbers[n] for n in called))
                 if re.search(r"\(a[0-6]\)$|,pc,d[0-7]\.w\)$", text) and not through:
                     lost = set(regs)
-                after = {r: k for r, k in after.items() if r not in lost and r[0] == "a"}
+                after = {r: k for r, k in after.items() if r[:2] not in lost and r[0] == "a"}
                 if call and call.group(1) in ALLOCATORS:
                     after["a4"] = ALLOCATORS[call.group(1)]
+                    if call.group(1) in ALLOC_FAMILY:
+                        after["a4:family"] = ALLOC_FAMILY[call.group(1)]
                 if call and call.group(1) in RETURN_KINDS:
                     after.update(RETURN_KINDS[call.group(1)])
             following = [t for t in ins.targets if t in inside and ins.flow != "call"]
@@ -1138,7 +1161,7 @@ def name_new_objects(fields, used, routines, known):
                         work.append(t)
         for a in addrs:
             for r, kind in state.get(a, {}).items():
-                if r[0] != "a":
+                if r[0] != "a" or len(r) != 2:
                     continue
 
                 def sub(m):
