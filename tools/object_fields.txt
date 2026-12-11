@@ -1390,3 +1390,42 @@ be b b5_h17_go       # 1 from boss5_hit_check when it starts sub-state 0x12; sub
 06 w bbox_half_h     # half height
 @returns attack_vs_body a2 attackbox a4 bodybox
 @returns attack_vs_attack a2 attackbox a4 attackbox
+@scope testview
+00 b tv_active       # high byte of the word test_b1_step_a2_2_02_a2_3_00_a2_4_06 writes at +0 (1, or 0 for no view); the loop skips the layer when 0 (raw-encoded line)
+01 b tv_view         # low byte of that word: index of test_b1_step_a2_2_02_a2_3_04_1_table (0, 2, 4, 6)
+02 b layer_state     # index of the _1_NN_2_ tables: 0 sets the view up and draws the screen, 2 runs it
+06 w layer_x         # view x: test_view_move_x; copied to ram_scroll2_x or ram_scroll3_x
+0a w layer_y         # view y: test_view_move_y; copied to ram_scroll2_y or ram_scroll3_y
+1a b layer_x_bit     # same test as scroll2_layer_step_2_02: bit 4 (scroll 3: bit 5) of byte +7 against it before a column draw
+1b b layer_y_bit     # the same for byte +0xb and the row draw
+20 b layer_x_edge    # 4 or 0xc from test_view_move_x; passed to scrollN_edge_xy
+21 b layer_y_edge    # 0 or 8 from test_view_move_y
+26 w layer_x_moved   # x step of this frame (test_view_move clears it, test_view_move_x sets d1 or -d1); test_b1_scroll3_follow reads it from ram_scroll2_layer
+28 w layer_y_moved   # the same for y
+2a w tv_speed        # step of test_view_move in pixels; test_scroll2_speed_step 0 to 0xf, test_speed_step_1f 0 to 0x1f; test_b1_scroll3_follow with +0x32 clear shifts the scroll 2 step right by it (0 to 3, test_scroll3_speed_step)
+2c w tv_x_mask       # mask of the x shown by test_scroll2_pos_print, test_view_pos_print and test_cursor_pos_print; from the view mask tables by ram_stage
+2e w tv_y_mask       # the same for y
+30 w tv_shape_view   # scroll 2 view: toggled by start 1; not 0: scroll2_draw_screen_shape, scroll2_draw_column_shape and scroll2_draw_row_shape are used
+32 w tv_free_move    # scroll 3 in the both-layer view: 0 follows scroll 2 (test_b1_scroll3_follow), 1 moves by ram_p2_input; set and cleared by test_scroll3_speed_step
+@scope testb1
+02 b tb1_state       # index of test_b1_step_a2_2_table
+03 b tb1_substate    # index of test_b1_step_a2_2_00_a2_3_table and test_b1_step_a2_2_02_a2_3_table
+04 b tb1_step        # index of test_b1_step_a2_2_02_a2_3_00_a2_4_table
+06 w tb1_cursor_x    # cursor x, kept within 0 to 0x17f by test_cursor_move_x; test_map_cell_print adds the view x (a6 +6)
+0a w tb1_cursor_y    # cursor y, kept within 0 to 0xff by test_cursor_move_y
+16 l tb1_mark        # scroll 1 address of the menu mark (tile 0x4441): 0x908d9c from _a2_4_00, moved by 8 bytes per item (0x10 at the wrap) by _a2_4_02
+1a w tb1_stage       # test_b1_step_a2_2_02_a2_3_02: plus 1 on player 1 button 1, 0 past 9, printed plus 1, copied to ram_stage on button 2; index of test_b1_scenery_spawn_data
+20 w tb1_item        # menu item 0, 2 or 4 (_a2_4_02); _a2_4_06 uses twice it as the offset of the words written to +0 of ram_scroll2_layer and ram_scroll3_layer
+22 w tb1_scroll3     # 0 from the scroll 2 view start, 2 from test_b1_scroll3_view_start; not 0: test_map_cell_print reads the scroll 3 tile and test_cursor_update snaps to 0x20
+24 w tb1_snap        # toggled by a start 2 press (test_cursor_update); set: view and cursor snapped to the tile size, test_view_move does nothing
+26 w tb1_scenery     # 1 from test_b1_scenery_spawn, cleared by _a2_3_02 before it; not 0: test_b1_step_a2_2_02_a2_3_04 adds 1 to ram_frame_count and runs handler_objs_run
+28 w tb1_mark_attr   # second word of the object entry test_map_cell_print writes to GFXRAM: 0, or 0x1c when bits 10-15 of the scroll 2 attribute are not 1
+@entry test_b1_step a2 testb1
+@entry test_b1_scenery_spawn a2 testb1
+@entry test_map_cell_print a2 testb1
+@entry test_view_move a2 testb1
+@entry test_cursor_update a2 testb1
+@entry test_cursor_move_x a2 testb1
+@entry test_cursor_move_y a2 testb1
+@entry test_cursor_pos_print a2 testb1
+@entry test_b1_scroll3_view_start a2 testb1

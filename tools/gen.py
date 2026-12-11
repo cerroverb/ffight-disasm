@@ -607,6 +607,13 @@ NAME_FAMILIES += tuple(
     ("stage_music_cues_run_", "musiccue"), ("stage_music_cue_", "musiccue"),
     # reached with a6 = ram_scroll1_layer, used as the work area of the ending text
     ("ending_task_mode_state_08_2_", "endtext"), ("ending_text_row_", "endtext")) + tuple(
+    # the views of test_task_b1: a6 = ram_scroll2_layer, then ram_scroll3_layer (lea and lea (0x80,a6) in
+    # test_b1_step_a2_2_02_a2_3_04)
+    (prefix, "testview") for prefix in ("test_b1_step_a2_2_02_a2_3_04_1_", "test_b1_scroll3_view_start",
+                                        "test_b1_scroll3_follow", "test_view_move", "test_cursor_update",
+                                        "test_map_cell_print", "test_scroll2_speed_step", "test_speed_step_1f",
+                                        "test_scroll3_speed_step", "test_scroll2_pos_print", "test_view_pos_print",
+                                        "test_cursor_pos_print")) + tuple(
     # the exception screen: a6 = ram_exception_code from exc_save
     (prefix, "exc") for prefix in ("exc_screen_", "exc_page_", "exc_memory_", "exc_video_save", "exc_video_restore",
                                    "exc_title_draw", "exc_sr_pc_draw", "exc_regs_draw"))
@@ -748,7 +755,7 @@ texts = {a: resolve(i.text, i) for a, i in sorted(ins_at.items())}
 # A shared routine gets the names that all the type routines reaching it agree on (routine_families).
 OBJECT_SIZE = 0xC0
 FIELD_FAMILIES = ("player", "enemy", "boss", "weapon", "container", "item", "handler", "testpattern", "targetbar", "child", "layer", "spawner", "roundseq", "dynscene", "hiscore", "unique", "ptask", "obj40", "testwork", "select", "areaspawner",
-              "dynobj", "dynobj2", "dynobj3", "musiccue", "endtext", "exc")
+              "dynobj", "dynobj2", "dynobj3", "musiccue", "endtext", "exc", "testview")
 NOT_COMMON = ("handler", "targetbar", "child", "layer", "spawner", "roundseq", "dynscene",
               "hiscore", "unique", "ptask", "obj40", "testwork", "select", "areaspawner")     # families that only use the fields listed for the family itself
 A6_FIELD = re.compile(r"\((-?0x[0-9a-f]+),a6\)")
