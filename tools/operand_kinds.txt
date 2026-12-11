@@ -232,6 +232,7 @@
 016894 a0 common  # 37 seen
 0168B4 a0 child  # 5 seen
 0168BE a0 child  # 1 seen
+016E3A a0 common  # 2 seen
 017792 a6 areaspawner  # 1 seen
 01B410 a0 handler  # 1 seen
 01B414 a0 handler  # 1 seen
@@ -403,8 +404,9 @@
 05B3B8 a0 common  # 5 seen
 05B3BC a0 common  # 5 seen
 05B3C8 a0 common  # 5 seen
-05B5FA a6 targetbar  # 1 seen
-05B60E a6 targetbar  # 1 seen
+05F09C a3 coinslot  # 1 seen
+05F0BE a3 coinslot  # 1 seen
+060DB4 a6 common  # 1 seen
 06185A a6 layer  # 1 seen
 06185E a6 layer  # 1 seen
 061862 a6 layer  # 1 seen
@@ -420,3 +422,17 @@
 0623CE a6 layer  # 1 seen
 06241C a4 layer  # 1 seen
 06243A a4 layer  # 1 seen
+063236 a2 layer  # 1 seen
+0634E0 a6 layer  # 1 seen
+0634E8 a6 layer  # 1 seen
+06350C a6 layer  # 1 seen
+0636B4 a6 layer  # 1 seen
+0636EA a6 layer  # 1 seen
+0637C0 a6 layer  # 1 seen
+0637EA a6 layer  # 1 seen
+063878 a6 layer  # 1 seen
+0638A2 a6 layer  # 1 seen
+063A2A a4 layer  # 1 seen
+063A36 a4 layer  # 1 seen
+063A3E a4 layer  # 1 seen
+063A4A a4 layer  # 1 seen
