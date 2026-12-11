@@ -1,0 +1,40 @@
+# Z80 sound CPU addresses outside the ROM window: ADDRESS NAME, emitted as .equ by tools/genz80.py.
+# The map is the CPS1 sound map of MAME cps1.cpp (sub_map), checked here only against how the program uses it.
+f000 YM2151_ADDRESS     # register number; loc_0168 writes it after waiting for status bit 7 (busy) to clear
+f001 YM2151_DATA        # data writes; reads return the status (bit 7 busy, bits 0-1 timer flags tested by the interrupt at 0x0038)
+f002 OKI6295            # command writes, status reads (channel busy bits, loc_078E)
+f004 SOUND_BANK         # bank of the 0x8000 window, 0 at reset
+f006 OKI_PIN7           # written 1 at reset
+f008 SOUND_LATCH        # command byte from the 68000 (SOUND_COMMAND, 0x800180), read by the interrupt
+f00a SOUND_LATCH2       # second byte from the 68000 (SOUND_FADE, 0x800188), read by the interrupt
+# Z80 work RAM (0xd000-0xd7ff, cleared by reset_main)
+d000 ram_latch          # SOUND_LATCH as read by irq_handler
+d001 ram_command        # last command handled; main_loop runs sound_command when ram_latch differs from it
+d002 ram_latch2         # SOUND_LATCH2 as read by irq_handler
+d003 ram_timer_a_count  # irq_handler adds one per timer A interrupt
+d004 ram_voice          # voice or channel number of the loop in progress
+d010 ram_timer_a_seen   # ram_timer_a_count as last handled by main_loop
+d030 ram_timer_b_flag   # 0xff from irq_handler on timer B; timer_b_update clears it
+d011 ram_priority_a     # first header byte of the set A sound playing; sound_command starts a new one only when it is not lower
+d012 ram_chan_a_fm_mask  # bit per YM2151 channel 0-7 that the set A sound uses (set when sound_command starts it); loc_0128 inverts it for the duration of the set A pass, main_loop rotates it once per channel
+d013 ram_chan_a_oki_mask # the same for OKI channels 8-11 in bits 0-3
+d014 ram_oki_chan_bit    # OKI voice bit of the channel in progress (0x08, 0x10, 0x20, 0x40), rotated left per channel; written alone it is the stop command
+d015 ram_tick_parity    # main_loop adds one per timer A tick; bit 0 picks set B, clear picks set A
+d016 ram_tempo_acc_a    # word: main_loop adds ram_tempo_a on set A ticks; its high byte ram_tempo_steps_a counts the steps
+d018 ram_tempo_a        # word, 0x0199 at sound start
+d01b ram_tempo_acc_b    # word, the same for set B; high byte ram_tempo_steps_b
+d01d ram_tempo_b        # word, 0x0199 at sound start
+d017 ram_tempo_steps_a   # high byte of the ram_tempo_acc_a word: the channel updates of set A read it (loc_0561, loc_080B)
+d01c ram_tempo_steps_b   # the same for set B
+d01a ram_shift_a         # added to every set A note number (loc_064A); set by chan_cmd_0a_set_shift, cleared at sound start (loc_01F3), by cmd_f0_stop_all and loc_0415
+d01f ram_shift_b         # the same for set B; cleared by sound_start_b, cmd_f0_stop_all and cmd_f7_stop_b (loc_0509)
+d080 ram_oki_state      # four OKI channels, fields interleaved 4 bytes apart (+0 flags, +4 priority, +8 and +12 the command bytes)
+d100 ram_chan_a         # set A: 12 channels of 0x20 bytes, 0-7 YM2151 voices, 8-11 OKI (0xd200)
+d280 ram_chan_b         # set B: the same layout
+# Channel fields (ix = channel, from fm_channel_update and the chan_cmd_* routines): +0 reload flag (0xff: load instrument,
+# frequency and volume again, set by chan_cmd_17_end and cmd_f1_stop_a in the set B channel), +1/+2 data pointer (low, high),
+# +3 mode bits (bit 0 rest, 3/4/5/6 from chan_cmd_00..04), +4 frames left of the note (note_length_table values added),
+# +5 chan_cmd_06 value, +6 frames to key off (register 0x08), +7 chan_cmd_09_octave offset, +8 chan_cmd_0b offset,
+# +9 chan_cmd_0c value, +10/+11 frequency (high, low), +12 slide on, +13 slide step, +14/+15 slide target,
+# +16/+17 instrument pointer, +18 register 0x20 value, +19 volume attenuation, +21..+24 operator 0x60/0x70/0x68/0x78 values,
+# +25..+28 repeat counters, +31 OKI sample (0x80 | number).

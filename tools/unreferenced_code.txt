@@ -1,0 +1,230 @@
+# Code that no instruction, table or trace refers to (hex address, one block start per line).
+# tools/gen.py takes each address as an entry point, so the block and what it branches to is written
+# as instructions; the label of each start carries the comment "no reference".
+# An address is listed only when the bytes from it decode as instructions up to an rts, rte, jmp or
+# bra, every branch in the block goes to an instruction boundary, and the block calls or jumps to at
+# least one routine that is reached code (or continues a block that does).
+
+002498  # to 0x0024AE: 6 instructions, 3 branches or calls to reached code
+002504  # to 0x00251A: 6 instructions, 3 branches or calls to reached code
+00251A  # to 0x002530: 6 instructions, 3 branches or calls to reached code
+002F14  # to 0x002F20: 3 instructions, 2 branches or calls to reached code
+002F30  # to 0x002F3C: 3 instructions, 2 branches or calls to reached code
+00318E  # to 0x003198: 3 instructions, 1 branches or calls to reached code
+003198  # to 0x0031A2: 3 instructions, 1 branches or calls to reached code
+00496A  # to 0x0049A2: 18 instructions, 2 branches or calls to reached code
+004BB6  # to 0x004BCE: 6 instructions, 2 branches or calls to reached code
+004ECE  # to 0x004F04: 13 instructions, 6 branches or calls to reached code
+0083EC  # to 0x00840E: 11 instructions, 3 branches or calls to reached code
+00A7C0  # to 0x00A7E6: 8 instructions, 1 branches or calls to reached code
+00A7E8  # to 0x00A7F8: 4 instructions, 1 branches or calls to reached code
+00A7FA  # to 0x00A838: 12 instructions, 1 branches or calls to reached code
+00BD1E  # to 0x00BD6E: 23 instructions, 4 branches or calls to reached code
+00BF8C  # to 0x00BFA8: 9 instructions, 4 branches or calls to reached code
+00DAFC  # to 0x00DB08: 3 instructions, 1 branches or calls to reached code
+00DB08  # to 0x00DB14: 3 instructions, 1 branches or calls to reached code
+00F388  # to 0x00F3A0: 5 instructions, 2 branches or calls to reached code
+00F5D2  # to 0x00F608: 15 instructions, 1 branches or calls to reached code
+01553E  # to 0x015554: 7 instructions, 1 branches or calls to reached code
+015DB2  # to 0x015DC8: 7 instructions, 1 branches or calls to reached code
+0184AC  # to 0x0184BA: 3 instructions, 1 branches or calls to reached code
+0185EA  # to 0x0185F8: 3 instructions, 1 branches or calls to reached code
+01972E  # to 0x019770: 17 instructions, 2 branches or calls to reached code
+0197AE  # to 0x0197CA: 7 instructions, 1 branches or calls to reached code
+0197CA  # to 0x0197DA: 4 instructions, 1 branches or calls to reached code
+0197F8  # to 0x01981A: 7 instructions, 3 branches or calls to reached code
+01982E  # to 0x019842: 4 instructions, 2 branches or calls to reached code
+01984A  # to 0x019868: 7 instructions, 3 branches or calls to reached code
+01989A  # to 0x0198B8: 7 instructions, 3 branches or calls to reached code
+0198EA  # to 0x0198FE: 4 instructions, 1 branches or calls to reached code
+019906  # to 0x019924: 7 instructions, 3 branches or calls to reached code
+019926  # to 0x019A02: 41 instructions, 9 branches or calls to reached code
+019A08  # to 0x019A2E: 8 instructions, 3 branches or calls to reached code
+019A42  # to 0x019AEC: 31 instructions, 7 branches or calls to reached code
+019AF2  # to 0x019B18: 8 instructions, 3 branches or calls to reached code
+019B2C  # to 0x019BBE: 27 instructions, 7 branches or calls to reached code
+019BC4  # to 0x019BEA: 8 instructions, 3 branches or calls to reached code
+019BF6  # to 0x019C08: 5 instructions, 1 branches or calls to reached code
+028F8A  # to 0x028F98: 4 instructions, 1 branches or calls to reached code
+028FD8  # to 0x028FE6: 4 instructions, 1 branches or calls to reached code
+02B0A6  # to 0x02B0B4: 4 instructions, 1 branches or calls to reached code
+0357C4  # to 0x0357D6: 4 instructions, 2 branches or calls to reached code
+0369D2  # to 0x0369E0: 3 instructions, 2 branches or calls to reached code
+036A1C  # to 0x036A2A: 3 instructions, 2 branches or calls to reached code
+036AFE  # to 0x036B18: 6 instructions, 1 branches or calls to reached code
+036E98  # to 0x036EA4: 3 instructions, 1 branches or calls to reached code
+04A68C  # to 0x04A694: 3 instructions, 1 branches or calls to reached code
+04A702  # to 0x04A70A: 3 instructions, 1 branches or calls to reached code
+05B620  # to 0x05B62E: 4 instructions, 2 branches or calls to reached code
+05EA42  # to 0x05EA5E: 7 instructions, 2 branches or calls to reached code
+05F50C  # to 0x05F518: 3 instructions, 1 branches or calls to reached code
+05F518  # to 0x05F524: 3 instructions, 1 branches or calls to reached code
+060ACE  # to 0x060AD8: 3 instructions, 3 branches or calls to reached code
+060C54  # to 0x060C6E: 6 instructions, 4 branches or calls to reached code
+07217E  # to 0x07218A: 3 instructions, 1 branches or calls to reached code
+
+# Blocks that start right after an instruction of reached or listed code: the bytes decode as
+# instructions up to an rts, rte, jmp or bra (or run into reached code), every branch goes to an
+# instruction boundary, and the instructions read as program code (blocks that read as table
+# words, such as runs of btst dN,dN or ori.b #0,d0, are left out and stay data).
+000750  # to 0x000752: rte
+0008DA  # to 0x0008E6: movem.l a4,-(sp) ; trap #5 ; movem.l (sp)+,a4 ; rts
+0009CE  # to 0x0009D0: bra.s CODE_0009CE
+000A1C  # to 0x000A22: move.w #0xf1,d0 ; bra.s CODE_0009F8
+000A28  # to 0x000A2E: move.w #0xf3,d0 ; bra.s CODE_0009F8
+000A3A  # to 0x000A40: move.w #0xf6,d0 ; bra.s CODE_0009F8
+000A40  # to 0x000A42: rts
+000A48  # to 0x000A4E: move.w #0x0,d0 ; bra.s CODE_0009DE
+000A82  # to 0x000A8A: move.w #0x8,d0 ; bra.w CODE_0009DE
+000A8A  # to 0x000A92: move.w #0x9,d0 ; bra.w CODE_0009DE
+000ADA  # to 0x000AE2: move.w #0x13,d0 ; bra.w CODE_0009DE
+000B12  # to 0x000B1A: move.w #0x1b,d0 ; bra.w CODE_0009DE
+000B32  # to 0x000B3A: move.w #0x1f,d0 ; bra.w CODE_0009DE
+000B7A  # to 0x000B82: move.w #0x2a,d0 ; bra.w CODE_0009DE
+000B9A  # to 0x000BA2: move.w #0x2e,d0 ; bra.w CODE_0009DE
+000BD2  # to 0x000BDA: move.w #0x3d,d0 ; bra.w CODE_0009DE
+000EF8  # to 0x000EFC: move.b (0x6a,a5),d0
+001002  # to 0x001004: rts
+00151C  # to 0x00151E: rts
+00153E  # to 0x001540: rts
+00243E  # to 0x002446: ori.w #0xc,(0x6e,a5) ; rts
+0025DA  # to 0x0025FC: lea (0x900000).l,a0 ; bsr.w CODE_0025EA ; lea (0x904000).l,a0 ; moveq #0,d0 ; move.l d0,d2
+0026DC  # to 0x0026DE: rts
+0030BC  # to 0x0030D6: move.w (0x50,a6),d1 ; ext.l d1 ; asl.l #8,d1 ; add.l d1,(0x6,a6) ; move.w (0x54,a6),d1 ; e
+003170  # to 0x00318E: moveq #0,d0 ; move.w (0x50,a6),d0 ; swap d0 ; asr.l #8,d0 ; add.l d0,(0x6,a6) ; moveq #0,d
+003AD2  # to 0x003AD6: move.b (0x36,a6),d0
+0046D4  # to 0x0046D6: rts
+0051D0  # to 0x0051D2: rts
+005A8E  # to 0x005A90: rts
+005E9A  # to 0x005E9E: moveq #0,d0 ; rts
+006526  # to 0x006528: rts
+006D20  # to 0x006D22: rts
+006DDE  # to 0x006DE0: rts
+00726E  # to 0x007270: rts
+0072EA  # to 0x0072EE: clr.w d1 ; rts
+007648  # to 0x00764C: moveq #0,d0 ; rts
+00764C  # to 0x007650: moveq #1,d0 ; rts
+008F84  # to 0x008F86: rts
+00A74C  # to 0x00A762: movea.l #0xb3a,a0 ; cmpi.b #0x2,(0x14,a6) ; bne.s CODE_00A760 ; movea.l #0xb42,a0 ; jmp (a
+00A7B8  # to 0x00A7BA: rts
+00A7BA  # to 0x00A7BE: jmp (0x3c1e).w
+00A7BE  # to 0x00A7C0: rts
+00A7E6  # to 0x00A7E8: rts
+00A7F8  # to 0x00A7FA: rts
+00B7B4  # to 0x00B7B6: rts
+00C0F4  # to 0x00C10C: addi.w #0x2,(0xaa,a6) ; move.l #0xc36e,(0xb8,a6) ; move.l #0xc36e,(0xbc,a6) ; rts
+00DAEA  # to 0x00DAFC: move.b (0x82,a6),d0 ; andi.b #0xc,d0 ; bne.w CODE_00DB12 ; tst.b (0x2e,a6) ; bne.s CODE_00
+00DBE4  # to 0x00DBE6: rts
+00E62E  # to 0x00E630: rts
+00F64C  # to 0x00F64E: rts
+0152F6  # to 0x0152F8: rts
+01599E  # to 0x0159A0: rts
+0159E6  # to 0x0159E8: rts
+015C74  # to 0x015C90: move.w #0x0,d0 ; lsl.w #2,d0 ; movea.l (PCREL_015C90,pc,d0.w),a1 ; moveq #0,d0 ; move.b (0
+016212  # to 0x016214: rts
+016254  # to 0x016256: rts
+0164E2  # to 0x0164FE: move.w #0x1,d0 ; lsl.w #2,d0 ; movea.l (PCREL_0164FE,pc,d0.w),a1 ; moveq #0,d0 ; move.b (0
+018474  # to 0x018478: jmp (0x2556).w
+018884  # to 0x018886: rts
+0188D0  # to 0x0188D2: rts
+01BD52  # to 0x01BD54: rts
+01DC72  # to 0x01DC74: rts
+01E31E  # to 0x01E324: addq.b #2,(0x2,a6) ; rts
+01F056  # to 0x01F058: rts
+01F92E  # to 0x01F930: rts
+020294  # to 0x02029A: addi.w #0x10,(0x6,a4)
+027C30  # to 0x027C34: lea (0x628,a5),a0
+02D314  # to 0x02D318: jsr (0xaaa).w
+02E300  # to 0x02E304: bra.w CODE_02E276
+02ECA2  # to 0x02ECA4: rts
+035340  # to 0x035344: clr.w (0xa4,a6)
+0356B8  # to 0x0356C6: ori.b #0x80,(0x2b,a6) ; clr.b (0x4a,a6) ; clr.w (0x4c,a6)
+0357D6  # to 0x0357D8: rts
+035922  # to 0x035926: bra.w CODE_036DD8
+035994  # to 0x035998: bra.w CODE_036DD8
+03D168  # to 0x03D16A: rts
+03F346  # to 0x03F34E: lea (PCREL_03F8E2,pc),a1 ; jmp (0x3ae2).w
+043096  # to 0x04309E: lea (PCREL_0431CA,pc),a1 ; jmp (0x3ae2).w
+048BA6  # to 0x048BBC: move.w (0x92,a6),d0 ; add.w d0,(0x90,a6) ; move.w (0x90,a6),d0 ; ext.l d0 ; asl.l #8,d0 ; 
+04A0C8  # to 0x04A0CA: rts
+04A1EE  # to 0x04A1F0: rts
+04A47C  # to 0x04A47E: rts
+04B066  # to 0x04B06E: lea (PCREL_04B6F8,pc),a1 ; jmp (0x3ae2).w
+04D3A0  # to 0x04D3C4: lea (PCREL_04D3C4,pc),a0 ; cmpi.b #0x3,(0x546a,a5) ; bne.s CODE_04D3B0 ; lea (PCREL_04D3E4
+054E2C  # to 0x054E2E: rts
+05B2EE  # to 0x05B2F0: rts
+05B39C  # to 0x05B39E: rts
+05B49C  # to 0x05B49E: rts
+05B4AC  # to 0x05B4AE: rts
+05DC6A  # to 0x05DC82: movea.l #0xc0380,a0 ; lea (0x914380).l,a1 ; move.w #0x7,d5 ; move.l (a0)+,(a1)+ ; dbf d5,C
+05E13A  # to 0x05E142: move.w (0x6,a6),d0 ; move.w (0xa,a6),d1
+05EA5E  # to 0x05EA62: jmp (0x402).w
+05EA92  # to 0x05EA94: bra.s CODE_05EA92
+05EAD4  # to 0x05EAE8: moveq #0,d7 ; subq.w #1,d0 ; moveq #0,d1 ; move.b (a0)+,d1 ; add.w d1,d7 ; dbf d0,CODE_05E
+05F320  # to 0x05F342: move.w #0xf,d5 ; move.l d0,d1 ; andi.w #0x1,d1 ; addi.w #0x4400,d1 ; move.w d1,(a0) ; move
+05FA40  # to 0x05FA46: subi.w #0x80,d1 ; bra.s CODE_05FA4A
+06034E  # to 0x060352: move.w #0x3,d2
+002468  # to 0x002476: move.w #0x80f,d0 ; bsr.w CODE_002688 ; bcs.s CODE_002476 ; jmp (0x283a).w
+002476  # to 0x002478: rts
+0024C4  # to 0x0024D2: move.w #0x888,d0 ; bsr.w CODE_002688 ; bcs.s CODE_0024D2 ; jmp (0x283a).w
+0024D2  # to 0x0024D4: rts
+0024D4  # to 0x0024E2: move.w #0x882,d0 ; bsr.w CODE_002688 ; bcs.s CODE_0024E2 ; jmp (0x283a).w
+0024E2  # to 0x0024E4: rts
+0024E4  # to 0x0024F2: move.w #0x884,d0 ; bsr.w CODE_002688 ; bcs.s CODE_0024F2 ; jmp (0x283a).w
+0024F2  # to 0x0024F4: rts
+002546  # to 0x002554: move.w #0x88f,d0 ; bsr.w CODE_002688 ; bcs.s CODE_002554 ; jmp (0x283a).w
+002554  # to 0x002556: rts
+002F3C  # to 0x002F64: cmpi.b #0x91,(0x80,a6) ; bcc.s CODE_002F64 ; move.b (0x80,a6),d0 ; move.b (0x85,a5),d1 ; a
+002F64  # to 0x002F68: moveq #1,d0 ; rts
+002FBC  # to 0x002FE4: move.b (0x12a,a5),d0 ; or.b (0x129,a5),d0 ; bne.w CODE_002FF4 ; lea (0x568,a5),a0 ; bsr.w 
+002FE4  # to 0x002FF4: lea (0x628,a5),a0 ; bsr.w CODE_00300E ; bpl.s CODE_003004 ; move.w #0x0,d0 ; rts
+002FF4  # to 0x002FFA: move.w #0xffff,d0 ; rts
+002FFA  # to 0x003004: lea (0x568,a5),a0 ; move.w #0x1,d0 ; rts
+003004  # to 0x00300E: lea (0x628,a5),a0 ; move.w #0x2,d0 ; rts
+00300E  # to 0x003028: tst.b (a0) ; beq.s CODE_003028 ; cmpi.b #0x2,(0x2,a0) ; bne.s CODE_003028 ; move.w (0x6,a0
+003028  # to 0x00302E: move.w #0xffff,d0 ; rts
+003BA4  # to 0x003BCA: move.w (0x6,a6),d0 ; sub.w (0x412,a5),d0 ; addi.w #0xa0,d0 ; cmpi.w #0x2c0,d0 ; bhi.s CODE
+003BCA  # to 0x003BD2: move.b #0x6,(0x2,a6) ; rts
+009478  # to 0x0094AE: move.w #0xf,d6 ; btst #0,d6 ; beq.s CODE_00948A ; move.w #0x4,d0 ; jsr (0x87e).w ; lea (0x
+0094AE  # to 0x0094DE: move.w #0x1f,d5 ; move.w d6,d4 ; add.w d4,d4 ; lea (0x0,a1,d4.w),a1 ; move.w (a1),d0 ; mov
+00CB9C  # to 0x00CBD6: move.w #0x600,(0x54,a6) ; move.w #0x48,(0x56,a6) ; moveq #0,d0 ; move.b (0x14,a6),d0 ; add
+00CBD6  # to 0x00CBE4: tst.b (0x2e,a6) ; beq.s CODE_00CBE4 ; nop ; jmp (0xc646).l
+00CBE4  # to 0x00CBEA: jmp (0xc628).l
+028C66  # to 0x028C80: move.b #0x1,(0x89,a6) ; move.b #0x12,(0x3,a6) ; clr.w (0x4,a6) ; tst.b (0x88,a6) ; bne.s C
+028C80  # to 0x028C84: bra.w CODE_028F54
+0357BE  # to 0x0357C4: subq.b #1,(0x1e,a6) ; bne.s CODE_0357D6
+036936  # to 0x036964: move.b #0x1,d0 ; and.b (0xa7,a5),d0 ; beq.s CODE_03696E ; move.w (0x80,a6),d0 ; move.w (0x
+036964  # to 0x036970: addq.b #1,(0x36,a6) ; andi.b #0x1f,(0x36,a6) ; rts
+036BA0  # to 0x036BD0: movea.l (0x88,a6),a0 ; move.w (0x6,a0),d0 ; sub.w (0x6,a6),d0 ; addi.w #0x10,d0 ; cmpi.w #
+036BD0  # to 0x036BD4: moveq #0,d0 ; rts
+04A47E  # to 0x04A488: andi.w #0x2,d0 ; bne.s CODE_04A47C ; jmp (0xaaa).w
+051DF0  # to 0x051DFC: lea (0x568,a5),a0 ; bsr.w CODE_051E00 ; beq.s CODE_051DFC ; rts
+051DFC  # to 0x051E12: lea (0x628,a5),a0 ; tst.b (0x0,a0) ; beq.s CODE_051E12 ; tst.b (0x89,a0) ; bne.s CODE_051E
+051E12  # to 0x051E16: moveq #0,d0 ; rts
+051E16  # to 0x051E2C: move.w (0x6,a0),d2 ; sub.w (0x6,a6),d2 ; addi.w #0x60,d2 ; cmpi.w #0xc0,d2 ; bhi.s CODE_05
+051E2C  # to 0x051E30: moveq #0,d2 ; rts
+055968  # to 0x055972: tst.b (0x2d,a6) ; beq.s CODE_055972 ; jmp (0x322a).w
+055972  # to 0x055978: clr.b (0x1,a6) ; rts
+05599C  # to 0x0559A6: tst.b (0x2d,a6) ; beq.s CODE_0559A6 ; jmp (0x322a).w
+0559A6  # to 0x0559AC: clr.b (0x1,a6) ; rts
+05B362  # to 0x05B368: tst.b (a6) ; beq.w CODE_05B39C
+05E98E  # to 0x05E99E: suba.l a0,a0 ; moveq #0,d6 ; move.w #0x8000,d0 ; lea (PCREL_05E99E,pc),a6 ; bra.w CODE_05E
+05E99E  # to 0x05E9AC: add.w d7,d6 ; move.w #0x8000,d0 ; lea (PCREL_05E9AC,pc),a6 ; bra.w CODE_05EAD4
+05E9AC  # to 0x05E9D0: add.w d7,d6 ; lea (PCREL_05E794,pc),a2 ; cmp.w (0x2fff0).l,d6 ; bne.w CODE_05EA8A ; lea (0
+05E9D0  # to 0x05E9DE: add.w d7,d6 ; move.w #0x8000,d0 ; lea (PCREL_05E9DE,pc),a6 ; bra.w CODE_05EAD4
+05E9DE  # to 0x05EA02: add.w d7,d6 ; lea (PCREL_05E794,pc),a2 ; cmp.w (0x2fff2).l,d6 ; bne.w CODE_05EA8A ; lea (0
+05EA02  # to 0x05EA10: add.w d7,d6 ; move.w #0x7ff0,d0 ; lea (PCREL_05EA10,pc),a6 ; bra.w CODE_05EAD4
+05EA10  # to 0x05EA34: add.w d7,d6 ; lea (PCREL_05E794,pc),a2 ; cmp.w (0x2fff4).l,d6 ; bne.w CODE_05EA8A ; lea (0
+05EA34  # to 0x05EA42: add.w d7,d6 ; move.w #0x8000,d0 ; lea (PCREL_05EA42,pc),a6 ; bra.w CODE_05EAD4
+07218A  # to 0x0721D6: movem.l d0-d7/a0-a6,-(sp) ; lea (0xff167e).l,a6 ; bsr.w CODE_071B32 ; bsr.w CODE_071B58 ; 
+0721D6  # to 0x0721DA: bsr.s CODE_0721DA ; bra.s CODE_0721B6
+0721DA  # to 0x0721FC: move.l (0x5c,a5),d3 ; lsr.l #8,d3 ; move.l d3,(0x5c,a5) ; move.w (0x800000).l,d0 ; not.w d
+0720C4  # to 0x072118: movem.l d0-d7/a0-a6,-(sp) ; lea (0xff167e).l,a6 ; bsr.w 0x071B32 ; the twin of the block at 0x07218A; starts right after the 0xff that ends exc_text_strings
+02E852  # to 0x02E85E: movea.l (0x80,a6),a0 ; tst.w (0x5a,a0) ; bne.s 0x02E8AA ; bra.s 0x02E8A6; starts after the 0xff 0xff that ends the byte list before it
+03ADCA  # to 0x03ADD2: lea (0x03AEE4,pc),a1 ; jmp (0x3ae2).w; starts after the four offset words of the table before it
+0007B8  # to 0x0007CC: move.w (0x14,a5),(0xfff0).w ; jsr (0x720c4).l ; move.w (0xfff0).w,(0x14,a5) ; rts
+002ED4  # to 0x002F14: tst.b (0x82,a5) ; bne.s 0x002EF2 ; btst #7,(0x82,a6) ; ... branches into the listed blocks at 0x002F14, 0x002F30 and 0x002F3C
+00C0C6  # to 0x00C0E2: cmpi.b #0x8,(0x8f,a6) ; beq.w 0x00C10C ; move.b (0x59e,a5),d1 ; ... runs into the listed block at 0x00C0E2
+00E68A  # to 0x00E6C4: lea (0x628,a5),a0 ; tst.b (0x13,a6) ; ... move.b (0x00E6C4,pc,d0.w),d1 ; rts
+05F4FA  # to 0x05F50C: lea (0x9089b8).l,a2 ; move.b (0x5c,a5),d5 ; andi.b #0x40,d5 ; beq.w 0x05F518; runs into the listed block at 0x05F50C
+04A434  # to 0x04A43E: move.w (0x1e,a6),d0 ; andi.w #0x3,d0 ; bne.w 0x04A47E; runs into the listed block at 0x04A43E

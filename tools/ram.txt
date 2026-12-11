@@ -1,7 +1,331 @@
-# Work RAM variables (0xff0000-0xffffff): ADDRESS NAME. Used for absolute long operands only.
-# Most RAM access goes through a5 = 0xffff8000 with a 16-bit displacement and is not renamed.
-ff167e ram_exception_code      # set by the exception vector handlers (0xff bus error ... 0x500 trapv)
-ff1514 ram_select_screen       # 1 while the character select screen is up (found by RAM diff, bot/dump_select.lua)
-ff1525 ram_select_cursor       # 0 Guy, 2 Cody, 4 Haggar
-ff8568 ram_player1_obj         # 0xc0 byte object slots: players and enemies (mame-rr beatemup-hitboxes.lua)
-ff9528 ram_boss_obj
+# Work RAM variables (0xff0000-0xffffff): ADDRESS NAME. Used for absolute long operands and, in game code, for
+# (d16,a5) operands (a5 = 0xffff8000, so ADDRESS = 0xff8000 + d16).
+# An optional third field gives the size of a table or structure; operands inside it are written NAME+offset.
+ff1000 ram_task_slots 0x100    # (-0x7000,a5): 16 task slots of 16 bytes (+0 state, +1 frame counter, +4 routine), run by task_scheduler; also the scheduler's stack top
+ff1100 ram_task_rescan          # (-0x6f00,a5): task_scheduler starts again from slot 0 while it is set
+ff1101 ram_slow_frames         # (-0x6eff,a5): test mode only, DSWC bits 0-1; task_scheduler waits this many extra frames per pass (DSWC bit 3 pauses it)
+ff1102 ram_sched_sp            # (-0x6efe,a5): task_scheduler's stack pointer, saved when a task runs and restored when it gives up the CPU
+ff1106 ram_task_current        # (-0x6efa,a5): slot of the running task
+ff110a ram_coin_slot1 0x10     # (-0x6ef6,a5): coin slot A state for coin_slot_update; +6 coins, +7 credits from coin_dips_load_data by ram_dsw_a bits 0-2 (coin_dips_load; MAME cps1.cpp CPS1_COINAGE_1 Coin_A, e.g. 0x0101 for 1C_1C, 0x0102 for 1C_2C), 0x0101 with ram_two_coins_start; +0 word: coin_edge_detect puts the last 4 frames of the coin input (DSW_SYSTEM bit 0 here, bit 1 for slot B; IPT_COIN1 and IPT_COIN2 in MAME cps1.cpp) in bits 0-3
+ff111a ram_coin_slot2 0x10     # (-0x6ee6,a5): the same for coin slot B (ram_dsw_a bits 3-5, Coin_B)
+ff114b ram_coin_sounds         # (-0x6eb5,a5): credits not yet sounded: service_credit and coin_slot_update (loc_001088) add one with each credit; coin_task (coin_sound_play) takes one per frame and plays sound_put_5f
+ff114e ram_typed_text_delay    # (-0x6eb2,a5): frames between tiles of typed_text_task, from the string's first byte; nonzero while one runs
+ff1150 ram_rng 2               # (-0x6eb0,a5): word, state of rng_next; zero makes rng_next seed it with 0x2472; rng_next returns its low byte (ram_rng+1) in d0
+ff1152 ram_rng_feedback        # (-0x6eae,a5): byte rng_next keeps from the 0x202 bits of ram_rng
+ff1154 ram_enemy_counts 5     # (-0x6eac,a5): live counts by spawn group (spawn entry +7): +0 groups 0-2 together, +1..+4 groups 3-6; enemy_count_take adds one unless the count reached enemy_count_take_data[ram_difficulty] (+0) or enemy_count_take_data_2[group-3][ram_difficulty] (+1..+4); the enemy types subtract one when they end (e.g. enemy_type_00_2_06, enemy_type_01_2_06); enemy_counts_reset clears them
+ff115a ram_enemy_flag88_count  # (-0x6ea6,a5): word, number of enemies with +0x88 set: enemy_flag88_take sets an enemy's +0x88 and adds one while the count is below enemy_flag88_take_data[ram_difficulty] (enemy_flag88_take_data_2 with both players in), enemy_flag88_drop clears it and subtracts one; cleared by enemy_counts_reset
+ff115c ram_p1_probe 8          # (-0x6ea4,a5): player_probe_update writes one byte a frame (ram_frame_count & 7) for 8 points around player 1 (offsets player_probe_update_data_3): 4 when off screen, else d5 of point_collide; only while the first word of ram_enemy_counts is nonzero (player_probes_update); no reader found
+ff1164 ram_p2_probe 8          # (-0x6e9c,a5): the same for player 2
+ff116c ram_enemy03_sides 4     # (-0x6e94,a5): enemy_type_03 objects per player and side, byte +0x88 (player from obj_nearest_player) * 2 + +0x89 (0: x offset to the left of the player, enemy03_side_point_retry): enemy03_side_take adds one and sets +0x8c, enemy03_side_drop takes it back, enemy03_side_test tests it; cleared by enemy_counts_reset
+ff1170 ram_enemy04_sides 4     # (-0x6e90,a5): the same for enemy_type_04 (enemy04_side_take adds, enemy04_side_drop takes back, enemy04_side_test tests)
+ff1174 ram_enemy05_sides 4     # (-0x6e8c,a5): the same for enemy_type_05, byte +0xa1 * 2 + facing +0x2e: enemy05_side_take adds, enemy05_side_drop takes back, enemy05_side_full compares with 2
+ff1178 ram_enemy06_sides 4     # (-0x6e88,a5): the same for enemy_type_06 (enemy06_side_take adds, enemy06_side_drop takes back, enemy06_side_test tests)
+ff11a4 ram_wave_ptr            # (-0x6e5c,a5): long, stack pointer of the objects the ram_scroll_spawner entry in progress placed: scroll_spawn_place pushes each object address (long) below 0xff11a4, up to 10 (ram_wave_count); reset by loc_005DC0
+ff11a8 ram_wave_count          # (-0x6e58,a5): word, number of addresses in that stack; wave_done_check (every 8 frames) gives d0 = 0 once the number of them whose slot byte is clear equals +0xc of ram_scroll_spawner
+ff11d2 ram_spawn_retry_ptr     # (-0x6e2e,a5): long, stack pointer of spawn entries that could not be placed yet (enemy_count_take refused or no free slot; loc_005E28 pushes the entry address below 0xff11d2, up to 10); spawn_retry_run takes one back every 16 frames
+ff11d6 ram_spawn_retry_count   # (-0x6e2a,a5): word, number of entries in that stack
+ff11d8 ram_hit_x               # (-0x6e28,a5): word, x of the attack box centre (+0x74) of the object whose hit is being tested, copied before the box tests (e.g. container_attack_hits); hit_child_place places the hit effect at it plus half ram_hit_dx
+ff11da ram_hit_dx              # (-0x6e26,a5): word, second box centre x minus first, left by the box tests (loc_0078F8, attack_vs_attack)
+ff11dc ram_hit_y               # (-0x6e24,a5): word, y of the same attack box centre (+0x76)
+ff11de ram_hit_dy              # (-0x6e22,a5): word, second box centre y minus first, left by the box tests
+ff11e0 ram_hit_box 8           # (-0x6e20,a5): a box built by hit_box_build (+0 box data pointer, +4 x, +6 y) for objects without their own attack box, tested by hit_box_vs_body
+ff11f0 ram_collide_tmp         # (-0x6e10,a5): word scratch of the collision code: ram_collide_step for collide_step_up (copied in obj_stage_collide_step_dx, loc_007E86, loc_007EBA, loc_007F02), and limits set by container_point_hit_a0_13_01, loc_0086BC, loc_00876C, loc_0088F8, loc_00896E
+ff11f2 ram_collide_dx          # (-0x6e0e,a5): x offset added to the object's x (+6) by the stage collision probes (obj_collide_at_dx, obj_stage_collide_step_dx); 0 in obj_stage_collide, d0 ahead (mirrored by +0x2e) then behind in obj_stage_collide_ahead
+ff11f4 ram_collide_first_58    # (-0x6e0c,a5): obj_stage_collide_ahead keeps +0x58 of the first probe here, put back when obj_stage_collide_ahead_data says so
+ff11f5 ram_collide_first_59    # (-0x6e0b,a5): the same for +0x59
+ff11f6 ram_collide_first_66    # (-0x6e0a,a5): the same for the word at +0x66
+ff11f8 ram_p1_last_x           # (-0x6e08,a5): word, player 1 +0x6 kept by players_moved_update every 8 frames (frame count & 7 = 0); players_moved_far sets player 1 +0x8a to 1 when +0x6 moved 0x10 or more or +0xe moved 8 or more since then, else 0, and player 2 +0x8a is cleared
+ff11fa ram_p1_last_y           # (-0x6e06,a5): word, player 1 +0xe kept with ram_p1_last_x
+ff11fc ram_p2_last_x           # (-0x6e04,a5): word, the same for player 2 (loc_008E84, frame count & 7 = 4)
+ff11fe ram_p2_last_y           # (-0x6e02,a5): word, player 2 +0xe kept with ram_p2_last_x
+ff1200 ram_ending_joined       # (-0x6e00,a5): copy of ram_players_joined made by ending_players_place (ending_task state 5, ending_task_mode_state_0a_mode_step_00); ending_players_clear (ending_task_mode_state_0a_mode_step_04) clears the player objects whose bit (0 player 1, 1 player 2) is clear
+ff1202 ram_scene_leader_done   # (-0x6dfe,a5): set to 1 by the leading player (+0x91 clear; zengfr FinalFightAE "1P intro/outro demo leader state (00 = leader, !0 = follower)") with ram_scene_player_done (loc_00CA4E, loc_00CB0E); the follower waits for it and clears it (loc_00CA6C, loc_00CB2A); cleared by player_held_run_3_00_4_00 and loc_00C9D4
+ff1204 ram_p1_task 0x40        # (-0x6dfc,a5): work area (a6) of player1_task: +0x2 step (player1_task_2_table; dynamite_continue_check in dynamite_scene compares it with 4), +0x1 set by player_task_1_set for +0x13 0, +0x16 word that p1_bar_draw passes to life_bar_draw (0 skips it), +0x18 word for bar_name_tiles_put (0 takes the first word of the char_bar_name_ptrs entry); player1_task_2_00_12_06 sets +0x16 0x185 and +0x18 from player1_task_2_00_12_06_data; status_redraw clears +0x16 and +0x18
+ff1244 ram_p2_task 0x40        # (-0x6dbc,a5): the same for player2_task and p2_bar_draw
+ff1284 ram_obj_x_origin        # (-0x6d7c,a5): ram_screen_left minus 0x40, set by obj_list_build; object x minus this is the OBJ x
+ff1286 ram_obj_x_origin2       # (-0x6d7a,a5): ram_obj_x_origin plus 0x10
+ff1288 ram_mode_state          # (-0x6d78,a5): word index into the task 0 mode's state table (attract_task_mode_state_table in attract_task, ending_task_mode_state_table in ending_task); a state advances it with addq.w #2 and clears ram_mode_step
+ff128a ram_mode_step           # (-0x6d76,a5): word index into the running routine table, addq.w #2 steps it, clr.w restarts it (e.g. ending_task_mode_state_02 via ending_task_mode_state_02_mode_step_table)
+ff128c ram_mode_substep        # (-0x6d74,a5): word index one level below ram_mode_step (ending_task_mode_state_0e_mode_step_02_mode_substep_table in ending_task_mode_state_0e_mode_step_02)
+ff128e ram_mode_unread_8e      # (-0x6d72,a5): word cleared with ram_mode_state at the start of attract_task and ending_task; no instruction reads it by address
+ff1290 ram_mode_timer          # (-0x6d70,a5): word countdown for mode steps; set to a frame count, every subq.w #1 is followed by bne (e.g. attract_task_mode_state_02_mode_step_02)
+ff1292 ram_mode_unread_92      # (-0x6d6e,a5): the same
+ff1294 ram_mode_unread_94      # (-0x6d6c,a5): the same
+ff1296 ram_mode_unread_96      # (-0x6d6a,a5): the same
+ff1298 ram_demo_rec_index      # (-0x6d68,a5): word, 0-2, the recording that attract state 9 (attract_task_mode_state_12) passes to input_rec_select (input_rec_select_data); attract_task_mode_state_12_mode_step_02 steps it modulo 3 when the demo ends; cleared at the start of attract_task and ending_task
+ff129a ram_p2_code_step        # (-0x6d66,a5): word, position in p2_code_table of the player 2 input sequence that p2_code_check checks during attract state 9 while ram_mode_timer is 0xb4 or more and no fade runs: up, up, down, down, left, right, left, right, button 2, button 1 (ram_p2_input bits per IN1 in MAME cps1.cpp), each pressed alone; a wrong input sets it to 0; cleared at attract_task_mode_state_12_mode_step_00 and attract_task start
+ff129c ram_p2_code_done        # (-0x6d64,a5): word, set to 1 by loc_017F4E when the ram_p2_code_step sequence is complete, which starts the task bookkeeping_draw; p2_code_check then stops checking; cleared at attract_task_mode_state_12_mode_step_00 and attract_task start
+ff129e ram_rng_saved           # (-0x6d62,a5): ram_rng saved by the attract demo setup (demo_setup) and restored after the demo or when a credit starts a game (game_start)
+ff12a0 ram_rng_feedback_saved  # (-0x6d60,a5): ram_rng_feedback saved with ram_rng_saved
+ff12a2 ram_rng_saved_flag      # (-0x6d5e,a5): word, 1 while ram_rng_saved holds a saved state (set by demo_setup, cleared on restore)
+ff12a4 ram_demo_input_ptr       # (-0x6d5c,a5): pointer into the attract demo's recorded input list
+ff12a8 ram_demo_input_end      # (-0x6d58,a5): long, end of the area read_p1_inputs_record may record into (demo_setup_data_6 by demo number in loc_0180D6, 0x921ffe in loc_018BEE); used only in test mode with ram_dsw_a bit 6
+ff12ac ram_demo_input_frames   # (-0x6d54,a5): word, frames left of the current ram_demo_input_ptr entry (entry +2); loc_002D08 takes the next entry (input at +1) when it reaches 0
+ff12ae ram_state1_sound_delay  # (-0x6d52,a5): word, the same for attract state 1 (attract_task_mode_state_02) while region_word is 0; attract_task_mode_state_02_mode_step_00 sets it to 1
+ff12b0 ram_attract_sound_delay # (-0x6d50,a5): word, set to 0x49c by attract_task_mode_state_00_mode_step_00; while region_word is nonzero attract_task counts it down each frame and plays sound 0x52 (sound_play_not_demo) at 0, then holds 0xffff
+ff12b2 ram_intro_sound_step    # (-0x6d4e,a5): step of the extra intro sounds in attract state 3 (attract_task_mode_state_06, attract_task_mode_state_06_intro_sound_step_table), run only while region_word is nonzero: attract_task_mode_state_06_intro_sound_step_00 waits 0x1e frames, attract_task_mode_state_06_intro_sound_step_02 and attract_task_mode_state_06_intro_sound_step_04 each play sound 0x3c after their delay; the word is cleared by attract_task_mode_state_06_mode_step_00, which plays the first 0x3c
+ff12b3 ram_intro_sound_delay   # (-0x6d4d,a5): frame countdown for ram_intro_sound_step, 0x1e then 0x28
+ff12b4 ram_ending_scene        # (-0x6d4c,a5): word, scene index of ending_task state 4 (ending_task_mode_state_08) used by ending_scene_view_set for the camera (ending_scene_view_set_data, 8 bytes each) and the scroll2 limits (ending_scene_view_set_data_2, 4 bytes each); cleared at ending_task_mode_state_08_mode_step_00, counted up at ending_task_mode_state_08_mode_step_06 and ending_task_mode_state_08_mode_step_0c
+ff12b6 ram_ending_objs_off     # (-0x6d4a,a5): word, set to 1 by ending_task_mode_state_08_mode_step_04 and ending_task_mode_state_08_mode_step_0a while the scene changes, cleared by ending_task_mode_state_08_mode_step_00, ending_task_mode_state_08_mode_step_06 and ending_task_mode_state_08_mode_step_0c; while set loc_018772 skips handler_objs_run and obj_list_build
+ff12b8 ram_ending_scroll1_off  # (-0x6d48,a5): word, set to 1 by ending_task_mode_state_08_mode_step_00; handler_type_37 clears it when its +0x80 has come down to 0x100 (handler_type_37_2_02_3_04); while set loc_018784 skips the scroll1 steps loc_018E2A
+ff12ba ram_ending_scroll1_busy # (-0x6d46,a5): word, set to 1 by ending_task_mode_state_08_mode_step_00; the scroll1 step ending_task_mode_state_08_2_04_3_02 clears it after scroll1_fill; handler_type_37 waits for 0 (handler_type_37_2_02_3_06)
+ff12bc ram_ending_type35_done  # (-0x6d44,a5): word, cleared by ending_task_mode_state_08_mode_step_00; handler_type_35 sets 1 when its +0x1e countdown ends (handler_type_35_14_04_2_02_3_02); ending_task_mode_state_08_mode_step_0e then advances without its ram_screen_left check
+ff12be ram_type35_x            # (-0x6d42,a5): word, +0x6 of handler_type_35 variant 4 (+0x14 = 4) kept each frame of its step handler_type_35_14_04_2_02; variant 5 starts there (handler_type_35_14_05_2_00)
+ff12c0 ram_type35_y            # (-0x6d40,a5): word, +0xa of the same object, kept with ram_type35_x
+ff12c2 ram_ending_p1_x         # (-0x6d3e,a5): word, x of handler_type_36 variant 1 (ram_screen_left + 0xb0, loc_0216B2); ending_players_place places player 1 there
+ff12c4 ram_ending_p1_y         # (-0x6d3c,a5): word, y of handler_type_36 variant 1; ending_players_place sets player 1 +0xa and +0xe from it
+ff12c6 ram_ending_p2_x         # (-0x6d3a,a5): word, x of handler_type_36 variant 0 (ram_screen_left + 0x60, loc_021692); ending_players_place places player 2 there
+ff12c8 ram_ending_p2_y         # (-0x6d38,a5): word, y of handler_type_36 variant 0; ending_players_place sets player 2 +0xa and +0xe from it
+ff12ca ram_ending_obj          # (-0x6d36,a5): long, the handler_type_3a object that ending_task state 1 creates (ending_task_mode_state_02_mode_step_00, +0x80 = 0x80); ending_task_mode_state_02 passes it to obj_move_x_friction each frame, ending_task_mode_state_02_mode_step_06 lowers its +0x80 by 8
+ff12ce ram_ending_scroll_done  # (-0x6d32,a5): word, cleared by ending_task_mode_state_02_mode_step_00; set to 1 by ending_task_mode_state_02_mode_step_04 when ram_screen_y is 0x200 or less; while 0 ending_task_mode_state_02 lowers ram_ending_obj +0x80 by 1 every 16 frames
+ff12d0 ram_ending_sound_delay  # (-0x6d30,a5): word, set to 0x384 by ending_task state 3 (ending_task_mode_state_06_mode_step_00); while region_word is nonzero ending_task_mode_state_06 counts it down each frame and at 0 plays sound 0x54 and sets 0xffff (done)
+ff12d2 ram_trail_ptr           # (-0x6d2e,a5): long, next x, y word pair of the list at 0x1a088 (trail_path) that scroll3_trail_draw walks
+ff12d6 ram_trail_tile          # (-0x6d2a,a5): long, tile code and attribute (d0 of scroll3_trail_draw) put at each point
+ff12da ram_mode_scroll1_y      # (-0x6d26,a5): long, 16.16 y of scroll 1 in the task 0 mode state of ending_task_mode_state_0e_mode_step_06: cleared by ending_task_mode_state_0e_mode_step_06_mode_substep_00, 0x8000 added a frame in ending_task_mode_state_0e_mode_step_06_mode_substep_02 to ending_task_mode_state_0e_mode_step_06_mode_substep_08 while scroll 3 y goes down by the same; ending_task_mode_state_0e_mode_step_06 copies its high word to ram_scroll1_y
+ff12de ram_scenery_flags 0x12  # (-0x6d22,a5): one byte per handler_type_01 number (+0x14): handler_type_01 clears its byte when it starts (handler_type_01_2_00_3_00; again every 4 frames while ram_test_mode_copy) and draws its tilemap change (handler_type_01_2_02_data, handler_type_01_2_02) once the byte is set; set by events (byte 0 by player_intro_s0_a1_3_02, 8 by player_outro_scenery_8 and container_type_00_2_06_14_0a, 0x10 by ending_task_mode_state_04_mode_step_02, loc_04FA40 and container_type_00_2_06_14_09, 0x11 by loc_00E10E) and bytes 0-0x10 at once by loc_06350C
+ff12f0 ram_shake_obj           # (-0x6d10,a5): long, the handler_type_03 object that screen_shake_start created
+ff12f4 ram_shake_live          # (-0x6d0c,a5): 1 while a handler_type_03 object exists: set by screen_shake_start, cleared by handler_type_03 at its end (handler_type_03_2_04) and by enemy_counts_reset
+ff12f6 ram_boss1_started       # (-0x6d0a,a5): set to 1 by boss_type_1 variant 0 (+0x14 = 0) when ram_screen_left reaches 0x1300 (boss_type_1_2_00_3_02, with ram_boss_current); handler_type_05 clears it at its start (handler_type_05_2_00_3_00) and waits for it (handler_type_05_2_00_3_02), then plays sound 0x1a as ram_stage_loop_sound and runs scroll3_y_210_310_toggle every +0x92 frames
+ff12fa ram_type0c_go 2         # (-0x6d06,a5): one byte per handler_type_0c variant (+0x14 0 or 1): while near the view it clears both (loc_01BE8C); once set it draws its 4 scroll2 colour blocks (handler_type_0c_2_02_3_02_data or handler_type_0c_2_02_3_02_data_2, scroll2_block_put_colour) 0xc frames apart and ends; byte 0 set by container_type_00 variant 0xa when freed (container_type_00_2_06_14_05) and by the scroll spawner step scroll_spawner_run_2_02_3_02_4_02_14_08 (with ram_area_clear), byte 1 by container_type_00 variant 0xc (container_type_00_2_06_14_06)
+ff12fc ram_layer_speed_done    # (-0x6d04,a5): set to 1 by the scroll layer step scroll3_stage_run_stage_01_stage_area_00_40_02 when its +0x44 count (0xc from scroll3_stage_run_stage_01_stage_area_00_40_00, which starts once ram_screen_left is 0xe0 or more with loop sound 0x34) reaches 0; handler_type_0e clears it when ram_screen_left reaches 0xd0 (handler_type_0e_2_00) and waits for it (handler_type_0e_2_02_3_00) before it draws its blocks
+ff12fe ram_parts_hp            # (-0x6d02,a5): word, shared HP of containers 0x0c-0x0e once all three reach their last stage: handler_type_12 sets 0x64 (handler_type_12_2_02), each container subtracts its hits +0x80 (loc_0542FC and the 0x0d, 0x0e copies); cleared by handler_type_12_2_00
+ff1300 ram_part_0c_stage       # (-0x6d00,a5): damage stage of container_type_0c, set to 1, 2, 3 as its +0x18 falls to 0x78, below 0x50 and to 0 (container_type_0c_2_02_3_00, container_type_0c_2_02_3_02, container_type_0c_2_02_3_04); handler_type_12 redraws its scroll3 block at x 0x70 y 0x70 (+0x80, part_0c_block_put) when it changes; cleared by handler_type_12_2_00
+ff1301 ram_part_0d_stage       # (-0x6cff,a5): the same for container_type_0d (1, 2, 3 at container_type_0d_2_02_3_00, container_type_0d_2_02_3_02, container_type_0d_2_02_3_04), block at x 0xb0 y 0x70 (+0x84, part_0d_block_put)
+ff1302 ram_part_0e_stage       # (-0x6cfe,a5): the same for container_type_0e, 1 at +0x18 0x78 or less and 2 at 0 (container_type_0e_2_02_3_00, container_type_0e_2_02_3_02), block at x 0x90 y 0x50 (+0x88, part_0e_block_put)
+ff1303 ram_parts_wrecked       # (-0x6cfd,a5): set to 1 with ram_parts_state 0xff when ram_parts_hp runs out; handler_type_12 then draws stage 4 of all three blocks (loc_01D706) and ends; read by handler_type_21 (handler_type_21_2_02_14_03_3_04); cleared by handler_type_12_2_00
+ff1304 ram_parts_state         # (-0x6cfc,a5): 0 while the containers 0x0c-0x0e take damage stages; 1 set by handler_type_12 once the stages are 3, 3, 2 (hits then go to ram_parts_hp); 0xff once ram_parts_hp runs out (containers stop taking hits); cleared by handler_type_12_2_00
+ff1306 ram_boss1_reach         # (-0x6cfa,a5): handler_type_20 (spawned by boss_type_1, loc_040C74, +0x80 = the boss) sets 1 every 8 frames when the player picked by the boss +0x8a (nonzero player 1, 0 player 2) is within x -0x20..0x20 and y -0x10..0x10 of the point 0x40 ahead of the boss, and clears it otherwise (loc_01F514); cleared at loc_040C74; boss_type_1 reads it on anim events (boss_type_1_2_02_3_02_4_04_a3_02_5_02, boss_type_1_2_02_3_02_4_04_a3_04_5_02), nonzero plays obj_sound_0e
+ff1308 ram_boss_follower_show  # (-0x6cf8,a5): handler_type_1e (spawned by boss_type_0 boss_type_0_2_00_3_00 and boss_type_5 boss5_follower_start, +0x80 = the boss) follows the boss and draws only while this is nonzero; boss_type_0 sets 1 at boss_type_0_2_02_3_00_4_06_8d_00_5_00, boss_type_0_2_02_3_00_4_06_8d_02_5_00, boss_type_0_2_02_3_02_4_06_98_08_5_02, boss_type_0_2_02_3_0c_4_00_5_00, boss_type_0_2_02_3_0c_4_08_5_00 and clears it at boss_type_0_2_00_3_00, loc_03D7AA, loc_03D86A, loc_03DE60, loc_03E7FC, loc_03E9A2; boss_type_5 sets 1 at boss5_follower_start
+ff130a ram_part_last_stage 6   # (-0x6cf6,a5): 3 words, one per container type 0x0c-0x0e: 1 when it reaches its last stage (container_type_0c_2_02_3_04, container_type_0d_2_02_3_04, container_type_0e_2_02_3_02), cleared at its start and when ram_parts_state becomes 1; loc_00729A indexes it by the hit object's +0x13 - 0xc: nonzero gives hit_child_2 and sound 0xf, 0 gives hit_child_0
+ff1312 ram_target_bars_step    # (-0x6cee,a5): word step of target_bars_run: target_bars_reset sets 0; step 0 (target_bars_run_target_bars_step_00) draws player_status_draw and message 0xf (player 1) or 0x10 (player 2), ORed with 0x80 outside ram_stage_seq_flag stages, for each player in use and sets 2; step 2 (target_bars_run_target_bars_step_02) runs ram_target_bar_p1 on even frames and ram_target_bar_p2 on odd ones
+ff1314 ram_target_bar_p1 0x100 # (-0x6cec,a5): work area (a6) of player 1's status bar target bar: +0 in use, +0x3c low word of the object shown, +0x88 player (0), +0x90 scroll 1 address (0x908598), +0x82, +0x18, +0x1a, +0x1c from an entry of ram_target_queue_p1; the object comes from that queue, else from player 1 +0x44 while +0x42 is set, else ram_boss_current; reset by target_bar_p1_reset with the queue
+ff1414 ram_target_bar_p2 0x100 # (-0x6bec,a5): the same for player 2: ram_target_queue_p2, +0x88 = 1, scroll 1 address 0x909298, reset by target_bar_p2_reset
+ff1514 ram_select_screen       # 1 while the character select screen is up (found by RAM diff, bot/dump_select.lua); work area (a6) of select_task: +0 players still choosing (ram_players_joined at start, bit cleared by select_confirm; the screen ends when it is 0 or the countdown runs out), +2 state word, +0xa countdown from 0x258 ("Charsel countdown timer" at FF151E in zengfr/romhack ffight FinalFightAE known_addresses), +0xc ram_players_joined again ("Bit flags for active players" at FF1520), +0xe/+0xf ram_stage and ram_stage_area kept while ram_stage is 8, +0x10 player 1 block (ram_select_cursor at +0x11), +0x18 player 2 block (selection at +0x19, FF152D in the same file)
+ff1525 ram_select_cursor       # player 1 selection: 0 Guy, 2 Cody, 4 Haggar ("Charsel 1P ... character selection" at FF1525 in zengfr/romhack ffight FinalFightAE known_addresses)
+ff1534 ram_round_seq_work 0x20 # (-0x6acc,a5): work area (a6) of round_seq_task: +2 step (cleared as a long with +4 at its start), +4, +5, +0x16, +0x1e, +0x1f (offsets the task uses, 0x20 bytes up to 0x1f)
+ff1574 ram_credit_prompt_text  # (-0x6a8c,a5): word, text_print string of credit_prompt_task (0x22 "FREE PLAY.", 0x23 "INSERT COIN.", 0x28 "PUSH 1P START.", 0x29 "PUSH 1P OR 2P START.", 0x2a "INSERT ADDITIONAL COIN.", 0x2b), kept to erase it (+0x80) 0x19 frames later
+ff1576 ram_dynamite_scene 0x80 # (-0x6a8a,a5): work area (a6) of dynamite_scene: +2 state, +0x40/+0x41 ram_stage and ram_stage_area kept while ram_stage is 8, +0x46 ram_players_joined; "Start of dynamite scene main work ram ($80 bytes)" at FF1576 in zengfr/romhack ffight FinalFightAE known_addresses
+ff15f6 ram_dynamite_p1 0x30    # (-0x6a0a,a5): player 1 part of dynamite_scene (loc_05DB30, dynamite_players_setup, dynamite_part_draw); "dynamite scene p1 draw handler work ram ($30 bytes)" at FF15F6 in the same file
+ff1626 ram_dynamite_p2 0x30    # (-0x69da,a5): the same for player 2 (FF1626 in the same file)
+ff1656 ram_test_work 0x20    # (-0x69aa,a5): work area (a6) of test_task_main: word +0 step (test_main_step_0_table), words +2 to +0xa and +0x12 cleared at its start
+ff1676 ram_test_box 8          # (-0x698a,a5): a box (+0 x offset, +2 y offset, +4 x radius, +6 y radius, the layout of the box data) copied from entry +0x2c of the object's box table (loc_06097A) or cleared, then moved by player 2's directions (test_box_move; with input bit 4 held the radii change instead)
+ff167e ram_exception_code      # set by the exception vector handlers (0xff bus error, 0x1ff address error, 0x200 illegal ... 0x900 line f, 0xa00 traps 9-15); base (a6) of the error screen code after exc_save, which is not reached: +2 step, +4 page, +6 sub step, +0x18 vblank count, +0x1a long 0xff8000
+ff1688 ram_exc_sr              # (-0x6978,a5): word, status register from the exception stack frame (exc_save)
+ff168a ram_exc_pc              # (-0x6976,a5): long, program counter from the exception stack frame (exc_save)
+ff168e ram_exc_access          # (-0x6972,a5): long, access address of a bus or address error (exc_save_group0; frame layout from the MC68000 user's manual)
+ff1692 ram_exc_ir              # (-0x696e,a5): word, instruction register of a bus or address error (exc_save_group0)
+ff1694 ram_exc_ssw             # (-0x696c,a5): word, first word of a bus or address error frame (R/W, I/N, function code) (exc_save_group0)
+ff169e ram_exc_regs 0x40       # (-0x6962,a5): d0-d7/a0-a7 at the exception (exc_save)
+ff16de ram_exc_usp             # (-0x6922,a5): long, user stack pointer at the exception (exc_save)
+ff3000 ram_child_obj 0x4380 # (-0x5000,a5): 0x10e child objects of 0x40 bytes, six per block; block 0 belongs to ram_player1_obj, block 1 (ff3180) to ram_player2_obj (player1_children_init, player2_children_init); child_objs_clear clears them and sets +0x12 to 0xe; each child's +0x38 points back to its header in ram_child_headers
+ff8000 ram_game_state          # (0x0,a5): word index into the game task's state table (game_state_run_game_state_table in game_state_run, task game_task); also the state of the task at test_task_b2 (test_b2_step_game_state_table)
+ff8002 ram_game_step           # (0x2,a5): word index one level below ram_game_state (game_state_e_steps_game_step_table in game_state_e_steps)
+ff8004 ram_game_substep        # (0x4,a5): word index below ram_game_step (game_state_e_steps_game_step_04_game_substep_table in game_state_e_steps_game_step_04)
+ff8006 ram_game_branch         # (0x6,a5): word index into game_state_e_steps_game_step_04_game_substep_02_game_branch_table (game_state_e_steps_game_step_04_game_substep_02), chosen as 0, 2 or 4 in loc_004F8A from the player counts and ram_stage_players
+ff8008 ram_game_branch_step    # (0x8,a5): word index below ram_game_branch (game_state_e_steps_game_step_04_game_substep_02_game_branch_00_game_branch_step_table in game_state_e_steps_game_step_04_game_substep_02_game_branch_00)
+ff800a ram_warning_timer       # (0xa,a5): word; frames left on the boot screen of region_warning_screen (from 0x258, cleared at the end or kept when a player input ends it; "Frame counter for Region Warning Screen" at FF800A in zengfr/romhack ffight FinalFightAE known_addresses); also reused as the timer of game task branch bonus_flash_start (0x64, counted down by game_state_e_steps_game_step_04_game_substep_02_game_branch_00_game_branch_step_02 and game_state_e_steps_game_step_06_game_substep_02) and as a menu index by loc_060C96
+ff800c ram_test_b2_view        # (0xc,a5): word, test_task_b2 (test_b2_view_buttons): 0, 2, 4, stepped by a new player 1 bit 1 press; by test_b2_view_set_test_b2_view_table it sets ram_layer_control 0x21ce, 0x21ce or 0x6ce and fills 8 by 8 scroll 2 tiles from 0x90f20c with tile 0x3000, 0x3005, 0x3005; cleared by start_task and at test_task_b2 start
+ff800e ram_unread_0e           # (0xe,a5): word cleared by start_task; no instruction reads it by address
+ff8010 ram_unread_10           # (0x10,a5): word cleared by start_task; no instruction reads it by address
+ff8012 ram_unread_12           # (0x12,a5): word cleared by start_task; no instruction reads it by address
+ff8014 ram_vblank_count 2      # (0x14,a5): word; irq2_vblank adds one; bit 0 of its low byte (0x15,a5) picks alternate frames in sound_send_queued, test_b2_p1_move and test_box_move; input_rec_restore loads it from a table
+ff8016 ram_gfx_queue_write     # (0x16,a5): byte offset the next command goes to in ram_gfx_queue (gfx_queue_put), and 0x3f wraps it
+ff8018 ram_gfx_queue_read      # (0x18,a5): byte offset of the next command loc_004B22 runs
+ff801a ram_sound_queue_write   # (0x1a,a5): index the next queued command goes to; sound_send_queued sends until the read index reaches it
+ff801c ram_sound_queue_read    # (0x1c,a5): index of the next command sound_send_queued sends
+ff801e ram_score_queue_write   # (0x1e,a5): index the next byte goes to in ram_score_queue (score_queue_put), 0x7f wraps it
+ff8020 ram_score_queue_read    # (0x20,a5): index of the next byte queue_task passes to score_draw
+ff8022 ram_scroll1_x           # (0x22,a5): scroll 1 X; vblank_write_video_regs copies it to ram_scroll1_x_vbl, which goes to CPSA_SCROLL1_X one frame later
+ff8024 ram_scroll1_y           # (0x24,a5): scroll 1 Y, through ram_scroll1_y_vbl to CPSA_SCROLL1_Y
+ff8026 ram_scroll1_x_vbl       # (0x26,a5): value written to CPSA_SCROLL1_X at vblank
+ff8028 ram_scroll1_y_vbl       # (0x28,a5): value written to CPSA_SCROLL1_Y at vblank
+ff802a ram_scroll2_x           # (0x2a,a5): scroll 2 X, through ram_scroll2_x_vbl; the register gets the value minus 0x40
+ff802c ram_scroll2_y           # (0x2c,a5): scroll 2 Y, through ram_scroll2_y_vbl; the register gets 0x300 minus the value
+ff802e ram_scroll2_x_vbl       # (0x2e,a5)
+ff8030 ram_scroll2_y_vbl       # (0x30,a5)
+ff8032 ram_scroll3_x           # (0x32,a5): scroll 3 X, through ram_scroll3_x_vbl; the register gets the value minus 0x40
+ff8034 ram_scroll3_y           # (0x34,a5): scroll 3 Y, through ram_scroll3_y_vbl; the register gets 0x700 minus the value
+ff8036 ram_scroll3_x_vbl       # (0x36,a5)
+ff8038 ram_scroll3_y_vbl       # (0x38,a5)
+ff803a ram_stars1_x            # (0x3a,a5): through ram_stars1_x_vbl to CPSA_STARS1_X (eori 0x1e0 when ram_flip_screen is set)
+ff803c ram_stars1_y            # (0x3c,a5): through ram_stars1_y_vbl; the register gets 0x100 minus the value
+ff803e ram_stars1_x_vbl        # (0x3e,a5)
+ff8040 ram_stars1_y_vbl        # (0x40,a5)
+ff8042 ram_stars2_x            # (0x42,a5): through ram_stars2_x_vbl; the ROM writes it to 0x800118 (CPSA_STARS1_X) as well, not 0x80011c (ROM bytes at 0x64A)
+ff8044 ram_stars2_y            # (0x44,a5): through ram_stars2_y_vbl to CPSA_STARS2_Y, 0x100 minus the value
+ff8046 ram_stars2_x_vbl        # (0x46,a5)
+ff8048 ram_stars2_y_vbl        # (0x48,a5)
+ff804a ram_rowscroll_offs      # (0x4a,a5): written to CPSA_ROWSCROLL_OFFS at vblank
+ff804c ram_credits             # (0x4c,a5): word, the coin routine adds one and stops at 9
+ff8050 ram_unread_50           # (0x50,a5): word cleared by start_task; no instruction reads it by address
+ff8054 ram_system_first        # (0x54,a5): DSW_SYSTEM inverted, the first of the two reads in read_system_inputs; its value of the frame before goes to 0x55; no other reader
+ff8055 ram_system_first_prev   # (0x55,a5): ram_system_first of the frame before, written by read_system_inputs; no instruction reads it by address
+ff8056 ram_system_inputs 4     # (0x56,a5): DSW_SYSTEM inverted, this frame in +0 and the three frames before in +1..+3 (read_system_inputs shifts the long right by 8); coin_edge_detect reads +2 and +3
+ff805a ram_start_inputs        # (0x5a,a5): DSW_SYSTEM bits 4-7 (start buttons in bits 0-1) as bits 0-3, from read_system_inputs; ram_start_inputs_prev the frame before
+ff805b ram_start_inputs_prev   # (0x5b,a5): ram_start_inputs of the frame before (read_system_inputs keeps the word); the test mode menus take new presses as ram_start_inputs and not this
+ff805c ram_p1_input            # (0x5c,a5): IN1 low byte (player 1 in MAME cps1.cpp cps1_3b), inverted; 0x5d the frame before
+ff805d ram_p1_input_prev       # (0x5d,a5): ram_p1_input of the frame before (read_player_inputs shifts the long at 0x5c right by 8)
+ff805e ram_p2_input            # (0x5e,a5): IN1 high byte, inverted; 0x5f the frame before
+ff805f ram_p2_input_prev       # (0x5f,a5): ram_p2_input of the frame before
+ff8064 ram_dsw_b               # (0x64,a5): DSWB inverted, copied by read_system_inputs (difficulty, bonus life)
+ff8065 ram_dsw_a               # (0x65,a5): DSWA inverted (coinage, 2 coins to start)
+ff8067 ram_dsw_c               # (0x67,a5): DSWC inverted (lives bits 0-1, free play bit 2; MAME cps1.cpp ffight ports)
+ff8068 ram_flip_screen_xor     # (0x68,a5): XORed with ram_flip_screen; bit 0 of the result goes to CPSA_VIDEOCONTROL bit 15 (flip screen, MAME cps1_v.cpp) in vblank_write_video_regs; no instruction writes it by address
+ff806a ram_coin_control        # (0x6a,a5): written to COIN_CONTROL at vblank; the coin routines set its bits
+ff806b ram_coin_control_low    # (0x6b,a5): written to COIN_CONTROL_LOW at vblank
+ff806c ram_video_control       # (0x6c,a5): ORed into CPSA_VIDEOCONTROL at vblank, 0xe at start-up (loc_000488)
+ff806e ram_layer_control       # (0x6e,a5): layer control value (bits 1, 2, 3 enable scroll 1, 2, 3: layer enable masks 0x02, 0x04, 0x08 of CPS_B_04, the ffight entry in MAME cps1_v.cpp); irq2_vblank copies it to ram_layer_control_vbl
+ff8070 ram_layer_control_vbl   # (0x70,a5): written to CPSB_LAYER_CONTROL at vblank, one frame after ram_layer_control
+ff8072 ram_priority0           # (0x72,a5): written to CPSB_PRIORITY0 at vblank
+ff8074 ram_priority1           # (0x74,a5): CPSB_PRIORITY1
+ff8076 ram_priority2           # (0x76,a5): CPSB_PRIORITY2
+ff8078 ram_priority3           # (0x78,a5): CPSB_PRIORITY3
+ff807e ram_free_play           # (0x7e,a5): free play DIP, decoded once at start-up (dips_load)
+ff807f ram_players_joined      # (0x7f,a5): bit 0 player 1, bit 1 player 2 in the game; start_players_set sets 1 or 3 at start, loc_002DAE and loc_002DEE set a bit when a player joins
+ff8082 ram_in_game             # (0x82,a5): 1 from game start, after the credits are taken (loc_00117A, ending_task_mode_state_10); 0 in the attract mode states (attract_task_mode_state_00_mode_step_00, ending_task_mode_state_00_mode_step_00); sounds always queue while it is set
+ff8083 ram_flip_screen         # (0x83,a5): DSWC bit 4, set by dsw_c_update; vblank_write_video_regs flips the stars and video control with it
+ff8084 ram_test_mode           # (0x84,a5): DSW_SYSTEM bit 6 or DSWC bit 7, read once at start-up (boot_task); while set stage_from_dsw_a takes ram_stage and ram_stage_area from DSWA. The MAME port names for these bits were not rechecked
+ff8085 ram_lives_dip           # (0x85,a5): lives a credit, from the DIP table at dsw_c_load_data
+ff8086 ram_difficulty_dip      # (0x86,a5): DSWB bits 0-2 through game_dips_load_data (game_dips_load); difficulty_init starts ram_difficulty from it
+ff8087 ram_difficulty_rate_dip # (0x87,a5): DSWB bits 3-4 through game_dips_load_data_2; difficulty_init copies it to ram_difficulty_rate
+ff8088 ram_demo_sounds_off     # (0x88,a5): 1 when DSWC bit 5 (demo sounds) is off, set by dsw_c_update; loc_0009EC drops sounds while ram_in_game is 0
+ff8089 ram_continue_dip        # (0x89,a5): continue allowed, decoded at start-up
+ff808b ram_seq_busy            # (0x8b,a5): 1 while task 0x60 runs select_task (select_task until its wait ends) or a round_seq_task sequence (cleared with ram_round_seq); player1_task_2_00_10_00 and player2_task_2_00_10_00 wait while it is set
+ff808c ram_fade_busy           # (0x8c,a5): palette banks being faded (bits 0-3, palette_fade_reserve and palette_fade_release)
+ff808d ram_gfx_busy            # (0x8d,a5): set to 1 before queueing a command; cleared by command 0x07 (gfx_clear_all), the task of command 0x01 (typed_text_task) and gfx_reset; mode steps wait while it is set
+ff808e ram_test_mode_copy      # (0x8e,a5): boot_task sets it to 1 with ram_test_mode and clears it otherwise; debug_char_column does nothing while it is set
+ff8090 ram_obj_free            # (0x90,a5): OBJ entries left of 0x100 while obj_list_build fills a buffer
+ff8092 ram_obj_budget          # (0x92,a5): set to 0x100 with ram_obj_free; the object drawing routines check it before taking entries
+ff8094 ram_obj_free_900000     # (0x94,a5): ram_obj_free at the end of the last build into 0x900000
+ff809a ram_obj_free_904000     # (0x9a,a5): the same for 0x904000
+ff809e ram_obj_base            # (0x9e,a5): written to CPSA_OBJ_BASE at vblank; 0x9000 or 0x9040, loc_01661A switches between the two
+ff80a0 ram_top_score           # (0xa0,a5): 32-bit BCD; hiscore_init sets it from the first table entry, score_draw raises it to a higher player score
+ff80a6 ram_frame_count         # (0xa6,a5): word, the running mode's loop adds one each frame (loc_004C74 after task_wait_frames 1, ending_task_mode_state_02); saved and restored with ram_vblank_count (input_rec_restore)
+ff80a7 ram_frame_count_lo      # (0xa7,a5): low byte of ram_frame_count, only read; and.b #1 picks even or odd frames
+ff80a8 ram_difficulty          # (0xa8,a5): word; difficulty_tick adds one each time ram_difficulty_timer reaches the difficulty_tick_data value, up to difficulty_tick_data_2; difficulty_stage_drop, difficulty_death_drop, difficulty_on_join lower it, not below ram_difficulty_min
+ff80a9 ram_difficulty_lo       # (0xa9,a5): low byte of ram_difficulty; objects created from a spawn entry whose +0x60 byte is negative take it instead (e.g. loc_005EE2, loc_006210)
+ff80aa ram_difficulty_start    # (0xaa,a5): the start value difficulty_init sets with ram_difficulty
+ff80ac ram_difficulty_rate     # (0xac,a5): word index into the step tables of ram_difficulty (difficulty_tick_data, difficulty_tick_data_2, difficulty_stage_drop_data, difficulty_death_drop_data)
+ff80ae ram_time                # (0xae,a5): word, round time in BCD (low byte ram_time_bcd); time_init takes it from time_init_data by ram_stage and ram_stage_area, time_draw draws it
+ff80af ram_time_bcd            # (0xaf,a5): low byte of ram_time ("Infinite Time" cheat in zengfr/romhack ffight/ffight.xml writes 0x99 here); time_count counts it down once per 0x1e0 frames and at 0 sets both players' HP (+0x18) to 0xffff (loc_005232); bonus_time_count counts it down once per 0x3c frames in the ram_stage_seq_flag stages (game state 0xe) and at 0 sets ram_area_clear; time_bonus_tick counts it down for the time bonus
+ff80b0 ram_time_frames         # (0xb0,a5): word frame counter of time_count and bonus_time_count between ram_time_bcd steps; "Time counter microseconds", counts to 0x1e0 in zengfr/romhack ffight FinalFightAE known_addresses
+ff80b2 ram_game_complete       # (0xb2,a5): set with ram_game_complete_b by loc_004EB4 when the stage order is finished (ending_task follows), cleared by the game task; the player tasks then take the no continue path (player1_task_2_00_4_00) and erase message 0x0a CONTINUE (message_print 0x8a, player1_task_2_00_4_06)
+ff80b3 ram_game_complete_b     # (0xb3,a5): set and cleared with ram_game_complete; while set game_over_task plays no sound 0x51 and the player tasks go to player1_task_2_00
+ff80b4 ram_join_count          # (0xb4,a5): buy-ins during this game, up to 0x1f (difficulty_on_join), cleared by the game task; indexes drop_in_damage_bosses_data (drop_in_damage_bosses, bosses) and drop_in_damage_enemies_data (drop_in_damage_enemies, enemies)
+ff80b6 ram_bonus_life_table    # (0xb6,a5): pointer picked by DSWB bits 5-6 (game_dips_load); bonus_life_next adds its BCD step to a player's next bonus life score (word +0x92, abcd from +0x94 down), bonus_life_check adds a life (+0x80) when the score word (+0x84) reaches it
+ff80ba ram_time_start          # (0xba,a5): word, the ram_time value time_init set; time_reset restores ram_time from it; "Default TIME value for current sublevel" in zengfr/romhack ffight FinalFightAE known_addresses
+ff80bc ram_difficulty_min      # (0xbc,a5): lower bound of ram_difficulty, set with it in difficulty_init
+ff80be ram_stage               # (0xbe,a5): stage number, indexes per stage tables (areas at stage_area_count_data, scroll data in scroll2_layer_stage, scroll3_layer_stage); taken in the order of stage_order; ffight.xml "Go to Final Stage Now!" writes 5 to 0xFF80BE
+ff80bf ram_stage_area          # (0xbf,a5): area within ram_stage; game_state_8_next_area adds one and compares with the area count from stage_area_count
+ff80c0 ram_unread_c0           # (0xc0,a5): set to 1 by game_state_0_start, cleared by game_task; no instruction reads it by address
+ff80c1 ram_stage_seq_index     # (0xc1,a5): index into the stage order at stage_order (stage, flag byte pairs), stage_seq_next adds one
+ff80e0 ram_rec_header          # (0xe0,a5): pointer to the input recording header: 0x91c000 in game (input_rec_start stores ram_vblank_count, ram_frame_count, ram_rng, ram_players_joined, ram_stage, ram_stage_area, ram_difficulty there), otherwise one of the ROM recordings of input_rec_select_data (input_rec_select) or 0x91c000 again while (0x7ffe,a5) is set; input_rec_restore loads the state back from it
+ff80e4 ram_rec_p1 0x10         # (0xe4,a5): player 1 input recording: +0 pointer to the current (count, input) byte pair (0x920000 when recording starts), +4 word bytes left (0x7ffe at start), +6 word recording limit in test mode with DSWA bit 6 (0x5dc from input_rec_init), its high byte also counts the frames left of the pair being played back
+ff80f4 ram_rec_p2 0x10         # (0xf4,a5): the same for player 2 (0x928000 when recording starts)
+ff8114 ram_difficulty_timer    # (0x114,a5): word, difficulty_tick counts it up and clears it when ram_difficulty steps
+ff8116 ram_camera_hold         # (0x116,a5): while set loc_061E0A does not move the camera after the players (scroll2_x_follow scrolls up to 4 pixels a frame when a player is 0xd0 right of the camera's left edge) and scroll2_stage_run skips its check; set by loc_005DC0 (script word 0) and by routines of player state 8 (player_intro_run picks one by ram_stage and ram_stage_area), cleared by the game task, scroll_spawner_run_2_02_3_02_4_02_14_06 and player_intro_release; "Player scrolling enabled/disabled" in zengfr/romhack ffight FinalFightAE known_addresses
+ff8117 ram_unique0_active      # (0x117,a5): set to 1 by ram_unique_obj type 0 at its start (unique_obj_run_13_00_2_00), cleared at area start (game_state_4_area); while set stage_map_type skips to loc_0089EA, and tile_block_draw draws block 0x83 in round_seq_stage_blocks (ram_stage 3), 3 in loc_05DAD4 and 0x83 in loc_05E080 (both when +0x40 of a6 is 3)
+ff8118 ram_unread_118          # (0x118,a5): long cleared by game_state_4_area and by ram_unique_obj type 0 (unique_obj_run_13_00_2_00, unique_obj_run_13_00_2_04); no instruction reads it by address
+ff811c ram_layer_y_step        # (0x11c,a5): long, 16.16 step that scroll2_y_follow_33_02 adds to a scroll layer +0x50 (state +0x33 = 2), limited by +0x2e (positive) or +0x30 (negative); ram_unique_obj type 0 sets 0x10000 (unique_obj_run_13_00_2_02_3_00_4_04), clears it at unique_obj_run_13_00_2_00, loc_05AD3E and unique_obj_run_13_00_2_04 (with the long at 0x118); scroll2_stage_run_stage_03_stage_area_01_40_00 waits for it to be nonzero; cleared at area start
+ff8120 ram_collide_step        # (0x120,a5): word set per stage by collide_step_set from collide_step_set_data (0x40, 0x20 for ram_stage 1); collide_step_up adds it to +0xe and stores it in +0x5a unless +0xe would pass +0xa
+ff8122 ram_stage_seq_flag      # (0x122,a5): flag byte of the stage_order entry (1 for stages 6 and 7); while set no target bar entries are queued (target_queue_p1_put, target_queue_p2_put, target_queue_players) and difficulty_stage_drop leaves ram_difficulty alone
+ff8123 ram_players_held        # (0x123,a5): set by scroll_spawner_run_2_02_3_02_4_02_14_06 and container_type_00_2_06_14_01, cleared by unique_obj_run_13_01_2_02_3_02_4_08_5_02 and game_state_4_area; while set time_count, difficulty_tick, player_screen_clamp player1_task_2_04_4_04 and player2_task_2_04_4_04 branch past their work; player_dead_scene_check then puts each player on the ground into the held state 0xc (player_held_run), which sets ram_enemies_die and waits in player_held_run_3_06 until it is clear
+ff8128 ram_byte_128_cleared    # (0x128,a5): only cleared (game_state_2_stage); no instruction reads it by address
+ff8129 ram_area_clear          # (0x129,a5): ("Clear this Scene Now!" cheat in zengfr/romhack ffight/ffight.xml writes 1 here); 1 when the area's end is reached (boss death states such as boss_type_0_2_04_3_04_4_00 and boss_type_0_2_06, bonus stage end in game_state_e_steps_game_step_00, game_state_e_steps_game_step_02, loc_0052B4, scroll_spawner_run_2_02_3_02_4_02_14_04); -1 once the exit fade is done (player_outro_run_3_06_4_02); stops the time count; with the last area round_seq_step_2_02 starts the stage clear sequence; "Gameplay demo switch, sublevel outro" (FF = demo end) in zengfr/romhack ffight FinalFightAE known_addresses
+ff812a ram_round_intro         # (0x12a,a5): set by the game task when a round starts (game_state_4_area, with sound_put_f0); cleared after the READY and START messages (0x18, 0x19 of message_strings, loc_05CD30) or by player_intro_release; stops the time count; "Gameplay demo switch, sublevel intro" in zengfr/romhack ffight FinalFightAE known_addresses
+ff812b ram_enemies_die         # (0x12b,a5): set by the boss death states (boss_type_0_2_04_3_02_4_00, boss_type_1_2_04_3_02_4_00, boss_type_2_2_04, boss_type_3_2_06_3_00_4_00, boss_type_4_2_04, boss_type_5_2_04) and by player state player_held_run_3_00_4_00; while set enemy states set their HP (+0x18) to 0xffff (e.g. enemy_die_check, enemy_type_00_2_02_42_00_3_00_4_0a) and drop_in_damage_all, scroll_spawner_run, area_spawner_run do nothing; cleared by game_state_2_stage; "A flag used during the Uptown elevator demo" in zengfr/romhack ffight FinalFightAE known_addresses
+ff812c ram_stage_byte_12c      # (0x12c,a5): written by stage_byte_12c_set from stage_byte_12c_set_data by ram_stage (1 for stages 0-4) at game_state_2_stage; no instruction reads it by address
+ff812e ram_boss_current        # (0x12e,a5): word, low address of the boss object, stored by each boss type's first state (boss_type_0_2_00_3_00, boss_type_1_2_00_3_02, loc_045F74, boss_type_3_2_00_3_00, loc_04BE50, loc_04EA30); target_bars_run_target_bars_step_02 draws its HP (+0x18) at 0x908598 while ram_player1_obj+0x42 is clear (otherwise the object at ram_player1_obj+0x44), container_attack_hits_13_10 checks it; cleared by game_state_2_stage and by target_bars_run_target_bars_step_02 once ram_area_clear is set; "Memory location of active boss" in zengfr/romhack ffight FinalFightAE known_addresses
+ff8144 ram_gfx_queue 0x40       # (0x144,a5): 32 word commands; high byte picks the routine in gfx_cmd_run_data (text, scroll layer fills, palettes), low byte is its argument
+ff8184 ram_sound_queue 0x80     # (0x184,a5): sound command words, indexed by ram_sound_queue_read and _write
+ff8204 ram_score_queue 0x80     # (0x204,a5): 128 bytes; 0xff marks a free entry, bit 7 picks player 2
+ff8284 ram_target_queue_p1 0x80 # (0x284,a5): 16 entries of 8 bytes for player 1's target bar: object address low word, then the object's +0x18 (HP), +0x1a, +0x1c ("1P statusbar target queue table" in zengfr/romhack ffight FinalFightAE known_addresses); target_bars_run_target_bars_step_02 takes one every other frame and clears its first word
+ff8304 ram_target_queue_p2 0x80 # (0x304,a5): the same for player 2's target bar
+ff8384 ram_target_queue_p1_write # (0x384,a5): byte offset of the next entry in ram_target_queue_p1, steps by 8 and wraps at 0x80
+ff8386 ram_target_queue_p1_read # (0x386,a5): byte offset of the next entry target_bars_run_target_bars_step_02 takes from ram_target_queue_p1
+ff8388 ram_target_queue_p2_write # (0x388,a5): the same for ram_target_queue_p2
+ff838a ram_target_queue_p2_read # (0x38a,a5): the same for ram_target_queue_p2
+ff838c ram_scroll1_layer 0x80   # (0x38c,a5): scroll 1 layer state, the same layout as ram_scroll2_layer: +6 (ram_screen_left & 0xf) and +0xa are copied to ram_scroll1_x/_y (loc_061EA6); stage_view_start clears +6 and +0xa, scroll_layers_clear clears it with the scroll 2 and 3 states; also used as a work area by loc_018826, loc_018E2A and test_b1_step
+ff840c ram_scroll2_layer 0x80   # (0x40c,a5): scroll 2 layer state; +6 (ram_screen_left) and +0xa (ram_screen_y) are copied to ram_scroll2_x/_y (attract_task_mode_state_04_mode_step_06); scroll2_draw_screen runs it. zengfr/romhack ffight FinalFightAE known_addresses: +2 "Level scroll state0", +0x2a "Level scroll X current limit (for enemy gates, etc)" (loc_061F7E stops +6 there and keeps the step in +0x26), +0x4e/+0x50 "Preserved level scroll X-pos/Y-pos" (loc_061EA6 copies +0x4e and +0x50 of its layer in a6 to ram_scroll2_x and _y)
+ff8412 ram_screen_left         # (0x412,a5): the camera's left edge (screen_left in beatemup-hitboxes.lua)
+ff8416 ram_screen_y            # (0x416,a5): camera vertical position beside ram_screen_left; object +0xa (depth in bot/bot.lua) minus this gives the screen row (debug_body_box_xy_left)
+ff848c ram_scroll3_layer 0x80   # (0x48c,a5): scroll 3 layer state; +6 and +0xa are copied to ram_scroll3_x/_y; scroll3_draw_screen runs it
+ff850c ram_hiscore_ptrs 0x14    # (0x50c,a5): five pointers to the entries of ram_hiscore_table, in rank order (hiscore_init)
+ff8520 ram_hiscore_table 0x28   # (0x520,a5): five 8-byte entries, 32-bit BCD score then initials (defaults at hiscore_init_data)
+ff8568 ram_player1_obj 0xc0     # 0xc0 byte object slots: players and enemies (mame-rr beatemup-hitboxes.lua)
+ff8622 ram_game_phase          # (0x622,a5): game_phase in beatemup-hitboxes.lua (zengfr/romhack CPS1)
+ff8628 ram_player2_obj 0xc0     # (0x628,a5): object slot after ram_player1_obj; score_draw takes it for negative d0 and P1 for positive, target_queue_players queues both
+ff86e8 ram_enemy_obj 0x9c0      # (0x6e8,a5): 13 slots of 0xc0 after the two players, the enemy pool (enemy_pool_init; players/enemies from 0xff8568 in beatemup-hitboxes.lua)
+ff90a8 ram_weapon_obj 0x480     # 6 slots of 0xc0: weapons (beatemup-hitboxes.lua, zengfr/romhack CPS1)
+ff9528 ram_boss_obj 0x600         # 8 slots of 0xc0 (boss_pool_init; bosses at 0xff9528 in beatemup-hitboxes.lua per bot/bot.lua)
+ff9b28 ram_handler_obj 0x1680  # (0x1b28,a5): 30 slots of 0xc0, the pool of list_pop_a4 (list_pool_init); handler_objs_run runs each used slot by its type +0x13 (handler_objs_run_13_table), e.g. 0x25 created at time over (time_count), 0x27 by game_state_e_steps_game_step_04_game_substep_02_game_branch_04 with +0x14 from comparing ram_bonus_p1 and ram_bonus_p2 ("Different game play handlers memory, such as perfect bonus draw or bonus winner draw handlers" in zengfr/romhack ffight FinalFightAE known_addresses)
+ffb1a8 ram_area_spawner 0x40   # (0x31a8,a5): object of class 0x10 (area_spawner_clear) run by area_spawner_run: first places every entry of the 0x6330 list for ram_stage and ram_stage_area (spawn_entry, 0xe bytes each), then runs the list at 0x62e0 (area_spawner_step_2_00_data when region_word is nonzero) from +0x20
+ffb1e8 ram_scroll_spawner 0x40 # (0x31e8,a5): object of class 0x10 (scroll_spawner_clear) run by scroll_spawner_run (not in demo play or while ram_enemies_die): the scroll_spawner_run_2_00_data list (scroll_spawner_run_2_00_data_2 when region_word is nonzero) for ram_stage and ram_stage_area; +0xa from the list head picks the compare of each entry's first word with ram_screen_y (0, 2) or ram_screen_left (1, 3); also placed by spawn_entry type 8 when free (spawn_entry_a3_6_10)
+ffb228 ram_unique_obj 0xc0     # (0x3228,a5): object of class 0x0c (unique_obj_clear) run by obj_groups_run through unique_obj_run by +0x13 (unique_obj_run_13_table); placed by spawn_entry type 6 when free (spawn_entry_a3_6_0c); "Base address for unique entity class 0C" in zengfr/romhack ffight FinalFightAE known_addresses
+ffb2e8 ram_container_obj 0xc00  # 16 slots of 0xc0: containers (same source)
+ffbee8 ram_item_obj 0x780       # 10 slots of 0xc0: items (same source)
+ffc668 ram_obj40 0x780         # (0x4668,a5): 30 slots of 0x40 (obj40_pool_init), run by obj40s_run; obj40s_clear clears each slot and sets its +0x12 to 0x14
+ffcde8 ram_child_headers 0x10e # (0x4de8,a5): 0x2d headers of 6 bytes, one per child block: word, number of children in use minus 1 (0xffff none; obj_child_alloc adds one), long, address of the block's first child; an object's +0x4e holds its header address; "Large table for keeping track of available RAM slots" (guesswork) at FFCDE8 in zengfr/romhack ffight FinalFightAE known_addresses
+ffcf10 ram_enemy_pool_count    # (0x4f10,a5): free slots in the enemy pool
+ffcf12 ram_enemy_pool_ptr      # (0x4f12,a5): top of the enemy pool's stack of free slot addresses
+ffcf22 ram_weapon_pool_count   # (0x4f22,a5)
+ffcf24 ram_weapon_pool_ptr     # (0x4f24,a5)
+ffcf38 ram_boss_pool_count     # (0x4f38,a5)
+ffcf3a ram_boss_pool_ptr       # (0x4f3a,a5)
+ffcf7a ram_list_pool_count     # (0x4f7a,a5): pool of list_pop_a4
+ffcf7c ram_list_pool_ptr       # (0x4f7c,a5)
+ffcfa0 ram_container_pool_count # (0x4fa0,a5)
+ffcfa2 ram_container_pool_ptr  # (0x4fa2,a5)
+ffcfba ram_item_pool_count     # (0x4fba,a5)
+ffcfbc ram_item_pool_ptr       # (0x4fbc,a5)
+ffcffc ram_obj40_pool_count    # (0x4ffc,a5)
+ffcffe ram_obj40_pool_ptr      # (0x4ffe,a5)
+ffd03e ram_draw_lists 0x214    # (0x503e,a5): the 9 depth lists of obj_draw_queue, 0x42 apart: count of free entries (word, 0xf when empty), then a pointer that steps down by 2 for each object (word addresses below the count); draw_lists_init sets them, draw_lists_run empties them after drawing
+ffd290 ram_draw_list_first 6   # (0x5290,a5): the same for up to 0x1e objects pushed by obj_draw_first; draw_lists_run draws it before the depth lists
+ffd2d2 ram_draw_list_last 6    # (0x52d2,a5): up to 0x1e objects pushed by obj_draw_last, drawn after the depth lists
+ffd302 ram_p1_attack_targets 0xe # (0x5302,a5): objects player 1's attack box may hit: +0 free entries (0x15 empty), +2 long stack pointer, object address words pushed downward from 0xffd302 by hit_list_push_target_12_02; +6/+8 y range and +0xa/+0xc x offset and width (player_hit_range_set, all 0 while the player is not in state 2); player_attack_lists_run tests each with player_attack_hit and resets the stack (loc_006FA0, hit_lists_init)
+ffd33a ram_p1_attackers 6      # (0x533a,a5): the same stack for objects whose attack box may hit player 1 (hit_list_push_attacker pushes, player_attack_lists_run (loc_006F6A) tests each with attacker_hit_player); hit_lists_init sets its pointer to 0xffd302, loc_006FA0 to 0xffd33a
+ffd36a ram_p2_attack_targets 0xe # (0x536a,a5): ram_p1_attack_targets for player 2 (loc_006FA0, loc_007032)
+ffd3a2 ram_p2_attackers 6      # (0x53a2,a5): ram_p1_attackers for player 2
+ffd3a8 ram_no_players          # (0x53a8,a5): set by no_players_check when neither player object is active (also written by dynamite_scene)
+ffd3a9 ram_round_seq           # (0x53a9,a5): 1 while task round_seq_task runs a round start or stage clear sequence (round_seq_step_2_00, round_seq_step_2_02); message_print and time_draw then write 0x2000 higher (0x90a000 for message_print)
+ffd46a ram_stage_players       # (0x546a,a5): bit 0 player 1 object active, bit 1 player 2, set by scroll_layers_run (at game_state_4_area and every frame of the game loop loc_004E08); its readers compare it with 3 (both players)
+ffd46c ram_play_frames         # (0x546c,a5): long; irq2_vblank adds one each frame while ram_play_timer_on is set; set to 0 only by game_init
+ffd470 ram_plays               # (0x5470,a5): word; game start adds 1 or 2 (start_players_set), each buy-in in game adds one; set to 0 only by game_init
+ffd472 ram_score_highest       # (0x5472,a5): long, the highest player score (+0x84, zengfr FinalFightAE "1P Score") seen by score_extremes_update at the start of high score entry (hiscore_entry_step_20_00); set to 0 only by game_init
+ffd476 ram_score_lowest        # (0x5476,a5): long, the lowest such score; set to 0xffffffff only by game_init
+ffd47a ram_plays_buyin         # (0x547a,a5): word; adds one with ram_plays at each buy-in in game (player1_task_2_02_4_04, player1_task_2_06_4_02 for player 1, player2_task_2_02_4_04, player2_task_2_06_4_02 for player 2), not at game start; set to 0 only by game_init
+ffd47c ram_join_total          # (0x547c,a5): word; one per buy-in in game (player tasks, after player_join_check takes a credit); set to 0 only by game_init
+ffd47e ram_play_timer_on       # (0x547e,a5): set by the game task when ram_in_game, cleared by game_over_task
+ffd47f ram_difficulty_init_count # (0x547f,a5): counted up by difficulty_init (loc_005468); when its low 4 bits are 0, rng_next & 0x1f picking bit 13 or 23 of 0x802000 sets ram_difficulty, ram_difficulty_start and ram_difficulty_min to 0
+ffd480 ram_two_coins_start     # (0x5480,a5): DSWA bit 6, decoded by coin_dips_load; start_check then takes twice the credits
+ffd482 ram_music_cues 8        # (0x5482,a5): work area (a6) of stage_music_cues_run: +0 step, +2 compare mode (0 ram_screen_y at least the value, ram_scroll2_layer +0x50 in stage 3 area 1; 2 ram_screen_left at least; 4 ram_screen_y at most; 6 ram_screen_left at most), +4 pointer into the list from stage_music_cues_run_0_00_data by ram_stage and ram_stage_area; cleared by stage_layers_start
+ffd48a ram_dynamite_objs 0x200 # (0x548a,a5): 4 objects of 0x80 of dynamite_scene, whose first longs it clears; dynamite_objs_run runs them (dynamite_obj0_run, dynamite_obj1_run, dynamite_obj2_run, dynamite_obj3_run) and queues each for drawing (obj_draw_list_0); dynamite_obj2_run_2_02_3_00 and dynamite_obj2_run_2_02_3_02 compare byte +3 of the fourth with 6
+ffd68a ram_bonus_p1 4          # (0x568a,a5): long, BCD points of player 1 for the bonus count, cleared by the game task (game_state_4_area); the bonus stage objects (container_type_09_2_02_3_00, loc_05309E) and the time bonus (time_bonus_add_p1) add to it, bonus_draw shows it, game_state_e_steps_game_step_04_game_substep_02_game_branch_04 compares it with ram_bonus_p2; p1_bonus_score_start in zengfr/romhack ffight FinalFightAE known_addresses
+ffd68e ram_bonus_p2 4          # (0x568e,a5): long, the same for player 2; p2_bonus_score_start in zengfr/romhack ffight FinalFightAE known_addresses
+ffd692 ram_bonus_broken_p1     # (0x5692,a5): objects player 1 broke in a ram_stage_seq_flag stage (container_type_09_2_04, part0c_broken_count add one at +player index); p1_bonus_items_destroyed in zengfr/romhack ffight FinalFightAE known_addresses
+ffd693 ram_bonus_broken_p2     # (0x5693,a5): the same for player 2; loc_004F8A picks ram_game_branch from the two counts; p2_bonus_items_destroyed in zengfr/romhack ffight FinalFightAE known_addresses
+ffd694 ram_bonus_done          # (0x5694,a5): 0 at area start (game_state_4_area); type 0x29 (handler_type_29_2_04) sets 1; set to 0xff when the bonus stage result ends: types 0x27 (handler_type_27_2_04) and 0x29 (handler_type_28_2_04) after their messages, game steps game_state_e_steps_game_step_04_game_substep_02_game_branch_00_game_branch_step_02 and game_state_e_steps_game_step_06_game_substep_02 when ram_warning_timer runs out; game step game_state_e_steps_game_step_04_game_substep_00 waits for nonzero, type 0x26 (handler_type_26_2_02), the player state player_outro_s6_a0_4_02 and round_seq_task (round_seq_step_2_02, ram_stage_seq_flag stages) wait for 0xff
+ffd695 ram_bonus_broken        # (0x5695,a5): objects broken in a ram_stage_seq_flag stage; at 9 (game step 0) or 0x10 (game step 1) the game task sets ram_area_clear
+ffd696 ram_stage_loop_sound    # (0x5696,a5): word, sound command a stage object started (0x1a in handler_type_05_2_00_3_02, 0x31 in unique_obj_run_13_00_2_02_3_02_4_02, 0x34 in scroll3_stage_run_stage_01_stage_area_00_40_00 and scroll3_stage_run_stage_01_stage_area_01_40_00) and cleared when it ends (unique_obj_run_13_00_2_02_3_02_4_04, loc_06179A, scroll3_stage_run_stage_01_stage_area_01_40_02); dynamite_end plays it again after ram_stage_music
+ffd698 ram_stage_music         # (0x5698,a5): word, the last sound command a stage script entry played (stage_music_cue_fire); dynamite_end plays it again when it puts ram_stage back (0xf7 when 0)
+ffd69a ram_ride_players        # (0x569a,a5): word, 2 x container_type_0b's +0x80 (players on it: bit 0 player 1, bit 1 player 2; container_type_0b_2_02 by ram_stage_players); scroll3_stage_run_stage_06 moves those players with it (scroll3_stage_run_stage_06_ride_players_table)
+ffd69c ram_ride_dx             # (0x569c,a5): word, x step of the moving floor this frame: cleared by container_type_0b each frame (container_type_0b_2_02), the path entries of handler_type_2d added (loc_020AA6); scroll3_stage_run_stage_06 subtracts it from the layer x and adds it to the riders and ram_ride_obj
+ffd69e ram_ride_dy             # (0x569e,a5): word, the same for y (added to the layer y, subtracted from the riders' +0xa, +0xe, +0x5a)
+ffd6a0 ram_ride_obj            # (0x56a0,a5): long, address of the container_type_0b object (container_type_0b_2_00)
+ffd6a4 ram_ride_x              # (0x56a4,a5): word, the layer +6 plus 0x10 (scroll3_stage_run_stage_06)
+ffd6a6 ram_ride_y              # (0x56a6,a5): word, the layer +0xa minus 0xe (scroll3_stage_run_stage_06); loc_00876C and loc_00896E subtract it from the container +6 word, ride_lift_obj adds it to the player +0xe, +0xa, +0x5a
+ffd6a8 ram_spot_p1             # (0x56a8,a5): set every 4 frames by handler_type_2e (+0x14 = 0, loc_020B8E) while player 1's x is within 8 of 0x48 or 0x148; while set, loc_0072DC makes the HP loss 0x1e for an attack whose box data +0xb is negative and whose attacker has +0x13 = 0 (player 1), in place of the table value of hit_damage_spot_check
+ffd6a9 ram_spot_p2             # (0x56a9,a5): the same for player 2 (attacker +0x13 nonzero)
+ffd6aa ram_near_p1             # (0x56aa,a5): set by handler_type_2e with +0x14 nonzero (loc_020BDA) while player 1's x is within 0x78 of the handler; no reader in the code
+ffd6ab ram_near_p2             # (0x56ab,a5): the same for player 2
+ffd6ac ram_demo_play           # (0x56ac,a5): 1 while a demo plays the game task (attract_guy_demo_mode_step_00, attract_cody_demo_mode_step_00, attract_haggar_demo_mode_step_00 in attract_guy/_cody/_haggar_demo, ending_demo_setup); "Is set during the character bio gameplay demos" with the same write addresses in zengfr/romhack ffight FinalFightAE known_addresses; the demo number goes to the player's +0x81 and +0x14 (player_start_setup); read_inputs_or_demo then reads the recorded inputs (loc_002CF4)
+ffd6ad ram_demo_number         # (0x56ad,a5): which attract demo (0 to 3); demo_setup takes the demo's timer, ram_stage and ram_stage_area from demo_setup_data and demo_setup_data_2 by it
+ffd6af ram_scene_leader_ready  # (0x56af,a5): 0 at area start; set to 1 by the leading player (+0x91 clear, loc_00C9D4) when player_other_held_check returns 0, with ram_scene_leader_done cleared; unique_obj_run_13_01_2_02_3_00 waits for it and then sets ram_scene_signal to 1
+ffd6b0 ram_scene_signal        # (0x56b0,a5): handshake byte between scripted objects: objects such as unique_obj_run_13_01_2_02_3_00, unique_obj_run_13_01_2_02_3_02_4_02_5_00 and unique_obj_run_13_01_2_02_3_02_4_08_5_00 set it to 1, objects such as handler_type_0d_2_02_3_00_4_02 and handler_type_0d_2_02_3_02_4_02 wait for it, set it to 0xff while they act and clear it when done
+ffd6b1 ram_scene_player_go     # (0x56b1,a5): set to 1 by the scripted objects unique_obj_run_13_01_2_02_3_02_4_02_5_02 and unique_obj_run_13_01_2_02_3_02_4_06_5_02 once ram_scene_signal is no longer 0xff; player routines player_held_run_3_04_4_04 and player_held_run_3_04_4_08 then start their next step (cleared there unless +0x91); cleared with ram_scene_player_done
+ffd6b2 ram_scene_player_done   # (0x56b2,a5): set to 1 by the player routines loc_00CA4E and loc_00CB0E; unique_obj_run_13_01_2_02_3_02_4_02_5_04 and unique_obj_run_13_01_2_02_3_02_4_06_5_04 then clear it and ram_scene_player_go and set ram_scene_signal to 1
+ffd6b3 ram_ending              # (0x56b3,a5): 1 while ending_task runs (set in ending_task_mode_state_00_mode_step_00, cleared in ending_task_mode_state_10); sound_play queues sounds and message_print and text_print_page write the base page while it is set
+ffd6b4 ram_unread_56b4         # (0x56b4,a5): byte cleared by game_state_4_area; no instruction reads it by address
+ffd6b5 ram_ending_scene_go     # (0x56b5,a5): ending_task sets 1 (ending_task_mode_state_04_mode_step_02) once the fade ends, with ram_mode_timer 0x19d, and clears it at ending_task_mode_state_00_mode_step_00 and when the timer runs out (ending_task_mode_state_04_mode_step_04); round_seq_step_2_04_3_0a_4_04 waits for it
+fffffe ram_debug_switch        # (0x7ffe,a5): only reset_entry writes it (clr.b (0xfffe).w); no instruction sets it, so these paths never run in this ROM: input_rec_select (takes players and recording from 0x91c000), loc_002A94 (restores the recording at 0x91c000), loc_004EB4 (after the last stage goes to state 0xc without ram_game_complete and ending_task), attract_task_mode_state_00_mode_step_02 (two extra ram_mode_state steps, then 0x12), attract_task_mode_state_12, round_seq_task (round_seq_step_2_00, round_seq_step_2_04_3_08_4_06); the name is inference from these effects

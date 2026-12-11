@@ -1,0 +1,1490 @@
+# Fields of the 0xc0-byte object slots (players, enemies, weapons, bosses,
+# containers, items and the handler objects).
+#
+# Format: OFFSET SIZE NAME  # meaning; routines that show it; outside sources.
+# A line "@scope WORDS" says where the names after it are valid:
+#   @scope common            every routine of the families below
+#   @scope player            routines named player_*
+#   @scope handler           routines of the handler object types (handler_type_NN_*); the common
+#                            names are not used there, only the ones listed for the family
+#   @scope enemy 00 01 02    routines named enemy_type_NN_* or enemyNN_* for these NN
+#   @scope none              reference only
+# tools/gen.py writes "(NAME,a6)" in place of "(0xNN,a6)" only inside routines
+# whose name gives the object type (player_*, enemy/boss/weapon/container/item
+# type routines), that never load a6 and use no a6 offset outside the object;
+# the same offsets of other registers and of a6 elsewhere also address other
+# work areas, so they stay numbers.
+# Sources: beatemup-hitboxes.lua = zengfr/romhack CPS1/beatemup-hitboxes.lua
+# (mame-rr hitbox viewer, "ffight" profile); AE = zengfr/romhack ffight
+# "FinalFightAE known_addresses" (offsets there are given for player 1 at
+# 0xff8568); ffight.xml = zengfr/romhack ffight/ffight.xml (MAME cheats).
+# A field is listed only where the code shows its use. Many offsets above 0x80
+# differ by object type and are described in the comments of tools/names.txt.
+
+@scope common
+00 b obj_active      # slot in use (0 free); the run loops skip a 0 slot, *_alloc and obj_clear set and clear it; AE "Active Status (00 = inactive, non-zero = active)"
+01 b obj_on_screen   # set by obj_check_on_screen when on screen; also gates weapon_attack_hits and container_attack_hits
+02 b obj_state       # main state (index into each type's state table, steps of 2); AE "state0", player values 0 init, 2 play, 4 dead, 6 off, 8 intro, 0xa outro, 0xc held (player_run_2_table)
+03 b obj_substate    # sub-state (steps of 2), e.g. the player play sub-states of player_play_free_3_table; AE "state1"
+04 b obj_step        # third level of the state machines; AE "state2"
+05 b obj_step2       # fourth level; AE "state3"
+06 l obj_x           # x as 16.16 (word +6 is the pixel); beatemup-hitboxes.lua pos_x 0x06; AE "X-pos" and "micropixel"
+0a l obj_y           # y as 16.16 (height on screen); beatemup-hitboxes.lua pos_y (pos_x + 4); AE "Y-pos"
+0e l obj_depth       # floor position (y of the shadow); y equals it on the ground (player_flags_update +0x88); AE "Y-pos origin"
+12 b obj_class       # object class, by pool: 0 player, 2 enemy (enemy_free), 4 boss (boss_free), 6 weapon (weapon_free), 8 handler (list_push_a6), 0xa container (container_free), 0xc unique (ram_unique_obj), 0xe child (child_objs_clear), 0x12 item (item_free), 0x14 obj40 (obj40_free); dispatch key of hit_list_push_target and others; AE "entity class ID" (always 00 for players)
+13 b obj_type        # type within the class: the run loops dispatch on it (enemy_type_NN, boss_type_N, ...); for players the player number (AE "Player number byte")
+14 b obj_variant     # character for players (player_char_set; AE "Player ID 00 = Guy, 01 = Cody, 02 = Haggar"), sub-type or palette set for others
+15 b obj_param       # second byte of the spawn word: spawn_entry copies entry +8 as a word to +0x14/+0x15; enemy_type_00 and _01 pick animation tables and checks by it (values 3 and 9 tested), the debris spawners set it from d5
+16 b obj_hit_box_id  # attack box id +0x2d of the last attacker; cleared once that attacker's attack ends (obj_hit_lists_update, hit_target_ready)
+17 b obj_hit_pause   # set to 6 on both objects by a hit (hit routines), 1 by drop_in_damage_put; the states wait while it is set (player_sub_attack, player_sub_both_buttons)
+18 w obj_hp          # hit points, negative when dead; beatemup-hitboxes.lua hp 0x18; ffight.xml "P1 Infinite Energy" writes 0xff8581
+1a w obj_hp_last     # HP at the last check; the *_hp_change_check routines act when +0x18 differs from it
+1c w obj_hp_max      # life_bar_draw draws +0x18 against it
+1e b obj_timer       # general frame counter of the states (counted down by many state routines)
+1f b obj_timer2      # second frame counter: counted down by the player intro, enemy types 00 and 05 and the broken state 4 of the containers (below 0x10 the container_type_NN_2_04_data byte decides if the frame is drawn); counted up by boss type 2 sub-state 6. Handler type 00 uses the byte as a table offset, so the handler scope does not list it
+20 l obj_anim_script # animation script pointer (obj_anim_start, obj_anim_step)
+24 l obj_anim_frame  # current frame data; byte 1 is copied to +0x43 by the grip animations; beatemup-hitboxes.lua anim_ptr 0x24 (box ids at frame +4 and +5)
+28 b obj_frame_time  # frames left of the current animation frame (obj_anim_start, enemy04_anim_speed_set); AE "Animation frame counter"
+29 b obj_frame_flags  # second byte of the script entry, loaded with +0x28 (obj_anim_start, obj_anim_step); the state code waits for it to turn negative (tst.b then bpl 71 times, bmi 17) or to be nonzero (bne 25, beq 36)
+2a w obj_frame_2       # frame bytes 2-3, copied with +0x2c/+0x2d as one long from frame +2 by obj_anim_start and obj_anim_step; +0x2b & 0x7f picks the weapon position entry and bit 7 drops the weapon (weapon_follow_holder, player_sub_weapon_release); some routines also count in this word (addq, subq, clr)
+2c b obj_body_box    # vulnerability box id (obj_boxes_update, 8 bytes per entry of the +0x38 table); 0 means no body box
+2d b obj_attack_box  # attack box id (obj_boxes_update, 0x10 bytes per entry); a negative id takes another path in attacker_hit_player
+2e b obj_facing      # 0 right, 1 left; boxes and x offsets are mirrored by it; beatemup-hitboxes.lua flip_x 0x2e; AE "Direction facing 00 = right, 01 = left"
+2f b obj_palette     # palette override used by the draw routines when nonzero (weapon0_holder_flash, item0_flash, boss3_trail_put)
+30 w obj_frame_x      # frame word 6 (obj_anim_start, obj_anim_step): added to x by obj_draw_sprites (subtracted when facing +0x2e is 1)
+32 l obj_move_table  # table of x/y word pairs by direction (obj_move_by_table, player_intro_place)
+36 b obj_dir         # direction: 0x20 steps a turn for obj_angle_to users, input_dir_table values for players (player_dir_from_input); AE "Movement direction"
+37 b obj_damage_level # column of damage_scale_table for damage received (hit_damage_apply; 0 = the damage byte as it is); byte +0x40 + difficulty of the attack data table (obj_difficulty_hp_load, obj_difficulty_skip, player_difficulty_load)
+38 l obj_box_table   # box table (player_tables_set, enemy04_tables_set); beatemup-hitboxes.lua reads the box table from obj.base + 0x38
+3c w obj_attacker    # low word of the last attacker (hit routines, obj_hit_lists_update)
+3e b obj_hit_dir     # hit direction as a facing value (hit_dir_set, hit_dir_from_x)
+3f b obj_hit_type    # hit kind, index of the *_hp_change_check tables; the *_hit_check routines set 3 when hit in the air
+40 b obj_grip        # grip state: 1 gripping, 0xff gripped (player_grip_scan_list, grip_enter); AE "Grip state (00 = no grip, 01 = player is gripping, FF = player is being gripped)"
+42 b obj_grip_set    # grip established (grip_enter and player_grip_scan_list set 2; player_flags_update and player_screen_clamp check it)
+43 b obj_grip_entry  # grip offset entry, from byte 1 of the frame (+0x24) in the grip animations
+44 w obj_grip_target # low word of the other object of a grip; AE "RAM slot offset from FF8000 of 1P target grip entity"
+46 l obj_hold_table  # offset table of a held object (grip_table_set, weapon_hold_table_set)
+4a b obj_holding     # holding a weapon (enemy05_weapon_hold, player_hp_change_check lets it go)
+4c w obj_held_by     # weapons: the holder; holders: the weapon (enemy05_weapon_hold, weapon_follow_holder)
+50 w obj_x_speed     # x speed, 8.8 added to +6 (obj_move_gravity, obj_move_x_friction with +0x52)
+52 w obj_x_friction  # x speed change per frame (obj_move_x_friction)
+54 w obj_y_speed     # y speed (obj_move_accel, obj_move_gravity: minus +0x56 each frame)
+56 w obj_gravity     # y speed change per frame
+58 b obj_collide     # result of the stage collision (obj_stage_collide d5): 0 free, 1 and 2 stage map shapes, 3 inside a container's box, 4 outside the screen band (obj_keep_on_screen), negative nothing to stand on while +0x5a is set; see collide_result_0 .. _neg
+59 b obj_collide_d0  # second result of the stage collision (obj_stage_collide d0)
+5a w obj_floor_height # height of the container stood on (container_top_check sets it), 0 on the floor; depth checks subtract it (pvp_depth_check) and map_collide_5a runs while it is set
+5c l obj_attack_table # attack data table read by hit_damage_apply (player_tables_set, enemy04_tables_set, boss*_table_set)
+60 b obj_difficulty  # table index of the object (spawn entry byte or ram_difficulty_lo, obj_difficulty_hp_load); picks the entries of the *_rng_chance tables
+61 b obj_invuln      # nonzero: no vulnerability box (obj_boxes_update); set by the drop-in and dead states
+62 b obj_uncounted   # spawn entry byte +0xb (spawn_entry); with it set, spawn_entry_a3_6_02 does not take from the enemy count (enemy_count_take), and enemy_type_03_2_06 and enemy_type_06_2_06 do not give it back (ram_enemy_counts) when the object is freed; container_type_0a_2_02_3_00_4_00 copies it to +0x14 of the object it spawns
+63 b obj_hit8        # 1 from the hit type 8 code of players, enemies and bosses (player_sub_hurt_hit_08, enemy_hit_steps_4_00_hit_08, the *_hit_check and *_hp_change_check routines), cleared by the other hit paths; while set the hit animation routines start other scripts: 0x3fce by type (enemy_anim_by_type_b), 0x3fde (enemy03_hit_type_anim), the player_anim_data pointer of the character (player_anim)
+66 w obj_container   # container that blocks or carries it (obj_container_block, container_top_collide)
+69 b obj_hit_player  # player number of the last attacker (hit routines, drop_in_damage_put); score and target queues use it
+70 l obj_attack_rect # attack box built by obj_boxes_update: x and y centre +0x74/+0x76 used as ram_hit_x/_y; 0 when none
+74 w obj_attack_x    # x of the attack box, built like +0x7c from the attack box entry; copied to ram_hit_x before the box tests
+76 w obj_attack_y    # y of the attack box; copied to ram_hit_y
+78 l obj_body_rect   # vulnerability box built by obj_boxes_update (+0x7c/+0x7e centre); 0 when none
+7c w obj_body_x      # x of the centre of the vulnerability box (attack_vs_body compares centre distances with the sum of the half sizes, words 2 and 3 of the box entries): x plus the first word of the box entry, minus it when facing +0x2e is 1 (obj_boxes_update)
+7e w obj_body_y      # y of the vulnerability box: y plus the second word of the entry
+
+# Player only (ram_player1_obj, ram_player2_obj)
+@scope player
+80 b plr_lives       # lives (lives_draw; ffight.xml "P1 Infinite Lives" writes 0xff85e8)
+81 b plr_char_pick   # character chosen at select (select_step, player_char_set copies it to +0x14)
+82 b plr_input       # inputs of this frame (read_player_inputs_game in game, input_rec_play from a recording otherwise); AE "Input, current frame"
+83 b plr_input_prev  # +0x82 of the frame before (read_player_inputs_game); AE "Input, previous frame"
+84 l plr_score       # BCD score (score_add); AE "Score"
+92 w plr_next_life   # next bonus life score (bonus_life_next, player_score_reset)
+ae w plr_walk_frame  # walk animation frame 0-0xb (player_walk_anim); AE "Preserved frame of walk cycle" at +0xaf
+
+# Player objects only (ram_player1_obj, ram_player2_obj). Other object types use
+# these offsets for their own purposes (see the routine comments of each type).
+@scope player
+89 b plr_substate_copy # player_flags_update: sub-state +0x3 when not gripped (8, or 6 with +0x4 above 6), sub-state 0xe or more when gripped, 0xff in other states
+91 b plr_follower    # player_intro_offset: 0 for the leading player, 1 for the other one (player_other_91_set, player_outro_side_set); with it set player_outro_fade and player_intro_release skip their work
+96 b plr_take_timer  # 0x23 after player_weapon_take; player_button1_edge does not take a weapon while it is nonzero
+98 b plr_grip_ready  # set by player_grip_scan_list and player_grip_a_button1, cleared by player_grip_scan (none found), player_fall_check, player_grip_end_check; player_grip_a_sub_0 goes to sub-state 8 with it set; player_state_clear clears +0x98 to +0xbf
+99 b plr_grip_time   # countdown while gripping (player_grip_a_sub_2, player_grip_run_b), set by player_grip_time_pick (0x1e to 0x82); at 0 player_97_pick_a
+9a b plr_9a          # cleared by player_dead_scene_check with ram_enemies_die; player_screen_clamp tests it with +0x61 bit 2
+9c w plr_target_x    # walk target x of the intro, outro and held states (player_intro_walk, player_outro_move_to, player_held_move_to, player_outro_at_target); set by player_outro_target_set
+9e w plr_target_depth  # target depth for the same moves (player_outro_at_target, player_held_at_target)
+a0 b plr_attack_time # frames left of the attack series (player_attack_count_timer counts it down while +0xa4 is clear)
+a2 b plr_attack_count # step of the attack series, 2 per hit (player_button1_edge, player_grip_a_button1); compared with player_attack_start_data by character; cleared by player_attack_count_timer at 0
+a4 b plr_attacking   # 1 from player_attack_start and player_both_buttons; player_attack_count_timer only counts while it is clear; cleared by player_hp_change_check
+a5 b plr_jump_once_a  # set once per jump by player_jump_b1_check and _b (the button 1 jump attack); -1 from player_grip_b_c_button1
+a6 b plr_delay       # frame delay of player_anim_delay_step and player_sub_stop (6 frames); player_outro_fade sets 1; player_held_at_target clears it
+a9 b plr_jump_once_b  # set once per jump by player_jump_b1_check (obj_sound_0a for character 2) and player_jump_b1_check_b (obj_anim_start 0xfc72, down held)
+88 b plr_in_air      # player_flags_update, state 2: set when y +0xa differs from depth +0xe, else 0
+8b b plr_in_sub10    # player_flags_update: set while the play sub-state +0x3 is 0x10 (not gripped), else 0; player_hit_range_set widens the range with it set
+8c b plr_in_sub2     # player_flags_update: set while the play sub-state +0x3 is 2 (not gripped), else 0
+95 b plr_front_bits  # character 1 only: one bit per group (the other player, enemies, bosses, containers) with an object in front, from player_front_scan and player_front_group; player_front_any tests it
+97 b plr_97_time     # 0x16 to 0x3a from player_97_pick_a and _b; player_state_play counts it down and clears a negative attack box +0x2d while it runs
+a1 b plr_jump_b2     # ORed in by steps 4 of player_sub_jump and player_sub_jump_b2, cleared at their starts; with it set player_jump_b2_check enters sub-state 0x16 without a new button 2 press
+a3 b plr_attack_step # copied to +0x4 by player_attack_start when it enters sub-state 0x14
+a7 b plr_outro_once  # player_outro_sound_05 runs once: set when it has played, cleared by the outro steps before it
+aa l plr_walk_dist   # distance walked since the last walk frame (player_walk_move adds the size of each step; player_walk_anim takes the character's long of player_walk_anim_data from it and moves +0xae one frame)
+b0 l plr_step_x      # x step of this frame from player_walk_move
+b4 l plr_step_y      # y step of this frame from player_walk_move
+b8 l plr_move_table_x # x step table by direction +0x36 for the character (player_move_tables_set, player_move_by_dir)
+bc l plr_move_table_y # y step table by direction +0x36
+
+# Enemy and boss objects. Only fields whose use is the same across several types
+# are listed; other offsets above 0x80 differ by type.
+@scope none
+80 l foe_target      # enemy 03, 04, 06 and boss 0, 1: the object it acts on, usually a player (enemy04_pick_near_50 can set an object on the floor; read as movea.l +0x80 by 21, 10, 14, 5 and 23 routines; set from obj_nearest_player, enemy03_target_nearest, enemy03_retarget and the side pickers). Enemy 05 and boss 3 keep it at +0x88 (movea.l +0x88 in 9 and 5 routines) and use +0x80/+0x84 as the walk point; handler types use +0x80 for their own tables
+84 w foe_point_x     # enemy 03, 04, 06 and boss 1: x of the point the object walks to (enemy03_side_point, enemy04_near_point, enemy06_side_point_retry, boss1_point_pick); bosses 2, 4 and 5 keep the target x at +0x86 and depth at +0x88
+86 w foe_point_depth # the depth of that point for the same types (see +0x84)
+
+# Enemy types 00, 01 and 02 (enemy_type_00, _01, _02; their init clears +0x81 to +0x9f).
+# The names below are only valid in these three types.
+@scope enemy 00 01 02
+81 b e012_dying      # 1 with HP +0x18 = -1 when ram_enemies_die is set (enemy_die_check, enemy00/01/02_die_check and _hp_check) and from enemy_type_00_2_02_42_00_3_00_4_0a (_4_06 in types 01 and 02); enemy_die_check does nothing once it is set; enemy_type_0N_2_04_3_00 tests it
+88 b e012_slot_held  # 1 while the object holds one of the counted places of ram_enemy_flag88_count (enemy_flag88_take with the limit, enemy_flag88_force without it; enemy_flag88_drop gives it back and clears +0x8a)
+89 b e012_anim_b     # which of the two walk animations runs: 0 after enemy00/02_anim_a_start, 1 after _anim_b_start (type 01: 0 from enemy01_sub8_start and _suba_start, 1 from enemy01_sub12_start); the _enter routines start the other one again only when it differs
+8a l e012_script     # pointer into the action list picked by enemy00/01/02_script_pick; each byte becomes +0x4 of sub-state 0xc (enemy00_script_next), a negative byte ends the list; 0 = no list
+8e b e012_attack_chance # from the *_8e_8f_set table by type +0x14 and difficulty +0x60: when rng_next & 0xf is not above it, enemy_flag88_take is tried and sub-state 0x14 entered
+8f b e012_script_again # from the same table 0x20 bytes later: at the end of a list a new one is picked when rng_next & 0x1f is below it (enemy00_script_next)
+90 w e012_target_num # player number of the target, 1 or 2 (enemy00_target_p2, enemy_close_player_take, sub-state 8); 0 = none (enemy_probe_read then gives 1, enemy_target_8a_read 0); picks the row of enemy_probe_rows
+92 w e012_probe_point # which of the points around the target the object walks to (enemy_at_probe_point, enemy_move_to_probe_point; enemy_92_next and the enemy_92_random tables pick the next one)
+94 w e012_target     # low word of the address of the target player object, read with movea.w into a4 (a0 in enemy01_press_react)
+96 w e012_retarget_wait # 0xb4 when sub-state 8 takes the nearest player; counted down each frame (enemy_type_0N_2_02_42_00); while it is not 0 enemy_target_check does not test the other player
+98 l e012_speed_x    # 16.16 x step toward the probe point (enemy_move_to_probe_point); eased toward +0xa0 by enemy_follow_speed_ease, set from a table by enemy01_follow_fixed
+9c l e012_speed_y    # the same for y and depth, eased toward +0xa4
+a0 l e012_speed_x_max # x speed the easing aims at (0x20000 from enemy00_sub8_start and _suba_start, 0x19900 from enemy00_sub12_start; 0x23300 and 0x1e600 in type 02)
+a4 l e012_speed_y_max # the same for y (0x10000 and 0xcc00; 0x11900 and 0xf300 in type 02)
+a8 b e012_a8         # type 01: 1 when enemy01_press_react answered a button 1 press, cleared by enemy01_press_reacted; type 02: the *_8e_8f_a8_set table byte 0x40 later, enemy_aa_roll compares it with a shuffled 0 to 0x1f. Type 00 reads a word here as an object address (enemy_type_00_2_02_42_00_3_00_4_08); container_type_0a_2_02_3_00_4_00 writes it into the enemy it makes (move.w a6,(0xa8,a4)): the address of that container object
+a9 b e012_a9         # type 01: the table byte 0x40 later (enemy01_8e_8f_a9_set); enemy01_press_react answers when rng_next & 0x1f is below it. Type 02: copy of +0x29 taken in sub-states 0xe and 0x12, the obj_anim_start_n index of enemy02_anim_a_start and _b_start
+aa b e02_turn_roll   # type 02: result of enemy_aa_roll (-1 or 0); with +0xab set enemy02_hp_check turns the object round into sub-state 0x1c
+ab b e02_turn_armed  # type 02: enemy02_aa_roll_check rolls only while it is set; enemy_aa_roll clears it
+ae b e012_moved_x    # 1 when enemy_move_to_probe_point moved the object in x this frame, else 0; sub-states 0xe and 0x12 test it after a stage collision
+af b e012_steps_left # 8 to 0x10 from enemy_af_reload; sub-states 0xe and 0x12 count it down
+
+# Enemy type 03 (enemy_type_03, enemy03_*).
+@scope enemy 03
+80 l e03_target      # the object it acts on (enemy03_target_nearest, enemy03_retarget, enemy03_obj_near_80; sub-state 2 takes obj_nearest_player again when +0x8d runs out)
+84 w e03_point_x     # x of the point it walks to (enemy03_side_point: target x plus or minus +0x8a; enemy03_walk_to_point, enemy03_near_point, enemy03_dir_to_point)
+86 w e03_point_depth # depth of that point (target +0xe minus its +0x5a)
+88 b e03_target_num  # player number of the target (d3 of obj_nearest_player, enemy03_retarget); first index of enemy03_side_ptr into ram_enemy03_sides
+89 b e03_side        # side of the target the point lies on: enemy03_side_point subtracts +0x8a when it is 0 and adds it otherwise; second index of enemy03_side_ptr; enemy03_anim_step_dir switches it
+8a w e03_side_dist   # distance kept from the target's side, 0x50 or 0x80 (enemy03_side_dist_pick by mode +0x94, enemy03_retarget, enemy03_side_point_retry)
+8c b e03_side_held   # 1 while the object is counted in ram_enemy03_sides (enemy03_side_take, enemy03_side_drop)
+8d b e03_retarget_time # sub-state 2: 0xb4 frames, then the nearest player is taken as target again
+8e b e03_wait        # sub-state 2: frames to stand still (0x1e to 0x78 from enemy_type_03_2_02_42_00_3_02_data_2, picked 4 times in 16 when +0x8f runs out)
+8f b e03_wait_roll_time # sub-state 2: 0x18 frames of walking between two rolls for +0x8e
+90 b e03_90          # set by sub-state 2 on entry and while it waits, and by enemy03_hit_check; enemy03_walk_to_point takes its other branch (loc_02E304) while it is set; enemy03_dir_to_point clears it
+91 b e03_turn_time   # countdown from 2 in enemy03_walk_to_point (the direction turns one step every third frame) and from 3 in enemy03_hit_check
+92 b e03_anim_index  # copy of +0x29 from enemy03_anim_step_dir; obj_anim_start_n index of enemy03_anim_by_92, enemy03_sub2_start and the wrappers after them
+93 b e03_93          # from enemy03_93_set_data by type +0x14 and difficulty +0x60 (enemy03_93_set); enemy03_target_ready_b compares a random value with it
+94 b e03_dist_mode   # mode of enemy03_side_dist_pick (0, 2, 4 or 6; enemy03_side_dist_pick_94_table)
+95 b e03_long_wait   # sub-state 4 action 6: set when the wait picked for +0x1e is 0x48; at its end the action goes on (a further random pick) in place of enemy03_sub2_start
+96 w e03_speed_x     # x speed, 8.8 (enemy03_jump_step adds it << 8 to x; enemy03_move_table_set, enemy03_speeds_to_target, enemy03_speed_toward_zero). enemy_type_03_2_02_42_00_3_04_4_06 uses +0x96 as a long counter
+98 w e03_speed_depth # depth speed, 8.8 (the same routines)
+9a l e03_script      # pointer into the action list (enemy03_script_pick, enemy03_script_next: each byte becomes +0x4 of sub-state 4); 0 = no list
+9e b e03_from_action_10 # 0 from action 0xe, 1 from action 0x10 of sub-state 4; the gripping state (enemy_type_03_2_02_42_02_3_02_4_00) starts at step 4 with timer 0x14 when it is set
+9f b e03_9f          # set or cleared with the timer pick (enemy03_timer_pick_data); enemy03_target_far_check tests the x distance only while it is clear
+a0 w e03_timer       # 0x78 to 0x140 from enemy03_timer_pick; enemy_type_03_2_02_42_00_3_04_4_0e counts it down
+a2 b e03_grip_hits   # gripping a player: hits left, 2 to 4 from enemy_type_03_2_02_42_02_3_02_4_02_5_00_data; each enemy03_grip_damage_a0 takes one
+a3 b e03_grip_inputs # gripped by a player: inputs left before the grip ends (enemy03_grip_input_set, enemy03_grip_input_count)
+a4 l e03_friction_table # 0xd1ab4 from enemy03_move_table_set: words by direction +0x36 that enemy03_speed_toward_zero takes from +0x96 and +0x98
+a5 b e03_turn_once   # sub-state 4 action 8: set when the direction to the point is 8 or 0x18; the next step then turns +0x36 by 2 once and clears it (as +0x9b of boss type 1)
+a6 b e03_tracked     # set by enemy03_speeds_track once it has corrected the speeds; it runs only while this is clear
+a7 b e03_thrown_hit  # thrown (enemy_type_03_2_02_42_02_3_06): 1 once it took its held_damage with hit type 7, on the stage collision or on landing; cleared at step 0
+a8 w e03_seen_x      # x of the target when the speeds were last set (enemy03_speeds_to_target, enemy03_speeds_track)
+aa w e03_seen_depth  # depth of the target at that time
+b0 b e03_dying       # 1 with HP +0x18 = 0xffff when ram_enemies_die is set (enemy03_die_check, enemy03_hit_check); enemy_type_03_2_04_3_00 tests it
+b2 w e03_blocked     # enemy03_walk_to_point adds 1 to 4 a frame while the collision result +0x58 is 3 and clears it otherwise; at 0xfa enemy03_b2_limit_check clears the list and enters sub-state 4 step 0x18
+
+# Enemy type 04 (enemy_type_04, enemy04_*). Not listed: +0x99 and +0xa2 (flags
+# of action 8).
+@scope enemy 04
+80 l e04_target      # the object it acts on (enemy04_target_nearest, enemy04_engage_check; sub-state 2 takes obj_nearest_player again when +0x8d runs out)
+84 w e04_point_x     # x of the point it walks to (enemy04_walk_to_point, enemy04_turn_to_point, enemy04_near_point, enemy04_side_point_retry)
+86 w e04_point_depth # depth of that point (target +0xe in sub-state 4 step 2)
+88 b e04_target_num  # player number of the target (d3 of obj_nearest_player); first index of enemy04_side_ptr into ram_enemy04_sides
+89 b e04_side        # side of the target the point lies on; second index of enemy04_side_ptr
+8a w e04_side_dist   # distance kept from the target's side (enemy04_side_dist_pick, enemy04_side_point_retry)
+8c b e04_side_held   # 1 while the object is counted in ram_enemy04_sides (enemy04_side_take, enemy04_side_drop)
+8d b e04_retarget_time # sub-state 2: 0xb4 frames (8 in one branch), then the nearest player is looked up again
+8e b e04_wait        # sub-state 2: frames to stand still, from enemy_type_04_2_02_3_02_data
+8f b e04_wait_roll_time # sub-state 2: 0x28 frames between two rolls for +0x8e
+90 b e04_90          # set by sub-state 2; enemy04_walk_to_point takes its other branch (loc_032E08) while it is set and clears it
+91 b e04_engage_time # enemy04_engage_check: countdown from 0x1e while enemy04_target_x_check gives 0
+92 l e04_script      # pointer into the action list of sub-state 4: step 4 reads the next byte into +0x97
+97 b e04_action      # current action of sub-state 4 step 6 (enemy_type_04_2_02_3_04_4_06_97_table)
+96 b e04_script_num  # number of the action list at +0x92 (d0 at sub-state 4 step 0); steps 2 and 4 compare it with 6 and 7
+9a b e04_script_set  # 1 when an action list was set (sub-state 4 step 0, the +0x15 entry 6 of sub-state 0, the enemy04_collide3_timer path); cleared by sub-state 2 step 0 and sub-state 4 step 8; tested by the hit steps of sub-state 6 and by sub-states 8, 0xa and 0xc
+9e b e04_held_hit    # 1 from enemy04_held_damage; sub-state 0xc clears it at step 0 and tests it at step 2
+98 b e04_anim_speed  # index of enemy04_anim_speed_table (frame times 8, 6, 4, 0xff) used by enemy04_anim_step_speed and enemy04_anim_speed_set
+9b b e04_9b          # 1 when a hit while held left HP negative (enemy04_held_damage) and from enemy04_hp_change_check_3f_05; with it set enemy04_hit_check does not take the HP negative branch
+9c b e04_hit_type    # copy of the hit type +0x3f taken in sub-state 6 step 0; step 2 dispatches on it
+9d b e04_9d          # 1 from enemy04_engage_check for a player found by enemy04_pick_near_40 on the floor; cleared on entry to sub-states 2 and 6, by the gripped states and enemy04_grip_release; sub-state 4 step 2 tests it
+a0 w e04_action_time # action 8: 0xc0 frames
+a3 b e04_a3          # set by enemy04_hit_check; state 4 (enemy_type_04_2_04) tests it
+a4 w e04_blocked     # enemy04_collide3_timer adds 1 to 4 a frame while the collision result +0x58 is 3 and clears it otherwise; at 0xb4 it gives d0 = 1
+a6 w e04_last_x      # action 8 step 4: x of the frame before, compared with the new x
+
+# Enemy type 06 (enemy_type_06, enemy06_*).
+@scope enemy 06
+80 l e06_target      # the object it acts on (enemy06_target_nearest, enemy06_engage_check, the sub-state 0 entries; sub-state 2 looks the nearest player up again when +0x8d runs out)
+84 w e06_point_x     # x of the point it walks to (enemy06_walk_to_point, enemy06_turn_to_point, enemy06_near_point, enemy06_side_point_retry)
+86 w e06_point_depth # depth of that point
+88 b e06_target_num  # player number of the target (d3 of obj_nearest_player); first index of enemy06_side_ptr into ram_enemy06_sides
+89 b e06_side        # side of the target the point lies on (enemy06_side_point_retry subtracts +0x8a when it is 0); second index of enemy06_side_ptr
+8a w e06_side_dist   # distance kept from the target's side, 0x40 or 0x90 (enemy06_side_dist_pick, enemy06_side_point_retry); its sign negates the x steps of the +0x9c lists
+8c b e06_side_held   # 1 while the object is counted in ram_enemy06_sides (enemy06_side_take, enemy06_side_drop)
+8d b e06_retarget_time # sub-state 2: 0xb4 frames (8 in one branch), then the nearest player is looked up again
+8e b e06_8e          # set by sub-state 2; enemy06_walk_to_point takes its other branch while it is set and clears it (+0x90 of enemy type 04)
+8f b e06_wait        # sub-state 2: frames to stand still, from enemy_type_06_2_02_3_02_data
+90 b e06_wait_roll_time # sub-state 2: 0x18 frames (0x28 in one branch) between two rolls for +0x8f
+91 b e06_hit_type    # copy of the hit type +0x3f taken in sub-state 6 step 0; step 2 dispatches on it
+92 b e06_92          # 1 when a hit while held left HP negative (enemy06_held_damage) and from enemy06_hp_change_check_3f_05; with it set enemy06_hit_check does not take the HP negative branch (+0x9b of enemy type 04)
+94 b e06_engage_time # enemy06_engage_check: countdown from 0x1e while enemy06_target_y_check gives 0
+96 l e06_script      # pointer into the action list of sub-state 4: step 4 reads the next byte into +0x9a
+9a b e06_action      # current action of sub-state 4 step 6 (enemy_type_06_2_02_3_04_4_06_9a_table)
+93 b e06_script_set  # 1 when an action list was set (sub-state 4 step 0, the +0x15 entries 4 and 6 of sub-state 0, the enemy06_collide3_timer path); cleared by sub-state 4 step 8 and sub-state 8 step 0; tested by the hit steps of sub-state 6 and by sub-states 0xa, 0xc and 0xe
+95 b e06_script_num  # number of the action list at +0x96 (0xd, 0xe, 0x12 or d3 at sub-state 4 step 0); compared with 6, 7 and 0xd
+9b b e06_step_time   # 0xf0 at sub-state 4 step 0; counted down in step 2
+a0 b e06_held_hit    # 1 from enemy06_held_damage; sub-state 0xe clears it at step 0 and tests it at step 2
+9c l e06_step_list   # pointer into a list of x step, y step and a word per frame (enemy06_step_list_a, enemy06_step_list_b); a negative word restarts it
+a1 b e06_a1          # 1 from enemy06_engage_check for a player found by enemy06_pick_near_40 on the floor; cleared on entry to sub-states 2 and 6, by the gripped states and enemy06_grip_release; sub-state 4 step 2 tests it (+0x9d of enemy type 04)
+a2 b e06_a2          # set by enemy06_hit_check; state 4 (enemy_type_06_2_04) tests it
+a4 w e06_blocked     # enemy06_collide3_timer adds a random step while the collision result +0x58 is 3 and clears it otherwise; at 0xb4 it gives d0 = 1
+
+# Enemy type 05 (enemy_type_05, enemy05_*). Not listed: +0xa0 (only cleared).
+@scope enemy 05
+80 w e05_point_x     # x of the point it walks to: target x plus +0x9a (enemy05_side_point, enemy05_retarget, enemy05_point_from_target; read by enemy05_at_point, enemy05_dir_to_point, enemy05_turn_to_point)
+84 w e05_point_depth # depth of that point (the target's +0xe)
+88 l e05_target      # the object it acts on (enemy05_retarget and enemy05_side_retarget: obj_nearest_player; enemy05_player_check: a player within enemy05_near_40)
+8e w e05_speed_x     # x speed, 8.8: enemy05_accel_x adds +0x90 to it, then it << 8 to x
+90 w e05_accel_x     # x speed change per frame (0x38 or 0xffc8 in sub-state 2 step 6)
+92 w e05_speed_y     # y speed, 8.8: enemy05_accel_y adds +0x94 to it, then it << 8 to y +0xa
+94 w e05_accel_y     # y speed change per frame (0xffa8, 0xff38 or 0xffc8)
+96 l e05_script      # pointer into the action list picked by enemy05_script_pick (enemy05_player_check skips a first byte of 0x12 or more; sub-state 2 steps 0x10 and 0x12 read from it)
+9a w e05_side_dist   # x offset of the point from the target: 0x40 or 0x90 from enemy05_retarget, 0x40 and 0x68 in sub-state 2 steps 0x12 and 0x14; subtracted when facing right; enemy05_side_point_flip stores it negated
+9c b e05_hit_type    # copy of the hit type +0x3f taken in sub-state 6 step 0; step 2 dispatches on it
+9d b e05_9d          # 1 when a hit while held left HP negative (enemy05_held_damage) and from enemy05_hp_change_check_3f_05; with it set enemy05_hit_check does not take the HP negative branch
+9e b e05_engage_time # enemy05_engage_check: countdown from 0x1e, run while +0x9f is set
+9f b e05_engage_wait # enemy05_engage_check sets it with the countdown and clears it at its end; cleared on entry to sub-states 0 and 4
+a1 b e05_target_num  # player number of the target (d3 of obj_nearest_player); first index of enemy05_side_ptr into ram_enemy05_sides (the second is facing +0x2e)
+a2 b e05_held_hit    # 1 from enemy05_held_damage; sub-state 0xa clears it at step 0 and tests it at step 2
+a4 w e05_blocked     # sub-state 0 step 8 adds a word of enemy05_a4_random_step a frame and compares it with 0xb4; cleared on entry to sub-states 0 and 4 and steps 0x12 and 0x14 of sub-state 2
+
+# Enemy type 08 (enemy_type_08, enemy08_*). Enemy type 07 uses no field above +0x80.
+@scope enemy 08
+80 b e08_leave_dir   # direction +0x36 saved at init and, reversed (eor 0x10), when the walk of sub-state 0 hits the stage; sub-state 4 step 0 copies it back to +0x36
+81 b e08_hit_type    # copy of the hit type +0x3f taken in sub-state 6 step 0; step 2 dispatches on it
+82 b e08_82          # 1 when a hit while held left HP negative (enemy08_held_damage) and from enemy08_hp_change_check_3f_05; with it set enemy08_hp_check does not take the HP negative branch
+83 b e08_held_hit    # 1 from enemy08_held_damage; sub-state 0xa clears it at step 0 and tests it at step 2
+84 w e08_stop_x      # x, as an offset from ram_screen_left, where the walk of sub-state 0 ends (0x40 to 0x140 from enemy_type_08_2_02_3_00_4_00_data by rng_next & 0x3e)
+86 l e08_target      # the object enemy08_held_speeds_set throws the held object at (set at init and in sub-state 2 step 0)
+8a b e08_walking_in  # 1 during the walk of sub-state 0, cleared when it ends; enemy08_grip_release and sub-state 8 step 4 go back to the walk while it is set
+8b b e08_walked_in   # 1 once the walk of sub-state 0 has ended; cleared by sub-state 2 step 2
+8c w e08_speed_y     # y speed, 8.8: enemy08_y_fall adds +0x8e to it, then it << 8 to y +0xa (0x880 from sub-state 4 step 2)
+8e w e08_accel_y     # y speed change per frame (0xffa8)
+
+# Boss type 0 (boss_type_0, boss0_*). Not listed: +0xaf (a flag of sub-state 0xc).
+@scope boss 0
+80 l b0_target       # the player it acts on (boss0_hit_check; the sub-state 0 entries by ram_stage_players; sub-state 2 step 2)
+84 w b0_point_x      # x of the point it walks to (boss0_at_point; sub-state 2 step 2: target x plus +0x9e)
+86 w b0_point_depth  # depth of that point (the target's +0xe)
+88 b b0_retarget_time # sub-state 0 with two players: 0xb4 frames before the target is picked again
+89 b b0_retarget_time_b # sub-state 0 with two players: a second countdown from 0xf0 (as +0x89 of boss type 1)
+8a b b0_target_num   # which player the target is, 0 or 1 (d3 of boss0_pick_player, boss0_hit_check)
+8c b b0_script_a_num # number of the action list at +0x8e, from boss_type_0_2_02_3_00_4_02_data by rng_next & 0x1f
+8d b b0_action_a     # current action of sub-state 0 step 6 (boss_type_0_2_02_3_00_4_06_8d_table), the next byte of the list at +0x8e
+8e l b0_script_a     # pointer into the action list of sub-state 0
+92 w b0_wait         # sub-state 0 step 8 sets it from a table, step 0xa counts it down
+94 b b0_hp_low       # 1 once HP is at most 0x64 (boss0_hp_step) or 0x4b / 0x70 (boss0_hp_step_b); boss0_rng_chance then reads its table 0x80 bytes further, and sub-state 2 step 0 picks its list by it
+95 b b0_95           # 1 from sub-state 2 step 0, cleared by its step 8; sub-states 4, 6, 8 and 0xa test it
+96 w b0_sub2_time    # sub-state 2: frames left, from boss_type_0_2_02_3_02_4_00_data
+98 b b0_action_b     # current action of sub-state 2 step 6 (boss_type_0_2_02_3_02_4_06_98_table), the next byte of the list at +0x9a
+99 b b0_script_b_num # number of the action list at +0x9a, from boss_type_0_2_02_3_02_4_00_data_2 by +0x94 and a random value
+9a l b0_script_b     # pointer into the action list of sub-state 2
+9e w b0_side_dist    # x offset of the walk point from the target; negated to change the side
+a0 b b0_was_hit      # 1 from boss0_hit_check; sub-state 2 step 2 tests it; cleared by sub-state 4 step 0, boss0_grip_release and the gripped state
+a1 b b0_a1           # 1 when a hit while held left HP negative (boss0_held_damage) and from boss0_hp_change_check_3f_05; boss0_hit_check tests it
+a2 b b0_hit_type     # copy of the hit type +0x3f taken in sub-state 4 step 0; step 2 dispatches on it
+a3 b b0_players      # ram_stage_players at init: the sub-state 0 entry by it (boss_type_0_2_00_3_06) and the HP limits of boss0_hp_step (3 = two players)
+a4 b b0_hp_stepped   # 1 when boss0_hp_step moved to its next step; sub-states 4, 6, 8 and 0xa test and clear it
+a5 b b0_hp_step      # step of boss0_hp_step (0, 2, 4)
+a6 w b0_sub_c_time   # sub-state 0xc step 6: 0x12c frames, then the next step
+a8 b b0_a8           # set by sub-states 4, 6, 8 and 0xa after their +0xa4 test, cleared by sub-state 0xc step 8
+a9 b b0_hp_step_b    # step of boss0_hp_step_b (0, 2)
+aa b b0_held_hit     # 1 from boss0_held_damage; sub-state 0xa clears it at step 0 and tests it at step 2
+ac w b0_land_depth   # sub-state 0xc: depth +0xe of the player it jumps at; the jump ends when y +0xa is no longer above it
+ae b b0_ae           # set at the start and cleared at the end of some actions (0 and 2 of sub-state 0, 8 of sub-state 2, sub-state 0xc); sub-states 0 and 2 test it each frame
+
+# Boss type 1 (boss_type_1, boss1_*).
+@scope boss 1
+80 l b1_target       # the player it acts on (the sub-state 0 entries by ram_stage_players, action 0 of sub-state 2, hit type 4)
+84 w b1_point_x      # x of the point it walks to (boss1_walk_to_point, boss1_near_point, boss1_in_range; set by boss1_point_pick, boss1_side_point_pick and from the target or a weapon)
+86 w b1_point_depth  # depth of that point
+88 b b1_retarget_time # sub-state 0 with two players: 0xb4 frames before the target is picked again
+89 b b1_retarget_time_b # sub-state 0 with two players: 0xf0 more frames after +0x88 has run out; then boss1_pick_player picks the target again
+8a b b1_target_num   # which player the target is, 0 or 1 (d3 of boss1_pick_player and the pick_near routines)
+8b b b1_8b           # set by the sub-state 0 entries, cleared at init and on entry to sub-state 0; with it set boss1_circle_80 clears +0x5
+8c b b1_orbit_step   # +1 or -1 by the side it reached the target on (boss1_circle_80_approach); added to +0x8d at each point
+8d b b1_orbit_index  # index (0 to 0x1f) of the point of boss1_point_pick_data around the centre +0x8e/+0x90; boss1_8d_near tests it against 8 and 0x18
+8e w b1_orbit_x      # centre x of the circle (the target's position when boss1_circle_80_approach came into range)
+90 w b1_orbit_depth  # centre depth of the circle
+92 b b1_side         # side of the target for boss1_side_point_pick (set: left); boss1_move_table_step switches it
+93 b b1_side_depth   # 0 or 1 from rng_next in boss1_side_point_pick: which of the depths -0x16 and +0x16 it tried first
+94 b b1_step_time    # sub-state 0 step 2: countdown from 0x3c
+95 b b1_wait         # sub-state 0 step 2: frames to stand still, from boss_type_1_2_02_3_00_4_02_data
+96 b b1_96           # set by sub-state 0 step 2; boss1_walk_to_point takes its other branch (loc_042C38) while it is set and clears it
+97 b b1_weapons      # weapons left to spawn, 2 at init (boss1_weapon_spawn takes one each); raised by 1 in action 0xa step 2; index of boss1_anim_by_97 and tested by many states
+98 b b1_98           # 1 when a hit while held left HP negative (boss1_held_damage) and from boss1_hp_change_check_3f_05; boss1_hit_check tests it
+99 b b1_hit_type     # copy of the hit type +0x3f taken in sub-state 4 step 0; step 2 dispatches on it
+9a b b1_held_hit     # 1 from boss1_held_damage; sub-state 0xa clears it at step 0 and tests it at step 2
+9b b b1_turn_once    # sub-state 0xc: set at step 0 when the direction to the target is 8 or 0x18 (straight up or down the screen); step 2 then turns +0x36 by 2 once and clears it
+9c b b1_near_48      # 1 when boss1_target_pick found a player with boss1_pick_near_48; cleared by boss1_target_far_check, on entry to sub-state 0 and by action 0x16; action 0 tests it
+9d b b1_action8_anim # action 8: 1 once its second animation was started (with +0x68 set and +0x97 not 0); cleared at the start of the action, by loc_0428B8 and by sub-state 0xe; sub-state 2 tests it while the action is 8
+9e l b1_script       # pointer into the action list of sub-state 2: step 2 reads the next byte into +0xa3
+a2 b b1_script_num   # number of the action list at +0x9e: from boss_type_1_2_02_3_02_4_00_data_2 by +0x97 and rng_next & 0x1f, 0xd after sub-state 0xe, 0xc when the target's +0x89 is set
+a3 b b1_action       # current action of sub-state 2 step 4 (boss_type_1_2_02_3_02_4_04_a3_table)
+a4 w b1_side_dist    # x offset of the walk point from the target (action 0; added again by actions 0x12 and 0x16)
+a6 w b1_sub0_time    # sub-state 0 step 2: frames left, from boss_type_1_2_02_3_00_4_02_5_00_data
+a8 l b1_weapon_a     # the first weapon object from boss1_weapon_spawn
+ac l b1_weapon_b     # the second weapon object from boss1_weapon_spawn
+b0 l b1_weapon_goal  # the weapon boss1_weapon_pick chose to walk to (action 0xa)
+b4 b b1_weapon_goal_num # 0 when +0xb0 is the weapon of +0xa8, 1 for +0xac
+b5 b b1_weapon_a_set # 1 once +0xa8 holds a weapon (boss1_weapon_spawn); cleared by action 0xa step 2
+b6 b b1_weapon_b_set # the same for +0xac
+b7 b b1_after_0e     # 1 when sub-state 0xe has ended; sub-state 2 step 0 then takes list 0xd; cleared by loc_0428B8 and hit type 4
+b8 w b1_sub2_time    # sub-state 2: frames left, from boss_type_1_2_02_3_02_4_00_data
+ba b b1_fast_time    # action 8: 4 frames with the move table 0xd37b4 (taken on 3 of 16 rng_next values), then boss1_walk_table again
+
+# Boss types 2, 4 and 5 use the same layout for these fields (boss_target_p1 and
+# boss_target_p2, shared by types 2 and 4, and boss5_target_p1 / _p2 fill
+# +0x86, +0x88 and +0x93).
+@scope boss 2 4 5
+80 w b245_timer      # frames until the next decision: 1 from boss2_sub2_start, boss4_sub2_start and boss5_restart, a random word from boss2/4/5_random_80; sub-state 2 step 0 counts it down
+82 w b245_pick_time  # 0xf0 at init; boss_target_update (types 2 and 4) counts it down with both players in use and then picks the target at random (boss_target_update_data); boss type 5 only sets it
+86 w b245_target_x   # x of the target player (boss_target_p1, boss_target_p2; obj_face_x86 faces it)
+88 w b245_target_depth # depth +0xe of the target player
+93 b b245_target_num # 0: the target is player 1, 1: player 2 (boss2/4/5_target_89 read that player's +0x89)
+95 b b245_95         # 1 when a hit while held left HP negative (boss2/4/5_held_damage), from the _hp_change_check_3f_05 routines and sub-state 0xe step 0; the _hit_check routines test it
+96 b b245_hit_type   # copy of the hit type +0x3f taken in sub-state 8 step 0; step 2 dispatches on it
+99 b b245_hold_time  # 1 at init; boss_target_update (types 2 and 4) keeps the target while it counts down, 0xb4 after a player came within 0x30 in x and depth; boss type 5 only sets it
+9b b b245_held_hit   # 1 from boss2/4/5_held_damage; sub-state 0xe clears it at step 0 and tests it at step 2
+
+# Boss type 2 (boss_type_2, boss2_*). Not listed: +0x97 (only cleared).
+@scope boss 2
+85 b b2_side         # side of the target the walk point lies on: 0 = 0x40 right of +0x86, 1 = 0x40 left (boss2_dir_to_side_point, boss2_side_point_check)
+8a l b2_script       # pointer into the action list of sub-state 4
+8e w b2_side_offset  # x offset from +0x86 of the point it turns to in sub-state 2 step 4 (boss2_dir_turn_to): 0xffc0 with +0x85 = 1, 0x40 with +0x85 = 0
+90 b b2_sub6_step    # step of sub-state 6 step 0 (boss_type_2_2_02_3_06_4_00_90_table)
+91 b b2_x_side       # boss2_x_side: 2 when +0x86 is more than 0x80 away, else 1 when it is right of x or equal, 0 when left; copied to direction +0x36
+92 b b2_depth_side   # boss2_depth_side: 2 when +0x88 is within 8 of y, else 0 when it is larger, 1 when smaller; copied to direction +0x36
+94 b b2_roll_time    # sub-state 6: frames to the next random pick (0x19 between picks, 1 when a step ends)
+98 b b2_grip_hits    # gripping a player: hits left, from boss2_gripped_3_04_4_02_5_00_data by rng_next & 1; each boss2_grip_damage takes one
+9a b b2_repeats      # sub-state 6 step 2: repeats left, from boss_type_2_2_02_3_06_4_02_5_00_data by rng_next & 0x1f; each one places an object a4 ahead of the boss
+
+# Boss type 4 (boss_type_4, boss4_*). Not listed: +0x81, +0x97 (only written).
+@scope boss 4
+85 b b4_side         # side of the target the walk point lies on (boss4_side_point_check)
+8a l b4_script       # pointer into the action list of sub-state 4
+8e b b4_action       # action byte read from the list at +0x8a in sub-state 4 step 2 (boss4_anim_by_d0 starts its animation); the steps compare it with 0 and 4
+90 b b4_sub4_step    # step inside the actions of sub-state 4 step 4 (the _90_ tables); boss4_anim_by_d0 clears it
+91 b b4_x_dir        # boss4_side_flags: 1 when the point 0x50 beside +0x86 is left of x, else 0; direction +0x36 of boss4_move_x_table
+92 b b4_depth_dir    # boss4_side_flags: 1 when +0x88 is smaller than y, else 0; direction +0x36 of the depth move of boss4_move_to_target
+94 b b4_94           # a byte of boss4_94_pick_data by rng_next & 0xf (boss4_94_pick); index of boss4_94_pick_data_2 for +0x1e
+9c b b4_9c           # 0xa from boss4_9c_set_a; counted down in sub-state 4 step 4
+9d b b4_palette      # entry (0 to 7) of boss4_palette_set_data that boss4_palette_set copies to palette RAM; stepped in sub-state 4 step 4, cleared by boss4_hit_check
+a0 b b4_dashing      # 1 when the _5_04 step of sub-state 4 starts its move with x speed 0x300; cleared when a list is picked and by boss4_gripped_3_04_4_02_5_02_anim
+
+# Boss type 5 (boss_type_5, boss5_*). Not listed: +0x90, +0x97, +0xbd, +0xbe (only written).
+@scope boss 5
+91 b b5_dir_case     # boss5_dir_to_point_set: 0 when +0x86 is left of x, 2 when right, plus 1 when +0x88 is above y (boss5_dir_y_adjust); index of boss5_dir_turn_data
+92 b b5_dir_goal     # direction +0x36 turns toward this one (boss5_dir_turn), from boss5_dir_y_adjust_data by +0x91
+9c b b5_repeats      # 4 from the start of sub-state 6 (loc_04F108); action 2 of its step 0xe takes one and repeats step 2 until it is 0
+9d b b5_time_up      # 1 once +0x9e has run out in sub-states 6 and 0x10; the next step then ends the sub-state's loop (timer +0x80 set, step cleared); cleared when the loop starts
+9e w b5_9e           # from a table in boss5_target_keep; counted down in sub-states 6 and 0x10
+a0 w b5_a0           # 0x708 at init; sub-state 6 counts it down and sets it back to 1; boss5_target_keep compares it with 1
+a2 b b5_action       # action of sub-state 6 step 2 (the _a2_ tables), picked by boss5_target_keep
+a3 b b5_started      # 1 from boss5_follower_setup; boss5_hit_check, boss5_restart and the gripped states do their work only with it set
+a4 b b5_coin         # rng_next & 1 taken in sub-state 6 step 2 action step 2; tested in the next step
+a5 b b5_jump_direct  # how the jump to the point +0xa6/+0xa8 moves: 0 by the direction table +0x32 with gravity (loc_04FD2E), 1 by the speeds +0xaa/+0xac set to 8 times the distance (loc_04FD72); sub-state 6 action step 8 picks the move routines by it
+a6 w b5_point_x      # x of the point of sub-states 6 and 0x10 (a player's x, x of a6 or ram_screen_left plus an offset)
+a8 w b5_point_depth  # depth of that point; boss5_near_y compares it with y
+aa w b5_speed_x      # x speed, 8.8 (boss5_x_add_aa; boss5_near_y copies it to +0x50)
+ac w b5_speed_y      # y and depth speed, 8.8 (boss5_y_add_ac, boss5_e_add_ac)
+b0 b b5_slowing      # sub-state 4: 0 while x speed +0x50 rises by 0x20 a frame to 0x300, then 1 while it falls back to 0
+b2 b b5_bounces      # sub-state 0x14: 4, one less each time its timer runs out
+b1 b b5_hp_low_seen  # 1 the first time HP is at most 0x32 (boss5_hit_check, sub-state 0x10 entered)
+b3 b b5_b3           # 1 from boss5_follower_setup; cleared by boss5_gripped_3_00, tested by boss5_gripped_3_02
+b4 b b5_in_jump      # 1 while a jump or throw of sub-state 6 runs (set at its start, cleared at its end and by sub-state 0x14); with it set sub-state 6 does not enter sub-state 0x14 for a player within boss5_player_near_30
+b5 b b5_move_from    # timer value +0x1e from which the jump moves (0x10 with timer 0x1a, 0x20 with timer 0x2a); above it only the animation steps
+b6 b b5_b6           # 1 from sub-state 0x10 step 2; with it set boss5_restart enters sub-state 0x10 step 4
+bc b b5_sound_time   # countdown in state 2: obj_sound_3d when it reaches 0; cleared at init
+
+# Boss type 3 (boss_type_3, boss3_*).
+@scope boss 3
+80 w b3_point_x      # x of the point it moves to (boss3_target_point: target x minus or plus 0x58; boss3_at_point, boss3_dir_to_point, boss3_dir_turn_to_point). State 6 saves x +6 here as a long and boss3_random_place reads it back
+84 w b3_point_depth  # depth of that point (the target's +0xe)
+88 l b3_target       # the object it acts on (boss3_target_point, boss3_target_update, boss3_dir_to_nearest, boss3_player_check); copied to +0x88 of the handler_type_2c objects it puts
+8c b b3_hit_type     # copy of the hit type +0x3f taken in sub-state 6 step 0; step 2 dispatches on it
+8d b b3_8d           # 1 when a hit while held left HP negative (boss3_held_damage) and from boss3_hp_change_check_3f_05; boss3_hit_check tests it
+8e b b3_held_hit     # 1 from boss3_held_damage; sub-state 0xa clears it at step 0 and tests it at step 2
+94 w b3_speed_y      # y speed, 8.8: boss3_fall_step adds +0x96 to it, then it << 8 to y +0xa
+96 w b3_accel_y      # y speed change per frame (negative)
+98 l b3_script       # pointer into the pattern picked by boss3_pattern_pick (boss3_player_check, sub-state 2 steps 0 and 0x10)
+9c w b3_sub0_delay   # sub-state 0: 0x1e at step 0, counted down in step 2
+9e w b3_wait         # sub-state 2 action 0: frames from boss_type_3_2_02_3_02_4_00_5_00_data, counted down in its step 2
+a0 w b3_sub0_time    # sub-state 0: frames from boss_type_3_2_02_3_00_4_00_data, counted down in steps 2, 4 and 6
+a2 b b3_hp_low       # 1 once HP is at or below the boss3_hp_threshold word for ram_stage_players
+a3 b b3_repeats      # sub-state 4 action 0xa: 3, one less each time its step 2 runs out
+a4 b b3_trail_y_step # y offset of the next trail copy, 6 at boss3_trail_start, one less each copy
+a5 b b3_trail_left   # trail copies left to put, 6 at boss3_trail_start
+a6 b b3_trail_time   # frames to the next trail copy (4; 1 when no object was free)
+a7 b b3_count_a7     # sub-state 4 action 6: count from boss_type_3_2_02_3_04_4_06_5_00_data, one less in its step 4
+a8 w b3_side_count   # boss3_player_side_count: minus 2 for a player right of the scroll 2 position + 0xc0, plus 2 otherwise; index of boss3_x_speed_from_players_data for +0x50
+aa w b3_retarget_time # boss3_target_update: its high byte counts down; at 0 the target is picked again
+ac b b3_target_num   # player number of the target (d3 of boss3_pick_player); a change adds 0x28 to +0xaa
+ae l b3_type34       # the handler_type_34 object from boss3_type34_spawn; boss3_type34_end removes it
+b2 w b3_depth_goal   # depth the depth steps stop at (0x40 from boss3_depth_speed_40, the target's depth from boss3_depth_speed_target)
+
+# Boss type 7 (boss_type_7, boss7_*). Boss type 6 uses no field above +0x80.
+@scope boss 7
+80 w b7_player       # low word of the address of the player from boss7_pick_right_player, read with movea.w into a4 in state 2
+82 w b7_goal_x       # x it moves to (boss7_move_to_82 and boss7_move_to_82_43 compare it with x)
+
+# Weapon types 0, 1 and 2 (weapon_type_N, weaponN_*).
+@scope weapon 0 1 2
+84 w wpn_blink_mode  # 2 from the weapon's init: weaponN_palette_cycle then runs weaponN_palette_blink; 0: nothing
+86 b wpn_blink_on    # frames left with palette +0x2f = 7 (5 each time)
+87 b wpn_blink_off   # frames left with palette +0x2f = 0 (0x32 each time)
+
+# Weapon type 0 only.
+@scope weapon 0
+88 w wpn0_flash_mode # 2 when the holder is a player with character +0x14 = 1: weapon0_holder_flash then runs; 0: nothing
+8a b wpn0_flash_time # weapon0_holder_flash: 2 frames per palette change (5 at the start)
+8b b wpn0_flash_count # weapon0_holder_flash: counted down from 5
+
+# Weapon type 5.
+@scope weapon 5
+84 l wpn5_step_x     # 16.16 x step a frame (weapon5_speed_from_table: the x word of entry +0x36 of the table at +0x32; weapon5_move adds it to x)
+88 l wpn5_step_y     # 16.16 step added to y +0xa and depth +0xe
+
+# Item type 0.
+@scope item 0
+84 w item_blink_mode # 2 from the item's init: item0_flash runs
+86 b item_blink_on   # frames left with palette +0x2f = 7 (1, or 5 for item +0x14 0x23 and up)
+87 b item_blink_off  # frames left with palette +0x2f = 0 (5, or 0x32 for 0x23 and up)
+
+# Handler objects (ram_handler_obj, 30 slots of 0xc0 run by handler_objs_run, and
+# the pool list_pop_a4 takes them from). Only the fields that the run loop, the
+# state dispatches and the shared animation routines fix for every type are
+# named; the names are the common ones.
+@scope handler
+00 b obj_active      # slot in use (handler_objs_run skips a 0 slot)
+02 b obj_state       # first level of the state dispatch of each handler type
+03 b obj_substate    # second level
+04 b obj_step        # third level
+05 b obj_step2       # fourth level
+06 l obj_x           # x as 16.16 (set by the routines that put a handler object, e.g. boss3_trail_put)
+0a l obj_y           # y as 16.16
+0e l obj_depth       # floor position
+13 b obj_type        # handler type: index of handler_objs_run_13_table
+14 b obj_variant     # kind within the type, set by the routine that puts the object (boss3_handler2c_put, type21_anim_by_14)
+1e b obj_timer       # frame counter: every handler type that uses it loads it and counts it down (types 00, 03, 21, 25 and 2d also as a word with +0x1f)
+20 l obj_anim_script # animation script pointer (obj_anim_start, obj_anim_step)
+24 l obj_anim_frame  # current frame data
+28 b obj_frame_time  # frames left of the current animation frame
+29 b obj_frame_flags # second byte of the script entry
+2e b obj_facing      # 0 right, 1 left (copied from the owner by the put routines)
+
+# Container types. Only the types whose use of an offset above +0x80 is the same
+# in all their routines are listed.
+@scope container 01 03
+80 b cnt_dir_copy    # copy of +0x36 taken at init (container_type_01_2_00, container_type_03_2_00); container01_by_80 dispatches on it (container01_by_80_80_table), the container type 03 animation wrappers read it as their index
+
+@scope container 02
+90 w cnt02_speed_y   # y speed, 8.8: container02_fall adds +0x92 to it (0xfc00 at the start, 0 and 0x200 in sub-state 2)
+92 w cnt02_accel_y   # y speed change per frame (0 or 0xffb8)
+
+@scope container 10
+80 w cnt10_pairs     # 5 at init; container10_child_pair takes one each time
+
+@scope container 11
+80 b cnt11_pause     # frames of sub-state 2, from container_type_11_2_00_data by variant +0x14 (0x3c, 0x5a, 0x78, 0x96); copied to +0x1e when the 0x58 frames of sub-state 0 end
+
+# Handler type 2c (put by boss3_handler2c_put and its variants).
+@scope handler 2c
+80 w h2c_speed_y     # y speed, 8.8: type2c_fall_step adds +0x82 to it, then it << 8 to y +0xa. Variant +0x14 6 loads a long here from a table at init
+82 w h2c_accel_y     # y speed change per frame (negative)
+84 w h2c_speed_x     # x speed, 8.8 (type2c_move_x); negated by variant 4 to turn round
+88 l h2c_owner       # +0x88 of the boss that put it (boss3_handler2c_put: its target), or the boss itself (boss3_handler2c_6_put)
+
+# Handler type 17.
+@scope handler 17
+80 w h17_follow      # variant 0: low word of the address of the object it follows (handler17_follow_80)
+82 w h17_follow_x    # variant 0: x of that object when it started
+84 b h17_84          # variant 0: cleared at init, set and tested in state 2
+ae w h17_owner       # variants 1 and 2: low word of the address of the object it is placed by (handler17_owner_place)
+bd b h17_bd          # variant 2: last value compared in state 2
+bf b h17_toggle      # variant 1: switched between 0 and 1 in state 2 step 0
+
+# Handler type 0d.
+@scope handler 0d
+80 w h0d_index       # table offset stepped by 2 in step 4 of each sub-state, cleared at step 2
+82 b h0d_time        # 8 frames between two steps
+
+# Handler type 13: +0x80 is a table offset stepped by 2 in every variant.
+@scope handler 13
+80 w h13_index       # cleared at init; state 2 adds 2 each step and clears it at the variant's limit (0x1a, 4, ...)
+
+# Handler type 35, variant 0: the three objects it allocates at init.
+@scope handler 35
+80 l h35_obj_a       # first object from the init of variant 0 (a4), used by sub-states 0, 6 and 0xa; in the variant 1, 2 and 3 objects that this init makes the same long is the variant 0 object itself (move.l a6,(0x80,a4) in handler_type_35_14_00_2_00)
+84 l h35_obj_b       # second object, used by sub-states 0, 4 and 0xa
+88 l h35_obj_c       # third object, used by sub-states 0, 2 and 8
+
+# Handler type 18.
+@scope handler 18
+80 l h18_list        # variant 0: pointer a1 kept between frames (init and state 2)
+84 l h18_link        # variant 0 state 2: the object a4 it put; that object's +0x84 gets the previous value. Variant 1 reads its own +0x84 into a4
+88 b h18_started     # variant 0: cleared at init, set in state 2; variant 1 tests it
+
+# Handler type 27 (WINNER bonus).
+@scope handler 27
+80 l h27_step        # BCD 500: the amount moved every second frame
+84 l h27_left        # BCD 20000: the bonus still to be moved into the winner's bonus (winner_bonus_take)
+88 w h27_88          # d0 word saved at init, read by sub-states 2 and 4 and state 4
+8a w h27_8a          # d1 word saved at init, read by sub-state 0xa and state 4
+
+# Handler type 05.
+@scope handler 05
+80 l h05_owner       # object that made it (boss type 1 init stores its own address); state 2 reads that object's +0x2 and +0x3
+91 b h05_scroll_alt   # cleared at init; scroll3_y_210_310_toggle flips it and sets the scroll 3 y word to 0x210 (0) or 0x310 (1)
+90 b h05_time        # frames left: reloaded from +0x92 in state 2
+92 b h05_period      # reload value of +0x90 (0x14, or 9 from state 4)
+
+# Handler type 0c.
+@scope handler 0c
+80 w h0c_index       # table offset stepped by 2, cleared at init
+82 b h0c_time        # 5 frames between two steps
+
+# Weapon type 4.
+@scope weapon 4
+80 b wpn4_frame      # 0 to 3, one on each time in state 2 while held (+0x42 = 2); index used by weapon4_follow_holder_anim
+
+# Weapon type 5 (the names wpn5_step_x and wpn5_step_y above are from the same type).
+@scope weapon 5
+80 w wpn5_count      # cleared at step 0 of sub-states 0 and 8, raised by 8 a frame; the steps change at 0x10, 0x80 and 0x100
+
+# Container type 09. container09_hit_depth (a3 = the container) writes +0x80,
+# +0x84, +0x85 and +0x87 through a3.
+@scope container 09
+84 b cnt09_attacker_type # type +0x13 of the object that hit it (container09_hit_depth); state 4 reads it
+85 b cnt09_hits_left # 2 at init; container09_hit_depth takes 1 or 2 by the depth distance, not below 0; container09_anim_start picks the animation by it
+86 b cnt09_hits_seen # +0x85 at the last check of sub-state 0, which acts when they differ
+87 b cnt09_hit_side  # 1 or 2 by the depth side of the hit, 0 for a hit that counted (container09_hit_depth); sub-state 0 reads and clears it
+88 b cnt09_no_hit    # 1 from sub-state 0, cleared by sub-state 2; with it set container09_hit_depth gives d0 = 1 and changes nothing
+89 b cnt09_89        # 1 from sub-state 0; tested in the code after container_type_09_2_02_3_00_data_2
+
+# Container type 0b (the moving floor).
+@scope container 0b
+80 b cnt0b_step      # step of state 2, by ram_stage_players (the _stage_players_NN routines set 0 to 3)
+
+# More handler types. Each section lists what the type's own routines show.
+@scope handler 04
+80 w h04_saved_34    # word +0x34 of ram_scroll2_layer saved at init; variant 2 of state 2 writes it back
+82 b h04_saved_32    # byte +0x32 of ram_scroll2_layer saved at init and written back with it
+
+@scope handler 07
+80 l h07_tiles       # pointer a0 kept from init; handler07_tile_put reads through it
+84 w h07_toggle      # 0 or 2, switched in sub-state 2 of state 2; added to the offset handler07_tile_put uses
+
+@scope handler 09 10
+80 l h_frames        # pointer a0 kept from init; state 4 reads the entry +0x84 through it
+84 w h_frame_index   # entry counter of state 4, one on each time (& 7 in type 09, & 3 in type 10)
+
+@scope handler 0a
+84 w h0a_index       # counter of state 4, 0 to 2
+
+@scope handler 0e 0f
+80 w h0e_index       # table offset stepped by 2 (handler0e_block_put reads it; type 0e sets 4 in sub-state 6)
+82 b h0e_time        # frames between two steps (4 in type 0e, 5 in type 0f)
+
+@scope handler 11
+84 w h11_toggle      # 0 or 1, switched by handler11_tile_toggle
+86 l h11_tiles       # pointer a0 kept from init
+
+@scope handler 14
+84 w h14_toggle      # 0 or 2, switched by handler14_tiles_swap
+
+@scope handler 28
+80 l h28_step        # BCD 500, as +0x80 of handler type 27
+84 l h28_left        # BCD 20000, as +0x84 of handler type 27
+
+@scope handler 2a
+80 l h2a_list        # pointer into its step list (handler2a_step_next)
+84 b h2a_child_dir   # byte from the list; handler2a_child_spawn copies it to +0x36 of the child
+
+@scope handler 2f
+80 b h2f_count       # 0 at init, one on each time in state 2
+
+@scope handler 34
+80 l h34_owner       # the object that put it (enemy05_type34_spawn, boss3_type34_spawn store a6 here); state 2 reads it into a3
+
+@scope handler 37
+80 w h37_value       # 0x180 at init; lowered by 2 to 0x100 in sub-state 4 and raised by 2 to 0x180 in sub-state 8; added in state 2
+
+@scope handler 08
+80 w h08_half_width  # word from handler_type_08_2_00_data (the high word of the long stored at init): handler08_player_block tests a player's x against x plus and minus it
+84 l h08_84          # long from handler_type_08_2_00_data_2 stored at init
+
+@scope handler 12
+80 l h12_ptr_a       # pointer a0 stored at init (first of three)
+84 l h12_ptr_b       # the second
+88 l h12_ptr_c       # the third
+8c b h12_seen_0c     # ram_part_0c_stage as last drawn; handler12_parts_update redraws the block when it differs and is below 5
+8d b h12_seen_0d     # the same for ram_part_0d_stage
+8e b h12_seen_0e     # the same for ram_part_0e_stage
+
+@scope handler 19
+80 b h19_anim_index  # index of the type's animation wrapper: 0 at the init of variant 0, one on in each sub-state of its state 2; 3 at the init of variant 1
+
+@scope handler 26
+80 b h26_toggle      # 0 at init; state 2 switches it between 0 and 1
+
+@scope handler 29
+80 l h29_step        # BCD 500, as +0x80 of handler type 27
+
+@scope handler 2d
+80 l h2d_path        # pointer into the path of dx, dy, frames entries (handler_type_2d_2_00_data by +0x14); state 4 reads the next entry and stores the pointer back
+
+@scope handler 31 32
+80 w h31_80          # word from the type's _2_00_data table by +0x14, read in states 2 and 4
+82 w h31_82          # word from the type's _2_00_data_2 table, read in state 2
+
+# Container type 0a.
+@scope container 0a
+80 b cnt0a_falling   # 0 at init; 1 once the y speed turns negative in step 4. container_attack_hits_13_0a then uses its second depth range, hit_list_push_target_12_0a_13_0a tests it
+81 b cnt0a_go        # cleared at init; step 2 starts the launch when it or +0x82 is not 0. No write of a value other than 0 was found
+82 b cnt0a_no_enemy  # from container_type_0a_2_00_data by direction +0x36 (1, 0, 1). Not 0: step 0 makes no enemy and step 2 launches at once with x speed 0x300
+a8 w cnt0a_enemy     # address of the enemy made in step 0 (its +0xa8 gets this object's address); container_attack_hits_13_0a skips that enemy
+
+# Container types 0c, 0d and 0e (the parts that share ram_parts_hp).
+@scope container 0c 0d 0e
+80 w part_damage     # damage of the last player hit (player_attack_hit_a3_12_0a_a3_13_0e stores it); read and cleared every frame by state 2
+
+# Weapon type 2.
+@scope weapon 2
+88 b wpn2_no_damage  # cleared at init and on landing; player_attack_hit_a3_12_0a_a3_13_0e sets +0x88 of the object at the attacker's +0x4c to 1 when hit_damage_spot_check gives no damage. Not 0: weapon2_speeds_set takes the second 4 words, step 2 skips obj_stage_collide
+
+# Handler type 35, the objects made by variant 0.
+@scope handler 35
+90 b h35_go_c        # variant 3: cleared at init; variant 0 sub-state 2 sets it to 1 in the object at +0x88 and sub-state 8 waits for it to be 0 again (variant 3 clears it when its last wait ends)
+a0 b h35_go_ab       # variant 1: cleared at init; variant 0 sub-state 0xa sets it to 1 in the objects at +0x80 and +0x84
+
+# Handler type 16.
+@scope handler 16
+80 w h16_stop_y      # variant 1: y at which the rise of sub-state 2 ends (variant 0 stores its own y minus +0x15 there when it makes the object)
+
+# Handler types that follow the object that made them.
+@scope handler 1b
+80 l h1b_owner       # object that made it; state 2 copies its x and depth and adds +0x84 to its y
+84 w h1b_y_offset    # from handler_type_1b_2_00_data by variant +0x14 (0x66, 0x70, 0x70)
+
+@scope handler 1e 1f 20 24 39
+80 l h_owner         # object that made it (the maker stores its own address); state 2 reads fields of the owner (position, state, +0x29)
+
+@scope handler 33
+80 l h33_owner       # object pointer; state 2 copies its x and depth and frees itself when the owner's +0x2 is not 2. No routine that makes a type 0x33 object was found
+
+# Handler type 21.
+@scope handler 21
+80 w h21_target_x    # x that type21_walk_step and type21_walk_step_back compare the object's x with
+
+# Handler type 3a.
+@scope handler 3a
+80 w h3a_y_offset    # variant 0: added to ram_screen_y for the y position (0x80 from ending_task_mode_state_02; ending_task_mode_state_02_mode_step_06 takes 8 from it)
+
+# More fields of the enemy, boss and item types above.
+@scope enemy 04
+99 b e04_turn_once   # action 8: step 0 sets it when the low 4 bits of the direction byte from its table are 8; step 4 then, on a 4th frame, turns +0x36 by 2 toward the target (not when it already points there) and clears it
+a2 b e04_action8_end # action 8: cleared (as a word, with +0xa3) at step 0; set to 1 when e04_action_time runs out or step 4 is close to the target; while it is set the time is not counted
+
+@scope enemy 05
+a0 b e05_a0          # cleared at init; no other use was found
+
+@scope boss 0
+af b b0_af           # cleared by sub-state 0xc step 4 and tested by step 6; no write of a value other than 0 was found
+
+@scope boss 2 4 5
+84 b b245_near_bits  # boss_target_update: bit 0 and bit 1 are set for player 1 and 2 when boss_near_x_30 and boss_near_y_30 both pass; 1 or 2 picks that player, 3 picks by rng_next
+97 b b245_97         # only cleared, by the gripped routines of the three types
+
+@scope boss 4
+81 b b4_81           # byte from boss4_sub2_start_data by rng_next & 0x1f; no read was found
+
+@scope boss 5
+90 b b5_90           # cleared at init; no other use was found
+bd b b5_h17_shown    # cleared at init; handler type 17 variant 1 sets it to 1 (with +0xbc = 0x3f) and clears it again, variant 2 picks its animation by it
+be b b5_h17_go       # 1 from boss5_hit_check when it starts sub-state 0x12; sub-state 0 of handler type 17 variant 1 waits for it and that handler clears it
+
+@scope item 0
+90 l item_maker      # object that made it (the boss type 2 code at 0x04604C stores its own address when it makes item +0x14 = 0x23); sub-state 8 takes the depth from it
+
+@scope player
+8e b plr_rejoin      # 1 from player_rejoin_state: player_state_init then copies y to the depth, adds 0x100 to y and sets obj_invuln to 0xb4; player_sub_drop_in step 0 clears it
+94 b plr_pvp_wait    # 0x64 when the attack of the other player hits this one (the code after pvp_depth_check, not in the ending); player_state_play counts it down and pvp_depth_check gives no hit while it is not 0
+9b b plr_hp_neg_seen # player_state_play: set to 1 the first time HP is negative while it did not change; sub-state 6 starts then. No write of 0 by this offset was found
+
+# The work area of a target bar (ram_target_bar_p1, ram_target_bar_p2; a6 in the target_bar routines).
+# It is not an object slot: only these names apply.
+@scope targetbar
+02 b tbar_state      # index of target_bars_run_target_bars_step_02_2_table (0 start, 2 wait, 4 run, 6 end wait); set as a word with +3
+03 b tbar_step       # index of target_bar_step_3_table
+12 l tbar_obj_id     # copy of the long at +0x12 of the object shown (class, type, variant, +0x15); target_bar_name_ptr picks the name by its first three bytes
+18 w tbar_hp         # HP word the bar shows (target_bar_attr picks the colour word from it, 0x181 when negative); state 2 copies +0x82 here
+1e w tbar_time       # frame counter of the states (2, then 0x3c before the bar is cleared)
+3c w tbar_obj        # low word of the address of the object shown, 0 when none
+82 w tbar_new_hp     # HP word to show next: from the target queue entry, or +0x18 of ram_boss_current when that changed; state 2 copies it to +0x18
+88 b tbar_player     # 0 for player 1's bar, 1 for player 2's (set where the bars are reset)
+90 l tbar_screen     # scroll 1 address of the bar (0x908598 or 0x909298); 0x2000 is added while ram_round_seq is set
+94 l tbar_name       # name tiles of the object shown, from target_bar_name_ptr by +0x12, +0x13 and +0x14
+
+# The object of the test mode pattern viewer (a6 in the test_pattern routines): a player or enemy
+# object slot, so the common names apply too (the viewer prints +0x28 to +0x2d as CG counter, type,
+# size, item, body and attack).
+@scope testpattern
+80 l tp_scripts      # table of word offsets to the animation scripts of the type picked by +0x12, +0x13 and +0x14 (test_pattern_table_load)
+84 w tp_script       # offset into that table, 2 per script (test_pattern_select adds or takes 2; test_pattern_start goes back to 0 at a 0 entry)
+86 b tp_86           # test_pattern_anim_control: counted up to 1 by a new button bit 5 press; the next animation step with it set clears it and starts the script again
+90 l tbar_screen     # 0x908710 from test_pattern_p1_init for target_bar_name_put
+94 l tbar_name       # set by target_bar_name_ptr
+
+# Handler types that move with obj_move_by_table (types 13, 17, 2c and 35 call it, type 21 through
+# type21_walk_step): the table pointer and the direction byte it reads.
+@scope handler 13 17 21 2c 35
+32 l obj_move_table  # table of x/y word pairs read by obj_move_by_table
+36 b obj_dir         # entry number in that table
+
+# Handler type 16, the variants that rise in sub-state 2.
+@scope handler 16
+54 w obj_y_speed     # y speed, 8.8: +0x56 is taken from it each frame (not below 0xfc00) and it is added to y
+56 w obj_gravity     # 0x18
+
+# Child objects (ram_child_obj, 0x40 bytes each, run by children_run_block with a6 = the child).
+# Only these names apply to the child_type_N routines.
+@scope child
+00 b obj_active      # slot in use (children_run_block skips a 0 slot)
+01 b child_shown     # set to 1 or cleared by the type routines, e.g. from the frame flags +0x29 in child_type_0_2_02
+02 b obj_state       # first level of the state dispatch of each child type
+03 b obj_substate    # second level (types 2, 3 and 6)
+06 l obj_x           # x as 16.16 (child_move_gravity adds the x speed to the long)
+0a l obj_y           # y as 16.16
+0e l obj_depth       # types 3 and 6: copy of y taken at init, compared with y later
+12 b obj_class       # 0xe from child_free and child_objs_clear
+13 b obj_type        # child type: index of children_run_block_13_table
+14 b obj_variant     # kind within the type (animation number for obj_anim_start_n in types 0 and 1)
+1e b obj_timer       # frame counter, counted down by types 2 and 6
+1f b obj_timer2      # second frame counter, counted down by type 3
+29 b obj_frame_flags # second byte of the animation script entry (obj_anim_step)
+38 w child_header    # low word of the address of the block's header in ram_child_headers; child_free takes 1 from the header's count
+
+# Child types 3 and 6 move with child_move_gravity.
+@scope child 3 6
+16 w child_x_speed   # x speed, 8.8
+1a w child_y_speed   # y speed, 8.8; +0x1c is taken from it each frame
+1c w child_gravity   # y speed change per frame
+
+@scope child 1
+16 w child1_base_x   # x at the start of state 2; each step sets x to it plus or minus a byte of the path at +0x3c
+1a w child1_base_y   # y at the start of state 2, plus the second path byte
+36 b child1_flip     # 0: the path x byte is negated (obj_child_type_1_spawn copies the maker's facing +0x2e here)
+3c l child1_path     # pointer into the path of 3-byte entries (0x55738 at the start)
+
+# The scroll layer work areas (ram_scroll2_layer, ram_scroll3_layer; a6 in the routines that
+# scroll_layers_run reaches). Not object slots: only these names apply.
+@scope layer
+02 b layer_state     # 0: scrollN_layer_step sets the layer up and draws the screen; 2: runs it each frame
+06 w layer_x         # x position, copied to ram_scroll2_x or ram_scroll3_x
+0a w layer_y         # y position, copied to ram_scroll2_y or ram_scroll3_y
+14 w layer_map_shape # index of layer_map_block_14_table: how the block number is made from the x and y of the position
+16 l layer_map       # block map of the area: one byte per 0x100 by 0x100 block
+1c w layer_block     # offset into that map of the block last looked up by layer_map_block
+1e w layer_block_b   # written with the same value as +0x1c
+1a b layer_x_bit     # bit 4 of the low byte of x at the last column draw; a new column is drawn when the two differ
+1b b layer_y_bit     # the same for y and the rows
+20 b layer_x_edge    # offset of the scrollN_edge_xy table entry for the column to draw (4 after a move to the right)
+21 b layer_y_edge    # the same for the row (0 or 8 from scroll2_y_follow)
+26 w layer_x_moved   # x moved this frame (cleared at the start of state 2, set by the follow routines)
+28 w layer_y_moved   # y moved this frame
+2a w layer_x_limit   # x where scroll2_x_follow stops; "Level scroll X current limit" in zengfr/romhack FinalFightAE known_addresses
+32 b layer_x_mode    # index of scroll2_x_follow_32_table or the scroll 3 x parallax table
+33 b layer_y_mode    # index of the y follow or y parallax table
+38 w layer_x_before  # x before the follow routines of this frame
+3a w layer_y_before  # y before them
+40 b layer_stage_step # step of the stage and area routine picked by scrollN_stage_run (the _40_ tables)
+41 b layer_stage_substep # second level of those routines (the _41_ tables)
+4e w layer_kept_x    # x copied at state 0; "Preserved level scroll X-pos" in FinalFightAE known_addresses
+50 w layer_kept_y    # y copied at state 0; scroll2_y_follow mode 2 moves this word by ram_layer_y_step
+2c w layer_x_min     # x where the moves to the left of scroll2_x_follow modes 2 and 4 stop
+2e w layer_y_max     # where scroll2_y_follow modes 2 and 4 stop a move with a positive ram_layer_y_step
+30 w layer_y_min     # where they stop a move with a negative step
+34 w layer_x_rate    # scroll 3: mode 0 shifts the scroll 2 x move right by it (left when negative, 0x8000 no move), mode 2 adds it as 8.8 each frame; set by the scroll3_stage_run routines; ending_scroll2_step adds it to the scroll 2 x the same way
+36 w layer_y_rate    # the same for y
+3c w layer_idle_time # scroll 2: 0x1a4, counted down by scroll2_stage_run on frames where x did not change and is below the limit; at 0 a handler type 2 object is made
+52 w layer_no_draw   # not 0: scrollN_layer_step draws no new column or row (1 from the stage 1 area 3 routines)
+
+# The scroll spawner work area (ram_scroll_spawner; a6 in the routines scroll_spawner_run reaches).
+@scope spawner
+02 b sp_state        # first level of the dispatch of scroll_spawner_run
+03 b sp_substate     # second level (0 looks for the next list entry, 2 runs it)
+04 b sp_step         # third level
+05 b sp_step2        # fourth level
+06 l sp_list         # pointer into the entry list of the stage and area
+0a w sp_mode         # index of scroll_spawner_list_next_a_table: which screen position the entries are compared with
+0e w sp_place_wait   # frames before the next object of the entry is placed (the word of the entry; scroll_spawn_place at 0)
+10 w sp_time         # frame counter of the steps (0x1e from the command steps)
+14 w sp_command      # word read at the end of an entry minus 0x8000: index of the _14_ command table
+16 b sp_stopped      # cleared at state 0, 1 from scroll_spawner_cmd_stop; state 2 does nothing while it is set
+
+# The work area of round_seq_task (ram_round_seq_work; a6 in the round_seq_ routines).
+@scope roundseq
+02 b rs_state        # first level of the dispatch of round_seq_step (set together with +3 to +5 by long moves)
+03 b rs_substate     # second level
+04 b rs_step         # third level
+05 b rs_step2        # fourth level
+16 l rs_mask         # 0 or a pointer to the list that round_seq_mask_paint draws (round_seq_mask_fixed, round_seq_mask_by_stage)
+1e b rs_timer        # frame counter of the steps; the band and block routines take it from a column count to draw one more each frame
+1f b rs_timer2       # second frame counter
+
+# The work area of dynamite_scene (ram_dynamite_scene; a6 in the routines it dispatches to).
+@scope dynscene
+02 b dyn_state       # index of dynamite_scene_2_table (0 dynamite_start, 2 dynamite_run, 4 dynamite_end)
+03 b dyn_substate    # index of dynamite_run_3_table
+04 b dyn_step        # index of dynamite_gray_run_4_table
+40 b dyn_saved_stage # ram_stage kept while the scene sets it to 8 (dynamite_start, dynamite_end)
+41 b dyn_saved_area  # ram_stage_area kept the same way
+46 b dyn_players     # copy of ram_players_joined taken by dynamite_start
+16 w dyn_gray_pass   # dynamite_gray_run: 0xc at the start, one taken each time +0x18 runs out; passed to dynamite_gray_step in d7
+18 w dyn_gray_time   # counted down from 0xf in each pass; passed to dynamite_gray_step in d6
+1a w dyn_time        # 0x168 from dynamite_run_3_00, counted down to 0 by dynamite_run_3_02
+1c b dyn_gray_go     # not 0: dynamite_gray_run_4_00 starts the gray steps; dynamite_continue_check does nothing once it is set
+1d b dyn_continue    # set to 1 by dynamite_continue_check when +2 of ram_p1_task or ram_p2_task is 4
+20 w dyn_scroll1_x   # the words dynamite_video_save keeps and dynamite_video_restore puts back: ram_scroll1_x
+22 w dyn_scroll1_x_vbl # ram_scroll1_x_vbl
+24 w dyn_scroll1_y   # ram_scroll1_y
+26 w dyn_scroll1_y_vbl # ram_scroll1_y_vbl
+28 w dyn_scroll2_x   # ram_scroll2_x
+2a w dyn_scroll2_x_vbl # ram_scroll2_x_vbl
+2c w dyn_scroll2_y   # ram_scroll2_y
+2e w dyn_scroll2_y_vbl # ram_scroll2_y_vbl
+30 w dyn_scroll3_x   # ram_scroll3_x
+32 w dyn_scroll3_x_vbl # ram_scroll3_x_vbl
+34 w dyn_scroll3_y   # ram_scroll3_y
+36 w dyn_scroll3_y_vbl # ram_scroll3_y_vbl
+38 w dyn_video_control # ram_video_control
+3a w dyn_layer_control # ram_layer_control
+3c w dyn_p1_82       # +0x82 of ram_player1_obj
+3e w dyn_p2_82       # +0x82 of ram_player2_obj
+42 w dyn_screen_left # ram_screen_left
+44 w dyn_screen_y    # ram_screen_y
+
+# High score entry: fields of the player task work area (ram_p1_task, ram_p2_task; a6 in the
+# hiscore_ routines, which player1_task and player2_task call through hiscore_entry_run).
+@scope hiscore
+20 w hs_step         # index of hiscore_entry_step_20_table (0 rank check, 2 entry, 4 wait, 6 end)
+22 w hs_blink_step   # index of hiscore_letter_blink_22_table; cleared when the letter or the position changes
+28 b hs_running      # 1 from hiscore_entry_run, cleared by step 6: the run loop ends
+29 b hs_rank         # d0 of hiscore_rank (4 or more: no entry)
+2a w hs_time         # 0x384 frames for the entry, then 0x78 for the wait of step 4; hiscore_blink_rate takes the blink time from its bits 7 to 9
+2c b hs_blink_time   # frames of a blink step, from hiscore_blink_rate_data
+2d b hs_repeat_time  # frames before a held direction moves again (0xa after a new press, then 7)
+2e l hs_initials     # the three letters and a 0 byte (0x20202000 at the start); hiscore_letter_store writes at offset +0x34
+32 b hs_letter       # index into hiscore_letter_set
+34 b hs_position     # which of the letters is being entered
+
+# The class 0xc object (ram_unique_obj; a6 in the unique_obj_run routines).
+@scope unique
+02 b obj_state       # first level of the dispatch of each type
+03 b obj_substate    # second level
+04 b obj_step        # third level
+05 b obj_step2       # fourth level
+0a l obj_y           # y as 16.16 (type 1 adds +0x80 to it)
+13 b obj_type        # index of unique_obj_run_13_table
+1e b obj_timer       # frame counter, counted down by the steps
+1f b obj_timer2      # type 1: frames before sound 0x31 in step 4
+80 l uq1_step_y      # type 1: 16.16 step added each frame to its y and, in step 4, to the y and depth of both players (0xfffd0000 going down by 0x40 a frame in step 0, 0x30000 in step 4)
+
+# The work areas of player1_task and player2_task (ram_p1_task, ram_p2_task; a6 in their routines).
+# The high score entry fields of the same areas are in the hiscore scope.
+@scope ptask
+02 w pt_step         # index of the playerN_task_2_table dispatch (set as a long together with +4)
+04 w pt_substep      # index of the _4_ tables of each step
+06 w pt_step_6       # index of the _6_ table of step 2 sub-step 2 (cleared as a long with +8 by the steps)
+10 w pt_step_10      # index of the _10_ table of step 0
+12 w pt_step_12      # index of the _12_ table of step 0
+16 w pt_bar_attr     # word that p1_bar_draw and p2_bar_draw pass to life_bar_draw (0: no bar); 0x185 from the _12_06 routine
+18 w pt_bar_name     # word for bar_name_tiles_put (0: the first word of the char_bar_name_ptrs entry)
+
+# Shared routines whose own code fixes the meaning of the offsets they use, whatever object or work
+# area the caller passes in a6: they take the common names. Each was read before it was listed.
+@routines obj_anim_start obj_anim_step obj_anim_step_back
+@routines obj_move_by_table obj_move_by_entry obj_move_x_friction
+@routines obj_collide_at_dx obj_shift obj_shift_plain obj_stage_collide obj_container_block obj_check_on_screen
+@routines obj_draw_queue
+@routines obj_draw_list_0 obj_draw_list_1 obj_draw_list_2 obj_draw_list_3 obj_draw_list_4 obj_draw_list_5 obj_draw_list_6 obj_draw_list_7 obj_draw_list_8 obj_boxes_update
+
+# The 0x40-byte objects of ram_obj40 (run by obj40s_run with a6 = the slot). Only these names
+# apply to the obj40_type_N routines and the routines only they call.
+@scope obj40
+01 b o40_shown       # state 2: 1, or below 0x10 frames the obj40_type_N_2_02_data byte for the frame (0: not drawn)
+02 b obj_state       # first level of the state dispatch of each type
+03 b obj_substate    # second level, in state 0
+06 l obj_x           # x as 16.16 (obj40_move_decel adds the x speed)
+0a l obj_y           # y as 16.16
+12 b obj_class       # 0x14 from obj40_free and obj40s_clear
+13 b obj_type        # index of the type table of obj40s_run
+14 b obj_variant     # picks the list of 8-byte entries read in state 0 (obj40_type_N_2_00_3_00_data)
+15 b obj_param       # number of the entry in that list
+16 w o40_x_speed     # x speed, 8.8, from the entry (negated when +0x36 is not 0); +0x18 is taken from it each frame
+18 w o40_x_decel     # x speed change per frame (its low byte +0x19 comes from the entry)
+1a w o40_y_speed     # y speed, 8.8, from the entry; +0x1c is taken from it each frame
+1c w o40_y_decel     # y speed change per frame (low byte +0x1d from the entry)
+1e w o40_time        # frames left (low byte +0x1f from the entry); state 2 counts it down and ends below 0
+2e b o40_anim_back   # from the entry: not 0 steps the animation with obj_anim_step_back
+
+# More handler fields that keep the meaning of the common name in the types listed.
+@scope handler 02 03 2f 3a
+1f b obj_timer2      # second frame counter, loaded and counted down
+@scope handler 17 38
+61 b obj_invuln      # set to 1 when the object comes on screen
+@scope handler 13 16 1b 2c
+15 b obj_param       # byte set by the routine that makes the object; read as a table index or flag
+
+@scope handler 00
+60 w h00_60          # word index of the variant: 2 is added under a mask (3, 7 or 0xf) each step; handler00_palette_step loads it from handler00_palette_step_data and uses it as the offset into handler00_palette_step_data_2
+
+# The work area of the test mode (ram_test_work; a6 in test_main_step and the pages it dispatches to).
+@scope testwork
+02 w tw_substep      # index of the _2_ tables of test_main_step
+04 w tw_page_step    # index of the _4_ table of the page shown (test_color_page_4_table, test_dip_page_4_table and the others)
+
+# The work area of select_task (ram_select_screen; a6 in the select_step routines).
+@scope select
+02 w sel_state       # index of the select_step_2_table dispatch
+0a w sel_countdown   # 0x258 at the start, counted down by state 2; "Charsel countdown timer" in zengfr/romhack FinalFightAE known_addresses
+0c b sel_players     # bit 0 player 1, bit 1 player 2: which players the states handle
+0e b sel_stage       # copied to ram_stage by state 4
+0f b sel_area        # copied to ram_stage_area by state 4
+
+# The work area of area_spawner_run (ram_area_spawner).
+@scope areaspawner
+02 b asp_state       # index of the area_spawner_step_2_table dispatch
+20 l asp_list        # pointer into the list the spawner runs
+24 w asp_command     # word of the current list entry: index of the _24_ table
+
+# What a0 to a4 point to at the start of a routine and of the routines named after it (its dispatch
+# entries), for name_new_objects in gen.py. Each line is from the routine's comment in names.txt and
+# its call sites.
+@entry player_attack_hit a1 player a3 common
+@entry attacker_hit_player a1 common a3 player
+@entry pvp_depth_check a1 player a3 player
+@entry hit_target_ready a3 common
+@entry weapon_hit_scan a1 common a3 common
+@entry player_state_clear a4 player
+@entry player_char_set a4 player
+@entry player_tables_set a4 player
+@entry player_place_start a4 player
+@entry player_hp_full a4 player
+@entry player_hp_stage_refill a4 player
+@entry obj_draw_by_class a0 common
+@entry container_point_hit a0 common
+@entry container_top_check a0 common
+@entry weapon_hit_damage a1 common a3 common
+@entry drop_in_damage_put a3 common
+@entry obj_draw_sprites a0 common
+@entry obj_draw_fmt a0 common
+@entry debug_body_box a0 common
+@entry attack_vs_body a1 common a3 common
+@entry attack_vs_attack a1 common a3 common
+@entry hit_damage_apply a1 common a3 common a2 attackbox
+@entry hit_damage_by_distance a1 common a3 common
+@entry player_attack_clash a1 player a3 player
+@entry player_grip_scan_list a0 common
+@entry weapon_player_hit_by_type a3 common a1 player
+@entry obj_hit_lists_push a0 player
+@entry hit_list_push_target a0 player
+@entry hit_list_push_attacker a0 player
+
+# Fields added from a review of the operands that were still numeric (each comment names the routines that show the use).
+@scope targetbar
+1c w tbar_hp_max     # third word of the target queue entry (the object's +0x1c, target_queue_p1_put), stored at loc_05B2F0/loc_05B338 of the target bar code (a4 = queue entry +2, or the object +0x18 on the paths that take the gripped object or ram_boss_current); life_bar_draw draws +0x18 against it with a4 = the bar work area
+1a w tbar_hp_last    # second word of the target queue entry (the object's +0x1a), stored by the same two places; the same word is also stored to +0x18 (tbar_hp) by the next instruction (move.w (a4),(0x1a,a6) then move.w (a4)+,(tbar_hp,a6)), so the bar's +0x18 and +0x1a both hold the object's +0x1a
+00 b tbar_active     # 1 when target_bars_run_target_bars_step_02 takes an object to show, 0 when it has none or the player is not active, -1 from the state at loc_05B412 (under dat_05B39E) when its time runs out, 0 again from loc_05B432; tested with tst.b (a6) by the same routines
+01 b tbar_01         # target_bar_1_clear clears it when it is not 0; no other (0x1,a6) access in the target bar routines (no writer of a nonzero value found)
+@scope common
+4e w obj_child_header # low word of the address of the object's header in ram_child_headers: obj_clear keeps it across the clear, obj_child_alloc and obj_child_alloc_a3 load it with movea.w and take the block's first child from header +2
+68 b obj_hit_landed  # bit 0 set in the attacker when its attack box hits (ori.b #1 in 16 places of player_attack_hit_*, attacker_hit_player_*, the code after pvp_depth_check, player_attack_clash; enemy03_land_hit on a6); cleared at the start of a move and tested later by player_sub_both_buttons_14_0N_4_00 / _14_00_4_04 (HP -8 when set), enemy_type_03 (_15_0a_4_04, _4_08_5_00/_02, _4_12_5_00/_04, enemy03_land_hits) and boss_type_1 (_a3_08_5_00/_02/_04). No other (0x68,aN) use on an object was found
+2b b obj_frame_weapon # low byte of obj_frame_2 (0x2a w, overlaps it): & 0x7f picks the weapon position entry, bit 7 drops the weapon (weapon_follow_holder, weapon_follow_holder_anim, weapon4_follow_holder, weapon4_follow_holder_anim, weapon0_holder_flash_88_02 read it from the holder a0; player_sub_weapon_release_4_02 and enemy_type_05_2_02_3_02_4_0c_5_04 (ori 0x80) on a6; handler17_follow_80 and handler_type_17_14_00_2_02 read it from the followed object). 11 uses as (0x2b,aN). The meaning is taken from the obj_frame_2 comment and the readers named there; this slice checked only the enemy 05 and handler 17 uses
+@scope obj40
+00 b obj_active      # slot in use: obj40s_run skips a slot whose +0 is 0; the debris spawners set 1 after obj40_alloc (obj_debris_spawn_entry, debris_spawn_45da, obj_debris_spawn_at, parts_debris_spawn_d4)
+36 b o40_x_negate    # not 0: obj40_type_0_2_00_3_00 negates +0x16 and +0x18 after loading them; obj_debris_spawn_entry stores the maker's obj_hit_dir here, debris_spawn_45da and obj_debris_spawn_at store d2
+3c b o40_anim_row    # rng_next & 3 from the four debris spawners (one value for all pieces of a call); obj40_type_0_2_00_3_02 and obj40_type_1_2_00_3_02 take it times 8 plus +0x15 as the index of the animation number table
+2f b obj_palette     # obj40_type_1_2_00_3_00 sets 0x1f for variants 6 and above
+@scope player
+90 b plr_bonus_step  # index of bonus_life_update_90_table: 0 until the first bonus life is given (then bonus_life_next and +2), 2 afterwards (bonus_life_check only while word 2 of ram_bonus_life_table is not 0); cleared by player_score_reset (names.txt)
+41 b plr_grip_draw_first # read by obj_draw_by_class_a0_12_00 while obj_grip is 1: negative = this object is drawn (obj_draw_with_children) before the gripped one, else the gripped one first; -1 from player_grip_scan (loc_00BE84), player_grip_a_sub_6/_8, player_grip_b_sub_6/_8/_a/_c step 0; 0 from player_grip_a_sub_2 and player_grip_b_sub_2 step 0; obj_frame_flags copied in player_grip_b_sub_c_4_04; cleared by player_state_clear. Not for the common scope: test_pattern_p1_play uses +0x41 of the same slot as the index of test_pattern_p1_play_41_table. Enemy type 03 and boss types 2, 3, 4, 7 write 0 / -1 to their +0x41 too (enemy_type_03_2_02_42_02_3_02_4_00, boss2/3/4_gripped_3_04_4_00, boss_type_7_2_02_3_00)
+8a b plr_moved_far   # players_moved_update: every 4th frame, for one player in turn, d0 of players_moved_far (1 when x moved 0x10 or more or the depth 8 or more since the last check), the other player's byte 0; 0 on other frames; cleared by player_state_clear. No reader by this offset was found
+8d b plr_other_char  # character obj_variant of the other player (players_push_apart_run, every frame); read only by the code without reference at loc_00C0C6 in player_move_tables_set; cleared by player_state_clear
+8f b plr_push_dir    # players_8f_set writes 8; players_push_apart_run clears it, players_push_apart sets bits 0-3 by the side the other player is on, then player_8f_map replaces the value with the player_8f_map_data byte (0-7, 8 for none); read only by the code without reference at loc_00BF8C (player_dir_from_input, compared with obj_dir) and loc_00C0C6 (player_move_tables_set); cleared by player_state_clear
+@scope spawner
+18 l sp_wave_end     # long from the wave header (loc_005DC0, after scroll_spawner_cmd_goto): when the wave is done or +0x10 runs out, step _4_00 reads the next command word from this address; scroll_spawner_rewind sets +6 to it plus 4
+0c w sp_wave_objs    # second word of the wave header (loc_005DC0): wave_done_check gives 0 when the number of free slots among the ram_wave_ptr objects equals it; scroll_spawn_alloc takes one when an entry with +2 set is left out by spawn_entry_two_check; scroll_spawn_place adds an object to ram_wave_ptr only while it is not 0
+12 w sp_12           # third word of the wave header (loc_005DC0); not 0: step _4_02_14_00_5_00 takes a handler object (list_pop_a4) and sets its type to 2
+00 b sp_active       # spawn_entry_a3_6_10 tests it with a4 = ram_scroll_spawner and, when 0, runs the place code loc_0061BA on the work area (+0 = 1)
+@scope child
+2e b obj_facing      # 0 right, 1 left: copied from the maker by hit_child_0, hit_child_1, hit_child_3, grip_hit_child_put, obj_child_spawn_offset, boss2_child_put; obj_draw_sprites (a0 = the child, from obj_draw_with_children) mirrors the frame by it
+@scope handler 3a
+50 w obj_x_speed     # 0x3c0 from ending_task_mode_state_02_mode_step_00; ending_task_mode_state_02 calls obj_move_x_friction with a6 = this object (ram_ending_obj) every frame
+52 w obj_x_friction  # 0xd from ending_task_mode_state_02_mode_step_00, for the same obj_move_x_friction call
+@scope handler 00
+15 b h00_time_index  # variant 0: index of the handler_type_00_14_00_2_02_data word (2 at init; state 2 adds 1 each time obj_timer runs out, back to 0 at 0x12)
+1f b h00_group       # variant 0: low byte of that data word, written together with obj_timer by one word move (0, 4, 8 or 0xc; 0 at init); handler00_palette_step adds it to +0x36 as the offset into handler00_palette_step_data
+36 b h00_phase       # variant 0: 0 at init, flipped between 0 and 2 after each handler00_palette_step call of state 2; the other part of that offset
+@scope ptask
+00 b pt_player       # 0 from player1_task, 1 from player2_task (after p_task_clear); pN_continue_text_erase picks target_bar_p1_reset or target_bar_p2_reset by it, pN_task_char_same the other player's object
+01 b pt_hp_cost      # 1 from player_task_1_set (ram_p1_task+0x1 / ram_p2_task+0x1, at the end of player_sub_both_buttons_14_00_4_04 after HP - 8); cleared by playerN_task_2_00_10_00 and _10_02; _10_02 tests it when HP fell, both branches then do the same redraw
+0a b pt_count        # counter of the steps: step 0 the continue digit 9 to 0 (pN_continue_count_step, drawn by pN_continue_digit_draw); step 2 the 0x3b frames between the two join prompts; step 4 the select digit 5 to 0 (pN_select_count_step, pN_select_digit_draw); step 6 written and counted as a word with +0xb (0x78 frames, playerN_task_2_06_4_00 / _4_02)
+0b b pt_count_time   # frames left of the current digit: 0x4b in step 0 (1 from pN_continue_button_check on a new button press), 0x3b in step 4
+0c b pt_char_kept    # plr_char_pick of the player kept by playerN_task_2_04_4_04 over pN_task_rejoin and written back after it
+14 w pt_hp_seen      # obj_hp of the player at the last check (playerN_task_2_00_10_00 copies it, _10_02 compares each frame and calls player_bar_draw when it differs; cleared when ram_area_clear is negative)
+@scope hiscore
+00 b pt_player       # the same byte: index of hiscore_rank_addrs and hiscore_letter_addrs (hiscore_rank_erase, hiscore_rank_draw, hiscore_letter_alt, hiscore_letter_draw)
+24 l hs_24           # cleared by hiscore_entry_run with hs_step; no other use of +0x24 to +0x27 was found in the hiscore_ routines
+@scope handler 03
+60 w h03_offset      # shake offset: 4 at init, a word of handler_type_03_2_02_data_2 by timer +0x1e every 4 frames, negated every frame and passed in d0 to the shake_move_* routine picked by +0x14; cleared at the end; screen_shake_start reads it back and clears it (handler_type_03_2_00, handler_type_03_2_02, screen_shake_start)
+@scope handler 06
+70 w h06_toggle      # 0 at the end of state 0; 0 or 2, switched (eori 2) by state 2 sub-state 4 when timer +0x1e runs out; handler06_block_put adds it to variant * 4 as the index into handler06_block_put_data_2
+@scope handler 08
+82 w h08_width       # low word of the long stored at +0x80 by init from handler_type_08_2_00_data (0x70 with half width 0x38, 0x60 with 0x30): handler08_player_block leaves the player alone when player x - x + h08_half_width is above it (unsigned)
+@scope handler 18 19 24 31 32 3a
+01 b obj_on_screen   # set to 1 by hand (handler_type_18_14_01_2_00, handler_type_19_14_00_2_00, handler_type_19_14_01_2_00, handler_type_24_2_00, handler_type_31_2_00, handler_type_32_2_00, handler_type_3a_14_set_2_02); obj_draw_sprites tests +1 of the object it draws and obj_sound tests +1 of a6
+@scope handler 18
+2a w obj_frame_2     # handler_type_18_14_01_2_00 copies the long at frame +2 here, the same store as obj_anim_start (which writes this field of every handler object it is called for)
+30 w obj_frame_x     # handler_type_18_14_01_2_00 copies frame word +6 here, the same store as obj_anim_start
+43 b obj_grip_entry  # handler_type_18_14_01_2_00 copies byte 1 of the frame here; no reader in the handler 18 routines was looked for (unverified use)
+@scope handler 21
+50 w obj_x_speed     # 0x300 from handler_type_21_2_02_14_04_3_06; _3_08 runs obj_move_x_friction and waits for it to be 0
+52 w obj_x_friction  # 0x18 from handler_type_21_2_02_14_04_3_06, used by obj_move_x_friction
+@scope handler 2f
+2f b obj_palette     # 9 at init (handler_type_2f_2_00); every 3 frames the next byte of handler_type_2f_2_02_data by h2f_count (handler_type_2f_2_02), then obj_draw_if_on_screen
+2a w obj_frame_2     # boss3_trail_put copies the long obj_frame_2 of the boss to +0x2a of the type 0x2f object it puts
+30 w obj_frame_x     # boss3_trail_put copies obj_frame_x of the boss
+61 b obj_invuln      # set to 1 by boss3_trail_put (the boss's own obj_invuln gets -1 in the next instruction)
+@scope handler 2a 3a
+54 w obj_y_speed     # y speed, 8.8: handler2a_y_step and handler3a_y_step add it << 8 to y; 0xff80, 0xff00, 0x200 in type 2a (handler_type_2a_2_00, _2_02_3_00, _2_02_3_0e), a word of handler_type_3a_14_set_2_00_data by rng_next & 6 in type 3a
+@scope enemy 00 01 02
+80 b e012_thrown_hit # thrown (enemy_gripped_3_06): cleared at step 0 (_4_00); step 2 sets it to 1 once it took held_damage with hit type 7 on the stage collision and tests it again on landing (as e03_thrown_hit +0xa7 of type 03)
+@scope child 3 6
+36 b child_flip      # not 0: the x speed child_x_speed is negated when it is set (child_type_3_2_02_3_00, child_type_3_2_02_3_02, child_type_6_2_02_3_00, child_type_6_2_02_3_02); the containers copy their obj_dir to it when they put the child (container_type_01 / _08 / _0a _2_04_3_00: type 3; container_type_07_2_04_3_00: type 6)
+@scope container 09
+80 l cnt09_attacker  # address of the object a1 that hit it, stored by container09_hit_depth together with its type +0x13 at +0x84
+@scope child 2
+1a l child2_start_y  # copy of the long y taken at init (child_type_2_2_00); no reader of it was found (only (0x1a,a6) access in the child type 2 code)
+2d b obj_attack_box  # attack box id from the animation frame (obj_anim_start / obj_anim_step write the long at +0x2a); child_type_2_2_02_3_00 runs obj_check_on_screen only while it is not 0 and clears child_shown otherwise (the same test in the unreferenced loc_055968 and loc_05599C)
+@scope unique
+00 b obj_active      # unique_obj_run does nothing while it is 0; cleared by unique_obj_run_13_00_2_06 and unique_obj_run_13_01_2_04
+01 b obj_on_screen   # set to 1 by unique_obj_run_13_01_2_00 before obj_anim_start (as the handler types that set it by hand; obj_draw_sprites tests it)
+@scope select
+00 b sel_choosing    # bit 0 player 1, bit 1 player 2: copy of ram_players_joined at the start (select_task), set by select_p1_join / select_p2_join, cleared (bclr d7) by select_confirm; state 2 ends when it is 0 (select_step_2_02); select_cursor_attr picks the attribute by it
+10 w sel_p1_cursor   # cursor position of player 1: 0, 2 or 4 (0 at the start and on join; select_cursor_right adds 2 and wraps after 4, select_cursor_left subtracts 2); state 2 stores it >> 1 to ram_player1_obj+0x81 (plr_char_pick) at its end
+18 w sel_p2_cursor   # the same for player 2 (4 at the start and on join), stored >> 1 to ram_player2_obj+0x81
+@scope testwork
+00 w tw_step         # index of test_main_step_0_table (0 menu text, 2 menu, 4 the item +2); 4 from test_menu_select, 0 from test_exit_check (all raw-encoded lines)
+06 w tw_item         # index of test_io_item_6_table and test_char_page_4_04_6_table; test_cursor_draw copies +0xc here on a new player 1 button 1 press; cleared by test_menu_select and test_exit_check
+08 w tw_item_step    # index of the _8_ tables (test_io_item_6_00_8_table, test_io_item_6_02_8_table, test_char_object_8_table, test_char_scroll1_8_table, _scroll2_, _scroll3_); cleared by test_cursor_draw, 2 after the item's text is queued
+0a w tw_menu_row     # row of the main menu, 0 to 8 in steps of 2 (test_menu_move); test_menu_select draws tile 0x443f at 0x9086b0 + 4 * it and copies it to +2; test_row_mark_clear
+0c w tw_cursor       # row of the sub-menu, steps of 2: masked with 2 by test_io_menu_move, with 6 by test_char_menu_move; test_cursor_draw and test_cursor_erase use 0x908698 + 4 * it; cleared by test_io_page_4_00 and test_char_page_4_00
+0e w tw_obj_view     # index of test_char_object_8_02_e_table; test_obj_grid_put jumps to test_obj_grid_put_wide when it is not 0, test_palette_next tests it the same way; 2 from test_char_object_8_02_e_00_10_02 (start 1), 0 from test_char_object_8_02_e_02_10_02
+10 w tw_obj_step     # index of test_char_object_8_02_e_00_10_table and test_char_object_8_02_e_02_10_table; 2 after the grid is drawn (test_obj_view_draw, test_char_object_8_02_e_02_10_00), 0 when +0xe changes
+12 b tw_stage        # test_char_object_8_02_e_00_10_02 (loc_05F9D8, player 2 button 1): plus 1, 0 past 9, copied to ram_stage and printed at 0x90888c, then stage_palettes_load; cleared by test_char_page_4_00 (as a word by test_task_main)
+14 w tw_step_14      # index of test_sound_code_14_table (0 prints code 0, 2 runs; cleared by test_io_item_6_02_8_00); in test_char_scroll1_8_02 toggled between 0 and 2 as the index of test_char_scroll1_8_02_14_table and test_char_scroll1_8_02_data (cleared by test_char_scroll1_8_00)
+16 b tw_sound_wait   # test_sound_code_14_02: plus 1 and masked with 7 each frame; the inputs are read when it is 0; cleared by test_sound_code_14_00
+@scope testpattern
+41 b tp_draw_list    # test_pattern_p1_play: times 4 the index of test_pattern_p1_play_41_table (0 obj_draw_list_4, 1 obj_draw_list_6); ram_player1_obj+0x41 is cleared by test_b2_run_game_step_02_game_substep_00 and toggled between 0 and 1 by _substep_02 when test_p2_buttons returns -1
+@scope layer
+44 b layer_stage_count # count of the stage and area routines, taken 1 at a time: frames in scroll2_stage_run_stage_03_stage_area_01_40_04/_06 (from rng tables), scroll3 stage 1 area 1 (_40_02_41_ routines, _40_06 with 0x3c) and area 3 (0x78); 0xc speed steps in scroll3_stage_run_stage_01_stage_area_00_40_02 (shifted left 8 and added to layer_x_rate); written as a word with +0x45 (0xa1e, clr.w)
+45 b layer_stage_count2 # scroll3_stage_run_stage_01_stage_area_01_40_04: counted down, reloaded with 0x1e; at 0 layer_x_rate loses 0x200 and +0x44 is counted down (0x1e from the word 0xa1e written at +0x44)
+46 w layer_stage_46  # scroll 3 stage 1 area 0: +0x44 added each frame, cleared when it reaches +0x4a; area 1: 1 from the _41_00 routines, added to ram_screen_y and negated each frame by the _41_02 routines
+48 b layer_stage_48  # scroll 3 stage 1 area 0: byte of scroll3_stage_run_stage_01_stage_area_00_40_02_41_00_data added to ram_screen_y by _41_00 and taken off by _41_02; area 1: 2 from the _41_02 routines, counted down by the _41_06 routines, which go back to sub-step 4 while it is not 0
+49 b layer_stage_49  # scroll3_stage_run_stage_01_stage_area_01_40_04 sub-steps: frame count (rng table byte, then 3), used as +0x44 is in the _40_02 sub-steps
+4a w layer_stage_4a  # scroll3_stage_run_stage_01_stage_area_00: 0x2d0 from _40_00; when +0x46 reaches it, 0x3c is taken off and +0x44 is counted down
+4c w layer_stage_4c  # scroll3_stage_run_stage_01_stage_area_00: 0x168 from _40_00, counted down by _40_02; at 0 sound 0x33 and ram_stage_loop_sound cleared
+22 w layer_tile_x_off # offset of the tile's column inside its tile block: (x & 0xf0) >> 2 from scroll2_map_addr, (x & 0xe0) >> 3 from scroll3_map_addr; scrollN_column_next and scroll2_column_next_b add it to the address of the next block
+24 w layer_tile_y_off # offset of the tile's row inside its tile block: (y & 0xf0) << 2 from scroll2_map_addr, y & 0xe0 from scroll3_map_addr; scrollN_row_next and scroll2_row_next_b add it to the address of the next block
+
+# Register kinds at entry from the same review (the callers are named in the batch history).
+@entry lives_draw a4 player
+@entry player_status_draw a4 player
+@entry player_bar_draw a4 player
+@entry p1_bar_draw a4 player
+@entry p2_bar_draw a4 player
+@entry target_queue_put_a0 a0 common
+@entry target_queue_p1_put a3 common
+@entry target_queue_p2_put a3 common
+@entry drop_in_damage_bosses a3 common
+@entry drop_in_damage_enemies a3 common
+@entry time_over_player a0 player
+@entry spawn_obj_place a4 common
+@entry hit_sound_by_class a3 common
+@entry hit_damage_spot_check a1 player
+@entry container_hit_sound a3 common
+@entry hit_damage_plain a1 common a3 common a2 attackbox
+@entry hit_damage_1 a3 player
+@entry hit_damage_eighth a1 player a3 player
+@entry hit_dir_set a1 player a3 common
+@entry hit_dir_from_x a1 common a3 common
+@entry hit_score_put a1 player
+@entry hit_child_0 a1 common
+@entry hit_child_3 a1 common
+@entry hit_child_place a4 child
+@entry hit_damage_by_class a1 common a3 common
+@entry player_item_effect a0 common
+@entry player_front_group a0 common
+@entry player_42_check a0 player
+@entry player_start_setup a4 player
+@entry player_score_reset a4 player
+@entry player_difficulty_load a4 player
+@entry player_ending_clear a4 player
+@entry ending_player_setup a4 player
+@entry player1_task a4 player
+@entry player2_task a4 player
+@entry p1_continue_button_check a4 player
+@entry p1_char_input a4 player
+@entry p1_char_prev a4 player
+@entry p1_char_next a4 player
+@entry p1_task_char_same a4 player
+@entry p1_char_portrait_draw a4 player
+@entry p1_char_confirm_check a4 player
+@entry p2_continue_button_check a4 player
+@entry p2_char_input a4 player
+@entry p2_char_prev a4 player
+@entry p2_char_next a4 player
+@entry p2_task_char_same a4 player
+@entry p2_char_portrait_draw a4 player
+@entry p2_char_confirm_check a4 player
+@entry hiscore_entry_step a4 player
+@entry hiscore_letter_move a4 player
+@entry hiscore_letter_enter a4 player
+@entry hiscore_rank a4 player
+@entry score_extremes_update a4 player
+@entry hiscore_insert a4 player
+@entry debug_mark_pos a0 common
+@entry debug_mark_origin a0 common
+@entry debug_attack_centre a0 common
+@entry debug_body_centre a0 common
+@entry debug_attack_box a0 common
+@entry child_block_link a1 common
+@entry grip_hit_type_set a3 common
+@entry grip_hit_damage a3 common
+@entry grip_damage_a a3 common
+@entry grip_damage_b a3 common
+@entry handler08_player_block a0 player
+@entry handler17_owner_place a2 common
+@entry enemy_obj_a0_near a0 player
+@entry obj_a0_close a0 player
+@entry obj_face_a4_far a4 player
+@entry obj_face_a4 a4 player
+@entry enemy_target_8a_read a4 player
+@entry enemy_at_probe_point a4 player
+@entry enemy_move_to_probe_point a4 player
+@entry enemy_follow_speed_ease a4 player
+@entry player_probe_update a2 player
+@entry player_x_dist a0 player
+@entry enemy03_obj_near_80 a0 player
+@entry enemy03_side_point_retry a2 player
+@entry enemy03_player_close a0 player
+@entry enemy04_obj_near_80 a0 player
+@entry enemy04_side_point_retry a2 player
+@entry enemy05_weapon_hold a4 common
+@entry enemy06_obj_near_80 a0 player
+@entry enemy06_sub8_chance a3 common
+@entry enemy06_side_point_retry a2 player
+@entry boss0_player_near_50 a0 player
+@entry boss1_nearer_obj a0 common a1 common
+@entry boss1_weapon_check a0 common
+@entry boss1_player_near_50 a0 player
+@entry boss3_player_side_count a0 player
+@entry boss_type_7_2_02_3_00 a4 player
+@entry boss7_player_x a0 player
+@entry time_bonus_add_p1 a0 player
+@entry time_bonus_add_p2 a0 player
+@entry type2e_near_x a0 player
+@entry handler2e_x_far a0 player
+@entry handler_type_30_demo_number_00 a4 common
+@entry handler_type_30_demo_number_01 a4 common
+@entry handler_type_30_demo_number_02 a4 common
+@entry enemy_target_state a4 player
+@entry enemy_target_x_range a4 player
+@entry enemy03_land_hit a3 player
+@entry enemy03_land_damage a3 player
+@entry enemy05_player_check a0 player
+@entry enemy05_near_40 a0 player
+@entry boss3_player_check a0 player
+@entry boss3_near_60 a0 player
+@entry boss3_near_80 a0 player
+@entry boss3_player_check_b a0 player
+@entry boss3_near_60_b a0 player
+@entry ride_obj_resting a0 player
+@entry ride_lift_obj a0 player
+@entry select_cursor_move a4 player
+@entry select_confirm a4 player
+
+# Records outside the object slots. '@pool RAM_NAME KIND' says that a register loaded with that address points to a KIND record.
+@scope taskslot
+00 b task_state      # 0 free; 1 waiting (irq2_vblank and queue_task count +1 down and set 4 at 0); 2 from trap3_handler with d0 = 0; 4 resumed by task_scheduler from the saved sr/pc/usp (trap4_handler sets it); 8 running (set by both resume routines); 0xc new, started at the routine +4 with the stack +0xc (task_start_gfx, trap7_handler write the word 0x0c00 at +0); task_scheduler runs a slot when it is 4 or more
+01 b task_wait       # frames left in state 1 (trap3_handler stores d0 as the low byte of the word at +0; irq2_vblank and queue_task count it down); task_start_gfx stores the argument d0 here and the started routine reads it from a0 (typed_text_run, palette_fade_task)
+02 w task_sr         # sr saved from the exception frame by trap3_handler and trap4_handler; pushed again by the state 4 resume code before rte
+04 l task_pc         # pc saved by trap3_handler and trap4_handler (state 4 resume pushes it); start routine for state 0xc (task_start_gfx and trap7_handler store a0, the start code jumps to it)
+08 l task_usp        # usp saved by trap3_handler and trap4_handler, loaded by the state 4 resume code
+0c l task_stack      # long from game_init_data, one per slot (game_init); loaded into usp by the state 0xc start code
+@pool ram_task_slots taskslot
+@scope coinslot
+00 w coin_history    # coin input bit of the last 4 frames, newest in bit 0 (coin_edge_detect builds it from ram_system_inputs +3 to +0); state 0 waits for bits 0-1 = 01, state 2 for bit 0 = 0
+02 b coin_uncounted  # coins not yet sent to the coin counter: coin_insert adds one, coin_counter_pulse takes one and sets the counter bit
+03 b coin_partial    # coins toward the next credit (coin_insert adds one while ram_credits is below 9, clears it when it reaches +6)
+04 b coin_pulse_time # 0x3c from coin_counter_pulse when it sets the counter bit; counted down each call, the bit is cleared at 0x1e
+05 b coin_state      # index of coin_slot_update_a0_5_table (0 wait for the input, 2 input held, 4 reset)
+06 b coin_per_credit # coins for one step of credits: high byte of the coin_dips_load_data word (coin_dips_load writes +6/+7 as a word; 0x0101 with ram_two_coins_start); coin_insert compares +3 with it
+07 b coin_credits    # credits added to ram_credits when +3 reaches +6 (coin_insert)
+08 b coin_hold_time  # 0x31 when state 0 sees the input; state 2 counts it down while the input is held and calls coin_insert at release only when it is not 0; state 4 clears it
+@pool ram_coin_slot1 coinslot
+@pool ram_coin_slot2 coinslot
+@scope recwork
+00 l rec_ptr         # pointer to the current (count, input) byte pair; 2 is added for each new pair
+04 w rec_left        # bytes left for recording: 0x7ffe from input_rec_start, 2 taken per new pair; input_rec_put ends the recording at 0 (outside test mode with DSWA bit 6)
+06 w rec_frames      # input_rec_put in test mode with DSWA bit 6: word counted down each frame, the recording ends at 0; input_rec_play_one uses the byte at +6 as the frames left of the current pair (loaded from the pair's count byte)
+@pool ram_rec_p1 recwork
+@pool ram_rec_p2 recwork
+@scope hitlist
+00 w hl_room         # free entries: tested before a push, one taken per push (hit_list_push_target_12_02 loc_00341C, hit_list_push_attacker_12_02 loc_0035A2)
+02 l hl_top          # stack pointer of the list: the object address word is pushed with move.w a6,-(a3) and the pointer stored back
+06 w hl_depth_min    # targets list only: a negative depth difference (object minus player) is accepted when it is not below this word (unsigned compare)
+08 w hl_depth_max    # targets list only: a positive depth difference is accepted up to this word; obj_hit_lists_push does nothing while it is 0
+0a w hl_x_add        # targets list only: added to the x difference (object minus player) before the compare with +0xc
+0c w hl_x_width      # targets list only: the x difference plus +0xa must not be above it (unsigned)
+@pool ram_p1_attack_targets hitlist
+@pool ram_p2_attack_targets hitlist
+@pool ram_p1_attackers hitlist
+@pool ram_p2_attackers hitlist
+@scope hitbox
+00 l hbox_data       # pointer to the box data picked from hit_box_build_data by class +0x12 and type +0x13
+04 w hbox_x          # object x plus the first box data word (minus it when facing +0x2e is set); copied to ram_hit_x by the two callers
+06 w hbox_y          # object y plus the second box data word; copied to ram_hit_y
+@pool ram_hit_box hitbox
+@scope dynpart
+00 b dp_active       # 1 from dynamite_player_setup, cleared by dynamite_players_setup; dynamite_player_run returns while it is 0 (raw-encoded lines)
+02 b dp_state        # index of dynamite_player_run_a4_2_table; cleared as a long with +3 to +5 by dynamite_player_setup, set to 4 by the long 0x4000000 in dynamite_player_run_a4_2_02 once dyn_gray_go or dyn_continue is set
+03 b dp_substate     # index of dynamite_player_run_a4_2_02_a4_3_table and dynamite_player_run_a4_2_04_a4_3_table
+06 w dp_x            # x that dynamite_part_scroll2_addr passes to dynamite_scroll2_addr; from dynamite_player_setup_data_2 by character (dynamite_player_setup)
+08 w dp_columns      # 0xa from dynamite_player_setup: outer loop count of dynamite_part_draw (a0 + 0x40 each)
+0a w dp_y            # y for dynamite_scroll2_addr (dynamite_part_scroll2_addr, dynamite_part_frame_draw); from dynamite_player_setup_data_3
+0c w dp_rows         # 7 from dynamite_player_setup: inner loop count of dynamite_part_draw (a2 + 4 each)
+13 b dp_player       # copy of +0x13 of the player object (dynamite_player_setup); dynamite_part_draw tests it for 0
+14 b dp_char         # player +0x81 & 0x7f (dynamite_player_setup); index of dynamite_part_frame_next_data, dynamite_part_frame_draw_data and dynamite_player_run_a4_2_04_a4_3_02_data
+18 l dp_tiles        # pointer to the tile words dynamite_part_draw copies (long of dynamite_player_setup_data_4 by character)
+1c w dp_attr         # attribute word written after each tile by dynamite_part_draw; loaded into d5 by dynamite_part_frame_draw; from dynamite_player_setup_data
+1e w dp_frame_time   # counted down each frame by dynamite_player_run_a4_2_02_a4_3_02 and reloaded from +0x26; 0x1e from dynamite_player_run_a4_2_04_a4_3_00, counted down by _3_02
+20 w dp_frame_x      # x that dynamite_part_frame_draw passes to dynamite_scroll2_addr; +6 plus 0x30 (dynamite_player_setup)
+22 w dp_frame_pos    # offset into the frame list of dynamite_part_frame_next_data for +0x14: cleared by dynamite_player_run_a4_2_00, 2 added per step, set to 2 at a negative word (dynamite_part_frame_next)
+24 w dp_frame        # frame number that dynamite_part_frame_draw multiplies by 4 into dynamite_part_frame_draw_data; from the frame list (dynamite_part_frame_next); 3 when dyn_continue is set (dynamite_player_run_a4_2_04_a4_3_02), else that routine writes a byte of its _data table to +0x24 (the high byte of this word)
+26 w dp_frame_period # 0xf from dynamite_player_run_a4_2_02_a4_3_00, 4 once dyn_time is 0 (dynamite_part_frame_next); copied to +0x1e after each step
+@pool ram_dynamite_p1 dynpart
+@pool ram_dynamite_p2 dynpart
+@entry dynamite_player_run a4 dynpart
+@entry dynamite_part_draw a4 dynpart
+@entry dynamite_part_scroll2_addr a4 dynpart
+@entry dynamite_part_frame_next a4 dynpart
+@entry dynamite_part_frame_draw a4 dynpart
+@entry dynamite_player_setup a1 player a2 dynpart
+
+# Work areas reached in a6 by the routines the generator lists for each family (NAME_FAMILIES in tools/gen.py).
+@scope musiccue
+00 b mc_step         # index of stage_music_cues_run_0_table (0 list setup, 2 run; 6 once the list ended, loc_009194)
+02 w mc_mode         # compare mode, index of stage_music_cues_run_0_02_2_table: first word of the list (stage_music_cues_run_0_00), later the low word of a mode command (stage_music_cue_mode_set)
+04 l mc_list         # pointer to the current 6-byte list entry (loaded to a3 and stored back by stage_music_cues_run_0_02)
+@scope endtext
+02 b et_state        # index of ending_task_mode_state_08_2_table
+03 b et_substate     # index of ending_task_mode_state_08_2_04_3_table
+06 w et_x            # copied to ram_scroll1_x each frame of states 2 and 4; 0 at state 0
+0a l et_y            # 16.16: 0x8000 added each frame of states 2 and 4, word copied to ram_scroll1_y; ending_text_row_blank and ending_text_row_put take the row address from it
+1a b et_1a           # cleared at state 0; no other use in these routines
+1b b et_row_bit      # 8 at state 0; state 2 draws a text row and flips bit 3 when bit 3 of the low byte of the y word (+0xb) equals it
+38 w et_x_before     # copy of +0x6 taken before the step of this frame
+3a w et_y_before     # copy of the +0xa word taken before the step
+70 l et_rows         # pointer into ending_text_rows: ending_text_row_put reads an attribute word (negative: end, d0 = 1) and tile words up to a 0 and stores the pointer back
+74 w et_end_y        # y word at the start of state 4; state 4 ends when y is 0x110 past it
+@scope dynobj2
+00 b obj_active      # word 0x101 written at +0 by the _2_00 routines, word cleared by dynamite_obj0_run_2_04 (raw-encoded lines)
+02 b obj_state       # index of dynamite_objN_run_2_table; 2 from the _2_00 routines, 4 from loc_05E5E6
+03 b obj_substate    # index of dynamite_obj3_run_2_02_3_table and dynamite_obj2_run_2_02_3_table; ram_dynamite_objs+0x183 compared with 6 by obj 2
+06 l obj_x           # x word set by the _2_00 routines (0xbc, 0xd4, 0xdc); byte +7 written from dynamite_obj2_positions
+0a l obj_y           # y word set by the _2_00 routines; obj 3 compares it with 0x78 and 0x52 after obj_move_by_table; byte +0xb written from dynamite_obj2_positions
+12 b obj_class       # long 0x8000000 written at +0x12 by the _2_00 routines (class 8, +0x13 to +0x15 cleared)
+1e b obj_timer       # 0xe from dynamite_obj2_run_2_00, counted down by dynamite_obj2_run_2_02_3_00 and reloaded with 0xe
+36 b dobj2_pos       # offset into dynamite_obj2_positions, 2 added per read (dynamite_obj2_run_2_02_3_00 and _3_02); cleared by dynamite_obj2_run_2_00
+@scope dynobj
+00 b obj_active      # word 0x101 written at +0 by the _2_00 routines, word cleared by dynamite_obj0_run_2_04 (raw-encoded lines)
+02 b obj_state       # index of dynamite_objN_run_2_table; 2 from the _2_00 routines, 4 from loc_05E5E6
+03 b obj_substate    # index of dynamite_obj3_run_2_02_3_table and dynamite_obj2_run_2_02_3_table; ram_dynamite_objs+0x183 compared with 6 by obj 2
+06 l obj_x           # x word set by the _2_00 routines (0xbc, 0xd4, 0xdc); byte +7 written from dynamite_obj2_positions
+0a l obj_y           # y word set by the _2_00 routines; obj 3 compares it with 0x78 and 0x52 after obj_move_by_table; byte +0xb written from dynamite_obj2_positions
+12 b obj_class       # long 0x8000000 written at +0x12 by the _2_00 routines (class 8, +0x13 to +0x15 cleared)
+@scope dynobj3
+00 b obj_active      # word 0x101 written at +0 by the _2_00 routines, word cleared by dynamite_obj0_run_2_04 (raw-encoded lines)
+02 b obj_state       # index of dynamite_objN_run_2_table; 2 from the _2_00 routines, 4 from loc_05E5E6
+03 b obj_substate    # index of dynamite_obj3_run_2_02_3_table and dynamite_obj2_run_2_02_3_table; ram_dynamite_objs+0x183 compared with 6 by obj 2
+06 l obj_x           # x word set by the _2_00 routines (0xbc, 0xd4, 0xdc); byte +7 written from dynamite_obj2_positions
+0a l obj_y           # y word set by the _2_00 routines; obj 3 compares it with 0x78 and 0x52 after obj_move_by_table; byte +0xb written from dynamite_obj2_positions
+12 b obj_class       # long 0x8000000 written at +0x12 by the _2_00 routines (class 8, +0x13 to +0x15 cleared)
+32 l obj_move_table  # moves_05E4B2 from dynamite_obj3_run_2_00 for obj_move_by_table (_3_02, _3_04)
+36 b obj_dir         # cleared by dynamite_obj3_run_2_00: entry 0 of the move table
+@scope exc
+00 b exc_number      # high byte of the word the vector handlers write to ram_exception_code: index of exc_title_draw_data (raw-encoded line)
+01 b exc_group0      # low byte of that word; negative: exc_title_draw also prints the access address, operation word and the ssw texts
+02 w exc_step        # index of exc_screen_step_2_table (0 exc_screen_init, 2 exc_screen_run); in the loc_0720C4 code index of dat_07213E; cleared as a long with +4
+04 w exc_page        # index of exc_screen_run_4_table; exc_page_next_check adds 2, back to 0 past 4
+06 w exc_page_step   # index of the _6_ tables of the pages (0 draws once, then 2); cleared as a long with +8
+0a w exc_sr          # ram_exc_sr (0xff1688), printed by exc_sr_pc_draw
+0c l exc_pc          # ram_exc_pc (0xff168a)
+10 l exc_access      # ram_exc_access (0xff168e), printed by exc_title_draw
+14 w exc_ir          # ram_exc_ir (0xff1692)
+16 w exc_ssw         # ram_exc_ssw (0xff1694); bits 3 and 4 pick the texts of exc_title_draw_data_2
+18 w exc_vblank      # ram_vblank_count at the last pass; the loops wait until the count differs
+1a l exc_dump_addr   # address shown by exc_memory_addresses_draw and exc_memory_bytes_draw: 0xff8000 from exc_save, changed by exc_memory_scroll
+20 l exc_regs        # ram_exc_regs (0xff169e): exc_regs_draw takes its address (lea) and prints 17 longs
+64 w exc_scroll1_x   # words exc_video_save keeps and exc_video_restore puts back: ram_scroll1_x
+66 w exc_scroll1_x_vbl # ram_scroll1_x_vbl
+68 w exc_scroll1_y   # ram_scroll1_y
+6a w exc_scroll1_y_vbl # ram_scroll1_y_vbl
+6c w exc_video_control # ram_video_control
+7e w exc_layer_control # ram_layer_control
+@routines test_obj_init
+@entry box_vs_body a3 common
+@entry player_grip_scan_found a0 common
+@entry hit_tail_006568 a1 common a3 common
+@entry hit_tail_00659C a1 common a3 common
+@entry hit_tail_00660C a1 common a3 common
+@entry hit_tail_006644 a1 common a3 common
+
+# Entries of an object's box table. "@returns ROUTINE REG KIND" says what a register points to after a call of ROUTINE.
+@scope attackbox
+00 w box_x          # x offset from obj_x, subtracted when facing left (obj_boxes_update, debug_attack_box_xy / _xy_left)
+02 w box_y          # y offset from obj_y (obj_boxes_update)
+04 w box_half_w     # half width: attack_vs_body and attack_vs_attack add it to the other box's word 4 and compare with the x distance of the centres
+06 w box_half_h     # half height, used the same way with the y distance
+08 w abox_damage     # offset of the damage byte in the attacker's obj_attack_table (hit_damage_apply, hit_damage_plain, hit_damage_eighth, hit_damage_spot_check); >> 4 it is the word index of hit_score_put
+0b b abox_hit_type   # copied to the target's obj_hit_type (player_attack_hit_*, attacker_hit_player_a1_12_02, code after pvp_depth_check); negative takes the other branch there (bit 7 then cleared in obj_hit_type); player_attack_clash needs it negative in both boxes; hit_damage_spot_check tests the sign
+0c w abox_sound      # word passed to sound_play by hit_sound_play
+@scope bodybox
+00 w box_x          # x offset from obj_x, subtracted when facing left
+02 w box_y          # y offset from obj_y
+04 w box_half_w     # half width (attack_vs_body; debug_body_box draws corners at centre +- it)
+06 w box_half_h     # half height
+@returns attack_vs_body a2 attackbox a4 bodybox
+@returns attack_vs_attack a2 attackbox a4 attackbox
+@scope testview
+00 b tv_active       # high byte of the word test_b1_step_a2_2_02_a2_3_00_a2_4_06 writes at +0 (1, or 0 for no view); the loop skips the layer when 0 (raw-encoded line)
+01 b tv_view         # low byte of that word: index of test_b1_step_a2_2_02_a2_3_04_1_table (0, 2, 4, 6)
+02 b layer_state     # index of the _1_NN_2_ tables: 0 sets the view up and draws the screen, 2 runs it
+06 w layer_x         # view x: test_view_move_x; copied to ram_scroll2_x or ram_scroll3_x
+0a w layer_y         # view y: test_view_move_y; copied to ram_scroll2_y or ram_scroll3_y
+1a b layer_x_bit     # same test as scroll2_layer_step_2_02: bit 4 (scroll 3: bit 5) of byte +7 against it before a column draw
+1b b layer_y_bit     # the same for byte +0xb and the row draw
+20 b layer_x_edge    # 4 or 0xc from test_view_move_x; passed to scrollN_edge_xy
+21 b layer_y_edge    # 0 or 8 from test_view_move_y
+26 w layer_x_moved   # x step of this frame (test_view_move clears it, test_view_move_x sets d1 or -d1); test_b1_scroll3_follow reads it from ram_scroll2_layer
+28 w layer_y_moved   # the same for y
+2a w tv_speed        # step of test_view_move in pixels; test_scroll2_speed_step 0 to 0xf, test_speed_step_1f 0 to 0x1f; test_b1_scroll3_follow with +0x32 clear shifts the scroll 2 step right by it (0 to 3, test_scroll3_speed_step)
+2c w tv_x_mask       # mask of the x shown by test_scroll2_pos_print, test_view_pos_print and test_cursor_pos_print; from the view mask tables by ram_stage
+2e w tv_y_mask       # the same for y
+30 w tv_shape_view   # scroll 2 view: toggled by start 1; not 0: scroll2_draw_screen_shape, scroll2_draw_column_shape and scroll2_draw_row_shape are used
+32 w tv_free_move    # scroll 3 in the both-layer view: 0 follows scroll 2 (test_b1_scroll3_follow), 1 moves by ram_p2_input; set and cleared by test_scroll3_speed_step
+@scope testb1
+02 b tb1_state       # index of test_b1_step_a2_2_table
+03 b tb1_substate    # index of test_b1_step_a2_2_00_a2_3_table and test_b1_step_a2_2_02_a2_3_table
+04 b tb1_step        # index of test_b1_step_a2_2_02_a2_3_00_a2_4_table
+06 w tb1_cursor_x    # cursor x, kept within 0 to 0x17f by test_cursor_move_x; test_map_cell_print adds the view x (a6 +6)
+0a w tb1_cursor_y    # cursor y, kept within 0 to 0xff by test_cursor_move_y
+16 l tb1_mark        # scroll 1 address of the menu mark (tile 0x4441): 0x908d9c from _a2_4_00, moved by 8 bytes per item (0x10 at the wrap) by _a2_4_02
+1a w tb1_stage       # test_b1_step_a2_2_02_a2_3_02: plus 1 on player 1 button 1, 0 past 9, printed plus 1, copied to ram_stage on button 2; index of test_b1_scenery_spawn_data
+20 w tb1_item        # menu item 0, 2 or 4 (_a2_4_02); _a2_4_06 uses twice it as the offset of the words written to +0 of ram_scroll2_layer and ram_scroll3_layer
+22 w tb1_scroll3     # 0 from the scroll 2 view start, 2 from test_b1_scroll3_view_start; not 0: test_map_cell_print reads the scroll 3 tile and test_cursor_update snaps to 0x20
+24 w tb1_snap        # toggled by a start 2 press (test_cursor_update); set: view and cursor snapped to the tile size, test_view_move does nothing
+26 w tb1_scenery     # 1 from test_b1_scenery_spawn, cleared by _a2_3_02 before it; not 0: test_b1_step_a2_2_02_a2_3_04 adds 1 to ram_frame_count and runs handler_objs_run
+28 w tb1_mark_attr   # second word of the object entry test_map_cell_print writes to GFXRAM: 0, or 0x1c when bits 10-15 of the scroll 2 attribute are not 1
+@entry test_b1_step a2 testb1
+@entry test_b1_scenery_spawn a2 testb1
+@entry test_map_cell_print a2 testb1
+@entry test_view_move a2 testb1
+@entry test_cursor_update a2 testb1
+@entry test_cursor_move_x a2 testb1
+@entry test_cursor_move_y a2 testb1
+@entry test_cursor_pos_print a2 testb1
+@entry test_b1_scroll3_view_start a2 testb1
+@entry coin_counter_pulse a0 coinslot
+@entry coin_slot_update a0 coinslot
+@entry coin_insert a0 coinslot
+@entry input_rec_put a3 recwork
+@entry input_rec_play_one a3 recwork a4 player
+
+# Spawn list records (0xe bytes in the area lists, 0x10 bytes in the scroll spawner lists).
+@scope spawnentry
+00 w ase_at          # position word: negative ends the list for area_spawn_all; the _24_ steps compare it with ram_screen_left (_02 places while it is not above, _06 while it is not below) or ram_screen_y (_00, _04; _00 uses +0x50 of ram_scroll2_layer in stage 3); 0x8000 = command, the word at +2 is the new asp_command and the list goes on at +4
+02 w ase_x           # x of the object; negative: minus 0x8000 plus a random -0xf to 0x10 (spawn_entry_a3_6_02 loc_0061BA)
+04 w ase_y           # y of the object, same rule
+06 b ase_class       # index of spawn_entry_a3_6_table
+07 b ase_type        # copied to +0x13 of the object; passed to enemy_count_take by spawn_entry_a3_6_02
+08 w ase_variant     # copied as a word to +0x14/+0x15 of the object
+0a b ase_dir         # copied to +0x36 of the object
+0b b ase_uncounted   # copied to +0x62; not 0: spawn_entry_a3_6_02 does not call enemy_count_take
+0c b ase_difficulty  # copied to +0x60; negative: ram_difficulty_lo instead
+0d b ase_two_players # not 0: spawn_entry_skip gives 1 (not placed) unless both player slots are in use
+@scope scrollentry
+00 w sse_wait        # frames before the object is placed (copied to sp_place_wait); negative: no more entries (sp_step2 = 4)
+02 w sse_counted     # not 0: a placed object is pushed on ram_wave_ptr, a failed placement on ram_spawn_retry_ptr, and an entry left out takes one from +0xc of the spawner (scroll_spawn_place, scroll_spawn_alloc)
+04 w sse_x           # x of the object; negative: minus 0x8000 plus a random -0xf to 0x10 (spawn_obj_place)
+06 w sse_y           # y of the object, same rule
+08 l sse_obj_id      # copied as a long to +0x12 of the object (class, type, variant, +0x15); scroll_spawn_alloc picks the pool by the byte at +8 (2 enemy, 4 boss, 0xa container) and passes the byte at +9 to enemy_count_take
+0c b sse_dir         # copied to +0x36 of the object
+0d b sse_uncounted   # copied to +0x62 of the object; not 0: scroll_spawn_alloc does not call enemy_count_take
+0e b sse_difficulty  # copied to +0x60 of the object; negative: ram_difficulty_lo instead
+0f b sse_two_players # not 0: the entry is left out unless both player slots are in use (spawn_entry_two_check)
+@entry spawn_entry a3 spawnentry
+@entry spawn_entry_two_check a3 scrollentry
+@returns debug_body_box_xy a1 box
+@returns debug_body_box_xy_left a1 box
+@returns debug_attack_box_xy a1 box
+@returns debug_attack_box_xy_left a1 box
+
+# The header of an input recording (RAM at 0x91c000 or one of the ROM recordings). '@pointer RAM_NAME KIND': the long at RAM_NAME is the address of a KIND record.
+@scope recheader
+00 b rech_state      # 0 after input_rec_start: input_rec_put then starts the first pair; 1 set by read_player_inputs_game after the first frame; 0xff set by input_rec_put when the space or the frame limit runs out (it then returns at once)
+04 w rech_vblank_count # ram_vblank_count (input_rec_start stores, input_rec_restore loads)
+06 w rech_frame_count # ram_frame_count
+08 b rech_rng_feedback # ram_rng_feedback
+0a w rech_rng        # ram_rng
+0c b rech_players    # ram_players_joined (input_rec_start stores; input_rec_select loads it from the header it picks)
+0d b rech_stage      # ram_stage
+0e b rech_area       # ram_stage_area
+10 l rech_p1_data    # 0x920000 from input_rec_start; loc_002A94 loads ram_rec_p1 from it
+14 l rech_p2_data    # 0x928000 from input_rec_start; loc_002A94 loads ram_rec_p2 from it
+18 w rech_difficulty # ram_difficulty (input_rec_restore also copies it to ram_difficulty_start)
+1a w rech_difficulty_rate # ram_difficulty_rate
+1c b rech_stage_seq_flag # ram_stage_seq_flag
+@pointer ram_rec_header recheader
+# The four words that attack box and body box entries share, for code that takes either (the debug box drawing).
+@scope box
+00 w box_x           # x offset of the box centre from the object, subtracted when the object faces left
+02 w box_y           # y offset of the box centre
+04 w box_half_w      # half width
+06 w box_half_h      # half height
+@entry debug_box_corners a1 box
+@entry boss3_trail_put a4 handler

@@ -1,0 +1,65 @@
+Code that the new traces (up to traces-cachydeck 6c650d0) run and that tools/gen.py had left as data
+when it ran with only the traces of ram-names e097215. For each region: the dispatch that reaches it. The dispatch instructions come from
+a MAME 0.289 debugger replay of build/mame/inp/bot_guy_3700s.inp (the input recording of
+traces/bot_guy_3700s.txt) with a breakpoint at the first traced address of each region and
+`history 0,12`. The table words come from the ROM (rom/maincpu.bin).
+
+Two kinds of dispatch cause all of them.
+
+A. Word jump tables with targets before the table. jump_table_targets stops at the first target at or
+   before the table, so the entries after it are not followed. Branch jt-backward (92ff316) finds all
+   four tables below in full (see tools/jt_backward_diff.txt).
+
+00AF74-00AF9E
+  jmp (dat_00AF6C,pc,d1.w) at 0x00AF68, index (0x5,a6).
+  dat_00AF6C: FEAA FEF6 FF86 0008 -> 0x00AE16 0x00AE62 0x00AEF2 0x00AF74. Without jt-backward 0 entries.
+
+047700-047788
+  jsr (dat_0476F4,pc,d1.w) at 0x0476EC, index (0x4,a6). Reached in the replay at frame 112174 with
+  a6 = 0xFF9A68 (boss slot) through the pointer table at 0x005A0E by +0x13 and 0x045F40.
+  dat_0476F4: F728 F794 F86C 000C 0028 0058 -> 0x046E1C 0x046E88 0x046F60 0x047700 0x04771C 0x04774C.
+  Without jt-backward 0 entries.
+
+049920-04992E (routine at 0x04991C)
+  jmp (dat_0498BE,pc,d1.w) at 0x0498BA, index (0x5,a6) = 6. Reached at frame 131603, a6 = 0xFF9A68,
+  through 0x048BF8 and 0x0493F2.
+  dat_0498BE: 0008 002E F97E 005E -> 0x0498C6 0x0498EC 0x04923C 0x04991C. Without jt-backward 2 entries,
+  so entry 3 (0x04991C) stays data.
+
+04D43A-04D50A
+  jsr (dat_04D42E,pc,d1.w) at 0x04D426, index (0x4,a6). Reached at frame 199601, a6 = 0xFF9A68, through
+  the pointer table at 0x005A0E and boss_type_4 (0x04BE1A). Same layout as dat_0476F4:
+  dat_04D42E: F776 F7E2 F8BA 000C 002E 00A0 -> 0x04CBA4 0x04CC10 0x04CCE8 0x04D43A 0x04D45C 0x04D4CE.
+  Without jt-backward 0 entries.
+
+B. Two-level stage and area tables. The first word table T is indexed by ram_stage (0xbe,a5) and gives an
+   offset from T to a list. `lea (T,pc,dN.w),a0` takes the list address, the list is indexed by
+   ram_stage_area (0xbf,a5) and holds offsets from the list address, used as `jsr (0x0,a0,dN.w)`.
+   gen.py has no rule for `lea (T,pc,dN.w),aN` followed by `move.w (0x0,aN,dN.w)` and
+   `jsr (0x0,aN,dN.w)`, so the list targets are found only where something else reaches them.
+
+0022EE-00230E (entries at 0x0022E8 and after)
+  0x002264: move.w (dat_00228C,pc,d0.w),d0 by ram_stage; lea (dat_00228C,pc,d0.w),a0;
+  move.w (0x0,a0,d0.w),d0 by ram_stage_area; jsr (0x0,a0,d0.w) at 0x002280. Reached at frame 124739.
+  The first level at 0x00228C (offsets to the lists): 0014 0028 003E 004E 0066 0072 0086 0014 0092 0014,
+  so the lists start at 0x0022A0 to 0x00231E. The code they point to is short entries between the
+  lists that set ram_layer_control (0x6e,a5) and branch to palette_fade_0e_start (0x0022E8 is one).
+
+00E252-00E344 and 00E460-00E4B0
+  loc_00DBC4: move.w (dat_00DBE6,pc,d0.w),d1 by ram_stage; lea (dat_00DBE6,pc,d1.w),a0;
+  move.w (0x0,a0,d0.w),d1 by ram_stage_area; jsr (0x0,a0,d1.w) at 0x00DBDC, then
+  jmp (obj_draw_if_on_screen).w. The first level word for stage 3 (0028) gives the list at 0x00DC0E, whose entry 0 gives the
+  routine at 0x00E24E.
+  00E346-00E3A8 (first run by traces/bot_guy_cheat_ending.txt) is the same table: the stage 5 list at
+  0x00DC14, entry 1 (ram_stage_area 1), gives 0x00E346 (from the ROM words, not from a replay).
+
+00F228-00F27A and 00F32E-00F3B6 (routines at 0x00F224 and 0x00F32A)
+  0x00ED5C: move.w (dat_00ED8C,pc,d0.w),d1 by ram_stage; lea (dat_00ED8C,pc,d1.w),a0;
+  move.w (0x0,a0,d0.w),d1 by ram_stage_area; jsr (0x0,a0,d1.w) at 0x00ED74. Reached for player 1
+  (a6 = 0xFF8568) from 0x00A524 (player state table, (0x2,a6)) through jmp 0x00E8A4 and
+  jsr (dat,pc,d1.w) at 0x00E8AC by (0x3,a6); frames 124571 (0x00F224) and 152266 (0x00F32A).
+  Both routines then dispatch normally through dat_00F230 and dat_00F336 by (0x4,a6).
+  The first level at 0x00ED8C: 0014 001A 0022 0028 002C 0032 002E 0030 0032 0032.
+
+0x00DBE6, 0x00228C and 0x00ED8C have the same code shape, so a single generator rule for it would
+cover all three. Other lists of these three tables not yet reached by a trace probably hold more code.

@@ -1,0 +1,83 @@
+# Z80 sound program label names: ADDRESS NAME, applied by tools/genz80.py.
+# OKI6295 commands as in MAME okim6295.cpp: 0abcd000 stops the voices whose bits are set (0x08 voice 0 ... 0x40 voice 3).
+# YM2151 register numbers below are those of the chip (0x08 key on, 0x0f noise, 0x10-0x11 timer A, 0x12 timer B, 0x14 timer control).
+0000 reset                  # di, im 1, then reset_main
+0014 mul8                   # hl = h * e (shift and add)
+0021 dispatch               # a = index; jumps to entry a of the 16-bit address table right after the call
+0026 read_byte_a_hl         # a = byte at hl + a
+002D read_word_table        # hl = little-endian word a of the table at hl
+0038 irq_handler            # IM 1 interrupt: timer A reloads and counts ram_timer_a_count; timer B reloads, reads both latches, sets ram_timer_b_flag
+0066 nmi_entry              # ret only
+0067 reset_main             # stack 0xd7ff, clears RAM 0xd000-0xd7ff, OKI pin 7 and bank, starts the timers, silences all voices
+0091 main_loop              # handles a new command, the timer B work, and the channel update for each new timer A tick
+0138 ym_timers_off          # register 0x14 = 0
+013E ym_timer_a_reload      # timer A = 0x90/0x00, register 0x14 = 0x1f
+0152 ym_timer_b_reload      # timer B = 0xf5, register 0x14 = 0x2f
+015F delay                  # busy loop, b and c
+0168 ym_write               # d = register, e = data; waits while status bit 7 (busy) is set
+01CF ym_write_di            # ym_write with interrupts off
+0179 sound_silence          # OKI command 0x78, noise off, ym_voice_silence for the eight voices
+0195 ym_voice_silence       # voice ram_voice: the 20 operator registers from 0x60 + voice (values at dat_01BB), then key off
+01BB voice_silence_regs
+01E2 sound_command          # a = command: 0xf0 and up go to sound_command_system, others index sound_table (modulo the count at 0x1000)
+038E sound_command_system   # commands 0xf0-0xff through system_command_table
+0393 system_command_table
+03B3 cmd_f0_stop_all        # clears the channel state at 0xd100 (12 x 0x20 bytes) and 0xd080
+03FA cmd_f1_stop_a          # set A: +0 = 0xff in the set B channel (+0x180) of each set A channel in use, then clears set A (0xd100-0xd27f) and its priority, masks and tempo
+043D cmd_f2_oki_stop        # OKI stop command for each OKI channel with a priority (+4) that set A does not hold (ram_chan_a_oki_mask), then clears ram_oki_state
+0479 cmd_f3_oki_stop_0      # the same for OKI channel 0 only (stop bit 0x08)
+0483 cmd_f4_oki_stop_1      # OKI channel 1 (0x10)
+048E cmd_f5_oki_stop_2      # OKI channel 2 (0x20)
+049A cmd_f6_oki_stop_3      # OKI channel 3 (0x40)
+04BF cmd_f7_stop_b          # set B: silences its YM2151 voices and stops its OKI channels where set A does not hold them, then clears set B (0xd280-0xd3ff) and its tempo
+0529 cmd_none               # commands 0xf8-0xff: ret
+0768 timer_b_update         # run by main_loop after each timer B interrupt; four channels at 0xd200 and 0xd080, OKI status
+1000 sound_table_count      # 0x60: commands below 0xf0 are taken modulo this
+1003 sound_table            # 96 big-endian pointers to 5-byte sound headers (sound_command swaps the bytes)
+0298 sound_start_b          # header type 0: channels of set B (ram_chan_b) from the header's 12 pointers
+031B oki_play_direct        # header bit 7 set: one OKI sample (0x80 | number, then channel bits 4-7 and volume bits 0-3) on the channel of the mask byte, by priority
+052A fm_channel_update      # ix = channel 0-7 of a set
+07CC oki_channel_update     # ix = channel 8-11 of a set
+# Channel data: bytes 0x20 and up are notes (bits 5-7 length index 1-7 into a length table, bits 0-4 note, 0 = rest);
+# bytes below 0x20 are commands run through chan_command_table. Channel field +3 holds the mode bits the commands toggle.
+0B32 chan_read_byte         # ix = channel; next byte at the data pointer (+1 low, +2 high), 0xc000 and up read from bank 1 at 0x8000 (SOUND_BANK), else bank 0
+089D chan_command           # a = command byte below 0x20, through chan_command_table
+08A1 chan_command_table
+08D5 chan_cmd_00            # toggles +3 bit 5: note lengths from note_length_table_2
+08DE chan_cmd_01            # toggles +3 bit 6
+08E7 chan_cmd_02            # sets +3 bit 4: the next note's length from note_length_table_3 (the bit is cleared when used)
+08EC chan_cmd_03            # toggles +3 bit 3: 0x18 added to the note number
+0B51 note_length_table      # 3, 6, 0x0c, 0x18, 0x30, 0x60, 0xc0 (length index 1-7)
+0B58 note_length_table_2    # 2, 4, 8, 0x10, 0x20, 0x40, 0x80 (+3 bit 5)
+0B5F note_length_table_3    # 0, 9, 0x12, 0x24, 0x48, 0x90 (+3 bit 4)
+0AB4 chan_cmd_04_mode       # +3 bits 3, 5, 6 from the next byte (the other bits kept)
+08F5 chan_cmd_05_tempo      # next two bytes (high, low) become the tempo word of the channel's set (ram_tempo_a or ram_tempo_b)
+0914 chan_cmd_06            # +5 = next byte
+091B chan_cmd_07_volume     # +19 = 0x7f minus the next byte (YM2151 channels, then fm_volume_update unless set A holds the voice) or 8 minus it (OKI)
+093B chan_cmd_08_instrument # YM2151: +16/+17 = instrument_table + next byte * 0x20, loaded by fm_instrument_load unless set A holds the voice; OKI: +31 = next byte | 0x80
+0965 fm_instrument_load     # hl = instrument; registers 0x1b, 0x18, 0x19 (twice), 0x38 + voice, 0x20 + voice and the operator registers 0x40-0xff + voice; keeps the 0x60-0x78 values in +21..+24
+09E7 fm_volume_update       # adds +19 to the 0x60, 0x68, 0x70, 0x78 + voice values (+21, +23, +22, +24) when the connection (+18 bits 0-2) is at least 7, 5, 4, 0, limited to 0x7f
+0A27 chan_cmd_09_octave     # +7 = next byte * 0x0c, added to each note number
+0A34 chan_cmd_0a_set_shift  # next byte added to the note numbers of every channel of the set (ram_shift_a, ram_shift_b)
+0A46 chan_cmd_0b            # +8 = next byte, added to the note number
+0A4D chan_cmd_0c            # +9 = next byte, signed, used in the note frequency calculation after the note number
+0A54 chan_cmd_0d            # +13 = next byte, the step of the frequency slide toward +14
+0A5B chan_cmd_0e_repeat     # commands 0x0e-0x11 use counters +25..+28 (0x12-0x15 the same counters): count byte, then a jump address taken until the counter runs out
+0A60 chan_cmd_0f_repeat
+0A65 chan_cmd_10_repeat
+0A6A chan_cmd_11_repeat
+0A95 chan_cmd_16_jump       # next two bytes (high, low) become the data pointer
+0AC2 chan_cmd_17_end        # clears the data pointer; set A: frees the channel in the masks, marks the set B channel for reload (+0 = 0xff), clears ram_priority_a when no channel is left; set B: silences the voice unless set A holds it
+0B12 chan_cmd_18            # +18 bits 6-7 from the next byte, written to register 0x20 + voice unless set A holds it
+0B2E chan_cmd_19            # skips one byte
+1001 instrument_table_ptr   # big-endian word 0x10c3: the instrument table
+10C3 instrument_table       # 0x20 bytes per instrument (chan_cmd_08_instrument)
+0128 chan_a_masks_invert    # ram_chan_a_fm_mask ^= 0xff, ram_chan_a_oki_mask = high byte ^ 0x0f
+05E2 fm_freq_write          # h = note value (1 and up), l = fraction; register 0x28 + voice = key_code_table[h - 1], 0x30 + voice = l
+06E4 fm_key_on              # register 0x08 = voice | first instrument byte; when the third instrument byte has bit 7 set, register 0x01 = 2 then 0
+0707 key_code_table         # note value to YM2151 key code: 12 codes per 16, the codes ending in 3, 7, 0xb and 0xf left out
+0A0F fm_level_write         # d = register (0x60, 0x68, 0x70, 0x78), e = value, l = +19, c = connection limit: e + l (0x7f when it passes 0x7f) when the connection (+18 bits 0-2) is at least c, else e; written to register d + ram_voice (ym_write_di)
+0588 fm_key_off             # YM2151 register 0x08 (key on/off) written with ram_voice, unless ram_chan_a_fm_mask bit 0; reached when +6 minus the tick steps reaches 0
+05FD fm_next_event          # reads bytes with chan_read_byte; bytes below 0x20 go to chan_command; the next byte adds a length to +4 (bits 5-7 index note_length_table, _2 or _3 by +3 bits 4-5); bits 0-4 = 0 sets +3 bit 0 and returns
+0827 oki_next_event         # the same byte loop as fm_next_event, for the OKI channels
+080B oki_note_tick          # subtracts ram_tempo_steps_a (ram_tempo_steps_b when ram_tick_parity bit 0) from +4; oki_next_event when it reaches 0 or below
