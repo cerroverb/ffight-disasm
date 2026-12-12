@@ -45,7 +45,7 @@
 03C1CA 112 7 w8  # 7 entries of 16 bytes in the form of the attack box entries of boxes_03BFEA; the offset word 0xff90 of this box table does not lead here, no reader found
 0440E4 76 1 b6w35  # has the form of frame data (format 4, shape 0x1f with 0x20 tile words = 76 bytes); no script entry within +-0x8000 points to it
 0477CC 4 1 w2  # 00 20 ff ff has the form of a backward end entry for the script anim_0477D0 (word 0 leads to its last entry 0x0477EC), but no boss_type_2 routine calls obj_anim_step_back
-04855A 96 1 b6w45  # has the form of frame data (format 4, shape 0x13); the script anim_04854E before it points to 0x48808 and 0x485BA, no script entry points here
+04855A 96 1 b6w45  # has the form of frame data (format 4, shape 0x13); the script anim_04854E before it points to 0x48808 and 0x485BA, no script entry points here Its tile words equal those of the used frames 0x04838A and 0x048760 except the last four (0x1935 0x1936 0x1937 0x1970 here, 0x1106 0x1107 0x1126 0x1127 there); those four tiles are used by the frames at 0x047922 to 0x047B44.
 048602 72 1 b6w33  # has the form of frame data (format 4, shape 0x0a, 30 tile words = 72 bytes); no script entry points to it
 048E0A 4 1 w2  # 05 00 fb 00 between the bra of loc_048DF8 and boss3_1e_random; no reference found
 04D5A8 4 1 w2  # 00 10 ff ff has the form of a backward end entry for the script anim_04D5AC; the only obj_anim_step_back call of boss_type_4 (boss_type_4_2_02_3_04_4_08) runs on anim_04D78A
@@ -71,7 +71,7 @@
 054586 10 1 b10  # zero fill: 10 zero bytes at the attack box offset (word 0) of the box table before it; obj_boxes_update does not read entry 0 (obj_attack_box 0 clears obj_attack_rect) and an entry is 0x10 bytes, which do not fit before the next label
 0546EE 4 1 w2  # 00 00 10 00 in the form of the BCD bonus values after it; no lea of 0x546F2 found (bcd4_add_d reads the 4 bytes below a1)
 054724 10 1 b10  # zero fill: 10 zero bytes at the attack box offset (word 0) of the box table before it; obj_boxes_update does not read entry 0 (obj_attack_box 0 clears obj_attack_rect) and an entry is 0x10 bytes, which do not fit before the next label
-055124 70 1 w35  # has the form of 5 frames of 14 bytes (format 0, attribute 0x100 or more, one tile word); no script entry points to 0x55124, 0x55132, 0x55140, 0x5514E or 0x5515C
+055124 70 1 w35  # has the form of 5 frames of 14 bytes (format 0, attribute 0x100 or more, one tile word); no script entry points to 0x55124, 0x55132, 0x55140, 0x5514E or 0x5515C The 70 bytes equal the 70 bytes at 0x055AE4, the frames of the script 0x055A2C: a second copy.
 0554C4 12 1 b12  # 0xff fill: 12 bytes 0xff between the frame 0x5547C and the script offset list 0x554D0; no reference found
 0554E4 10 1 b10  # zero fill: 10 zero bytes at the attack box offset (word 0) of the box table before it; obj_boxes_update does not read entry 0 (obj_attack_box 0 clears obj_attack_rect) and an entry is 0x10 bytes, which do not fit before the next label
 05579B 1 1 b1  # 0xff fill: one 0xff after the end of the list before it; no reader found
@@ -136,7 +136,7 @@
 0720C3 1 1 b1  # 0xff fill: one 0xff, then from 0x0720C4 bytes that decode as code (movem.l d0-d7/a0-a6,-(sp); lea 0xff167e,a6; ...), target of the long 0x000720C4 at 0x0007C0; not data
 0D19F0 196 49 ww  # word pair: no reference found (no long in the ROM, no immediate in the listing); word pairs: 7 at 0xD19F0 that continue the pair at 0xD19EC (8 pairs), 2 zero words, 8 pairs at 0xD1A10, 2 zero words, 32 pairs at 0xD1A34 up to the table at 0xD1AB4
 0D1B34 512 128 ww  # word pair (four blocks of 32 after the table read by loc_04165E), no reference found
-0D4C34 504 28 w9  # group of 9 words (0, v, v, v, 0, -v, -v, -v, 0), no reference found
+0D4C34 504 28 w9  # group of 9 words (0, v, v, v, 0, -v, -v, -v, 0), no reference found The form is that of the x step tables player_move_by_dir indexes with obj_dir * 2 (16 used ones at 0x00C19A, steps 614 to 256); here 28 tables with steps 669 down to 180.
 0D4E2C 16 1 w8  # 8 words between the two runs of 9-word groups, no reference found
-0D4E3C 486 27 w9  # group of 9 words of the second run, no reference found
+0D4E3C 486 27 w9  # group of 9 words of the second run, no reference found From 0x0D4E3E the groups are (v, v, 0, -v, -v, -v, 0, v, 0), the form of the y step tables of player_move_by_dir (10 used ones at 0x00C2BA, steps 256 to 25); here 27 tables with steps 691 down to 25, the last ten with the same steps as the used ones.
 0D5022 20 1 w10  # 10 words before the enemy 00 palettes, no reference found
