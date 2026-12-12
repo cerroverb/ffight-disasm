@@ -49,6 +49,7 @@ Files
 - `tools/names.txt`, `tools/ram.txt`, `tools/object_fields.txt`, `tools/hardware.txt` names for routines, work RAM, object fields and hardware
 - `tools/audio_names.txt`, `tools/audio_hardware.txt` the same for the Z80
 - `tools/audio_cut_music.txt`, `tools/sound_midi.py` the cut music and the MIDI writer
+- `tools/frame_catalog.py` list of every sprite frame with its animation scripts and the code that starts them; `bot/show_frames.lua` shows frames in MAME
 - `tools/sound_catalog.py` list of every sound command: its samples in the sample ROM and the 68000 routines that send it; `--wav` writes the samples as WAV files from your own ROM
 - `tools/data_tables.txt` data tables with a proven record layout
 - `tools/unreferenced_code.txt` code that nothing refers to
