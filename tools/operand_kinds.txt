@@ -51,14 +51,14 @@
 0035AC a2 hitlist  # 1 seen
 003658 a6 boss 04  # 1 seen
 0038F6 a6 handler 00  # 1 seen
-0039E2 a6 each common handler  # 62 seen
-0039E6 a6 each common handler  # 62 seen
+0039E2 a6 each common handler  # 69 seen
+0039E6 a6 each common handler  # 66 seen
 003A12 a6 each common handler  # 5 seen
 003A1C a0 childheader  # 1 seen
 003A24 a4 child  # 4 seen
-003A2C a4 child  # 2 seen
+003A2C a4 child  # 3 seen
 003A34 a4 child  # 2 seen
-003A3C a4 child  # 2 seen
+003A3C a4 child  # 3 seen
 003A44 a4 child  # 1 seen
 003A54 a0 childheader  # 1 seen
 003A5C a3 common  # 24 seen
@@ -71,9 +71,9 @@
 003A90 a4 child  # 1 seen
 003A98 a0 childheader  # 1 seen
 003AAE a1 childheader  # 1 seen
-003AB4 a6 each child obj40  # 6 seen
-003C80 a3 common  # 5 seen
-003D44 a3 common  # 5 seen
+003AB4 a6 each child obj40  # 7 seen
+003C80 a3 common  # 6 seen
+003D44 a3 common  # 8 seen
 003D96 a3 common  # 7 seen
 003D9C a3 common  # 7 seen
 003DA2 a3 common  # 7 seen
@@ -95,14 +95,14 @@
 0057D8 a6 common  # 8 seen
 005812 a6 handler  # 3 seen
 00581C a6 handler  # 37 seen
-00582A a6 handler  # 3 seen
+00582A a6 handler  # 41 seen
 00592C a6 common  # 5 seen
 005936 a6 common  # 5 seen
-005944 a6 common  # 5 seen
+005944 a6 common  # 6 seen
 00596E a6 common  # 9 seen
 005978 a6 common  # 18 seen
-005986 a6 common  # 9 seen
-0059FA a6 common  # 6 seen
+005986 a6 common  # 18 seen
+0059FA a6 common  # 7 seen
 005A06 a6 common  # 6 seen
 005A3C a4 childheader  # 1 seen
 005A46 a4 childheader  # 1 seen
@@ -125,23 +125,23 @@
 0061F4 a4 each common handler unique  # 7 seen
 00620C a4 each common handler unique  # 6 seen
 006210 a4 each common handler unique  # 7 seen
-006216 a4 each common handler unique  # 60 seen
-00621C a4 each common handler unique  # 60 seen
-006222 a4 each common handler unique  # 60 seen
-006228 a4 each common handler unique  # 60 seen
+006216 a4 each common handler unique  # 64 seen
+00621C a4 each common handler unique  # 64 seen
+006222 a4 each common handler unique  # 64 seen
+006228 a4 each common handler unique  # 65 seen
 006232 a4 each common handler  # 34 seen
 0063EE a3 common  # 2 seen
-006428 a3 common  # 2 seen
+006428 a3 common  # 4 seen
 006442 a3 common  # 2 seen
-006490 a3 common  # 7 seen
-0064CA a3 common  # 4 seen
+006490 a3 common  # 8 seen
+0064CA a3 common  # 6 seen
 0064E4 a6 container 0a  # 1 seen
 0064F0 a6 container 0a  # 1 seen
-00651A a3 common  # 2 seen
+00651A a3 common  # 6 seen
 006556 a0 common  # 7 seen
 00668C a3 common  # 10 seen
 00675C a0 common  # 4 seen
-006782 a3 common  # 5 seen
+006782 a3 common  # 6 seen
 0067DA a1 player  # 2 seen
 0067E0 a1 player  # 2 seen
 0067E8 a1 player  # 2 seen
@@ -155,7 +155,7 @@
 00686E a1 player  # 1 seen
 00686E a3 weapon 00  # 1 seen
 00697C a0 common  # 10 seen
-0069A4 a3 common  # 6 seen
+0069A4 a3 common  # 15 seen
 006A18 a0 common  # 3 seen
 006A1E a0 enemy 05  # 1 seen
 006A22 a0 enemy 05  # 1 seen
@@ -171,7 +171,7 @@
 006C4E a0 hitbox  # 1 seen
 006C64 a0 hitbox  # 1 seen
 006C6A a0 hitbox  # 1 seen
-006D14 a3 common  # 5 seen
+006D14 a3 common  # 12 seen
 006D74 a3 common  # 15 seen
 006D7A a3 common  # 15 seen
 006D82 a3 common  # 15 seen
@@ -181,7 +181,7 @@
 006DA8 a0 player  # 1 seen
 006DAE a3 common  # 2 seen
 006DB6 a3 common  # 12 seen
-006DD2 a3 common  # 11 seen
+006DD2 a3 common  # 16 seen
 006DE0 a3 common  # 16 seen
 006DE4 a1 common  # 9 seen
 006DE4 a3 common  # 16 seen
@@ -212,23 +212,26 @@
 0073A6 a3 enemy 02  # 1 seen
 0073EA a3 enemy 02  # 1 seen
 0073F0 a3 enemy 02  # 1 seen
+007410 a3 enemy 02  # 1 seen
 00747E a0 common  # 2 seen
+0074DC a3 boss 05  # 1 seen
 0077D4 a0 hitlist  # 1 seen
 0077DE a0 hitlist  # 1 seen
+007856 a0 weapon 02  # 1 seen
 007B16 a1 common  # 3 seen
 007F76 a0 common  # 8 seen
 007F7E a0 common  # 13 seen
-007F8E a0 common  # 8 seen
+007F8E a0 common  # 13 seen
 008478 a0 common  # 9 seen
 00847E a0 common  # 18 seen
-00848E a0 common  # 9 seen
+00848E a0 common  # 18 seen
 008670 a0 container 09  # 1 seen
 0086C2 a6 player  # 1 seen
 008714 a0 container 0a  # 1 seen
 008778 a6 player  # 1 seen
 0087F2 a6 common  # 3 seen
 008802 a0 container 06  # 1 seen
-008830 a0 container 00  # 1 seen
+008830 a0 common  # 3 seen
 008908 a6 common  # 3 seen
 008920 a0 container 0a  # 1 seen
 008C98 a0 common  # 19 seen
@@ -265,6 +268,11 @@
 00A16C a4 player  # 1 seen
 00A178 a4 player  # 1 seen
 00A374 a4 player  # 2 seen
+00A4A6 a4 player  # 1 seen
+00A4C2 a4 player  # 1 seen
+00A4C8 a4 player  # 1 seen
+00A4CE a4 player  # 1 seen
+00A4D4 a4 player  # 1 seen
 00AD76 a0 common  # 3 seen
 00B31C a6 player  # 2 seen
 00B322 a6 player  # 2 seen
@@ -275,11 +283,11 @@
 00B33C a6 player  # 2 seen
 00B342 a6 player  # 1 seen
 00B346 a6 player  # 2 seen
-00BD98 a0 common  # 5 seen
-00BF4C a0 common  # 7 seen
+00BD98 a0 common  # 29 seen
+00BF4C a0 common  # 12 seen
 015A98 a4 player  # 1 seen
 016306 a4 player  # 1 seen
-016840 a0 common  # 5 seen
+016840 a0 common  # 7 seen
 01684C a0 common  # 5 seen
 016854 a0 common  # 15 seen
 016868 a0 common  # 14 seen
@@ -289,11 +297,23 @@
 0168BE a0 child  # 1 seen
 016E3A a0 common  # 2 seen
 017792 a6 areaspawner  # 1 seen
+018334 a6 handler 3a  # 1 seen
+018448 a0 handler 3a  # 1 seen
+018D10 a6 layer  # 1 seen
+018D9C a6 layer  # 1 seen
+018DCE a6 layer  # 1 seen
+018E86 a6 layer  # 1 seen
 01B410 a0 handler 03  # 1 seen
 01B414 a0 handler 03  # 1 seen
 01B418 a0 handler 03  # 1 seen
 01B422 a0 handler 03  # 1 seen
-01E7DC a0 handler 00  # 1 seen
+01E554 a2 boss 05  # 1 seen
+01E55A a2 boss 05  # 1 seen
+01E5D6 a2 boss 05  # 1 seen
+01E632 a2 boss 05  # 1 seen
+01E644 a2 boss 05  # 1 seen
+01E648 a2 boss 05  # 1 seen
+01E7DC a0 handler  # 2 seen
 01E82E a0 handler 21  # 1 seen
 01E83A a0 handler 21  # 1 seen
 01E84E a0 handler 21  # 1 seen
@@ -307,11 +327,15 @@
 01EF7A a4 unique  # 1 seen
 01EF9C a4 unique  # 1 seen
 01EFBE a4 unique  # 1 seen
+01EFF4 a4 unique  # 1 seen
 01F4D8 a0 boss 01  # 1 seen
 020F2E a3 common  # 3 seen
 020F34 a3 common  # 3 seen
 020F40 a3 common  # 3 seen
 020F44 a3 common  # 3 seen
+0210B0 a0 handler 35  # 1 seen
+0210F4 a0 handler 35  # 1 seen
+02111E a0 handler 35  # 1 seen
 022242 a0 container 0a  # 1 seen
 02224C a0 container 0a  # 1 seen
 022286 a0 container 0a  # 1 seen
@@ -410,10 +434,13 @@
 04A852 a1 player  # 2 seen
 04AF00 a6 boss 03  # 1 seen
 04D32A a6 boss 04  # 1 seen
+04EAD4 a4 handler 17  # 1 seen
+04EB1E a4 handler 17  # 1 seen
 0513D4 a0 player  # 2 seen
 0513E0 a0 player  # 2 seen
 05146A a6 boss 07  # 1 seen
 051960 a4 child  # 1 seen
+052A84 a4 child  # 1 seen
 052E0E a4 child  # 1 seen
 053136 a3 container 09  # 1 seen
 05313E a1 player  # 2 seen
@@ -430,11 +457,17 @@
 0563E0 a6 obj40  # 1 seen
 0563E4 a6 obj40  # 1 seen
 0563EC a6 obj40  # 1 seen
+056E48 a6 obj40  # 1 seen
+056E4C a6 obj40  # 1 seen
+056E54 a6 obj40  # 1 seen
+0570B4 a6 obj40  # 1 seen
+057BAE a0 player  # 1 seen
 058046 a4 handler 00  # 1 seen
 058724 a4 handler 00  # 1 seen
 058FB6 a4 handler 00  # 1 seen
 059842 a0 enemy 08  # 1 seen
 05A72C a0 boss 02  # 1 seen
+05A756 a0 boss 02  # 1 seen
 05A7CA a4 handler 00  # 1 seen
 05AD00 a6 unique  # 1 seen
 05AD06 a6 unique  # 1 seen
@@ -442,6 +475,7 @@
 05AD10 a6 unique  # 1 seen
 05AEE2 a6 unique  # 1 seen
 05AEE6 a6 unique  # 1 seen
+05AEFC a6 unique  # 1 seen
 05AF02 a6 unique  # 1 seen
 05AF0C a6 unique  # 1 seen
 05AF14 a6 unique  # 1 seen
