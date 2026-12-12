@@ -1193,11 +1193,23 @@ def name_new_objects(fields, used, routines, known):
                     continue
 
                 def sub(m):
-                    field = scopes[kind].get(int(m.group(1), 16))
-                    if field:
-                        used.add(field)
+                    field = field_operand(scopes[kind], int(m.group(1), 16), used)
                     return f"({field},{r})" if field else m.group(0)
                 texts[a] = field_of[r].sub(sub, texts[a])
+
+
+def field_operand(scope, offset, used):
+    """Name for an offset of a record: its field, the field it lies inside plus the distance, or None."""
+    field = scope.get(offset)
+    if not field:
+        inside = [(o, n) for o, n in scope.items() if o < offset < o + FIELD_SIZE[n]]
+        if not inside:
+            return None
+        field = inside[0][1]
+        used.add(field)
+        return f"{field}+{offset - inside[0][0]}"
+    used.add(field)
+    return field
 
 
 def name_observed_kinds(fields, used, routines):
@@ -1251,16 +1263,8 @@ def name_observed_kinds(fields, used, routines):
         scope = scope_of(kind, a, reg)
 
         def sub(m):
-            offset = int(m.group(1), 16)
-            field = scope.get(offset)
-            if not field:
-                inside = [(o, n) for o, n in scope.items() if o < offset < o + FIELD_SIZE[n]]
-                if inside:
-                    used.add(inside[0][1])
-                    return f"({inside[0][1]}+{offset - inside[0][0]},{reg})"
-                return m.group(0)
-            used.add(field)
-            return f"({field},{reg})"
+            field = field_operand(scope, int(m.group(1), 16), used)
+            return f"({field},{reg})" if field else m.group(0)
         texts[a] = re.sub(r"\((0x[0-9a-f]+),%s\)" % reg, sub, texts[a])
 
 
@@ -1293,9 +1297,7 @@ def name_object_fields():
         scope = {o: n for o, n in typed[0].items() if all(t.get(o) == n for t in typed)}
 
         def sub(m):
-            field = scope.get(int(m.group(1), 16))
-            if field:
-                used.add(field)
+            field = field_operand(scope, int(m.group(1), 16), used)
             return f"({field},a6)" if field else m.group(0)
         for a in routines[name]:
             texts[a] = A6_FIELD.sub(sub, texts[a])
