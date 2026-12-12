@@ -5,7 +5,7 @@ This repository contains no ROM data and no Capcom code. The source is generated
 Status
 - the generated source rebuilds all five 68000 program chips and the sound ROM byte-identically (checked by SHA-1)
 - every byte of the 68000 program is an instruction, a structured table or one of 134 listed unresolved runs (3272 bytes, written by their form, `tools/unresolved_data.txt`)
-- the sound data is structured from the sound table down; 0x61AD to 0x7FFF is reached by no sound and is marked unresolved
+- the sound data is structured from the sound table down; 0x61AD to 0x6B4F is cut music (see below), 0x6B50 to 0x7FFF has no reader and is marked unresolved
 - every label has a name; branch targets inside a routine are named after the routine and their role (`_loop`, `_skip`, `_ret`), and some record operands are still numeric
 
 Requirements: m68k and Z80 cross binutils, MAME, Python 3, make and gcc. On Ubuntu 24.04:
@@ -31,11 +31,24 @@ make verify
 
 `make verify` must print `OK` for all six chips and `NOT covered by an instruction (FAIL): 0` for both CPUs. The mutation test must catch 7 of 7.
 
+Cut music
+
+The sound ROM holds music that no sound of the game plays: six pieces with their own headers (four channels each), the remains of a seventh whose start was overwritten, and an ending for piece 6 that its loop never reaches. They do not occur in the sound ROMs of the MAME sets `forgottn`, `ghouls`, `strider`, `dynwar`, `willow`, `unsquad`, `1941`, `mercs`, `msword`, `cawing`, `mtwins` and `nemo`, and their melodies match no music of this game or of `1941`. Until someone recognises them they are listed as cut music of Final Fight. To hear them, write MIDI files (notes and timing, no instruments) from your own ROM:
+
+```bash
+for h in 6340 64EE 671D 67B4 6914 699D; do python3 tools/sound_midi.py rom/audio.bin --header4 $h cut_music_$h.mid; done
+python3 tools/sound_midi.py rom/audio.bin cut_music_fragment.mid 61C6 625D 62EA
+python3 tools/sound_midi.py rom/audio.bin cut_music_699D_ending.mid 69F6 6A8C 6B1E
+```
+
+If you recognise a piece (another game, a demo, a composer's other work), please open an issue. `tools/audio_cut_music.txt` lists the addresses, and `NOTES.md` describes what was compared.
+
 Files
 - `tools/gen.py`, `tools/dis68k.py` 68000 source generator and decoder
 - `tools/genz80.py` Z80 source generator
 - `tools/names.txt`, `tools/ram.txt`, `tools/object_fields.txt`, `tools/hardware.txt` names for routines, work RAM, object fields and hardware
 - `tools/audio_names.txt`, `tools/audio_hardware.txt` the same for the Z80
+- `tools/audio_cut_music.txt`, `tools/sound_midi.py` the cut music and the MIDI writer
 - `tools/data_tables.txt` data tables with a proven record layout
 - `tools/unreferenced_code.txt` code that nothing refers to
 - `tools/unresolved_data.txt` data with no proven layout

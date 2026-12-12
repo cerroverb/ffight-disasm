@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Write the channel data of the Z80 sound ROM as a MIDI file, and compare note sequences.
 
-usage: sound_midi.py AUDIO.BIN OUT.mid STREAM...
-       sound_midi.py AUDIO.BIN --compare-with OTHER.BIN STREAM...      streams (hex addresses) become the tracks of OUT.mid
+usage: sound_midi.py AUDIO.BIN OUT.mid STREAM...      streams (hex addresses) become the tracks of OUT.mid
+       sound_midi.py AUDIO.BIN --header4 ADDRESS OUT.mid   the channels of a header with four pointers
+       sound_midi.py AUDIO.BIN --compare-with OTHER.BIN STREAM...   the same against the sounds of another ROM
        sound_midi.py AUDIO.BIN --sound N OUT.mid      the channels of sound N of sound_table
        sound_midi.py AUDIO.BIN --compare STREAM...    best matches of each stream among the sounds of sound_table
 
@@ -156,7 +157,11 @@ def main():
             print(word, len(mine) + 1, "notes;", "; ".join(f"{s:.0%} of its 6-note runs in sound 0x{n:02x} channel {c}"
                                                             for s, n, c in best))
         return
-    if sys.argv[2] == "--sound":
+    if sys.argv[2] == "--header4":      # a header of a priority byte and four channel pointers (the cut music)
+        header = int(sys.argv[3], 16)
+        starts = [rom[header + 1 + 2 * c] << 8 | rom[header + 2 + 2 * c] for c in range(4)]
+        starts, out = [s for s in starts if rom[s] != 0x17], sys.argv[4]
+    elif sys.argv[2] == "--sound":
         starts = [s for s in sound_streams(rom, int(sys.argv[3], 0)) if rom[s] != 0x17]
         out = sys.argv[4]
     else:
