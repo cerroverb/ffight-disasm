@@ -2680,7 +2680,8 @@ def local_label_names():
     A block of tools/unreferenced_code.txt is "unused_" plus the same ("unused_after_LABEL" when nothing
     refers to it); "unused_TARGET_NN" when it is
     "move.w #0xNN,d0" and a branch to TARGET, the form of the sound and command wrappers.
-    Several of a kind in a routine are numbered in address order."""
+    Several of a kind in a routine are numbered in address order. A line of tools/local_names.txt gives a
+    label a suffix that says what the code there does, in place of the role."""
     named = sorted(a for a, n in labels.items() if not n.startswith(("loc_", "dat_")))
     taken = set(labels.values()) | set(hardware.values())
     sources = {}
@@ -2723,6 +2724,26 @@ def local_label_names():
         if a in unreferenced:
             base, kind = ("unused_after_" + base, "") if kind == "part" else ("unused_" + base, kind)
         groups.setdefault((base, kind), []).append(a)
+    # tools/local_names.txt: "ADDRESS SUFFIX  # evidence" replaces the role by what the code at the place does
+    given = {}
+    path = os.path.join(ROOT, "tools", "local_names.txt")
+    if os.path.exists(path):
+        for line in open(path):
+            spec = line.split("#")[0].split()
+            if len(spec) == 2:
+                if not re.fullmatch(r"[a-z][a-z0-9_]*", spec[1]):
+                    sys.exit(f"local_names.txt: bad suffix {spec[1]}")
+                given[int(spec[0], 16)] = spec[1]
+    regrouped = {}
+    for (base, kind), addrs in groups.items():
+        for a in addrs:
+            if a in given and labels[a].startswith("loc_"):
+                regrouped.setdefault((base, given.pop(a)), []).append(a)
+            else:
+                regrouped.setdefault((base, kind), []).append(a)
+    if given:
+        sys.exit(f"local_names.txt: no unnamed code label at {', '.join('0x%06x' % a for a in sorted(given)[:5])}")
+    groups = regrouped
     names = {}
     for (base, kind), addrs in groups.items():
         for n, a in enumerate(addrs, 1):
