@@ -772,6 +772,7 @@ POOLS = {"ram_player1_obj": "player", "ram_player2_obj": "player", "ram_enemy_ob
          "ram_item_obj": "common", "ram_handler_obj": "handler"}
 FIELD_SIZE = {}                # field name -> bytes
 POINTER_VARS = {}
+TYPED_SEEN = set()
 RETURN_KINDS = {}
 ENTRY_KINDS = {}               # "@entry NAME REG KIND ...": what a0 to a4 point to when the routine NAME, or a
                                # routine named NAME_..., starts
@@ -787,6 +788,9 @@ def read_object_fields():
             continue
         if line[0] == "@entry":
             ENTRY_KINDS[line[1]] = dict(zip(line[2::2], line[3::2]))
+            continue
+        if line[0] == "@typed":         # "@typed ROUTINE REG": the slot type seen there in MAME runs is also shown by the code
+            TYPED_SEEN.add((line[1], line[2]))
             continue
         if line[0] == "@pool":          # "@pool RAM_NAME KIND": a register loaded with this address is a KIND record
             POOLS[line[1]] = line[2]
@@ -1203,7 +1207,8 @@ def name_observed_kinds(fields, used, routines):
     "handler 1b"), "each FAMILY ..." (the fields with one name in all of them) or a record scope of
     tools/object_fields.txt. This is what was seen, not what every path proves, so it is used last and
     only where the rules above left a number. A type counts only where the name of the routine has the
-    dispatch on it ("_13_NN" for a6, "_aR_13_NN" for aR); elsewhere the family alone is used. An offset
+    dispatch on it ("_13_NN" for a6, "_aR_13_NN" for aR) or a "@typed" line of tools/object_fields.txt
+    gives the evidence in the code; elsewhere the family alone is used. An offset
     inside a field is written as the field plus the distance."""
     path = os.path.join(ROOT, "tools", "operand_kinds.txt")
     if not os.path.exists(path):
@@ -1218,7 +1223,7 @@ def name_observed_kinds(fields, used, routines):
             return {o: n for o, n in scopes[0].items() if all(t.get(o) == n for t in scopes)}
         if len(words) == 2:
             proof = ("_13_%s" if reg == "a6" else "_" + reg + "_13_%s") % words[1]
-            if not re.search(proof + r"(_|$)", routine_of[a] or ""):
+            if not re.search(proof + r"(_|$)", routine_of[a] or "") and (routine_of[a], reg) not in TYPED_SEEN:
                 words = words[:1]
         if words[0] == "common":
             return dict(fields.get("common", {}))
