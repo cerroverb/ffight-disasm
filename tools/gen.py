@@ -1172,24 +1172,40 @@ def name_new_objects(fields, used, routines, known):
                 texts[a] = field_of[r].sub(sub, texts[a])
 
 
-def name_observed_kinds(fields, used):
+def name_observed_kinds(fields, used, routines):
     """Names for "(0xNN,aR)" operands that are still numbers, from tools/operand_kinds.txt: lines
     "ADDRESS REGISTER KIND  # ..." say what the register pointed to at that instruction in MAME runs
     (bot/reg_taps.lua). KIND is "player", "common", "handler", a family with a type ("enemy 03",
-    "handler 1b") or a record scope of tools/object_fields.txt. This is what was seen, not what every
-    path proves, so it is used last and only where the rules above left a number."""
+    "handler 1b"), "each FAMILY ..." (the fields with one name in all of them) or a record scope of
+    tools/object_fields.txt. This is what was seen, not what every path proves, so it is used last and
+    only where the rules above left a number. A type counts only where the name of the routine has the
+    dispatch on it ("_13_NN" for a6, "_aR_13_NN" for aR); elsewhere the family alone is used. An offset
+    inside a field is written as the field plus the distance."""
     path = os.path.join(ROOT, "tools", "operand_kinds.txt")
     if not os.path.exists(path):
         return
 
-    def scope_of(kind):
+    routine_of = {a: name for name, addrs in routines.items() for a in addrs}
+
+    def scope_of(kind, a, reg):
         words = kind.split()
+        if words[0] == "each":
+            scopes = [scope_of(word, a, reg) for word in words[1:]]
+            return {o: n for o, n in scopes[0].items() if all(t.get(o) == n for t in scopes)}
+        if len(words) == 2:
+            proof = ("_13_%s" if reg == "a6" else "_" + reg + "_13_%s") % words[1]
+            if not re.search(proof + r"(_|$)", routine_of[a] or ""):
+                words = words[:1]
+        if words[0] == "common":
+            return dict(fields.get("common", {}))
         if words[0] == "player":
             scope = dict(fields.get("common", {}))
             scope.update(fields.get("player", {}))
             return scope
-        if len(words) == 1:
+        if len(words) == 1 and words[0] not in ("enemy", "weapon", "boss", "container", "item"):
             return dict(fields.get(words[0], {}))
+        if len(words) == 1:
+            return dict(fields.get("common", {}))
         scope = {} if words[0] in NOT_COMMON else dict(fields.get("common", {}))
         scope.update(fields.get(words[0], {}))
         number = int(words[1], 16)
@@ -1203,13 +1219,19 @@ def name_observed_kinds(fields, used):
         a, reg, kind = int(spec[0], 16), spec[1], " ".join(spec[2:])
         if a not in texts:
             sys.exit(f"operand_kinds.txt: no instruction at 0x{a:06x}")
-        scope = scope_of(kind)
+        scope = scope_of(kind, a, reg)
 
         def sub(m):
-            field = scope.get(int(m.group(1), 16))
-            if field:
-                used.add(field)
-            return f"({field},{reg})" if field else m.group(0)
+            offset = int(m.group(1), 16)
+            field = scope.get(offset)
+            if not field:
+                inside = [(o, n) for o, n in scope.items() if o < offset < o + FIELD_SIZE[n]]
+                if inside:
+                    used.add(inside[0][1])
+                    return f"({inside[0][1]}+{offset - inside[0][0]},{reg})"
+                return m.group(0)
+            used.add(field)
+            return f"({field},{reg})"
         texts[a] = re.sub(r"\((0x[0-9a-f]+),%s\)" % reg, sub, texts[a])
 
 
@@ -1262,7 +1284,7 @@ def name_object_fields():
                 used.add(ending[0])
                 texts[a] = f"lea\t({ending[0]}+0x{FIELD_SIZE[ending[0]]:x},a6),{m.group(2)}"
     name_new_objects(fields, used, routines, known)
-    name_observed_kinds(fields, used)
+    name_observed_kinds(fields, used, routines)
     return sorted({(o, n) for scope in fields.values() for o, n in scope.items() if n in used})
 
 

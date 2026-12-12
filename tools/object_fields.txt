@@ -1488,3 +1488,8 @@ be b b5_h17_go       # 1 from boss5_hit_check when it starts sub-state 0x12; sub
 06 w box_half_h      # half height
 @entry debug_box_corners a1 box
 @entry boss3_trail_put a4 handler
+@scope childheader
+00 w chh_count       # children of the block in use minus 1, 0xffff none (obj_child_alloc adds 1, child_free takes 1 off, children_run skips a negative count)
+02 l chh_first       # first child slot of the block (child_block_link and player2_children_init store it; obj_child_alloc, children_run and obj_draw_with_children load it)
+@scope handler
+12 b obj_class       # 8 from list_push_a6; obj_clear_class stores d0 here for handler and child slots

@@ -5,10 +5,13 @@ usage: classify_regs.py LOG... > tools/operand_kinds.txt
 
 A log line is "ADDRESS REGISTER VALUE BYTE12 BYTE13". For each instruction and register the values of all
 logs are put into kinds: an object slot by its pool (the type is BYTE13 of the slot), a named work area
-that tools/object_fields.txt or tools/gen.py gives a scope, or something else (video RAM, ROM, other RAM).
-A line is written only when every value seen has a kind and the kinds agree: "player", the common fields
-of the object families ("common"), "handler", "child", "obj40", "unique", or the scope of the area. The
-type of a slot is not used: code that was seen with one type only may serve others."""
+that tools/object_fields.txt or tools/gen.py gives a scope, a record of an array of ARRAYS, or something
+else (video RAM, ROM, other RAM). A line is written only when every value seen has a kind and the kinds
+agree: "player", the common fields of the object families ("common"), "handler", "child", "obj40",
+"unique", or the scope of the area. Slots of one family and one type give "FAMILY TYPE"; tools/gen.py
+uses the type only where the name of the routine shows the dispatch on it, since code that was seen with
+one type only may serve others. Slots of several families give "each FAMILY ...": the fields that have
+the same name in all of them."""
 import collections, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -18,6 +21,9 @@ POOLS = ((0xff8568, 2, 0xc0, "player"), (0xff86e8, 13, 0xc0, "enemy"), (0xff90a8
          (0xffb2e8, 16, 0xc0, "container"), (0xffbee8, 10, 0xc0, "item"), (0xffc668, 30, 0x40, "obj40"),
          (0xff3000, 0x10e, 0x40, "child"))
 OBJECTS = ("player", "enemy", "weapon", "boss", "container", "item")     # families that share the common fields
+# work area, records, record size, scope: arrays of records and areas that no rule of tools/gen.py names
+ARRAYS = (("ram_task_slots", 16, 0x10, "taskslot"), ("ram_child_headers", 0x2d, 6, "childheader"),
+          ("ram_select_screen", 1, 1, "select"), ("ram_music_cues", 1, 1, "musiccue"))
 
 ram = {}
 for line in open(os.path.join(ROOT, "tools", "ram.txt")):
@@ -32,6 +38,11 @@ for line in open(os.path.join(ROOT, "tools", "object_fields.txt")):
     parts = line.split("#")[0].split()
     if parts[:1] == ["@pool"]:
         areas[ram[parts[1]]] = parts[2]
+
+
+for name, count, size, scope in ARRAYS:
+    for i in range(count):
+        areas[ram[name] + i * size] = scope
 
 
 def kind_of(value, type_byte):
@@ -56,13 +67,17 @@ for (a, reg), kinds in sorted(seen.items()):
     if families == {"area"}:
         scopes = {scope for _, scope in kinds}
         kind = scopes.pop() if len(scopes) == 1 else None
+    elif "area" in families:
+        kind = None
     elif families == {"player"}:
         kind = "player"
+    elif len(kinds) == 1 and families <= set(OBJECTS) | {"handler"}:
+        kind = "%s %02x" % next(iter(kinds))
     elif families <= set(OBJECTS):
         kind = "common"
-    elif len(families) == 1 and families <= {"handler", "child", "obj40", "unique"}:
+    elif len(families) == 1:
         kind = families.pop()
     else:
-        kind = None
+        kind = "each " + " ".join(sorted({"common" if f in OBJECTS else f for f in families}))
     if kind:
         print(f"{a:06X} {reg} {kind}  # {len(kinds)} seen")
