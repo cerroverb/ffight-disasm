@@ -1513,7 +1513,7 @@ be b b5_h17_go       # 1 from boss5_hit_check when it starts sub-state 0x12; sub
 @pointer ram_shake_obj shakeobj
 @scope common
 41 b obj_grip_draw_first # read by obj_draw_by_class_a0_12_00 while obj_grip is 1: negative = this object is drawn (obj_draw_with_children) before the gripped one, else the gripped one first; -1 from player_grip_scan (loc_00BE84), player_grip_a_sub_6/_8, player_grip_b_sub_6/_8/_a/_c step 0; 0 from player_grip_a_sub_2 and player_grip_b_sub_2 step 0; obj_frame_flags copied in player_grip_b_sub_c_4_04; cleared by player_state_clear. Not for the common scope: test_pattern_p1_play uses +0x41 of the same slot as the index of test_pattern_p1_play_41_table. Enemy type 03 and boss types 2, 3, 4, 7 write 0 / -1 to their +0x41 too (enemy_type_03_2_02_42_02_3_02_4_00, boss2/3/4_gripped_3_04_4_00, boss_type_7_2_02_3_00) Enemy and boss routines store it too (enemy_type_03, boss2_gripped to boss4_gripped, boss_type_7).
-@typed container09_hit_depth a3                      # called only by player_attack_hit_a3_12_0a_a3_13_09, the type 9 entry of the container dispatch, with a3 unchanged
+@typed container09_hit_depth a3 container 09                      # called only by player_attack_hit_a3_12_0a_a3_13_09, the type 9 entry of the container dispatch, with a3 unchanged
 @typed hit_list_push_attacker_12_04 a6               # the class 4 (boss) entry; the instruction follows "cmpi.b #0x4,(obj_type,a6)" on the equal path
 @typed player_attack_hit_a3_12_0a_a3_13_0e a3        # entry of the container types 0x0c to 0x0e, which share their fields
 @typed handler_type_20_2_02 a0                       # a0 = h_owner; the only code that makes a handler of type 0x20 is boss_type_1_2_00_3_00, which stores its own slot there
@@ -1536,3 +1536,10 @@ be b b5_h17_go       # 1 from boss5_hit_check when it starts sub-state 0x12; sub
 @pool ram_area_spawner areaspawner
 @pool ram_select_screen select
 @pool ram_music_cues musiccue
+@scope boss 3
+90 w b3_speed_x      # the block without reference after boss3_fall_step adds +0x92 to it and adds it (8.8) to obj_x: the x twin of b3_speed_y
+92 w b3_accel_x      # added to +0x90 by the same block
+@scope endingobj
+80 w h3a_y_offset    # the handler type 0x3a object of ram_ending_obj
+@pointer ram_ending_obj endingobj
+

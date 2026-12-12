@@ -774,6 +774,7 @@ POOLS = {"ram_player1_obj": "player", "ram_player2_obj": "player", "ram_enemy_ob
 FIELD_SIZE = {}                # field name -> bytes
 POINTER_VARS = {}
 TYPED_SEEN = set()
+TYPED_FIXED = {}
 ADDRESS_KINDS = {}
 RETURN_KINDS = {}
 ENTRY_KINDS = {}               # "@entry NAME REG KIND ...": what a0 to a4 point to when the routine NAME, or a
@@ -796,6 +797,8 @@ def read_object_fields():
             continue
         if line[0] == "@typed":         # "@typed ROUTINE REG": the slot type seen there in MAME runs is also shown by the code
             TYPED_SEEN.add((line[1], line[2]))
+            if len(line) == 5:          # "@typed ROUTINE REG FAMILY NN": REG is that slot in the whole routine
+                TYPED_FIXED[(line[1], line[2])] = f"{line[3]} {line[4]}"
             continue
         if line[0] == "@pool":          # "@pool RAM_NAME KIND": a register loaded with this address is a KIND record
             POOLS[line[1]] = line[2]
@@ -982,8 +985,10 @@ POINTER_FIELDS = {"e012_target": "player", "b0_target": "player", "b1_target": "
                   "e06_target": "common", "e08_target": "common", "b3_target": "common",
                   "obj_held_by": "common", "obj_container": "common", "obj_grip_target": "common",
                   "h_owner": "common", "h05_owner": "common", "h1b_owner": "common", "h2c_owner": "common",
-                  "h17_owner": "common", "h33_owner": "common",
-                  "h35_obj_a": "handler", "h35_obj_b": "handler", "h35_obj_c": "handler"}
+                  "h17_owner": "boss 05", "h33_owner": "common",
+                  "h35_obj_a": "handler 35", "h35_obj_b": "handler 35", "h35_obj_c": "handler 35"}
+# h17_owner: the only code that makes a handler of type 0x17 is boss_type_5_2_00, which stores its own slot.
+# h35_obj_a to _c: handler_type_35 stores slots there that it has just given type 0x35.
 POINTER_LOADED = re.compile(r"movea\.[wl]\t\((\w+),a6\),(a[0-4])")
 ALLOCATORS = {"list_pop_a4": "handler", "obj_child_alloc": "child", "obj_child_alloc_a3": "child",
               "obj40_alloc": "obj40", "enemy_alloc": "common", "boss_alloc": "common",
@@ -1004,6 +1009,11 @@ def name_new_objects(fields, used, routines, known):
     for kind in set(POOLS.values()) | set(POINTER_VARS.values()) | set(ADDRESS_KINDS.values()) | {k for kinds in list(ENTRY_KINDS.values()) + list(RETURN_KINDS.values())
                                        for k in kinds.values()}:
         scopes.setdefault(kind, fields.get(kind, {}))       # records with only their own fields
+    for kind in POINTER_FIELDS.values():
+        if " " in kind and kind not in scopes:
+            family, number = kind.split()
+            scopes[kind] = dict(scopes["handler" if family == "handler" else "common"])
+            scopes[kind].update(fields.get((family, number), fields.get((family, number.lstrip("0")), {})))
     regs = ("a0", "a1", "a2", "a3", "a4")
     writes = {r: re.compile(r",%s$|\(%s\)\+|-\(%s\)|movem\.[wl]\t\S+,\S*%s" % (r, r, r, r)) for r in regs}
     field_of = {r: re.compile(r"\((0x[0-9a-f]+),%s\)" % r) for r in regs}
@@ -1262,8 +1272,9 @@ def name_observed_kinds(fields, used, routines):
         scope.update(fields.get((words[0], "%02x" % number), fields.get((words[0], "%x" % number), {})))
         return scope
 
-    for line in open(path):
-        spec = line.split("#")[0].split()
+    seen = [line.split("#")[0].split() for line in open(path)]
+    seen += [[f"{a:x}", reg] + kind.split() for (name, reg), kind in TYPED_FIXED.items() for a in routines[name]]
+    for spec in seen:
         if not spec:
             continue
         a, reg, kind = int(spec[0], 16), spec[1], " ".join(spec[2:])

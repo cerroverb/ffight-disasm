@@ -99,3 +99,10 @@ The sound ROM from 0x6B50 to 0x7FFF (5296 bytes that no code reads and that do n
 
 Tempo of a sound without a tempo command: `sound_command` stores 0x0199 in `ram_tempo_a` (and `sound_start_b` in `ram_tempo_b`) when a sound starts, so 0x0199 is the tempo until command 0x05 changes it. `tools/sound_midi.py` uses the same value.
 
+Stop condition. With the material in this repository nothing further can be named with evidence. What remains open, and what would be needed:
+- The sound ROM from 0x6B50 to 0x7FFF, and where the unused channel data from 0x61AD to 0x6B4F comes from: no reader in this ROM, and every Final Fight set holds the same sound ROM. A program that reads the record format, or another ROM that holds the same bytes, would be needed.
+- The 134 runs of `tools/unresolved_data.txt` (3272 bytes): no instruction reads them in any run (read taps on six program versions, change test over a whole playthrough). They are written by their form.
+- Numeric record operands (about 1030 instruction and register pairs): tile and sprite entries in video RAM, entries of ROM tables and steps between slots are not fields; a few operands serve two record layouts; about 125 field accesses lie in code that no run reached (input recording, exception screens, test screens, unreferenced blocks) and no rule proves their register.
+- Labels of branch targets in the 68000 program say where they are and how they are reached, not what the code there is for.
+- What each unreferenced block of `tools/unreferenced_code.txt` was for.
+
