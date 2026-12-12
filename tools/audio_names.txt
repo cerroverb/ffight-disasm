@@ -81,3 +81,90 @@
 05FD fm_next_event          # reads bytes with chan_read_byte; bytes below 0x20 go to chan_command; the next byte adds a length to +4 (bits 5-7 index note_length_table, _2 or _3 by +3 bits 4-5); bits 0-4 = 0 sets +3 bit 0 and returns
 0827 oki_next_event         # the same byte loop as fm_next_event, for the OKI channels
 080B oki_note_tick          # subtracts ram_tempo_steps_a (ram_tempo_steps_b when ram_tick_parity bit 0) from +4; oki_next_event when it reaches 0 or below
+# Branch targets inside the routines, named after what the code at the target does.
+001A mul8_loop              # 8 passes: shift hl left, add de when a bit leaves h
+001E mul8_next
+002B read_byte_a_hl_read    # after the carry into h
+004F irq_timer_b            # timer B part: reloads timer B, copies both sound latches and sets ram_timer_b_flag
+0063 irq_done
+00D2 main_set_b             # odd tick: channel set B (ram_chan_b) and its tempo accumulator
+00E3 main_channels          # both sets: runs the 12 channels of the set in ix
+00EE main_channel_loop
+0103 main_channel_oki       # channels 8 to 11
+0112 main_channel_next
+0162 delay_loop
+0187 sound_silence_loop     # the 8 FM voices
+019F ym_voice_silence_loop  # 0x14 registers from 0x60 + voice in steps of 8
+01ED sound_command_wrap     # takes sound_table_count off the number until it is below it
+01F3 sound_command_lookup
+0239 sound_start_a_loop     # one pass per channel pointer of the header
+0265 sound_start_a_oki      # channels 8 to 11: stops the OKI voice of the channel
+0273 sound_start_a_empty    # channel data that starts with the end command: sets the refresh byte of the same channel of set B
+0280 sound_start_a_next
+02C7 sound_start_b_loop
+02DD sound_start_b_voice    # silences the voice unless set A uses it
+02F5 sound_start_b_oki
+030B sound_start_b_next
+0336 oki_direct_find        # shifts the voice mask of the header until its bit comes out; ix and iy follow
+0345 oki_direct_found
+0357 oki_direct_take        # priority not below the one playing: stores flags, priority and the two OKI bytes
+0374 oki_direct_queue_check
+0384 oki_direct_queue       # stores priority and OKI bytes as the next sample of the voice
+0400 stop_a_loop
+0415 stop_a_next
+044C oki_stop_loop
+0460 oki_stop_next
+04A5 oki_stop_voice         # shared end of commands 0xf3 to 0xf6: stops the voice in b unless set A uses it
+04B4 oki_stop_voice_clear   # clears the 7 state bytes of the voice
+04B6 oki_stop_voice_clear_loop
+04D2 stop_b_loop
+04F3 stop_b_oki
+0509 stop_b_next
+055A fm_update_active       # no refresh asked: returns when the channel has no data pointer
+0561 fm_update_tick         # counts the note down by the tempo steps of the set
+0575 fm_update_steps
+0597 fm_update_length
+05C8 fm_slide_up            # adds the slide step, ends at the target
+05D1 fm_slide_end           # target reached: slide off, pitch = target
+05D7 fm_slide_store
+0609 fm_note                # a byte of 0x20 or more: length index in bits 5-7, note in bits 0-4
+0626 fm_note_length_3       # one note from note_length_table_3 (flag bit 4, set by command 0x02)
+062D fm_note_length
+063F fm_note_pitch          # note + octave, + 0x18 with flag bit 3
+064A fm_note_shift          # + the shift of the set
+0658 fm_note_transpose      # + channel byte 8, limited to 0x61
+0662 fm_note_detune         # channel byte 9 as a signed low byte
+066C fm_note_slide          # slide from the last note when channel byte 13 is set
+0687 fm_note_slide_down
+0688 fm_note_store          # stores slide state, target and pitch; writes the key code unless set A covers the voice
+06BD fm_note_flags
+06DC fm_note_key            # key on unless the tie flag was set or set A covers the voice
+0778 timer_b_voice_loop     # the 4 OKI voices
+078E timer_b_voice_idle     # no new sample: when the OKI status bit of the voice is clear the queued sample becomes the current one
+07AF timer_b_voice_play     # writes the two OKI bytes
+07BC timer_b_voice_next
+07F5 oki_update_start       # writes the sample byte and the voice and volume byte
+0818 oki_note_tick_steps
+0833 oki_note
+0850 oki_note_length_3
+0857 oki_note_length
+0869 oki_note_flags
+088C oki_note_stop          # stops the OKI voice of the channel and sets channel byte 30, so the next update starts the sample
+090C tempo_set_b
+092D volume_fm              # FM channel: 0x7f - value, then fm_volume_update
+094C instrument_fm          # FM channel: address of the 0x20-byte instrument
+097B instrument_lfo         # second byte not 0: registers 0x1b, 0x18, 0x19 (twice) and 0x38 + voice
+09A4 instrument_voice       # register 0x20 + voice, then 0x14 operator registers from 0x40 + voice
+09BE instrument_reg_loop
+09E5 instrument_reg_next
+0A1F fm_level_put
+0A42 shift_set_b
+0A6D repeat_or_exit         # shared by commands 0x0e to 0x15: hl = the counter byte of the command in the channel
+0A83 repeat_count
+0A88 exit_last_pass         # commands 0x12 to 0x15: on the last pass of the repeat takes the mode byte and jumps
+0A91 exit_take
+0AA3 chan_skip_address      # steps the data pointer over a 2-byte address
+0AE0 end_a_oki
+0AE5 end_a_refresh          # sets the refresh byte of the same channel of set B; clears ram_priority_a when no channel of set A is left
+0B04 end_b                  # set B: silences the FM voice unless set A uses it
+0B40 chan_read_byte_get     # selects the bank (data at 0xc000 or above is bank 1 at 0x8000) and reads
