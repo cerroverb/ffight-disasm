@@ -1075,18 +1075,19 @@ def name_new_objects(fields, used, routines, known):
                     after.pop(r, None)
                     after.pop(r + ":family", None)
             # a handler slot whose type the routine sets: the fields of that handler type apply from there
-            typed = re.fullmatch(r"move\.b\t#0x([0-9a-f]+),\((?:obj_type|0x13),(a[0-4])\)", text)
+            typed = re.fullmatch(r"move\.b\t#0x([0-9a-f]+),\((?:obj_type|0x13),(a[0-4])\)", text) or \
+                re.fullmatch(r"clr\.b\t\(()(?:obj_type|0x13),(a[0-4])\)", text)
             family = after.get(typed.group(2) + ":family") if typed else None
             if typed and after.get(typed.group(2)) == "common" and family:
                 # a slot from enemy_alloc, boss_alloc, ...: the fields of that type of the class apply
-                number = int(typed.group(1), 16)
+                number = int(typed.group(1) or "0", 16)
                 kind = "%s %02x" % (family, number)
                 if kind not in scopes:
                     scopes[kind] = dict(scopes["common"])
                     scopes[kind].update(fields.get((family, "%02x" % number), fields.get((family, "%x" % number), {})))
                 after[typed.group(2)] = kind
             if typed and after.get(typed.group(2)) == "handler":
-                kind = "handler %02x" % int(typed.group(1), 16)
+                kind = "handler %02x" % int(typed.group(1) or "0", 16)
                 if kind not in scopes:
                     scopes[kind] = dict(scopes["handler"])
                     scopes[kind].update(fields.get(("handler", kind[-2:]), {}))
@@ -1159,6 +1160,29 @@ def name_new_objects(fields, used, routines, known):
                     if kept != state[t]:
                         state[t] = kept
                         work.append(t)
+        # the type a slot gets also holds for the straight-line code before it, back to the allocation:
+        # no label, call or branch lies between, and the register holds the same untyped slot there
+        for i in range(len(addrs) - 1, 0, -1):
+            a, before = addrs[i], addrs[i - 1]
+            typed = re.fullmatch(r"move\.b\t#0x([0-9a-f]+),\((?:obj_type|0x13),(a[0-4])\)", texts[a]) or \
+                re.fullmatch(r"clr\.b\t\(()(?:obj_type|0x13),(a[0-4])\)", texts[a])
+            if typed and a in state:
+                r, number = typed.group(2), int(typed.group(1) or "0", 16)
+                family = "handler" if state[a].get(r) == "handler" else \
+                    state[a].get(r + ":family") if state[a].get(r) == "common" else None
+                if family:
+                    kind = "%s %02x" % (family, number)
+                    if kind not in scopes:
+                        scopes[kind] = dict(scopes["handler" if family == "handler" else "common"])
+                        scopes[kind].update(fields.get((family, "%02x" % number), fields.get((family, "%x" % number), {})))
+                    state[a][r] = kind
+            if a not in state or before not in state or a in labels or before + ins_at[before].length != a \
+                    or ins_at[before].flow != "next" or texts[before].startswith(("jsr", "bsr")):
+                continue
+            for r, kind in state[a].items():
+                if len(r) == 2 and " " in kind and state[before].get(r) in ("handler", "common") \
+                        and kind.split()[0] in ("handler", state[before].get(r + ":family")):
+                    state[before][r] = kind
         for a in addrs:
             for r, kind in state.get(a, {}).items():
                 if r[0] != "a" or len(r) != 2:

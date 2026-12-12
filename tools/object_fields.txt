@@ -1493,3 +1493,20 @@ be b b5_h17_go       # 1 from boss5_hit_check when it starts sub-state 0x12; sub
 02 l chh_first       # first child slot of the block (child_block_link and player2_children_init store it; obj_child_alloc, children_run and obj_draw_with_children load it)
 @scope handler
 12 b obj_class       # 8 from list_push_a6; obj_clear_class stores d0 here for handler and child slots
+36 b obj_dir         # spawn_entry_place stores the direction byte of the entry here for a slot of any pool
+4e w obj_child_header # obj_clear keeps this word over the clear for a slot of any pool
+60 b obj_difficulty  # spawn_entry_place: difficulty byte of the entry, or ram_difficulty_lo
+62 b obj_uncounted   # spawn_entry_place: byte of the entry
+@scope unique
+06 l obj_x           # spawn_entry_place stores x here for a slot of any pool
+14 b obj_variant     # spawn_entry_place: word (with +0x15) of the entry
+36 b obj_dir         # spawn_entry_place: direction byte of the entry
+60 b obj_difficulty  # spawn_entry_place: difficulty byte of the entry, or ram_difficulty_lo
+62 b obj_uncounted   # spawn_entry_place: byte of the entry
+@scope obj40
+0e l obj_depth       # the debris makers (obj_debris_spawn_entry, debris_spawn_45da, obj_debris_spawn_at) store a depth here
+@scope child
+36 b obj_dir         # the maker stores its obj_dir or obj_facing here (obj_child_type_1_spawn, container_type_01/08/0a), container10_child_pair 0 and 1
+@scope shakeobj
+60 w h03_offset      # the handler type 3 object of ram_shake_obj (screen_shake_start stores the slot there after setting type 3)
+@pointer ram_shake_obj shakeobj
