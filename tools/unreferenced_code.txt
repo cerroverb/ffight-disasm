@@ -61,7 +61,6 @@
 05F518  # to 0x05F524: 3 instructions, 1 branches or calls to reached code
 060ACE  # to 0x060AD8: 3 instructions, 3 branches or calls to reached code
 060C54  # to 0x060C6E: 6 instructions, 4 branches or calls to reached code
-07217E  # to 0x07218A: 3 instructions, 1 branches or calls to reached code
 
 # Blocks that start right after an instruction of reached or listed code: the bytes decode as
 # instructions up to an rts, rte, jmp or bra (or run into reached code), every branch goes to an

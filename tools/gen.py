@@ -825,8 +825,9 @@ AREA_FAMILIES = {"ram_scroll1_layer": "layer", "ram_scroll2_layer": "layer", "ra
                  "ram_target_bar_p1": "targetbar", "ram_target_bar_p2": "targetbar",
                  "ram_round_seq_work": "roundseq", "ram_dynamite_scene": "dynscene",
                  "ram_scroll_spawner": "spawner", "ram_p1_task": "ptask", "ram_p2_task": "ptask",
-                 "ram_test_work": "testwork", "ram_area_spawner": "areaspawner"}
-A6_AREA = re.compile(r"lea\t\((\w+)-RAM_A5_BASE,a5\),a6$")
+                 "ram_test_work": "testwork", "ram_area_spawner": "areaspawner",
+                 "ram_exception_code": "exc"}
+A6_AREA = re.compile(r"lea\t\((\w+)(?:-RAM_A5_BASE,a5\)|\)\.l),a6$")
 A6_USED = re.compile(r"[(,]a6\)")
 
 
