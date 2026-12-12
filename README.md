@@ -6,7 +6,7 @@ Status
 - the generated source rebuilds all five 68000 program chips and the sound ROM byte-identically (checked by SHA-1)
 - every byte of the 68000 program is an instruction, a structured table or one of 134 listed unresolved runs (3272 bytes, written by their form, `tools/unresolved_data.txt`)
 - the sound data is structured from the sound table down; 0x61AD to 0x7FFF is reached by no sound and is marked unresolved
-- names are in progress: branch targets keep `loc_` names, and some record operands are still numeric
+- every label has a name; branch targets inside a routine are named after the routine and their role (`_loop`, `_skip`, `_ret`), and some record operands are still numeric
 
 Requirements: m68k and Z80 cross binutils, MAME, Python 3, make and gcc. On Ubuntu 24.04:
 

@@ -9,6 +9,7 @@ words with the instruction kept as a comment, and listed in build/fallback.txt.
 
 usage: gen.py ROM OUT.s [--check-only]
 """
+import bisect
 import os, re, subprocess, sys, tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from dis68k import decode, s16
@@ -2655,6 +2656,86 @@ def label_line(a):
     return line + ("\t| no reference" if a in unreferenced else "")
 
 
+def local_label_names():
+    """{loc_/dat_ label: name} for the labels that have no name of their own. The name is the last named
+    label before it plus what the code shows about the place:
+      _loop    a branch from a higher address of the same routine goes there
+      _ret     the instruction there is rts or rte (and no branch comes back to it)
+      _sub     a bsr or jsr goes there
+      _skip    only branches from lower addresses of the same routine go there
+      _entry   only other routines branch there
+      _part    no instruction refers to it (reached by falling through, or through a table)
+      _data    not an instruction
+    A block of tools/unreferenced_code.txt is "unused_" plus the same ("unused_after_LABEL" when nothing
+    refers to it); "unused_TARGET_NN" when it is
+    "move.w #0xNN,d0" and a branch to TARGET, the form of the sound and command wrappers.
+    Several of a kind in a routine are numbered in address order."""
+    named = sorted(a for a, n in labels.items() if not n.startswith(("loc_", "dat_")))
+    taken = set(labels.values()) | set(hardware.values())
+    sources = {}
+    for a, ins in ins_at.items():
+        for t in ins.targets:
+            sources.setdefault(t, []).append((a, ins.flow))
+    groups = {}
+    for a in sorted(labels):
+        if not labels[a].startswith(("loc_", "dat_")):
+            continue
+        i = bisect.bisect_right(named, a) - 1
+        start = named[i] if i >= 0 else None
+        end = named[i + 1] if i + 1 < len(named) else SIZE
+        base = labels[start] if start is not None else "start"
+        ins = ins_at.get(a)
+        refs = sources.get(a, [])
+        inside = [x for x, flow in refs if start is not None and start <= x < end]
+        if ins is None:
+            kind = "data"
+        else:
+            text = texts.get(a, "")
+            follow = ins_at.get(a + ins.length)
+            wrapper = re.fullmatch(r"move\.w\t#0x([0-9a-f]+),d0", text)
+            if a in unreferenced and wrapper and follow and follow.flow == "jump" and len(follow.targets) == 1 \
+                    and not labels.get(follow.targets[0], "loc_").startswith("loc_"):
+                groups.setdefault(("unused_" + labels[follow.targets[0]], "%02x" % int(wrapper.group(1), 16)), []).append(a)
+                continue
+            if any(x > a for x in inside):
+                kind = "loop"
+            elif text.split("\t")[0] in ("rts", "rte"):
+                kind = "ret"
+            elif any(flow == "call" for x, flow in refs):
+                kind = "sub"
+            elif inside:
+                kind = "skip"
+            elif refs:
+                kind = "entry"
+            else:
+                kind = "part"
+        if a in unreferenced:
+            base, kind = ("unused_after_" + base, "") if kind == "part" else ("unused_" + base, kind)
+        groups.setdefault((base, kind), []).append(a)
+    names = {}
+    for (base, kind), addrs in groups.items():
+        for n, a in enumerate(addrs, 1):
+            name = (f"{base}_{kind}" if kind else base) + ("" if len(addrs) == 1 else f"_{n}")
+            while name in taken:
+                name += "_x"
+            taken.add(name)
+            names[labels[a]] = name
+    return names
+
+
+def local_names(source):
+    """The source with the loc_ and dat_ labels replaced by the names of local_label_names; a label line
+    keeps the address as a comment."""
+    names = local_label_names()
+    lines = []
+    for line in source.split("\n"):
+        m = re.match(r"((?:loc|dat)_([0-9A-F]{6})):(.*)", line)
+        if m and m.group(1) in names:
+            line = f"{names[m.group(1)]}:\t| 0x{m.group(2)}{m.group(3)}"
+        lines.append(re.sub(r"\b(?:loc|dat)_[0-9A-F]{6}\b", lambda x: names.get(x.group(0), x.group(0)), line))
+    return "\n".join(lines)
+
+
 def low_word_note(text):
     """Comment for "(-0xNNNN,a6)": when the 16-bit displacement is the low word of the address of a named
     work RAM variable, say so. a6 holds an object or work area there, so the instruction addresses memory
@@ -2859,7 +2940,7 @@ def emit(check):
             pending.append(rom[a])
             a += 1
     flush()
-    return "\n".join(out) + "\n"
+    return local_names("\n".join(out) + "\n")
 
 
 def assemble(src_text, tmpdir):
