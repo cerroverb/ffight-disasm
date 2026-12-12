@@ -7,7 +7,7 @@ usage: sound_catalog.py ROMSET.zip AUDIO.BIN FFIGHT.S > build/sound_catalog.txt
 
 For each entry of sound_table (src/audio.s): a sample sound (OKI sample number, with its place and length
 in the sample ROM) or a piece with channels (the samples its OKI channels 8 to 11 select with command
-0x08), and the routines of the 68000 source that load the number into d0 right before a branch or call
+0x08), and the places of the 68000 source (the last label before the instruction) that load the number into d0 right before a branch or call
 to a sound routine, or that call a wrapper whose name ends in the number (obj_sound_3d, sound_put_5f).
 The sample ROM is ff_18.11c followed by ff_19.12c. Its header has 8 bytes per sample number: start and
 end address, 3 bytes each (layout as read by MAME's okim6295 device). A sample byte holds two 4-bit ADPCM
