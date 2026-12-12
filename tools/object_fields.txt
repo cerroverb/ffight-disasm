@@ -1479,6 +1479,8 @@ be b b5_h17_go       # 1 from boss5_hit_check when it starts sub-state 0x12; sub
 1a w rech_difficulty_rate # ram_difficulty_rate
 1c b rech_stage_seq_flag # ram_stage_seq_flag
 @pointer ram_rec_header recheader
+@returns input_rec_restore a1 recheader   # it loads a1 from ram_rec_header and leaves it
+@address 0x91c000 recheader               # the header of a new recording: input_rec_start stores this address in ram_rec_header
 # The four words that attack box and body box entries share, for code that takes either (the debug box drawing).
 @scope box
 00 w box_x           # x offset of the box centre from the object, subtracted when the object faces left

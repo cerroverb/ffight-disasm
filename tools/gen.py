@@ -773,6 +773,7 @@ POOLS = {"ram_player1_obj": "player", "ram_player2_obj": "player", "ram_enemy_ob
 FIELD_SIZE = {}                # field name -> bytes
 POINTER_VARS = {}
 TYPED_SEEN = set()
+ADDRESS_KINDS = {}
 RETURN_KINDS = {}
 ENTRY_KINDS = {}               # "@entry NAME REG KIND ...": what a0 to a4 point to when the routine NAME, or a
                                # routine named NAME_..., starts
@@ -788,6 +789,9 @@ def read_object_fields():
             continue
         if line[0] == "@entry":
             ENTRY_KINDS[line[1]] = dict(zip(line[2::2], line[3::2]))
+            continue
+        if line[0] == "@address":       # "@address 0xNNNNNN KIND": a register loaded with this constant address is a KIND record
+            ADDRESS_KINDS[int(line[1], 16)] = line[2]
             continue
         if line[0] == "@typed":         # "@typed ROUTINE REG": the slot type seen there in MAME runs is also shown by the code
             TYPED_SEEN.add((line[1], line[2]))
@@ -996,7 +1000,7 @@ def name_new_objects(fields, used, routines, known):
     scopes["handler"] = fields.get("handler", {})
     scopes["player"] = dict(fields.get("common", {}))
     scopes["player"].update(fields.get("player", {}))
-    for kind in set(POOLS.values()) | set(POINTER_VARS.values()) | {k for kinds in list(ENTRY_KINDS.values()) + list(RETURN_KINDS.values())
+    for kind in set(POOLS.values()) | set(POINTER_VARS.values()) | set(ADDRESS_KINDS.values()) | {k for kinds in list(ENTRY_KINDS.values()) + list(RETURN_KINDS.values())
                                        for k in kinds.values()}:
         scopes.setdefault(kind, fields.get(kind, {}))       # records with only their own fields
     regs = ("a0", "a1", "a2", "a3", "a4")
@@ -1134,7 +1138,10 @@ def name_new_objects(fields, used, routines, known):
                 if field in ("obj_attack_rect", "obj_body_rect"):
                     after[rect.group(3)] = "attackbox" if field == "obj_attack_rect" else "bodybox"
             v = re.fullmatch(r"movea\.l\t\((ram_\w+)-RAM_A5_BASE,a5\),(a[0-4])", text)
-            if v and v.group(1) in POINTER_VARS:
+            fixed = re.fullmatch(r"lea\t\(0x([0-9a-f]+)\)\.l,(a[0-4])", text)
+            if fixed and int(fixed.group(1), 16) in ADDRESS_KINDS:
+                after[fixed.group(2)] = ADDRESS_KINDS[int(fixed.group(1), 16)]
+            elif v and v.group(1) in POINTER_VARS:
                 after[v.group(2)] = POINTER_VARS[v.group(1)]
             elif q and q.group(1) in POINTER_FIELDS:
                 after[q.group(2)] = POINTER_FIELDS[q.group(1)]
