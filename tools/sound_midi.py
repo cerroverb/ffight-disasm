@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Write the channel data of the Z80 sound ROM as a MIDI file, and compare note sequences.
 
-usage: sound_midi.py AUDIO.BIN OUT.mid STREAM...      streams (hex addresses) become the tracks of OUT.mid
+usage: sound_midi.py AUDIO.BIN OUT.mid STREAM...
+       sound_midi.py AUDIO.BIN --compare-with OTHER.BIN STREAM...      streams (hex addresses) become the tracks of OUT.mid
        sound_midi.py AUDIO.BIN --sound N OUT.mid      the channels of sound N of sound_table
        sound_midi.py AUDIO.BIN --compare STREAM...    best matches of each stream among the sounds of sound_table
 
@@ -134,13 +135,16 @@ def steps(notes):
 
 def main():
     rom = open(sys.argv[1], "rb").read()
-    if sys.argv[2] == "--compare":
+    if sys.argv[2] in ("--compare", "--compare-with"):
+        # --compare-with OTHER.BIN: the sounds of another ROM with the same sound program are the library
+        other_rom, words = (open(sys.argv[3], "rb").read(), sys.argv[4:]) if sys.argv[2] == "--compare-with" \
+            else (rom, sys.argv[3:])
         library = []
-        for number in range(rom[0x1000]):
-            for channel, start in enumerate(sound_streams(rom, number)):
-                if rom[start] != 0x17:
-                    library.append((number, channel, steps(play(rom, start)[0])))
-        for word in sys.argv[3:]:
+        for number in range(other_rom[0x1000]):
+            for channel, start in enumerate(sound_streams(other_rom, number)):
+                if other_rom[start] != 0x17:
+                    library.append((number, channel, steps(play(other_rom, start)[0])))
+        for word in words:
             mine = steps(play(rom, int(word, 16))[0])
             grams = {tuple(mine[i:i + 6]) for i in range(len(mine) - 5)}
             scores = []
