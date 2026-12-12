@@ -297,6 +297,32 @@ def sound_data_lines():
                 starts[pointer] = (number, channel)
                 work.append((pointer, channel < 8))
         found[header] = (25, lines)
+    # the cut music of tools/audio_cut_music.txt: headers of four pointers and streams without a header
+    piece, cut_floor = 0, CODE_END      # fm is None for cut music; cut_floor: its lowest address
+    for line in open(os.path.join(ROOT, "tools", "audio_cut_music.txt")):
+        spec = line.split("#")[0].split()
+        if not spec:
+            continue
+        a = int(spec[1], 16)
+        if spec[0] == "stream":
+            new_labels.setdefault(a, f"cut_music_{spec[2]}_part_{a:04X}")
+            starts.setdefault(a, None)
+            work.append((a, None))
+            cut_floor = min(cut_floor, a)
+            continue
+        piece += 1
+        new_labels.setdefault(a, f"cut_music_{piece}_header")
+        lines = [f"\t.byte\t{hexb(a, 1)}\t; cut music {piece}: no sound of sound_table leads here; priority byte, then four channel pointers"]
+        for channel in range(4):
+            pointer = be(a + 1 + 2 * channel)
+            if not a + 9 <= pointer < CODE_END:
+                sys.exit(f"cut music header 0x{a:04x}: pointer 0x{pointer:04x}")
+            lines.append(f"\t.byte\t{hexb(a + 1 + 2 * channel, 2)}\t; channel {channel}: 0x{pointer:04X}"
+                         + (" (ends at once)" if rom[pointer] == 0x17 else ""))
+            new_labels.setdefault(pointer, f"cut_music_{piece}_chan_{pointer:04X}")
+            starts.setdefault(pointer, None)
+            work.append((pointer, None))
+        found[a] = (9, lines)
     while work:
         a, fm = work.pop()
         while a not in events:
@@ -315,8 +341,12 @@ def sound_data_lines():
                     sys.exit(f"channel data at 0x{a:04x}: jump to 0x{target:04x}")
                 text += f" to 0x{target:04X}" + (f", {rom[a + 1]} times" if b < 0x12 else
                                                  ", on the last pass, mode byte first" if b < 0x16 else "")
-                starts.setdefault(target, None)
-                work.append((target, fm))
+                if fm is None and target < cut_floor:
+                    # cut music that names a place below its first byte: that part is gone (sounds in use lie there now)
+                    text += " (in the part of the cut music that the sounds in use replaced)"
+                else:
+                    starts.setdefault(target, None)
+                    work.append((target, fm))
             if b == 0x08 and fm:
                 instruments.add(rom[a + 1])
             events[a] = (n, text)
@@ -373,9 +403,9 @@ def sound_data_lines():
     if any(rom[0x0B65:0x1000]):
         sys.exit("0x0B65-0x0FFF is not zero")
     found[0x0B65] = (0x1000 - 0x0B65, [f"\t.fill\t{0x1000 - 0x0B65},1,0x00\t; unused, zero up to the sound table at 0x1000"])
-    last = max(a + n for a, (n, lines) in found.items() if a < 0x6000 or a in events)
+    last = max([a + n for a, (n, lines) in found.items() if a < 0x6000] + [a + n for a, (n, text) in events.items()])
     found[last] = (CODE_END - last, [f"\t.byte\t{hexb(b, min(16, CODE_END - b))}"
-                                     + ("\t; unresolved from here to 0x7FFF: no sound header or jump leads here; the bytes have the form of channel data"
+                                     + ("\t; unresolved from here to 0x7FFF: no reader; records of an unknown format to 0x716F, then byte pairs without structure"
                                         if b == last else "") for b in range(last, CODE_END, 16)])
     return found, new_labels
 

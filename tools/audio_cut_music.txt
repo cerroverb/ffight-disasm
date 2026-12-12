@@ -1,0 +1,18 @@
+# Music in the sound ROM that no entry of sound_table leads to ("cut music"), read by tools/genz80.py.
+# "header ADDRESS": a priority byte and four big-endian channel pointers (the headers of the sounds in
+# use have twelve). "stream ADDRESS PIECE": channel data that no header or jump of its piece leads to. Piece 0 has lost its header: the data of the last sound in
+# use ends at 0x61AC, and the piece from 0x61AD starts in the middle of a channel.
+# The channel data has the format of the sounds in use and is written the same way.
+stream 61AD 0  # piece 0: the rest of a channel (23 notes, then the end command)
+stream 61C6 0  # piece 0
+stream 625D 0  # piece 0
+stream 62EA 0  # piece 0
+header 6340    # piece 1
+header 64EE    # piece 2
+header 671D    # piece 3
+header 67B4    # piece 4
+header 6914    # piece 5
+header 699D    # piece 6
+stream 69F6 6  # piece 6: 49 bytes after the jump that loops channel 0, ending with the end command; the loop never reaches them
+stream 6A8C 6  # piece 6: the same after the loop of channel 1
+stream 6B1E 6  # piece 6: the same after the loop of channel 2
