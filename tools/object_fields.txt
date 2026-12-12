@@ -1517,3 +1517,20 @@ be b b5_h17_go       # 1 from boss5_hit_check when it starts sub-state 0x12; sub
 @typed handler_type_20_2_02 a0                       # a0 = h_owner; the only code that makes a handler of type 0x20 is boss_type_1_2_00_3_00, which stores its own slot there
 @typed enemy_type_00_2_02_42_00_3_00_4_08 a0         # a0 = the word at +0xa8; the only code that stores a word there is container_type_0a_2_02_3_00_4_00 (its own slot)
 @typed enemy_type_00_2_02_42_00_3_00_4_08_5_04 a0    # the same word
+# work areas with their own scope: an address register loaded with the address is that record
+@pool ram_player1_obj player
+@pool ram_player2_obj player
+@pool ram_scroll1_layer layer
+@pool ram_scroll2_layer layer
+@pool ram_scroll3_layer layer
+@pool ram_target_bar_p1 targetbar
+@pool ram_target_bar_p2 targetbar
+@pool ram_round_seq_work roundseq
+@pool ram_dynamite_scene dynscene
+@pool ram_scroll_spawner spawner
+@pool ram_p1_task ptask
+@pool ram_p2_task ptask
+@pool ram_test_work testwork
+@pool ram_area_spawner areaspawner
+@pool ram_select_screen select
+@pool ram_music_cues musiccue
