@@ -3,7 +3,7 @@ Tools that produce a byte-identical, reassemblable disassembly of Capcom's Final
 This repository contains no ROM data and no Capcom code. The source is generated locally from your own ROM dump.
 
 Status
-- the generated source rebuilds all five 68000 program chips and the sound ROM byte-identically (checked by SHA-1)
+- the generated source rebuilds all five 68000 program chips and the sound ROM byte-identically (checked by SHA-1 and SHA-256)
 - every byte of the 68000 program is an instruction, a structured table or one of 134 listed runs that no code reads (3272 bytes: filler, copies, spare and overlong tables; `tools/unresolved_data.txt`, by kind in `NOTES.md`)
 - the sound data is structured from the sound table down; 0x61AD to 0x6B4F is cut music (see below), 0x6B50 to 0x7FFF has no reader: records (the first 32 read as early sounds, see below) and byte pairs without structure, written by their form
 - every label has a name; branch targets inside a routine are named after the routine and what the code at the target does (`tools/local_names.txt`), and some record operands are still numeric
