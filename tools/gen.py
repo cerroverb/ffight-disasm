@@ -1254,7 +1254,8 @@ def name_observed_kinds(fields, used, routines):
             return {o: n for o, n in scopes[0].items() if all(t.get(o) == n for t in scopes)}
         if len(words) == 2:
             proof = ("_13_%s" if reg == "a6" else "_" + reg + "_13_%s") % words[1]
-            if not re.search(proof + r"(_|$)", routine_of[a] or "") and (routine_of[a], reg) not in TYPED_SEEN:
+            if not re.search(proof + r"(_|$)", routine_of[a] or "") and (routine_of[a], reg) not in TYPED_SEEN \
+                    and (a, reg) not in proven:
                 words = words[:1]
         if words[0] == "common":
             return dict(fields.get("common", {}))
@@ -1273,6 +1274,14 @@ def name_observed_kinds(fields, used, routines):
         return scope
 
     seen = [line.split("#")[0].split() for line in open(path)]
+    proofs = os.path.join(ROOT, "tools", "operand_proofs.txt")      # the same lines, shown by the code
+    proven = set()
+    if os.path.exists(proofs):
+        for line in open(proofs):
+            spec = line.split("#")[0].split()
+            if spec:
+                seen.append(spec)
+                proven.add((int(spec[0], 16), spec[1]))
     seen += [[f"{a:x}", reg] + kind.split() for (name, reg), kind in TYPED_FIXED.items() for a in routines[name]]
     for spec in seen:
         if not spec:
