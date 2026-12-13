@@ -417,7 +417,7 @@ def sound_data_lines():
             b += 1
         inside = [f"0x{be(c + 2):04X}" for c in range(a, b - 3)
                   if rom[c] in (3, 7) and last <= be(c + 2) < RECORDS_END]
-        note = f"\t; record without a reader: number 0x{rom[a]:02x}, second byte 0x{rom[a + 1]:02x}" \
+        note = f"\t; record without a reader (NOTES.md has a reading of 0x6B50 to 0x6F88 as early sounds): number 0x{rom[a]:02x}, second byte 0x{rom[a + 1]:02x}" \
             + (f"; holds the address{'es' if len(inside) > 1 else ''} {', '.join(inside)}" if inside else "")
         found[a] = (b - a, [f"\t.byte\t{hexb(c, min(16, b - c))}" + (note if c == a else "") for c in range(a, b, 16)])
         new_labels.setdefault(a, f"tail_record_{a:04X}")
