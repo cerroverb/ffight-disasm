@@ -17,7 +17,7 @@
 015706 4 1 w2  # (tail of the run at 0x15702) long 0x00909a8c after the long p1_continue_digit_draw reads; not read (the player 2 copy reads its own at 0x15F7A)
 015904 4 1 w2  # rest of the run that was listed at its start address: no reference found; words 0x0188 0x0188 0x0188 after the rts of loc_015900 As offsets from 0x015902 all three words lead to 0x015A8A, an instruction of the player 1 task code: the form of a jump table of three equal entries; no jmp uses it.
 016178 4 1 w2  # rest of the run that was listed at its start address: no reference found; words 0x0188 0x0188 0x0188 after the rts of loc_016174 The same three words as at 0x015902 in the player 1 copy of this code.
-01AE0E 44 1 w22  # (inside the run at 0x1AC14) 22 words after the 7 x 11 block of variant 3 of handler_type_01_2_02_data; scroll2_block_put_group does not read them with d3 = 7, d4 = 11
+01AE0E 44 1 w22  # (inside the run at 0x1AC14) 22 words after the 7 x 11 block of variant 3 of handler_type_01_2_02_data; scroll2_block_put_group does not read them with d3 = 7, d4 = 11 They are two more rows of 11 words in the pattern of the rows before them (five 0x0000, then 0x0080 0x0080 0x0100 0x0180 0x0180 0x0180; the last row differs in two words): rows 8 and 9 of a block of which the code reads 7.
 01AF4C 44 1 b44  # zero fill: (inside the run at 0x1AC14) 22 words after the 7 x 11 block of variant 6, the same
 01E8AA 2 1 b2  # zero fill: zero word before the table after it; no reader found
 01F368 4 1 w2  # words 0xffdc, 0x0000 after the frame of handler_type_1e_2_00_data: 0x1F368 - 0x24 is the script start 0x1F344; no reader found
