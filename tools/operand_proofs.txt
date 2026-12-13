@@ -45,3 +45,12 @@
 0634E0 a6 testview  # lea (ram_scroll2_layer),a6 at 0634D8, and lea (0x80,a6),a6 at 06350C for the second pass (ram_scroll3_layer = ram_scroll2_layer+0x80, ram.txt ff840c/ff848c); the view routines called at 0634F0 (063584-063B00) have no instruction that writes a6, and handler_objs_run is wrapped in movem. The @pool lines call these two areas layer; in this test routine their bytes 0 and 1 are the testview fields. Fields exist: 0x0 tv_active (tested), 0x1 tv_view (index of test_b1_step_a2_2_02_a2_3_04_1_table at 0634EC).
 0634E8 a6 testview  # lea (ram_scroll2_layer),a6 at 0634D8, and lea (0x80,a6),a6 at 06350C for the second pass (ram_scroll3_layer = ram_scroll2_layer+0x80, ram.txt ff840c/ff848c); the view routines called at 0634F0 (063584-063B00) have no instruction that writes a6, and handler_objs_run is wrapped in movem. The @pool lines call these two areas layer; in this test routine their bytes 0 and 1 are the testview fields. Fields exist: 0x0 tv_active (tested), 0x1 tv_view (index of test_b1_step_a2_2_02_a2_3_04_1_table at 0634EC).
 0634F4 a2 testb1  # a2 is the test work area of test_b1_step (@entry test_b1_step a2 testb1; the state tables lead here without loading a2). On the path through the jsr at 0634F0 the view routines (063584-063B00, @entry test_view_move / test_cursor_update a2 testb1) contain no instruction that writes a2, and the handler_objs_run call is inside movem.l d0-d7/a0-a6. Field exists: 0x26 tb1_scenery (tested).
+008676 a6 each common handler  # a6 is the object of the caller of container_point_hit: routines of the player, enemy, boss, weapon, container and item families and of handler type 0x2c; the routine treats all alike
+00867C a6 each common handler  # the same
+008692 a6 each common handler  # the same
+008696 a6 each common handler  # the same
+00869C a6 each common handler  # the same
+0086A0 a6 each common handler  # the same
+0086A6 a6 each common handler  # the same
+0086B2 a6 each common handler  # the same
+0086B6 a6 each common handler  # the same

@@ -1543,3 +1543,10 @@ be b b5_h17_go       # 1 from boss5_hit_check when it starts sub-state 0x12; sub
 80 w h3a_y_offset    # the handler type 0x3a object of ram_ending_obj
 @pointer ram_ending_obj endingobj
 
+@scope handler
+16 b obj_hit_box_id  # container_point_hit_a0_13_09 reads and writes it in the object that calls it, whatever its pool (handler type 0x2c routines are among the callers)
+17 b obj_hit_pause   # 6 from the same routine
+18 w obj_hp          # one taken by the same routine
+3c w obj_attacker    # the container slot, stored by the same routine
+3e b obj_hit_dir     # facing of the container, stored by the same routine
+3f b obj_hit_type    # 0 from the same routine
