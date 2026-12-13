@@ -404,9 +404,28 @@ def sound_data_lines():
         sys.exit("0x0B65-0x0FFF is not zero")
     found[0x0B65] = (0x1000 - 0x0B65, [f"\t.fill\t{0x1000 - 0x0B65},1,0x00\t; unused, zero up to the sound table at 0x1000"])
     last = max([a + n for a, (n, lines) in found.items() if a < 0x6000] + [a + n for a, (n, text) in events.items()])
-    found[last] = (CODE_END - last, [f"\t.byte\t{hexb(b, min(16, CODE_END - b))}"
-                                     + ("\t; unresolved from here to 0x7FFF: no reader; records of an unknown format to 0x716F, then byte pairs without structure"
-                                        if b == last else "") for b in range(last, CODE_END, 16)])
+    # 0x6B50 to 0x716F: records no code reads. Each starts with a number byte and a byte 0xf0, 0x0f or 0xff
+    # and ends with the 0x00 before the next such start; they are cut by that form alone. Places that hold
+    # 0x03 or 0x07, a byte and a big-endian address inside the records are noted.
+    RECORDS_END, PAIR_RUNS = 0x7170, (0x7170, 0x7400, 0x7800, 0x7C00, 0x8000)
+    if last != 0x6B50:
+        sys.exit(f"the data before the records ends at 0x{last:04x}, not 0x6B50")
+    a = last
+    while a < RECORDS_END:
+        b = a + 2
+        while b < RECORDS_END and not (rom[b - 1] == 0 and rom[b] < 0x40 and rom[b + 1] in (0xf0, 0x0f, 0xff)):
+            b += 1
+        inside = [f"0x{be(c + 2):04X}" for c in range(a, b - 3)
+                  if rom[c] in (3, 7) and last <= be(c + 2) < RECORDS_END]
+        note = f"\t; record without a reader: number 0x{rom[a]:02x}, second byte 0x{rom[a + 1]:02x}" \
+            + (f"; holds the address{'es' if len(inside) > 1 else ''} {', '.join(inside)}" if inside else "")
+        found[a] = (b - a, [f"\t.byte\t{hexb(c, min(16, b - c))}" + (note if c == a else "") for c in range(a, b, 16)])
+        new_labels.setdefault(a, f"tail_record_{a:04X}")
+        a = b
+    for a, b in zip(PAIR_RUNS, PAIR_RUNS[1:]):
+        found[a] = (b - a, [f"\t.byte\t{hexb(c, min(16, b - c))}"
+                            + ("\t; byte pairs without structure, no reader (the character of the bytes changes at each multiple of 0x400)"
+                               if c == a else "") for c in range(a, b, 16)])
     return found, new_labels
 
 
