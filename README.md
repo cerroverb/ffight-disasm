@@ -4,7 +4,7 @@ This repository contains no ROM data and no Capcom code. The source is generated
 
 Status
 - the generated source rebuilds all five 68000 program chips and the sound ROM byte-identically (checked by SHA-1)
-- every byte of the 68000 program is an instruction, a structured table or one of 134 listed unresolved runs (3272 bytes, written by their form, `tools/unresolved_data.txt`)
+- every byte of the 68000 program is an instruction, a structured table or one of 134 listed runs that no code reads (3272 bytes: filler, copies, spare and overlong tables; `tools/unresolved_data.txt`, by kind in `NOTES.md`)
 - the sound data is structured from the sound table down; 0x61AD to 0x6B4F is cut music (see below), 0x6B50 to 0x7FFF has no reader and is marked unresolved
 - every label has a name; branch targets inside a routine are named after the routine and what the code at the target does (`tools/local_names.txt`), and some record operands are still numeric
 

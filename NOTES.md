@@ -113,3 +113,13 @@ Sample ROM. `tools/sound_catalog.py` reads the sample ROM (`ff_18.11c` then `ff_
 
 Sprite frames. `tools/frame_catalog.py` reads the assembler listing (`build/ffight.lst`) and lists the 1500 frames of the program with the 847 animation scripts that show them and the routines and tables that start each script (1552 of 1645 such places resolve to a script; 34 scripts have no place that names them, 8 frames have no script). `bot/show_frames.lua` puts frames on the player object in MAME and takes a snapshot of each, with the palette of that object, so the colours are right only for frames of that character. The tiles themselves are in the graphics ROMs, which this repository does not decode; scroll tiles and the stage maps are not listed yet.
 
+The 134 runs of `tools/unresolved_data.txt` by kind (3272 bytes; none of them is read by any instruction, so each is described by its form and by the used data it resembles):
+- 62 runs (326 bytes) are filler: bytes that are all 0x00 or all 0xff between tables.
+- 24 are the word 0x7fff after a command of a scroll spawner list that leaves the list before it, 1 is a word before an offset table.
+- 6 runs (258 bytes) are exact copies of data that is used elsewhere in the ROM (among them the five flame frames and three boss frames).
+- Entries of a used table beyond the last one the code reads: five more default high score entries (0x000D1E), 31 hold table records (0x014E8E), seven attack box entries (0x03C1CA), a BCD bonus value, two more entries of an animation list, tile words after a frame whose shape counts fewer tiles (0x02F936).
+- Animation data without a reader: backward end entries of scripts that no code steps backward (`00 NN ff ff`), script offset lists, three whole frames (0x04855A, 0x04DEA6, 0x050F06) and one more (0x04E5B2).
+- Jump or offset tables that no instruction uses (0x015902, 0x016176, 0x059336, 0x05138C, 0x0133D0, 0x0603AC).
+- Spare tables of a used kind at other sizes: the x and y step tables at 0x0D4C34 and 0x0D4E3E, and the direction tables at 0x0D19F0 and 0x0D1B34, which are the used table at 0x0D1AB4 at half and at 1.5 to 3 times its size.
+- Two runs whose content is not recognised: 22 words after a tile block at 0x01AE0E and the two words 0x0500, -0x0500 at 0x048E0A.
+
