@@ -5,7 +5,7 @@ This repository contains no ROM data and no Capcom code. The source is generated
 Status
 - the generated source rebuilds all five 68000 program chips and the sound ROM byte-identically (checked by SHA-1)
 - every byte of the 68000 program is an instruction, a structured table or one of 134 listed runs that no code reads (3272 bytes: filler, copies, spare and overlong tables; `tools/unresolved_data.txt`, by kind in `NOTES.md`)
-- the sound data is structured from the sound table down; 0x61AD to 0x6B4F is cut music (see below), 0x6B50 to 0x7FFF has no reader: 57 records of an unknown format and byte pairs without structure, written by their form
+- the sound data is structured from the sound table down; 0x61AD to 0x6B4F is cut music (see below), 0x6B50 to 0x7FFF has no reader: records (the first 32 read as early sounds, see below) and byte pairs without structure, written by their form
 - every label has a name; branch targets inside a routine are named after the routine and what the code at the target does (`tools/local_names.txt`), and some record operands are still numeric
 
 Requirements: m68k and Z80 cross binutils, MAME, Python 3, make and gcc. On Ubuntu 24.04:
@@ -41,7 +41,13 @@ python3 tools/sound_midi.py rom/audio.bin cut_music_fragment.mid 61C6 625D 62EA
 python3 tools/sound_midi.py rom/audio.bin cut_music_699D_ending.mid 69F6 6A8C 6B1E
 ```
 
-If you recognise a piece (another game, a demo, a composer's other work), please open an issue. `tools/audio_cut_music.txt` lists the addresses, and `NOTES.md` describes what was compared.
+Behind the cut music lie 32 short records that nothing reads (0x6B50 to 0x6F88). Read as steps of notes for up to eight voices they give a fanfare, short themes and motifs, and many single notes; a musician who heard all of them found them coherent. The format is worked out from the bytes and judged by ear, not shown by code (`NOTES.md`):
+
+```bash
+python3 tools/sound_records.py rom/audio.bin --midi early_sounds
+```
+
+If you recognise a piece or a motif (another game, a demo, a composer's other work), please open an issue. `tools/audio_cut_music.txt` lists the addresses, and `NOTES.md` describes what was compared.
 
 Files
 - `tools/gen.py`, `tools/dis68k.py` 68000 source generator and decoder
@@ -49,6 +55,7 @@ Files
 - `tools/names.txt`, `tools/ram.txt`, `tools/object_fields.txt`, `tools/hardware.txt` names for routines, work RAM, object fields and hardware
 - `tools/audio_names.txt`, `tools/audio_hardware.txt` the same for the Z80
 - `tools/audio_cut_music.txt`, `tools/sound_midi.py` the cut music and the MIDI writer
+- `tools/sound_records.py` the unread records behind the cut music, as a list or as MIDI files
 - `tools/gfx_tiles.py`, `tools/cps1gfx.py` tiles of the graphics ROMs as PNG sheets, from your own ROM set
 - `tools/stage_maps.py` the background maps of the stages as pictures, with the list of blocks and tiles each uses
 - `tools/frame_catalog.py` list of every sprite frame with its animation scripts and the code that starts them; `bot/show_frames.lua` shows frames in MAME
