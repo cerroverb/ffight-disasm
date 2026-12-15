@@ -8,10 +8,10 @@ Status
 - the sound data is structured from the sound table down; 0x61AD to 0x6B4F is cut music (see below), 0x6B50 to 0x7FFF has no reader: records (the first 32 read as early sounds, see below) and byte pairs without structure, written by their form
 - every label has a name; branch targets inside a routine are named after the routine and what the code at the target does (`tools/local_names.txt`), and some record operands are still numeric
 
-Requirements: m68k and Z80 cross binutils, MAME, Python 3, make and gcc. On Ubuntu 24.04:
+Requirements: m68k and Z80 cross binutils, MAME, Python 3, make and gcc (ffmpeg only for `tools/sound_catalog.py --wav`). On Ubuntu 24.04:
 
 ```bash
-sudo apt install binutils-m68k-linux-gnu binutils-z80 mame python3 make gcc
+sudo apt install binutils-m68k-linux-gnu binutils-z80 mame python3 make gcc ffmpeg
 ```
 
 Other prefixes: `export CROSS=m68k-elf-` (Z80: `CROSS_Z80`, default `z80-unknown-coff-`).
