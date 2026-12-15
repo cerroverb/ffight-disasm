@@ -3,16 +3,8 @@
 
 usage: sound_catalog.py ROMSET.zip AUDIO.BIN FFIGHT.S > build/sound_catalog.txt
        sound_catalog.py ROMSET.zip --wav DIR      every sample as DIR/sample_NN.wav, decoded by ffmpeg
-                                                  (its adpcm_ima_oki decoder: OKI/Dialogic ADPCM)
 
-For each entry of sound_table (src/audio.s): a sample sound (OKI sample number, with its place and length
-in the sample ROM) or a piece with channels (the samples its OKI channels 8 to 11 select with command
-0x08), and the places of the 68000 source (the last label before the instruction) that load the number into d0 right before a branch or call
-to a sound routine, or that call a wrapper whose name ends in the number (obj_sound_3d, sound_put_5f).
-The sample ROM is ff_18.11c followed by ff_19.12c. Its header has 8 bytes per sample number: start and
-end address, 3 bytes each (layout as read by MAME's okim6295 device). A sample byte holds two 4-bit ADPCM
-samples; the length in seconds assumes 7575.76 samples a second (1 MHz clock, pin 7 high: the setting of
-MAME's CPS1 driver, not checked on hardware here)."""
+Sample lengths assume the OKI rate of MAME's CPS1 driver, not checked on hardware."""
 import os, re, subprocess, sys, zipfile
 
 ARGS = [0, 0, 0, 0, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 3, 3, 3, 3, 3, 3, 3, 3, 2, 0, 1, 1]

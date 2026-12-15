@@ -1,13 +1,6 @@
 #!/usr/bin/env python3
 """Generate src/audio.s, the Z80 sound program, from ff_09.12b in the MAME ffight set.
-
-Instructions are decoded by GNU objdump (binutils-z80, -m z80); this script only
-follows the control flow. The Z80 sees the first 32 KiB of the chip at 0x0000; the
-second half (the bank window at 0x8000, MAME cps1.cpp) is all 0xff in this set and
-is emitted as data. Code is found by recursive descent from the reset, interrupt
-and NMI entries and through the inline jump tables of the dispatcher at 0x0021
-(`call 0x0021` followed by 16-bit targets, index in a). Every instruction is
-round-trip checked through the assembler, as tools/gen.py does for the 68000 code.
+objdump decodes, this script follows the control flow, and the assembler round trip checks every instruction.
 
 usage: genz80.py ff_09.12b OUT.s
 """
@@ -23,10 +16,8 @@ DISPATCH = 0x0021            # pop hl; call 0x002d; jp (hl): jumps to entry a of
 
 
 def decode_all():
-    """objdump decodes a copy of the ROM in which every address starts its own 8-byte
-    chunk: the 4 bytes from that address (the longest Z80 instruction) and 4 zero
-    bytes (nop). Whatever the first instruction leaves undecoded ends by chunk offset
-    7, so the next chunk always starts on an instruction. Returns {addr: (length, text)}."""
+    """{addr: (length, text)} for every address, from one objdump run.
+    Each address gets its own 8-byte chunk (4 ROM bytes, 4 nops) so objdump stays in step."""
     blob = bytearray()
     for a in range(CODE_END):
         blob += rom[a:a + 4].ljust(4, b"\0") + b"\0" * 4
@@ -136,9 +127,8 @@ def discover(work):
 
 
 def read_dispatch_tables(referenced):
-    """Entries of each inline dispatch table: 16-bit little-endian code addresses up to
-    the first entry that is not plausible code, the next referenced address, or the
-    lowest target above the table."""
+    """Entries of each inline dispatch table, up to the first entry that is not plausible code
+    or that runs into a referenced address."""
     found = []
     for table in sorted(dispatch_tables):
         if dispatch_tables[table] is not None:
@@ -254,13 +244,8 @@ COMMAND_ARGS = [0, 0, 0, 0, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 3, 3, 3, 3, 3, 3, 3, 3
 
 
 def sound_data_lines():
-    """{address: (length, lines)} for the sound data, followed from sound_table: the count byte, the
-    instrument table pointer, the 96 big-endian header pointers, the headers (sound_command: a first
-    byte with bit 7 set is an OKI sample header of 5 bytes, otherwise a priority byte and 12
-    big-endian channel pointers), the channel data (fm_next_event: bytes of 0x20 and up are notes,
-    lower bytes commands with the argument bytes of COMMAND_ARGS; commands 0x0e-0x16 name another
-    place in the data, which is followed too) and the instruments that command 0x08 names in the
-    YM2151 channels (0x20 bytes each). Returns the lines and the labels to add."""
+    """({address: (length, lines)}, labels to add) for the sound data, followed from sound_table.
+    Any byte left unexplained stops the build in emit, so new data needs a rule here."""
     hexb = lambda a, n: ",".join(f"0x{b:02x}" for b in rom[a:a + n])
     be = lambda a: rom[a] << 8 | rom[a + 1]
     command_names = [names.get(t, f"command 0x{i:02x}") for i, t in enumerate(dispatch_tables[0x08A1])] \
@@ -404,9 +389,8 @@ def sound_data_lines():
         sys.exit("0x0B65-0x0FFF is not zero")
     found[0x0B65] = (0x1000 - 0x0B65, [f"\t.fill\t{0x1000 - 0x0B65},1,0x00\t; unused, zero up to the sound table at 0x1000"])
     last = max([a + n for a, (n, lines) in found.items() if a < 0x6000] + [a + n for a, (n, text) in events.items()])
-    # 0x6B50 to 0x716F: records no code reads. Each starts with a number byte and a byte 0xf0, 0x0f or 0xff
-    # and ends with the 0x00 before the next such start; they are cut by that form alone. Places that hold
-    # 0x03 or 0x07, a byte and a big-endian address inside the records are noted.
+    # 0x6B50 to 0x716F: records no code reads, cut only by their form
+    # (a number byte, then 0xf0, 0x0f or 0xff, up to the 0x00 before the next start).
     RECORDS_END, PAIR_RUNS = 0x7170, (0x7170, 0x7400, 0x7800, 0x7C00, 0x8000)
     if last != 0x6B50:
         sys.exit(f"the data before the records ends at 0x{last:04x}, not 0x6B50")

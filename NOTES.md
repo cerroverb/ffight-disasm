@@ -128,3 +128,210 @@ The last numeric operands, read one by one. The 172 operands that were still num
 
 A reading of the unread records at 0x6B50 (a guess that parses, not a decoded format). Read as follows, the bytes from 0x6B50 to 0x6F88 split without a byte left over into 32 records: a record is a number byte, then segments, then 0x00. A segment is a byte 0xff, 0xf0 or 0x0f, a command byte (0x02, 0x03 or 0x06), two bytes, a mask byte, and one entry per set bit of the mask; command 0x03 holds a count and the address of an earlier segment of the same record before the two bytes, command 0x06 one more byte. An entry is a flag byte, one byte for each set bit 0 to 4 of the flag, and a last byte. The byte for bit 0 is 0x22 or another value below 0x26, the byte for bit 1 is 0x00, 0x80 or 0xc0, the byte for bit 2 is 0x0f or less, and the last bytes of successive segments move in steps like those of a tune (0x44, 0x47, 0x4a, 0x4d). This fits an instrument, an output side, a volume and a note for each of up to eight voices, with segment timing in the two bytes. From 0x6F89 to 0x716F (487 bytes) the reading holds only in parts: two stretches are byte copies of earlier records (0x6F9A of the record at 0x6F6B, 0x70DE of the one at 0x6ED6), a few more parse as records of their own, and in between lie stretches that carry the instrument, volume and note values of earlier records (the fanfare at 0x6E0C, the theme at 0x6DBA, the chord record at 0x6EE1) with more bytes per voice, among them pairs with 0x80. They look like the same sounds in another revision of the format; that revision is not read here. No code confirms any of it. Test by ear: each record was turned into channel data for this sound program (one unit of the two timing bytes as a note length, the game's instruments) and played in MAME. A musician who listened to all 32 found them coherent: a fanfare (0x6E0C), a theme (0x6DBA), a motif (0x6CB3) and otherwise snippets and single notes. Of the two timing bytes the second is the time to the next segment and the first the time the notes sound (the other way round the fanfare has no rhythm). The speed is not in the data; one unit per 1/31 second sounded right, twice that too fast. On this evidence the records are early sounds and jingles that the released program no longer reads. The fourth entry value (flag bit 3) is present only in the short sounds, never in the melodic ones; its values fall into two groups, below and above 0x80. Read as a pitch glide, the short sounds that made no sense as plain notes became coherent effects to the same listener. The glide was played with the slide of the sound program in use (command 0x0d sets the rate in channel byte 13; `fm_note_slide` takes the direction from the previous and the new note). How the value maps to a glide (bit 7 the direction, bits 0 to 6 the rate, three octaves of travel) is a guess made for the test, not taken from any code: in the program in use the direction is not a bit of the rate byte. The listener could not tell which direction is right; it may differ from sound to sound, so both readings are kept.
 
+Tool details
+
+How the tools read the data, kept here so that the code comments can stay short.
+
+### tools/gen.py: Module docstring
+Code is found by recursive descent from the 68000 vector table plus tools/entry_points.txt. Everything not reached is emitted as data bytes. Each instruction is round-trip checked through the assembler (.org check build). Any instruction the assembler does not reproduce exactly is emitted as raw .short words with the instruction kept as a comment, and listed in build/fallback.txt.
+
+### tools/gen.py: jump_table_targets / ptr_table_targets
+A word jump table ends where its first (lowest) target begins, or at the next address referenced by any known instruction (a following data table). A pointer table ends at the first entry that is not plausible code, at the next referenced address, or where known code starts.
+
+### tools/gen.py: nested_table_targets
+Pattern: `move.w (T,pc,d0.w),d1; lea (T,pc,d1.w),a0; ...; move.w (0x0,a0,d0.w),d1; jsr (0x0,a0,d1.w)`. The first level holds offsets of sub-tables from T, a sub-table holds offsets of routines from its own start. Bounds come from the layout only: the first level ends where the lowest sub-table starts; a sub-table ends where the next one starts, at the lowest target found so far that lies after it (code between sub-tables, as in stage_area_layers_init_data), or at the next address referenced by other code. Nothing is taken when an offset is odd or points into the first level, or a target is not plausible code or lies inside the table.
+
+### tools/gen.py: RAM_A5_BASE / A5_NOT_BASE
+Game code sets a5 with lea (0x8000).w,a5. The power-on self test runs from reset_entry up to loc_05EBAE, which sets a5 to the base again; before that a5 is used as a return address.
+
+### tools/gen.py: State dispatch naming (dispatch_selectors)
+The selector is "move.b/move.w (N,aR),d0" or a work RAM variable "(V-RAM_A5_BASE,a5)" (in its (d16,a5) form), optionally followed by "add d0,d0" or "lsl #k,d0" scaling, then "move.w (T,pc,d0.w),dX" and a jmp/jsr through T, or "movea.l (T,pc,d0.w),aX" and a jmp/jsr (aX). Entry i then belongs to the value i * entry size / scale. The owner is the named label from which the selector is reached by falling through and by branches (block_owner: every way in must lead back to the same named label, not through an unnamed dispatch entry, a jump or a return). An unnamed entry becomes OWNER_N_VV (N the field offset, aR_N for a register other than a6, or the RAM name; VV the value, hex). Naming is repeated until no new name appears, so the entries of entries are named too. The table itself becomes OWNER_N_table.
+
+### tools/gen.py: name_data_by_owner
+A table or block that every referring instruction reaches from the same named label (block_owner) is named OWNER_data.
+
+### tools/gen.py: Animation-start wrappers and NAME_FAMILIES
+An animation-start wrapper is a loc_ routine that ends in a jmp/jsr to obj_anim_start or obj_anim_start_n within its first 12 instructions. It is named after the routines that call or tail-jump to it (jsr, bsr, jmp, bra): PREFIX_anim (PREFIX_anim_2, ... by address), PREFIX being the words the names of all calling routines (block_owner) share, at least two and not just "X_type". When they share less, but all belong to object types of one family (enemy_type_05_... or enemy05_..., boss_type_1_... or boss1_..., player_...), PREFIX is the family with the type numbers, e.g. enemy05_08 for a wrapper of enemy types 05 and 08. Which animation they start is not known; which routines start it is.
+First NAME_FAMILIES entries: routines whose name alone says what a6 points to: a player object, the object of the test mode pattern viewer, the work area of a target bar (ram_target_bar_p1, ram_target_bar_p2). The "layer" prefixes scroll2_layer_step ... scroll3_y_parallax are the routines that scroll_layers_run reaches with a6 = ram_scroll2_layer or ram_scroll3_layer; other scrollN_ routines are also called by handler objects, so they are named through their callers only.
+
+### tools/gen.py: Object field names
+tools/object_fields.txt names offsets of the 0xc0-byte object slots. a6 points to the slot inside the routines the object run loops dispatch to, and those carry the object type in their name (type_family). A routine is the code from one named label to the next. Its (d16,a6) operands get field names only when the routine never loads a6 and every a6 offset lies inside the slot; other registers are left alone. A shared routine gets the names that all the type routines reaching it agree on (routine_families).
+
+### tools/gen.py: area_family
+Returns a family only when every a6 load of the routine is "lea AREA,a6" with areas of one AREA_FAMILIES family and no path from its start reads through a6 before such a load. calls_safe is False when a path leaves the routine (call, branch, fall through) before a load.
+
+### tools/gen.py: routine_families
+A type routine (type_family) has its own family. A shared routine has the families of every routine that calls, branches or falls into it, and none when one of those is unknown: a routine that loads a6 or uses an a6 offset outside the slot, a pointer table, task or vector entry, a jump table whose jmp or jsr is not found, or a routine of a family without field names.
+
+### tools/gen.py: name_new_objects
+Names (0xNN,aR) operands, R = 0 to 4, where every path from the start of the routine (the code from one named label to the next) gives aR the same kind of object. a4 after an allocator call is a slot of that pool. A register loaded with the address of an object pool (POOLS) is a slot of it and stays one over "lea (0xc0,aR),aR". Any other write to the register, and any other call, ends the knowledge. Where paths with different knowledge meet, nothing is named.
+
+### tools/gen.py: name_observed_kinds
+tools/operand_kinds.txt lines are "ADDRESS REGISTER KIND  # ..." and say what the register pointed to at that instruction in MAME runs (bot/reg_taps.lua). KIND is "player", "common", "handler", a family with a type ("enemy 03", "handler 1b"), "each FAMILY ..." (the fields with one name in all of them) or a record scope of tools/object_fields.txt. This is what was seen, not what every path proves, so it is used last and only where the earlier rules left a number. A type counts only where the name of the routine has the dispatch on it ("_13_NN" for a6, "_aR_13_NN" for aR) or a "@typed" line of tools/object_fields.txt gives the evidence in the code; elsewhere the family alone is used. An offset inside a field is written as the field plus the distance.
+
+### tools/gen.py: Animation scripts (anim_script_summary)
+obj_anim_start takes a1 = a script of 4-byte entries: a word offset from the entry to its frame data, a time byte (+0x28) and a flag byte (+0x29). An entry with a negative second word ends the script; its first word is the offset back to the entry obj_anim_step goes on with (scripts that start inside a longer one go back to before their own start). Bytes 4 and 5 of the frame data are the body box id (+0x2c) and the attack box id (+0x2d). "movea.l #SCRIPT,a1" right before a jmp or jsr to obj_anim_start gets a comment with what the script itself shows.
+
+### tools/gen.py: anim_frame_lines (frame format)
+A frame is byte 0 format (index of obj_draw_sprites_data), byte 2 shape, bytes 4 and 5 body and attack box, words x offset, y offset and attribute, then the tile words from +0xc: one word when the attribute is 0x100 or more, else one per tile of the shape (formats 0, 4, 0x10) or a tile and an attribute word per tile (formats 8, 0xc, 0x18). Format 0x14 reads one tile word per tile like format 4; its extra records are in the step list of the shape.
+
+### tools/gen.py: field_tables
+Three forms are recognised: an immediate ("move.l #TABLE,(FIELD,aR)"), the entries of a table of longs ("move.l (T,pc,dN.w),(FIELD,aR)") or the entries of a table of word offsets ("move.w (T,pc,d0.w),d1", "lea (T,pc,d1.w),a1", "move.l a1,(FIELD,a6)"). The entries of T run to the next label or instruction.
+
+### tools/gen.py: box_table_lines (box table format)
+Tables are stored with "move.l #TABLE,(obj_box_table,aR)". obj_boxes_update reads the first word as the offset of the attack box entries and takes the body box of id N from the 8 bytes at N * 8, adding its first two words to x and y for the centre. attack_vs_body adds words 2 and 3 of the two boxes and compares the sums with the distance of the centres, so they are half the width and the height. Only the entries before that offset are written as body boxes.
+Attack box entries are 0x10 bytes each (obj_boxes_update) and run up to the next label, instruction or script, when that distance is a multiple of 0x10. The list is cut at the first entry whose word +8 is not a multiple of 0x20 below 0x1000 (the attack data rows are 0x20 apart).
+
+### tools/gen.py: move_table_lines
+Tables are stored with "move.l #TABLE,(obj_move_table,aR)". obj_move_by_table takes the pair of words at obj_dir * 4 as the x and y step (8.8). A table is written up to the next label, instruction, other table or 0x20 entries, when that distance is a multiple of 4.
+A routine that stores a table address may index further tables of 0x20 directions behind it (one per speed). They are taken while each starts with x = 0, y > 0, has y = 0 at directions 8 and 0x18, x = 0 and y < 0 at direction 0x10 and x < 0 at direction 0x18.
+
+### tools/gen.py: palette_lines
+The palettes are the entries of the four pointer tables by ram_stage: 32 palettes each for the object, scroll 2 and scroll 3 pages, 16 for scroll 1, and the 16 scroll 1 palettes of stage_palettes_scroll1_data_2.
+
+### tools/gen.py: data_pointer_tables
+A table is found from "movea.l/move.l (TABLE,pc,dN.w),..." or "lea (TABLE,pc),aM" followed within three instructions by a long read "(0x0,aM,dN.w)". An entry shows the label of its target when there is one.
+
+### tools/gen.py: text_string_lines (text_strings format)
+Word offsets from the table to each string, then the strings text_print reads: column, row and attribute bytes, characters (ASCII), 0x5c for a new position (three more bytes), 0 for the end.
+
+### tools/gen.py: typed_string_lines (typed_strings format)
+Word offsets from the table to each string, then the strings typed_text_run reads: a delay byte, a mode byte (index of typed_text_run_data), and lines of words: scroll 1 offset, attribute, tile codes (0x4400 is added), ended by a negative word (another line follows) or 0 (end of the string). tile_lists (tile_list_print) has the same lines without the two header bytes.
+
+### tools/gen.py: attract_screen_lines
+attract_state10_screen: 22 runs of 48 scroll 1 tile words from attract_state10_screen_data, then 7 rows of 20 OBJ longs at 0xca040; a negative long is no sprite. attract_region2_screen: 16 runs of 16 tile words.
+
+### tools/gen.py: area_spawn_lines (spawn list format)
+area_spawn_lists has a long per stage to word offsets by area (spawn_list_for_area). A list is spawn entries of 0xe bytes ended by a negative word. spawn_entry reads an entry as: word 0, x, y (0x8000 or more: a random part is added), class code byte (index of spawn_entry_a3_6_table), type, variant and parameter bytes, direction, the uncounted flag, the difficulty byte (negative: ram_difficulty_lo) and one more byte. The byte names are those of the enemy path (loc_0061BA, the routine at 0x0061BA); the other classes were not checked field by field.
+
+### tools/gen.py: scroll_spawn_lines (scroll spawner list format)
+The tables are scroll_spawner_run_2_00_data and _data_2: a long per stage, word offsets per area. A list is a compare mode word, then records. A negative word is a list command (scroll_spawner_cmd_data: 0x8000 and a mode word, 0x8002 stop, 0x8004 and a long go to). Any other word is the position that starts a wave, followed by the wave header loc_005DC0 (the routine at 0x005DC0) reads (time, +0xc word, +0x12 word, camera hold word, the address of the word after the wave's entries), the 0x10-byte entries scroll_spawn_place and spawn_obj_place read, and the command word 0x8000 + index of scroll_spawner_run_2_02_3_02_4_02_14_table (2: another wave header follows).
+
+### tools/gen.py: tile_block_lines (tile_blocks format)
+Word offsets, 16-byte entries (mode, scroll 1 address, columns - 1, rows - 1, attribute, source address) and the source data: for each column a run of rows, a tile word each (modes 0 and 4) or a tile and an attribute word (modes 2 and 6).
+
+### tools/gen.py: block_source_lines
+A block is taken where "move.w #N,d3", "move.w #N,d4" and "lea (LABEL,pc),a1" (or "movea.l #ADDRESS,a1") stand in the eight instructions before the call. With "move.w (LABEL,pc,d0.w),d0" and "lea (LABEL,pc,d0.w),a1", or a call of a FRAME_PUTS routine, LABEL is a table of word offsets from itself to the blocks.
+
+### tools/gen.py: attack_table_lines (attack data table format)
+The first 0x60 bytes are read by obj_difficulty_hp_load, obj_difficulty_skip and player_difficulty_load: 32 HP words by obj_difficulty and 32 obj_damage_level bytes. The damage bytes that hit_damage_apply reads follow (the loaders add 0x60 and the difficulty to the stored address).
+
+### tools/gen.py: message_lines (message formats)
+message_char_table: 0x70 word offsets by character code - 0x10, then per character a word 0 (message_char_wide, 4 tile words follow) or 2 (message_char_narrow, 2 tile words). message_strings: word offsets, then per string a scroll 1 offset word, an attribute word and the character bytes up to a 0; 0x5c starts a new position at the next even address (message_print).
+
+### tools/gen.py: input_rec_lines (ROM input recording format)
+The two offset words before each header (input_rec_init), the 0x20-byte header (input_rec_restore) and the P1 and P2 data: pairs of a frame count and an input byte up to a count of 0 (input_rec_play_one).
+
+### tools/gen.py: hold_table_lines (hold table format)
+The blocks of grip_table_set_data, grip_table_set_player_data and weapon_hold_table_set_data hold word offsets by class (as many as the smallest offset allows), lists of longs by type or character, and the hold tables they point to (grip_follow and weapon_follow_holder: 4 bytes per grip state). A list runs to the next block or list. A hold table runs to the next block, list, hold table, label or instruction and is written when that length is a multiple of 4.
+
+### tools/gen.py: declared_table_lines (data_tables.txt and unresolved_data.txt formats)
+unresolved_data.txt lines with a format are "ADDRESS LENGTH COUNT FORMAT  # ...": they have no proven reader and are written by their form, marked "unresolved". A line of data_tables.txt is "ADDRESS COUNT FORMAT  # what it is and what proves it": COUNT records, each the fields of FORMAT (b, w or l with an optional repeat count, such as "w16" for a palette or "lw2b4"). A record is written as one line per run of fields of the same size, the record number in the comment.
+
+### tools/gen.py: pointer_read_sizes
+Returns {"other"} when the register is copied, stored or still live at a call, or twelve instructions pass. The scan ends at an rts, jmp or bra or where the register is loaded again.
+
+### tools/gen.py: word_table_lines
+Tables are found from "OP.w (TABLE,pc,dN.w)" reads or reads through the register of "lea (TABLE,pc),aN" (pointer_read_sizes). Word tables are written as .short lines, 8 words each, from the label to the next label or instruction when that length is even; byte tables as .byte lines marked "bytes".
+
+### tools/gen.py: shape_step_lines
+The step words are pointed to by the long of each obj_shape_table entry. The obj_draw_fmt routines add one pair before the first tile and one after each tile. A list is written from its address to the next list, or for its tile count plus one pairs when it is the last of its group.
+
+### tools/gen.py: anim_pointer_tables
+Tables are read by "movea.l (TABLE,pc,d0.w),a1" right before obj_anim_start. Entries run from the table label up to the next label, as long as each one is the address of a well-formed script.
+
+### tools/gen.py: anim_offset_tables
+a1 is loaded by "lea (TABLE,pc),a1" or "movea.l #TABLE,a1" in the four instructions before the jmp or jsr to obj_anim_start_n. An entry is a word offset from the table to a script.
+
+### tools/gen.py: test_pattern_catalog (OBJ PATTERN TEST catalogue format)
+test_pattern_table_load_data: word offsets by class (a 0 ends them), word offsets by type (a 0 ends them), then 8-byte records by variant, a long to the table of script offsets (tp_scripts) and a long to the box table; a 0 long ends the records (test_pattern_table_load). A script table is word offsets from the table to the scripts up to a 0 word (test_pattern_start). The lines returned include those of the end words.
+
+### tools/gen.py: local_label_names (role suffixes)
+The name is the last named label before it plus what the code shows about the place:
+- _loop: a branch from a higher address of the same routine goes there
+- _ret: the instruction there is rts or rte (and no branch comes back to it)
+- _sub: a bsr or jsr goes there
+- _skip: only branches from lower addresses of the same routine go there
+- _entry: only other routines branch there
+- _part: no instruction refers to it (reached by falling through, or through a table)
+- _data: not an instruction
+A block of tools/unreferenced_code.txt is "unused_" plus the same ("unused_after_LABEL" when nothing refers to it), or "unused_TARGET_NN" when it is "move.w #0xNN,d0" and a branch to TARGET, the form of the sound and command wrappers. Several of a kind in a routine are numbered in address order. A line of tools/local_names.txt gives a label a suffix that says what the code there does, in place of the role.
+
+### tools/gen.py: low_word_note
+It fires when the 16-bit displacement is the low word of the address of a named work RAM variable. Code elsewhere reaches that variable from a5.
+
+### tools/genz80.py
+
+Module docstring. Instructions are decoded by GNU objdump (binutils-z80, -m z80); the script only follows the control flow. The Z80 sees the first 32 KiB of the chip ff_09.12b at 0x0000. The second half (the bank window at 0x8000, per MAME cps1.cpp) is all 0xff in this set and is emitted as data. Code is found by recursive descent from the reset, interrupt and NMI entries and through the inline jump tables of the dispatcher at 0x0021 (`call 0x0021` followed by 16-bit targets, index in a). Every instruction is round-trip checked through the assembler, as tools/gen.py does for the 68000 code.
+
+decode_all. objdump decodes a copy of the ROM in which every address starts its own 8-byte chunk: the 4 bytes from that address (4 is the length of the longest Z80 instruction) followed by 4 zero bytes (nop). Whatever the first instruction leaves undecoded ends by chunk offset 7, so the next chunk always starts on an instruction. It returns {addr: (length, text)}.
+
+read_dispatch_tables. The entries of each inline dispatch table are 16-bit little-endian code addresses. A table ends at the first entry that is not plausible code, at the next referenced address, or at the lowest target above the table, whichever comes first.
+
+sound_data_lines. The sound data is followed from sound_table: the count byte, the instrument table pointer, the 96 big-endian header pointers, then the headers. In a header (see sound_command) a first byte with bit 7 set marks an OKI sample header of 5 bytes; otherwise the header is a priority byte and 12 big-endian channel pointers. In the channel data (see fm_next_event) bytes of 0x20 and up are notes; lower bytes are commands with the argument bytes of COMMAND_ARGS. Commands 0x0e-0x16 name another place in the data, which is followed too. The instruments that command 0x08 names in the YM2151 channels are 0x20 bytes each. The function returns the lines and the labels to add.
+
+Tail records. 0x6B50 to 0x716F hold records no code reads. Each starts with a number byte and a byte 0xf0, 0x0f or 0xff and ends with the 0x00 before the next such start; they are cut by that form alone. Places inside the records that hold 0x03 or 0x07, a byte, and a big-endian address inside the records are noted in the output.
+
+### tools/sound_midi.py
+
+The rules are those of the sound program (src/audio.s). A byte of 0x20 and up is a note: bits 5-7 are its length index and bits 0-4 the note (0 is a rest). Lower bytes are the commands of chan_command_table. Lengths come from note_length_table (or note_length_table_2 with mode bit 5, or note_length_table_3 for one note after command 0x02). The note value is the note plus the octave (command 0x09, times 12), plus 0x18 with mode bit 3, plus the shifts of commands 0x0a and 0x0b. fm_freq_write takes the key code key_code_table[value - 1], which puts value 58 at the A of 440 Hz (YM2151 key code 0x4a at 3.579545 MHz), so the MIDI note is value + 11. A length unit lasts 256 / tempo updates of the channel set. A set is updated on every second timer A tick (timer A value 0x240 gives 124.85 Hz). The MIDI file uses 24 ticks per quarter note, one tick per length unit. A track ends where its data ends (command 0x17) or where a jump (command 0x16) goes back to a place already played with the same counters.
+
+### tools/sound_records.py
+
+The reading of NOTES.md is a guess that splits the bytes 0x6B50 to 0x6F88 with none left over; no code reads them. A record is a number byte, segments, and 0x00. A segment is a byte 0xff, 0xf0 or 0x0f, a command (0x02; 0x03 with a count and the address of an earlier segment to repeat from; 0x06 with one more byte), a byte for how long the notes sound, a byte for the time to the next segment, a voice mask, and one entry per voice of the mask. An entry is a flag byte, one byte for each set bit 0 to 4 (instrument, output side, volume, a value of unknown meaning, a pitch offset), and a note byte.
+
+For the MIDI file each record is turned into channel data of the sound program in use (a copy of the ROM image in memory gets it at 0x0BA0) and written by tools/sound_midi.py. The note byte is taken as the note value of that program. A repeat is played at most three more times. One time unit is two updates of a channel set (1/31 second); the speed is not in the data, this one was chosen by ear.
+
+### tools/sound_catalog.py
+
+The --wav mode decodes with ffmpeg's adpcm_ima_oki decoder (OKI/Dialogic ADPCM).
+
+For each entry of sound_table (src/audio.s) the catalog shows either a sample sound (the OKI sample number, with its place and length in the sample ROM) or a piece with channels (the samples its OKI channels 8 to 11 select with command 0x08). It also lists the places of the 68000 source (the last label before the instruction) that load the number into d0 right before a branch or call to a sound routine, or that call a wrapper whose name ends in the number (obj_sound_3d, sound_put_5f).
+
+The sample ROM is ff_18.11c followed by ff_19.12c. Its header has 8 bytes per sample number: start and end address, 3 bytes each (layout as read by MAME's okim6295 device). A sample byte holds two 4-bit ADPCM samples. The length in seconds assumes 7575.76 samples a second (1 MHz clock, pin 7 high), which is the setting of MAME's CPS1 driver; it was not checked on hardware.
+
+### tools/classify_regs.py
+
+A log line of bot/reg_taps.lua is "ADDRESS REGISTER VALUE BYTE12 BYTE13". For each instruction and register the values of all logs are put into kinds: an object slot by its pool (the type is BYTE13 of the slot), a named work area that tools/object_fields.txt or tools/gen.py gives a scope, a record of an array of ARRAYS, or something else (video RAM, ROM, other RAM). A line is written only when every value seen has a kind and the kinds agree. The kinds are "player", the common fields of the object families ("common"), "handler", "child", "obj40", "unique", or the scope of the area. Slots of one family and one type give "FAMILY TYPE"; tools/gen.py uses the type only where the name of the routine shows the dispatch on it, since code that was seen with one type only may serve others. Slots of several families give "each FAMILY ...", meaning the fields that have the same name in all of them.
+
+### tools/stage_maps.py
+
+For each stage 0 to 9 and each of the layers scroll 2 and scroll 3 the program has a block map (scroll2_block_map_stage_N, scroll3_block_map_stage_N): one byte per block of 256 by 256 pixels, the number of a block of tile entries. A scroll 2 block is 0x400 bytes at scroll2_tile_blocks (0x090000): 16 rows of 16 entries. A scroll 3 block is 0x100 bytes at scroll3_tile_blocks (0x080000): 8 rows of 8 entries. An entry is a tile word and an attribute word. The tile number is the word plus 0x3000 (scroll 2, 16 pixels) or plus 0x980 (scroll 3, 32 pixels). Attribute bits 0-4 pick one of the 32 palettes of the layer, bits 5 and 6 flip the tile in x and y (see scroll2_draw_column and scroll3_draw_column; the attribute bits are as in MAME's CPS1 video code). The palettes are the 32 of the stage entry of stage_palettes_scroll2_data and stage_palettes_scroll3_data.
+
+The map byte of a position is picked by the routine of layer_map_block that the stage word of scroll2_layer_stage_data or scroll3_layer_stage_data selects: byte = row * width + column, with column and row the position divided by 256 under the masks of that routine (SHAPES: width and rows). The row comes from the inverted y of the layer (scroll2_edge_xy), so row 0 is the top row of the picture.
+
+OUTDIR gets stage_N_scroll2.png and stage_N_scroll3.png (map rows that hold only block 0 are left out) and stage_maps.txt with the blocks of each map and the tiles of each block.
+
+### tools/frame_catalog.py
+
+The script reads the assembler listing of the generated source (make writes it), which has the address of every line, and the comments tools/gen.py writes: "frame 0xADDRESS: format, shape, boxes" at each frame, "frame data 0xADDRESS" at each script entry (a script runs from its first entry to the next label), and "animation: ..." at each place that names a script. Such a place is an instruction with the script as operand, a long with its address, or a word offset from entry 0 of a table. The user of a script is the last label before the instruction or before the table. A frame no script entry points to is listed as such.
+
+### tools/cps1gfx.py
+
+The four ROMs ff-5m.7a, ff-7m.9a, ff-1m.3a and ff-3m.5a give 2 bytes each in turn (8 bytes a group). In a row of a tile, every 4 bytes hold 8 pixels: byte p is bit plane p, the highest bit the leftmost pixel. A tile of 16 or 32 pixels starts at byte code * size * size / 2 (size rows of size / 2 bytes); an 8-pixel tile starts at code * 64 and uses the first 4 bytes of each 8-byte row. This was checked on the text tiles, which show their letters, and on a MAME snapshot: the sprite tiles of the object list and the scroll 2 tiles of the tilemap, decoded this way, are the pictures at their screen positions. Pixel value 15 is see-through in the game.
+
+A palette is 16 words: bits 12-15 brightness, then 4 bits each of red, green and blue. Each colour value is taken times (brightness * 2 + 15) / 45, as MAME's CPS1 video code computes it (not checked on hardware).
+
+### tools/gfx_tiles.py
+
+SIZE is 8, 16 or 32 (pixels a side): 8 for the scroll 1 tiles (the text), 16 for sprites and scroll 2, 32 for scroll 3. FIRST and COUNT are tile codes in hex as the program uses them (the text tiles are 0x4400 plus the character). tools/cps1gfx.py describes the layout. Without a palette the 15 visible pixel values are grey steps; with MAINCPU.BIN and an address, the 16 words there are the colours. See-through pixels get the sheet background.
+
+### bot/bot.lua
+The object slot layout comes from mame-rr beatemup-hitboxes.lua: objects are 0xC0 bytes long, players and enemies start at 0xFF8568, bosses at 0xFF9528, and HP is at +0x18. The fields +0x00 (active), +0x06 (X) and +0x0A (depth) were found by RAM dump. With BOT_PLAYERS=2 player 2 uses the object at 0xFF8628.
+On the character select screen FF1525 is the player 1 cursor (0 Guy, 2 Cody, 4 Haggar). Right is tapped until the cursor sits on the wanted character, and the periodic Start press then confirms it.
+
+### bot/cheat_energy_lives.lua
+The cheats come from zengfr/romhack ffight/ffight.xml: "P1 Infinite Lives" is maincpu.pb@FF85E8=09 and "P1 Infinite Energy" is maincpu.pb@FF8581=90. They are written every frame, as the cheat script state="run" does. The trace made with them reaches the last boss and the ending.
+
+### bot/p2_code.lua
+The player 2 code (p2_code_table) is up, up, down, down, left, right, left, right, button 2, button 1, each input pressed alone with a release in between. The script sends each input for 4 frames pressed and 4 frames released.
+
+### bot/ram_dump.lua
+The dump holds the 68000 work RAM FF0000-FFFFFF followed by the Z80 RAM D000-D7FF, written to DUMP_OUT every DUMP_EVERY frames (default 120). The script of TAP_BOT runs first when set. The comparison of dumps shows from which second on the game state differs.
+
+### bot/reg_taps.lua
+The script of TAP_BOT runs first when set, then a breakpoint is set on every instruction of REG_LIST. At each stop the script records the distinct line "ADDRESS REGISTER VALUE BYTE12 BYTE13" and resumes. VALUE is the register masked to 24 bits. The two bytes are those at VALUE + 0x12 and VALUE + 0x13 when VALUE is in work RAM (the class and type of an object slot), else 00. A breakpoint is switched off after REG_HITS stops (default 40) and all are switched on again every REG_PERIOD frames (default 1200). The lines go to REG_OUT once a second of game time.
+
+### bot/show_frames.lua
+The script runs bot/bot.lua until the game is in a stage (SHOW_START frames, default 2400), releases all inputs, then puts each frame address of FRAME_LIST into the animation fields of the player 1 object. Other words on a FRAME_LIST line are ignored. The fields written: obj_anim_frame (+0x24) gets the frame address; the long at +0x2a and the word at +0x30 get the values obj_anim_step copies from the frame (frame + 2 and frame + 6); obj_frame_time (+0x28) gets 0x40 so the animation script does not step.
+A line "ADDRESS STAGE PALETTE" (hex address, decimal stage number, hex byte) also loads the 32 object palettes of that stage (the stage entry of stage_palettes_obj_data, a long per stage pointing to 32 palettes of 16 words) and stores PALETTE in obj_palette (+0x2f), the override the draw routines use when it is not 0. This shows a frame in the colours it has in that stage. Without STAGE the palettes of the running stage are used. Snapshots are numbered in the order of the list.

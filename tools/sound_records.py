@@ -5,16 +5,7 @@ write each as a MIDI file.
 usage: sound_records.py AUDIO.BIN              the records split into their parts
        sound_records.py AUDIO.BIN --midi DIR   DIR/record_XXXX.mid for each record
 
-The reading (a guess that splits these bytes with none left over; no code reads them): a record is a
-number byte, segments and 0x00. A segment is a byte 0xff, 0xf0 or 0x0f, a command (0x02; 0x03 with a count
-and the address of an earlier segment to repeat from; 0x06 with one more byte), a byte for how long the
-notes sound, a byte for the time to the next segment, a voice mask and one entry per voice of the mask.
-An entry is a flag byte, a byte for each set bit 0 to 4 (instrument, output side, volume, a value of
-unknown meaning, a pitch offset) and a note byte.
-For the MIDI file each record is turned into channel data of the sound program in use (a copy of the ROM
-image in memory gets it at 0x0BA0) and written by tools/sound_midi.py. The note byte is taken as the note
-value of that program, a repeat is played at most three more times, and one time unit is two updates of
-a channel set (1/31 second): the speed is not in the data, this one was chosen by ear."""
+The reading is a guess; the MIDI tempo is chosen by ear since the data holds none."""
 import os, sys
 import sound_midi
 

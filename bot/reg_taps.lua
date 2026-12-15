@@ -1,12 +1,7 @@
--- Logs what an address register holds when given instructions start, to find out which record the
--- "(offset,aN)" operands of an instruction address. Needs the MAME debugger (-debug).
--- Runs the script of TAP_BOT first when set, then sets a breakpoint on every instruction of the file
--- REG_LIST (lines "ADDRESS REGISTER", for example "00A29C a4"). At each stop it notes the distinct
--- "ADDRESS REGISTER VALUE BYTE12 BYTE13" line and goes on: VALUE is the register (24 bits), the two bytes
--- are those at VALUE + 0x12 and + 0x13 when VALUE is in work RAM (the class and type of an object slot),
--- else 00. A breakpoint is switched off after REG_HITS stops (default 40) and all are switched on again
--- every REG_PERIOD frames (default 1200), so that the stops sample the whole run. The lines go to
--- REG_OUT once a second of game time.
+-- Logs what an address register holds when given instructions start, to find which record their
+-- "(offset,aN)" operands address. Needs the MAME debugger (-debug).
+-- REG_LIST lines "ADDRESS REGISTER" (e.g. "00A29C a4"); REG_OUT lines "ADDRESS REGISTER VALUE CLASS TYPE".
+-- Breakpoints pause after REG_HITS stops and resume every REG_PERIOD frames, so stops sample the whole run.
 -- env: REG_LIST, REG_OUT, TAP_BOT, REG_HITS, REG_PERIOD
 if os.getenv("TAP_BOT") then dofile(os.getenv("TAP_BOT")) end
 local cpu = manager.machine.devices[":maincpu"]
@@ -44,6 +39,7 @@ reg_poll = emu.register_periodic(function()
     for _, r in ipairs(regs) do
       local v = cpu.state[r].value & 0xffffff
       local c, t = 0, 0
+      -- object slot class and type, when the register points into work RAM
       if v >= 0xff0000 and v < 0xffff00 then c, t = space:read_u8(v + 0x12), space:read_u8(v + 0x13) end
       local key = string.format("%06X %s %06X %02X %02X", pc, r:lower(), v, c, t)
       if not seen[key] then seen[key] = true; dirty = true end

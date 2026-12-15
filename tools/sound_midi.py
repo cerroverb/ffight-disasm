@@ -7,15 +7,7 @@ usage: sound_midi.py AUDIO.BIN OUT.mid STREAM...      streams (hex addresses) be
        sound_midi.py AUDIO.BIN --sound N OUT.mid      the channels of sound N of sound_table
        sound_midi.py AUDIO.BIN --compare STREAM...    best matches of each stream among the sounds of sound_table
 
-The rules are those of the sound program (src/audio.s): a byte of 0x20 and up is a note, bits 5-7 its
-length index and bits 0-4 the note (0 a rest); lower bytes are the commands of chan_command_table. Lengths
-come from note_length_table (or _2 with mode bit 5, or _3 for one note after command 0x02). The note value is
-the note plus the octave (command 0x09, times 12), plus 0x18 with mode bit 3, plus the shifts of commands
-0x0a and 0x0b; fm_freq_write takes key code key_code_table[value - 1], which puts value 58 at the A of 440 Hz
-(YM2151 key code 0x4a at 3.579545 MHz), so the MIDI note is value + 11. A length unit lasts 256 / tempo
-updates of the channel set; a set is updated on every second timer A tick (timer A value 0x240: 124.85 Hz).
-The MIDI file uses 24 ticks per quarter note, one tick per length unit. A track ends where its data ends
-(command 0x17) or where a jump (command 0x16) goes back to a place already played with the same counters."""
+play() follows the rules of the sound program in src/audio.s; it must change when that program's commands do."""
 import sys
 
 ARGS = [0, 0, 0, 0, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 3, 3, 3, 3, 3, 3, 3, 3, 2, 0, 1, 1]

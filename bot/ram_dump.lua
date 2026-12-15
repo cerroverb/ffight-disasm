@@ -1,7 +1,5 @@
--- Writes the 68000 work RAM (FF0000-FFFFFF) and the Z80 RAM (D000-D7FF) to DUMP_OUT every DUMP_EVERY
--- frames (default 120), after running the script of TAP_BOT when set. Two runs of the same bot with the
--- same seed give the same file; comparing the files of an original and a changed ROM shows from which
--- second on the game state differs.
+-- Dumps 68000 and Z80 RAM every DUMP_EVERY frames while TAP_BOT plays. Same bot and seed give the same
+-- file, so comparing dumps of the original and a changed ROM shows when the game state starts to differ.
 -- env: DUMP_OUT, DUMP_EVERY, TAP_BOT
 if os.getenv("TAP_BOT") then dofile(os.getenv("TAP_BOT")) end
 local main = manager.machine.devices[":maincpu"].spaces["program"]

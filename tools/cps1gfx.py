@@ -1,14 +1,5 @@
 """Graphics ROM helpers shared by tools/gfx_tiles.py and tools/stage_maps.py.
-
-The four ROMs ff-5m.7a, ff-7m.9a, ff-1m.3a and ff-3m.5a give 2 bytes each in turn (8 bytes a group). In a
-row of a tile, every 4 bytes hold 8 pixels: byte p is bit plane p, the highest bit the leftmost pixel.
-A tile of 16 or 32 pixels starts at byte code * size * size / 2 (size rows of size / 2 bytes); an 8-pixel tile
-at code * 64 and uses the first 4 bytes of each 8-byte row. Checked on the text tiles, which show their letters,
-and on a MAME snapshot: the sprite tiles of the object list and the scroll 2 tiles of the tilemap, decoded this
-way, are the pictures at their screen positions.
-Pixel value 15 is see-through in the game.
-A palette is 16 words: bits 12-15 brightness, then 4 bits each of red, green and blue; each colour value is
-taken times (brightness * 2 + 15) / 45, as MAME's CPS1 video code computes it (not checked on hardware)."""
+Tile layout checked against a MAME snapshot; palette brightness as MAME's CPS1 video code computes it."""
 import struct, zipfile, zlib
 
 ROMS = ("ff-5m.7a", "ff-7m.9a", "ff-1m.3a", "ff-3m.5a")

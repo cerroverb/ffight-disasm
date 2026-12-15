@@ -4,12 +4,7 @@ tables that start those scripts.
 
 usage: frame_catalog.py build/ffight.lst > build/frame_catalog.txt
 
-Reads the assembler listing of the generated source (make writes it), which has the address of every
-line, and the comments tools/gen.py writes: "frame 0xADDRESS: format, shape, boxes" at each frame,
-"frame data 0xADDRESS" at each script entry (a script runs from its first entry to the next label), and
-"animation: ..." at each place that names a script: an instruction with the script as operand, a long
-with its address, or a word offset from entry 0 of a table. The user of a script is the last label before
-the instruction or before the table. A frame no script entry points to is listed as such."""
+Parses the comments tools/gen.py writes into the listing; changing their wording there breaks this script."""
 import collections, re, sys
 
 frames, script_frames = {}, collections.OrderedDict()

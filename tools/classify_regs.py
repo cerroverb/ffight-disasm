@@ -3,15 +3,8 @@
 
 usage: classify_regs.py LOG... > tools/operand_kinds.txt
 
-A log line is "ADDRESS REGISTER VALUE BYTE12 BYTE13". For each instruction and register the values of all
-logs are put into kinds: an object slot by its pool (the type is BYTE13 of the slot), a named work area
-that tools/object_fields.txt or tools/gen.py gives a scope, a record of an array of ARRAYS, or something
-else (video RAM, ROM, other RAM). A line is written only when every value seen has a kind and the kinds
-agree: "player", the common fields of the object families ("common"), "handler", "child", "obj40",
-"unique", or the scope of the area. Slots of one family and one type give "FAMILY TYPE"; tools/gen.py
-uses the type only where the name of the routine shows the dispatch on it, since code that was seen with
-one type only may serve others. Slots of several families give "each FAMILY ...": the fields that have
-the same name in all of them."""
+A line is written only when every value the register held there has a kind and the kinds agree,
+so one unknown value drops the line."""
 import collections, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

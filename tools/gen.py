@@ -1,11 +1,6 @@
 #!/usr/bin/env python3
-"""Generate src/ffight.s from rom/maincpu.bin.
-
-Code is found by recursive descent from the 68000 vector table plus
-tools/entry_points.txt. Everything not reached is emitted as data bytes.
-Each instruction is round-trip checked through the assembler (.org check build);
-any instruction the assembler does not reproduce exactly is emitted as raw .short
-words with the instruction kept as a comment, and listed in build/fallback.txt.
+"""Generate src/ffight.s from rom/maincpu.bin: code found by recursive descent, the rest as data.
+Instructions the assembler does not reproduce byte for byte are emitted as raw .short words.
 
 usage: gen.py ROM OUT.s [--check-only]
 """
@@ -84,8 +79,7 @@ def plausible_code(t):
 
 def jump_table_targets(table, referenced):
     """Word offsets relative to the table, as in `move.w (T,pc,d0.w),d0; jmp (T,pc,d0.w)`.
-    The table ends where its first (lowest) target begins, or at the next address
-    referenced by any known instruction (a following data table)."""
+    The table ends at its lowest target or at the next referenced address."""
     targets = []
     end = min([SIZE] + [r for r in referenced if r > table])
     a = table
@@ -109,9 +103,8 @@ PT_LOAD = re.compile(r"movea\.l\t\(PCREL_([0-9A-F]{6}),pc,(d[0-7])\.w\),(a[0-7])
 
 
 def ptr_table_targets(table, referenced):
-    """32-bit code addresses, as in `movea.l (T,pc,d0.w),a0; jmp (a0)`. The table ends
-    at the first entry that is not plausible code, at the next referenced address,
-    or where known code starts."""
+    """32-bit code addresses, as in `movea.l (T,pc,d0.w),a0; jmp (a0)`. The table ends at the
+    first implausible entry, the next referenced address or known code."""
     targets = []
     end = min([SIZE] + [r for r in referenced if r > table])
     a = table
@@ -191,15 +184,8 @@ nested_tables = {}   # table -> targets of a two-level table
 
 
 def nested_table_targets(table, referenced):
-    """Two-level word table, as in `move.w (T,pc,d0.w),d1; lea (T,pc,d1.w),a0; ...;
-    move.w (0x0,a0,d0.w),d1; jsr (0x0,a0,d1.w)`: the first level holds offsets of
-    sub-tables from T, a sub-table holds offsets of routines from its own start.
-    Bounds come from the layout only: the first level ends where the lowest sub-table
-    starts; a sub-table ends where the next one starts, at the lowest target found so
-    far that lies after it (code between sub-tables, as in stage_area_layers_init_data),
-    or at the next address referenced by other code. Nothing is taken when an offset is
-    odd or points into the first level, or a target is not plausible code or lies inside
-    the table."""
+    """Two-level word table: offsets of sub-tables from T, each holding offsets of routines from its own start.
+    Returns [] for the whole table when any offset or target looks wrong."""
     def next_ref(a):
         return min([SIZE] + [r for r in referenced if r > a])
     first, a = [], table
@@ -289,9 +275,8 @@ def new_task_routines():
 
 
 def discover_all(bounds):
-    """Full discovery from scratch. bounds: addresses known to be referenced from an
-    earlier pass, so that a jump table processed before the code after it is found
-    does not read into that code."""
+    """Full discovery from scratch. bounds: addresses referenced in an earlier pass, so a jump
+    table read before the code after it is found does not run into that code."""
     owner[:] = [None] * SIZE
     ins_at.clear(); bad_paths.clear(); jump_tables.clear(); ptr_tables.clear(); task_sites.clear(); seen.clear(); nested_tables.clear()
     discover(sorted(entries))
@@ -363,9 +348,8 @@ def ram_name(addr):
             return f"{name}+0x{addr - start:x}"
     return None
 
-# Game code keeps a5 = 0xffff8000 (lea (0x8000).w,a5) and reaches work RAM as (d16,a5). The power-on self test
-# (reset_entry up to loc_05EBAE, which sets a5 to the base again) uses a5 as a return address instead, so its
-# (d16,a5) operands are left as numbers.
+# Game code keeps a5 = 0xffff8000 and reaches work RAM as (d16,a5). The power-on self test up to 0x05EBAE
+# uses a5 as a return address, so its (d16,a5) operands stay numbers.
 RAM_A5_BASE = 0xFF8000
 A5_NOT_BASE = range(0x05E7AC, 0x05EBAE)
 
@@ -402,15 +386,8 @@ for table, targets in ptr_tables.items():
         want_label(t)
         ptr_entry[table + 4 * i] = t
 
-# Entries of a state dispatch get names from the routine that dispatches and the state value, so that the
-# state machines read as a tree. The selector is "move.b/move.w (N,aR),d0" or a work RAM variable
-# "(V-RAM_A5_BASE,a5)" (in its (d16,a5) form), optionally followed by "add d0,d0" or "lsl #k,d0" scaling,
-# then "move.w (T,pc,d0.w),dX" and a jmp/jsr through T, or "movea.l (T,pc,d0.w),aX" and a jmp/jsr (aX).
-# Entry i then belongs to the value i * entry size / scale. The owner is the named label from which the selector is reached by falling
-# through and by branches (block_owner: every way in must lead back to the same named label, not through
-# an unnamed dispatch entry, a jump or a return). An unnamed entry becomes OWNER_N_VV (N the field offset, aR_N for a register other than a6,
-# or the RAM name; VV the value, hex). Repeated until no new name appears, so the entries of entries are
-# named too. The table itself becomes OWNER_N_table. Names from tools/names.txt always win.
+# Entries of a state dispatch are named OWNER_FIELD_VALUE after the dispatching routine and state value,
+# so the state machines read as a tree. Names from tools/names.txt always win.
 SEL_LOAD = re.compile(r"move\.[bw]\t\((0x[0-9a-f]+),(a[0-46])\),d0$|move\.[bw]\t\((-?0x[0-9a-f]+),a5\),d0$")
 
 
@@ -462,8 +439,8 @@ SCALE = re.compile(r"(add\.[bw]\td0,d0)|lsl\.[bwl]\t#([1-3]),d0$")
 
 
 def dispatch_selectors():
-    """(owner address, field name, entry size / scale, targets) for each word jump table or long
-    pointer table whose index d0 comes from a selector as described above."""
+    """(owner address, field name, entry size / scale, targets) for each jump or pointer table
+    indexed by a state selector in d0."""
     found = []
     memo = {}
     for a, ins in sorted(ins_at.items()):
@@ -521,9 +498,8 @@ while changed:
             auto_names.add(name)
             changed = True
 
-# Data read by one routine only: a table or block that every referring instruction reaches from the same
-# named label (block_owner) is named OWNER_data, numbered OWNER_data_2, _3 ... by address when the routine
-# reads several. Names from tools/names.txt and the dispatch tables above win.
+# Data read by one routine only is named OWNER_data (OWNER_data_2, _3 ... by address).
+# Names from tools/names.txt and the dispatch tables above win.
 data_refs = {}
 for _a, _ins in ins_at.items():
     for _kind, _t in _ins.refs:
@@ -550,17 +526,8 @@ def name_data_by_owner():
 
 name_data_by_owner()
 
-# Animation-start wrappers (a loc_ routine that ends in a jmp/jsr to obj_anim_start or obj_anim_start_n
-# within its first 12 instructions) are named after the routines that call or tail-jump to them (jsr, bsr,
-# jmp, bra): PREFIX_anim (PREFIX_anim_2, ... by address), PREFIX being the words the names of all calling
-# routines (block_owner) share, at least two and not just "X_type". When they share less, but all belong to
-# object types of one family (enemy_type_05_... or enemy05_..., boss_type_1_... or boss1_..., player_...),
-# PREFIX is the family with the type numbers, e.g. enemy05_08 for a wrapper of enemy types 05 and 08.
-# Which animation they start is not known; which routines start it is.
-# routines whose name alone says what a6 points to: a player object, the object of the test mode
-# pattern viewer, the work area of a target bar (ram_target_bar_p1, ram_target_bar_p2)
-# the routines that scroll_layers_run reaches with a6 = ram_scroll2_layer or ram_scroll3_layer (other
-# scrollN_ routines are also called by handler objects, so they are named through their callers only)
+# Animation-start wrappers are named PREFIX_anim after their callers, since which animation they start is unknown.
+# NAME_FAMILIES: name prefixes of routines whose a6 always points to the same kind of work area.
 NAME_FAMILIES = (("player_", "player"), ("test_pattern_", "testpattern"), ("target_bar", "targetbar")) + tuple(
     (prefix, "layer") for prefix in ("scroll2_layer_step", "scroll3_layer_step", "scroll2_stage_run",
                                      "scroll3_stage_run", "scroll2_x_follow", "scroll2_y_follow",
@@ -749,11 +716,8 @@ texts = {a: resolve(i.text, i) for a, i in sorted(ins_at.items())}
 
 
 # ---- object field names
-# tools/object_fields.txt names offsets of the 0xc0-byte object slots. a6 points to the slot inside the
-# routines the object run loops dispatch to, and those carry the object type in their name (type_family).
-# A routine is the code from one named label to the next. Its (d16,a6) operands get field names only when
-# the routine never loads a6 and every a6 offset lies inside the slot; other registers are left alone.
-# A shared routine gets the names that all the type routines reaching it agree on (routine_families).
+# (d16,a6) operands get names from tools/object_fields.txt only in routines that never load a6 and stay
+# inside the slot; a wrong guess would put a field name on an unrelated offset.
 OBJECT_SIZE = 0xC0
 FIELD_FAMILIES = ("player", "enemy", "boss", "weapon", "container", "item", "handler", "testpattern", "targetbar", "child", "layer", "spawner", "roundseq", "dynscene", "hiscore", "unique", "ptask", "obj40", "testwork", "select", "areaspawner",
               "dynobj", "dynobj2", "dynobj3", "musiccue", "endtext", "exc", "testview")
@@ -840,9 +804,8 @@ A6_USED = re.compile(r"[(,]a6\)")
 
 
 def area_family(addrs):
-    """(family, calls_safe) when every a6 load of the routine is "lea AREA,a6" with areas of one
-    AREA_FAMILIES family and no path from its start reads through a6 before such a load; else None.
-    calls_safe is False when a path leaves the routine (call, branch, fall through) before a load."""
+    """(family, calls_safe) when the routine only loads a6 with AREA_FAMILIES areas of one family before
+    using it, else None. calls_safe is False when a path leaves the routine before a load."""
     inside = set(addrs)
     found, calls_safe = set(), True
     state = {addrs[0]: False}            # address: a6 is loaded on every path seen so far
@@ -874,10 +837,7 @@ def area_family(addrs):
 
 def routine_families(routines):
     """{routine name: set of (family, type number)} for the routines whose a6 is an object of known type.
-    A type routine (type_family) has its own family. A shared routine has the families of every routine
-    that calls, branches or falls into it, and none when one of those is unknown: a routine that loads a6
-    or uses an a6 offset outside the slot, a pointer table, task or vector entry, a jump table whose
-    jmp or jsr is not found, or a routine of a family without field names."""
+    A shared routine has the families of all routines that enter it, and none when any of those is unknown."""
     routine_of = {a: name for name, addrs in routines.items() for a in addrs}
     callers = {name: set() for name in routines}
     for a, ins in ins_at.items():
@@ -996,11 +956,8 @@ ALLOCATORS = {"list_pop_a4": "handler", "obj_child_alloc": "child", "obj_child_a
 
 
 def name_new_objects(fields, used, routines, known):
-    """Names for (0xNN,aR) operands, R = 0 to 4, where every path from the start of the routine (the
-    code from one named label to the next) gives aR the same kind of object: a4 after an allocator
-    call is a slot of that pool, a register loaded with the address of an object pool (POOLS) is a slot
-    of it and stays one over "lea (0xc0,aR),aR". Any other write to the register, and any other call, ends the knowledge; where paths
-    with different knowledge meet, nothing is named."""
+    """Names for (0xNN,aR) operands, R = 0 to 4, where every path through the routine gives aR the same
+    kind of record; where paths with different knowledge meet, nothing is named."""
     scopes = {kind: fields.get(kind, {}) for kind in set(ALLOCATORS.values())}
     scopes["common"] = fields.get("common", {})
     scopes["handler"] = fields.get("handler", {})
@@ -1232,15 +1189,8 @@ def field_operand(scope, offset, used):
 
 
 def name_observed_kinds(fields, used, routines):
-    """Names for "(0xNN,aR)" operands that are still numbers, from tools/operand_kinds.txt: lines
-    "ADDRESS REGISTER KIND  # ..." say what the register pointed to at that instruction in MAME runs
-    (bot/reg_taps.lua). KIND is "player", "common", "handler", a family with a type ("enemy 03",
-    "handler 1b"), "each FAMILY ..." (the fields with one name in all of them) or a record scope of
-    tools/object_fields.txt. This is what was seen, not what every path proves, so it is used last and
-    only where the rules above left a number. A type counts only where the name of the routine has the
-    dispatch on it ("_13_NN" for a6, "_aR_13_NN" for aR) or a "@typed" line of tools/object_fields.txt
-    gives the evidence in the code; elsewhere the family alone is used. An offset
-    inside a field is written as the field plus the distance."""
+    """Names for "(0xNN,aR)" operands still left as numbers, from what MAME runs saw (tools/operand_kinds.txt).
+    Seen is weaker than proven, so this runs last."""
     path = os.path.join(ROOT, "tools", "operand_kinds.txt")
     if not os.path.exists(path):
         return
@@ -1352,12 +1302,7 @@ object_field_equs = name_object_fields()
 
 
 # ---- animation scripts
-# obj_anim_start takes a1 = a script of 4-byte entries: a word offset from the entry to its frame data,
-# a time byte (+0x28) and a flag byte (+0x29). An entry with a negative second word ends the script; its
-# first word is the offset back to the entry obj_anim_step goes on with (scripts that start inside a
-# longer one go back to before their own start). Bytes 4 and 5 of the frame data
-# are the body box id (+0x2c) and the attack box id (+0x2d). "movea.l #SCRIPT,a1" right before a jmp or
-# jsr to obj_anim_start gets a comment with what the script itself shows.
+# Scripts passed to obj_anim_start in a1 get a summary comment at the load; the format is in the notes.
 def anim_script_summary(script):
     """Text for a well-formed script, else None."""
     times, attack_boxes, entry = [], set(), script
@@ -1416,12 +1361,8 @@ SHAPE_COUNT = 104              # the step words of the shapes start right after 
 
 
 def anim_frame_lines(entries):
-    """{frame address: (length, lines)} for the frame data the script entries point to. A frame is
-    byte 0 format (index of obj_draw_sprites_data), byte 2 shape, bytes 4 and 5 body and attack box,
-    words x offset, y offset and attribute, then the tile words from +0xc: one word when the attribute
-    is 0x100 or more, else one per tile of the shape (formats 0, 4, 0x10) or a tile and an attribute
-    word per tile (formats 8, 0xc, 0x18). Format 0x14 reads one tile word per tile like format 4; its
-    extra records are in the step list of the shape."""
+    """{frame address: (length, lines)} for the frame data the script entries point to.
+    The length depends on the frame format and shape; unknown formats are left as bytes."""
     found, taken = {}, 0
     for entry in sorted(entries):
         if rom[entry + 2] & 0x80:
@@ -1465,10 +1406,8 @@ def anim_frame_lines(entries):
 
 
 def field_tables(field):
-    """Addresses of the tables that routines store in an object field: an immediate
-    ("move.l #TABLE,(FIELD,aR)"), the entries of a table of longs ("move.l (T,pc,dN.w),(FIELD,aR)") or
-    the entries of a table of word offsets ("move.w (T,pc,d0.w),d1", "lea (T,pc,d1.w),a1",
-    "move.l a1,(FIELD,a6)"). The entries of T run to the next label or instruction."""
+    """Addresses of the tables that routines store in an object field, directly or through a table of longs
+    or word offsets. The entries of such a table run to the next label or instruction."""
     address_of = {name: a for a, name in labels.items()}
     order = sorted(ins_at)
     found = set()
@@ -1507,12 +1446,8 @@ def field_tables(field):
 
 
 def box_table_lines():
-    """{address: (8, line)} for the body box part of the tables that the type routines store in
-    obj_box_table ("move.l #TABLE,(obj_box_table,aR)"). obj_boxes_update reads the first word as the
-    offset of the attack box entries and takes the body box of id N from the 8 bytes at N * 8, adding
-    its first two words to x and y for the centre; attack_vs_body adds words 2 and 3 of the two boxes and
-    compares the sums with the distance of the centres, so they are half the width and the height.
-    Only the entries before that offset are written this way."""
+    """{address: (8, line)} for the box tables the type routines store in obj_box_table: body boxes,
+    then attack boxes while they look valid."""
     found = {}
     for table in sorted(box_tables):
         offset = rom[table] << 8 | rom[table + 1]
@@ -1528,9 +1463,8 @@ def box_table_lines():
             else:
                 text = f"body box 0x{(a - table) // 8:02x}: x offset, y offset, half width, half height"
             found[a] = f"\t.short\t{words}\t| {text}"
-        # the attack box entries (0x10 bytes each, obj_boxes_update) up to the next label, instruction
-        # or script, when that distance is a multiple of 0x10; the list is cut at the first entry
-        # whose word +8 is not a multiple of 0x20 below 0x1000 (the attack data rows are 0x20 apart)
+        # attack box entries (0x10 bytes) run to the next label, instruction or script; other data follows
+        # once word +8 stops being an attack data index
         end = table + offset
         while end < SIZE and end - table - offset < 0x800 and not (
                 end > table + offset and end in labels or end in ins_at or end in anim_entries or end in anim_frames):
@@ -1549,10 +1483,8 @@ def box_table_lines():
 
 
 def move_table_lines():
-    """{address: line} for the tables that routines store in obj_move_table ("move.l #TABLE,
-    (obj_move_table,aR)"): obj_move_by_table takes the pair of words at obj_dir * 4 as the x and y step
-    (8.8). A table is written up to the next label, instruction, other table or 0x20 entries, when
-    that distance is a multiple of 4."""
+    """{address: line} for the tables routines store in obj_move_table: an x and y step (8.8) per direction.
+    A table runs to the next label, instruction, other table or 0x20 entries."""
     found = {}
     tables = sorted({int(m.group(1), 16) for text in texts.values()
                      for m in [re.fullmatch(r"move\.l\t#0x([0-9a-f]+),\((?:obj_move_table|0x32),a[0-6]\)", text)] if m})
@@ -1564,9 +1496,8 @@ def move_table_lines():
         if m and m.group(1) in address_of and texts[order[i + 1]] == f"move.l\t{m.group(2)},(obj_move_table,a6)":
             if address_of[m.group(1)] not in tables:
                 tables.append(address_of[m.group(1)])
-    # a routine that stores a table address may index further tables of 0x20 directions behind it (one
-    # per speed): they are taken while each starts with x = 0, y > 0, has y = 0 at directions 8 and 0x18,
-    # x = 0 and y < 0 at direction 0x10 and x < 0 at direction 0x18
+    # further tables of 0x20 directions (one per speed) may follow a stored one; nothing points to them,
+    # so they are taken while their steps look like a full circle
     for table in list(tables):
         follower = table + 0x80
         while (follower not in tables and follower + 0x80 <= SIZE and (rom[follower] << 8 | rom[follower + 1]) == 0
@@ -1595,9 +1526,7 @@ def move_table_lines():
 
 
 def palette_lines():
-    """{address: comment} for the palettes (16 colour words) that stage_palettes_load copies: the
-    entries of the four pointer tables by ram_stage, 32 palettes each for the object, scroll 2 and
-    scroll 3 pages, 16 for scroll 1, and the 16 scroll 1 palettes of stage_palettes_scroll1_data_2."""
+    """{address: comment} for the palettes (16 colour words) that stage_palettes_load copies."""
     address_of = {name: a for a, name in labels.items()}
     found = {}
     fixed = address_of["stage_palettes_scroll1_data_2"]
@@ -1615,10 +1544,8 @@ def palette_lines():
 
 
 def data_pointer_tables():
-    """{address: line} for tables of long addresses that code reads as data: "movea.l/move.l
-    (TABLE,pc,dN.w),..." or "lea (TABLE,pc),aM" followed within three instructions by a long read
-    "(0x0,aM,dN.w)". Entries run from the table label to the next label or instruction while each long
-    is an even address inside the ROM; an entry shows the label of its target when there is one."""
+    """{address: line} for tables of long addresses that code reads as data. Entries run to the next
+    label or instruction while each long is an even address inside the ROM."""
     address_of = {name: a for a, name in labels.items()}
     order = sorted(ins_at)
     tables = set()
@@ -1646,9 +1573,8 @@ def data_pointer_tables():
 
 
 def text_string_lines():
-    """{address: (length, line)} for text_strings: word offsets from the table to each string, then
-    the strings text_print reads: column, row and attribute bytes, characters (ASCII), 0x5c for a new
-    position (three more bytes), 0 for the end. One line per position, with the text in the comment."""
+    """{address: (length, line)} for the strings text_print reads from text_strings, one line per
+    screen position with the text in the comment."""
     address_of = {name: a for a, name in labels.items()}
     table = address_of["text_strings"]
     count = (rom[table] << 8 | rom[table + 1]) // 2
@@ -1678,11 +1604,8 @@ def text_string_lines():
 
 
 def typed_string_lines(name="typed_strings", header=2, what="typed string"):
-    """{address: (length, lines)} for typed_strings: word offsets from the table to each string, then
-    the strings typed_text_run reads: a delay byte, a mode byte (index of typed_text_run_data), and
-    lines of words: scroll 1 offset, attribute, tile codes (0x4400 is added), ended by a negative word
-    (another line follows) or 0 (end of the string). tile_lists (tile_list_print) has the same lines
-    without the two header bytes."""
+    """{address: (length, lines)} for the strings typed_text_run reads from typed_strings.
+    header=0 serves tile_lists, which has the same lines without the two header bytes."""
     address_of = {name: a for a, name in labels.items()}
     table = address_of[name]
     count = (rom[table] << 8 | rom[table + 1]) // 2
@@ -1720,9 +1643,8 @@ def typed_string_lines(name="typed_strings", header=2, what="typed string"):
 
 
 def attract_screen_lines():
-    """{address: (length, line)} for the tile data of attract_state10_screen (22 runs of 48 scroll 1
-    tile words from attract_state10_screen_data, then 7 rows of 20 OBJ longs at 0xca040, a negative
-    long is no sprite) and attract_region2_screen (16 runs of 16 tile words)."""
+    """{address: (length, line)} for the tile data of attract_state10_screen and attract_region2_screen.
+    0xca040 holds the OBJ rows of attract_state10_screen and has no label."""
     address_of = {name: a for a, name in labels.items()}
     found = {}
     word = lambda a: f"0x{rom[a] << 8 | rom[a + 1]:04x}"
@@ -1751,12 +1673,8 @@ SPAWN_CLASSES = {0x02: "enemy", 0x04: "boss", 0x06: "weapon", 0x08: "handler", 0
 
 
 def area_spawn_lines():
-    """{address: (length, lines)} for the lists area_spawn_all walks: area_spawn_lists has a long per
-    stage to word offsets by area (spawn_list_for_area); a list is spawn entries of 0xe bytes ended by a
-    negative word. spawn_entry reads an entry as: word 0, x, y (0x8000 or more: a random part is added),
-    class code byte (index of spawn_entry_a3_6_table), type, variant and parameter bytes, direction,
-    the uncounted flag, the difficulty byte (negative: ram_difficulty_lo) and one more byte. The byte
-    names are those of the enemy path (loc_0061BA); the other classes were not checked field by field."""
+    """{address: (length, lines)} for the spawn lists area_spawn_all and area_spawner_step walk.
+    The byte names come from the enemy path; the other classes were not checked field by field."""
     address_of = {name: a for a, name in labels.items()}
     table = address_of["area_spawn_lists"]
     word = lambda a: rom[a] << 8 | rom[a + 1]
@@ -1821,14 +1739,8 @@ def area_spawn_lines():
 
 
 def scroll_spawn_lines():
-    """{address: (length, lines)} for the lists of the scroll spawner (scroll_spawner_run_2_00_data and
-    _data_2: a long per stage, word offsets per area). A list is a compare mode word, then records:
-    a negative word is a list command (scroll_spawner_cmd_data: 0x8000 and a mode word, 0x8002 stop,
-    0x8004 and a long go to); any other word is the position that starts a wave, followed by the wave
-    header loc_005DC0 reads (time, +0xc word, +0x12 word, camera hold word, the address of the word
-    after the wave's entries), the 0x10-byte entries scroll_spawn_place and spawn_obj_place read, and
-    the command word 0x8000 + index of scroll_spawner_run_2_02_3_02_4_02_14_table (2: another wave
-    header follows). Parsing of a list stops at the first record that does not fit; the rest stays bytes."""
+    """{address: (length, lines)} for the wave lists of the scroll spawner.
+    Parsing of a list stops at the first record that does not fit; the rest stays bytes."""
     address_of = {name: a for a, name in labels.items()}
     word = lambda a: rom[a] << 8 | rom[a + 1]
     long = lambda a: int.from_bytes(rom[a:a + 4], "big")
@@ -1907,10 +1819,8 @@ def scroll_spawn_lines():
 
 
 def tile_block_lines():
-    """{address: (length, lines)} for tile_blocks (tile_block_draw): word offsets, 16-byte entries
-    (mode, scroll 1 address, columns - 1, rows - 1, attribute, source address) and the source data:
-    for each column a run of rows, a tile word each (modes 0 and 4) or a tile and an attribute word
-    (modes 2 and 6)."""
+    """{address: (length, lines)} for tile_blocks (tile_block_draw): the offsets, the block entries
+    and their source tiles, column by column."""
     address_of = {name: a for a, name in labels.items()}
     table = address_of["tile_blocks"]
     word = lambda a: rom[a] << 8 | rom[a + 1]
@@ -1945,11 +1855,8 @@ FRAME_PUTS = {"palette_frame_put": "palette_put_16", "palette_frame_put_80": "pa
 
 
 def block_source_lines():
-    """{address: (length, lines)} for the sources of the block put routines: a block is taken where
-    "move.w #N,d3", "move.w #N,d4" and "lea (LABEL,pc),a1" (or "movea.l #ADDRESS,a1") stand in the
-    eight instructions before the call; with "move.w (LABEL,pc,d0.w),d0" and
-    "lea (LABEL,pc,d0.w),a1", or a call of a FRAME_PUTS routine, LABEL is a table of word offsets
-    from itself to the blocks. palette_put_16 sources are 16 colour words."""
+    """{address: (length, lines)} for the sources of the block put routines, sized from the d3, d4 and a1
+    loads just before the call. palette_put_16 sources are 16 colour words."""
     address_of = {name: a for a, name in labels.items()}
     word = lambda a: rom[a] << 8 | rom[a + 1]
     order = sorted(ins_at)
@@ -2066,11 +1973,8 @@ def ending_text_lines():
     return found
 
 def attack_table_lines():
-    """{address: (length, lines)} for the first 0x60 bytes of the tables stored in obj_attack_table,
-    as obj_difficulty_hp_load, obj_difficulty_skip and player_difficulty_load read them: 32 HP words
-    by obj_difficulty and 32 obj_damage_level bytes; the damage bytes that hit_damage_apply reads
-    follow (the loaders add 0x60 and the difficulty to the stored address). They stay plain bytes:
-    nothing in the table says where they end."""
+    """{address: (length, lines)} for the first 0x60 bytes of the tables stored in obj_attack_table.
+    The damage bytes after them stay plain bytes: nothing in the table says where they end."""
     word = lambda a: rom[a] << 8 | rom[a + 1]
     found = {}
     for table in attack_tables:
@@ -2085,11 +1989,7 @@ def attack_table_lines():
     return found
 
 def message_lines():
-    """{address: (length, lines)} for message_char_table (0x70 word offsets by character code - 0x10,
-    then per character a word 0 (message_char_wide, 4 tile words follow) or 2 (message_char_narrow,
-    2 tile words)) and message_strings (word offsets, then per string a scroll 1 offset word, an
-    attribute word and the character bytes up to a 0; 0x5c starts a new position at the next even
-    address, message_print)."""
+    """{address: (length, lines)} for message_char_table and message_strings (message_print)."""
     address_of = {name: a for a, name in labels.items()}
     word = lambda a: rom[a] << 8 | rom[a + 1]
     shown = lambda c: chr(c) if 0x20 <= c < 0x7f and c != 0x5c else "."
@@ -2128,9 +2028,8 @@ def message_lines():
     return found
 
 def input_rec_lines():
-    """{address: (length, lines)} for the ROM recordings of input_rec_select_data: the two offset
-    words before each header (input_rec_init), the 0x20-byte header (input_rec_restore) and the P1
-    and P2 data, pairs of a frame count and an input byte up to a count of 0 (input_rec_play_one)."""
+    """{address: (length, lines)} for the three ROM input recordings of input_rec_select_data:
+    offsets, header and the P1 and P2 input data."""
     address_of = {name: a for a, name in labels.items()}
     word = lambda a: rom[a] << 8 | rom[a + 1]
     b = lambda a, n: ",".join(f"0x{x:02x}" for x in rom[a:a + n])
@@ -2168,12 +2067,8 @@ def input_rec_lines():
     return found
 
 def hold_table_lines():
-    """{address: (length, lines)} for the blocks of grip_table_set_data, grip_table_set_player_data
-    and weapon_hold_table_set_data: word offsets by class (as many as the smallest offset allows),
-    lists of longs by type or character and the hold tables they point to (grip_follow and
-    weapon_follow_holder: 4 bytes per grip state). A list runs to the next block or list; a hold
-    table runs to the next block, list, hold table, label or instruction and is written when that
-    length is a multiple of 4."""
+    """{address: (length, lines)} for the grip and weapon hold tables and the offset blocks and lists
+    that lead to them. A hold table is written only when its length is a multiple of 4."""
     address_of = {name: a for a, name in labels.items()}
     word = lambda a: rom[a] << 8 | rom[a + 1]
     long = lambda a: int.from_bytes(rom[a:a + 4], "big")
@@ -2226,12 +2121,8 @@ def hold_table_lines():
 
 
 def declared_table_lines(file="data_tables.txt"):
-    """{address: (length, lines)} for the tables of tools/data_tables.txt, and for the runs of
-    tools/unresolved_data.txt that carry a format ("ADDRESS LENGTH COUNT FORMAT  # ..."): those have no
-    proven reader and are written by their form, marked "unresolved". A line of data_tables.txt is
-    "ADDRESS COUNT FORMAT  # what it is and what proves it": COUNT records, each the fields of FORMAT
-    (b, w or l with an optional repeat count, such as "w16" for a palette or "lw2b4"). A record is
-    written as one line per run of fields of the same size, the record number in the comment."""
+    """{address: (length, lines)} for the tables of tools/data_tables.txt, or of tools/unresolved_data.txt
+    lines that carry a format (no proven reader, so they are marked "unresolved")."""
     found = {}
     directive = {"b": (".byte", 1), "w": (".short", 2), "l": (".long", 4)}
     for line in open(os.path.join(ROOT, "tools", file)):
@@ -2313,10 +2204,8 @@ WORD_TABLES = ("target_bar_name_ptr_data",)
 
 
 def pointer_read_sizes(start, reg):
-    """Sizes ("b", "w", "l") of the reads through address register reg in the instructions after
-    start, or {"other"} when the use of the table cannot be told: the register is copied, stored or
-    still live at a call, or twelve instructions pass. The scan follows the fall-through path only
-    and ends at an rts, jmp or bra or where the register is loaded again."""
+    """Sizes ("b", "w", "l") of the reads through address register reg after start, following the
+    fall-through path only, or {"other"} when the use of the table cannot be told."""
     order_index = pointer_read_sizes.index
     sizes = set()
     i = order_index[start] + 1
@@ -2344,10 +2233,8 @@ def pointer_read_sizes(start, reg):
 
 
 def word_table_lines():
-    """{address: (length, line)} for tables that every read uses with one size: "OP.w (TABLE,pc,dN.w)"
-    or reads through the register of "lea (TABLE,pc),aN" (pointer_read_sizes). Word tables are written
-    as .short lines, 8 words each, from the label to the next label or instruction when that length
-    is even; byte tables as .byte lines marked "bytes"."""
+    """{address: (length, line)} for tables that every read uses with one size, written as .short or
+    .byte lines from the label to the next label or instruction."""
     address_of = {name: a for a, name in labels.items()}
     pointer_read_sizes.order = sorted(ins_at)
     pointer_read_sizes.index = {a: i for i, a in enumerate(pointer_read_sizes.order)}
@@ -2387,10 +2274,8 @@ def word_table_lines():
 
 
 def shape_step_lines():
-    """{address: (length, line)} for the x and y step words of the shapes (the long of each
-    obj_shape_table entry): the obj_draw_fmt routines add one pair before the first tile and one after
-    each tile. A list is written from its address to the next list, or for its tile count plus one
-    pairs when it is the last of its group."""
+    """{address: (length, line)} for the x and y step words of the shapes: tile count plus one pairs,
+    cut short where the next list starts."""
     starts = {}
     for shape in range(SHAPE_COUNT):
         entry = SHAPE_TABLE + 8 * shape
@@ -2433,9 +2318,8 @@ def comment_anim_scripts():
 
 
 def anim_pointer_tables():
-    """{address: summary} for the longs of the tables read by "movea.l (TABLE,pc,d0.w),a1" right before
-    obj_anim_start: entries from the table label up to the next label, as long as each one is the
-    address of a well-formed script."""
+    """{address: summary} for tables of script addresses read into a1 right before obj_anim_start,
+    up to the next label or the first entry that is not a well-formed script."""
     address_of = {name: a for a, name in labels.items()}
     found = {}
     for a, ins in ins_at.items():
@@ -2456,10 +2340,8 @@ def anim_pointer_tables():
 
 
 def anim_offset_tables():
-    """{address: summary} for the words of the tables obj_anim_start_n reads: a1 loaded by
-    "lea (TABLE,pc),a1" or "movea.l #TABLE,a1" in the four instructions before the jmp or jsr. An entry is
-    a word offset from the table to a script. The table ends at the first script it points to, at the next
-    label, or at the first word that is not the offset of a well-formed script."""
+    """{address: summary} for the tables of script offsets obj_anim_start_n reads from a1. A table ends at
+    the first script it points to, the next label or the first word that is not a well-formed script."""
     address_of = {name: a for a, name in labels.items()}
     order = sorted(ins_at)
     index = {a: i for i, a in enumerate(order)}
@@ -2495,13 +2377,8 @@ anim_offsets = anim_offset_tables()
 
 
 def test_pattern_catalog():
-    """test_pattern_table_load_data lists the animation tables of every object kind for the OBJ
-    PATTERN TEST: word offsets by class (a 0 ends them), word offsets by type (a 0 ends them), then
-    8-byte records by variant, a long to the table of script offsets (tp_scripts) and a long to the
-    box table; a 0 long ends the records (test_pattern_table_load). A script table is word offsets
-    from the table to the scripts up to a 0 word (test_pattern_start). Returns the lines of the
-    catalogue and of the end words as {address: (length, lines)} and the box tables; the script
-    entries go to anim_offsets and ANIM_SCRIPTS."""
+    """Lines ({address: (length, lines)}) and box tables of test_pattern_table_load_data, the OBJ PATTERN
+    TEST catalogue of every object's animations. The script entries go to anim_offsets and ANIM_SCRIPTS."""
     word = lambda a: rom[a] << 8 | rom[a + 1]
     long = lambda a: int.from_bytes(rom[a:a + 4], "big")
     top = {name: a for a, name in labels.items()}["test_pattern_table_load_data"]
@@ -2677,20 +2554,8 @@ def label_line(a):
 
 
 def local_label_names():
-    """{loc_/dat_ label: name} for the labels that have no name of their own. The name is the last named
-    label before it plus what the code shows about the place:
-      _loop    a branch from a higher address of the same routine goes there
-      _ret     the instruction there is rts or rte (and no branch comes back to it)
-      _sub     a bsr or jsr goes there
-      _skip    only branches from lower addresses of the same routine go there
-      _entry   only other routines branch there
-      _part    no instruction refers to it (reached by falling through, or through a table)
-      _data    not an instruction
-    A block of tools/unreferenced_code.txt is "unused_" plus the same ("unused_after_LABEL" when nothing
-    refers to it); "unused_TARGET_NN" when it is
-    "move.w #0xNN,d0" and a branch to TARGET, the form of the sound and command wrappers.
-    Several of a kind in a routine are numbered in address order. A line of tools/local_names.txt gives a
-    label a suffix that says what the code there does, in place of the role."""
+    """{loc_/dat_ label: name} for the labels that have no name of their own: the last named label before
+    it plus its role (_loop, _ret, _sub, _skip, _entry, _part, _data) or a suffix from tools/local_names.txt."""
     named = sorted(a for a, n in labels.items() if not n.startswith(("loc_", "dat_")))
     taken = set(labels.values()) | set(hardware.values())
     sources = {}
@@ -2778,9 +2643,8 @@ def local_names(source):
 
 
 def low_word_note(text):
-    """Comment for "(-0xNNNN,a6)": when the 16-bit displacement is the low word of the address of a named
-    work RAM variable, say so. a6 holds an object or work area there, so the instruction addresses memory
-    below it and not that variable (which code elsewhere reaches from a5)."""
+    """Comment for "(-0xNNNN,a6)" whose displacement looks like a work RAM variable: a6 is an object or
+    work area there, so the operand is memory below a6 and not that variable."""
     m = re.search(r"\(-0x([0-9a-f]{4}),a6\)", text)
     if not m:
         return ""

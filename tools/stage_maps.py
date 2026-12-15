@@ -3,21 +3,7 @@
 
 usage: stage_maps.py ROMSET.zip MAINCPU.BIN OUTDIR
 
-For each stage 0 to 9 and each of the layers scroll 2 and scroll 3 the program has a block map
-(scroll2_block_map_stage_N, scroll3_block_map_stage_N): one byte per block of 256 by 256 pixels, the
-number of a block of tile entries. A scroll 2 block is 0x400 bytes at scroll2_tile_blocks (0x090000):
-16 rows of 16 entries; a scroll 3 block is 0x100 bytes at scroll3_tile_blocks (0x080000): 8 rows
-of 8 entries. An entry is a tile word and an attribute word; the tile number is the word plus 0x3000
-(scroll 2, 16 pixels) or plus 0x980 (scroll 3, 32 pixels), attribute bits 0-4 pick one of the 32
-palettes of the layer, bits 5 and 6 flip the tile in x and y (scroll2_draw_column, scroll3_draw_column;
-the attribute bits as in MAME's CPS1 video code). The palettes are the 32 of the stage entry of
-stage_palettes_scroll2_data and stage_palettes_scroll3_data.
-The map byte of a position is picked by the routine of layer_map_block that the stage word of
-scroll2_layer_stage_data or scroll3_layer_stage_data selects: byte = row * width + column, with column
-and row the position divided by 256 under the masks of that routine (SHAPES below: width and rows).
-The row comes from the inverted y of the layer (scroll2_edge_xy), so row 0 is the top row of the picture.
-OUTDIR gets stage_N_scroll2.png and stage_N_scroll3.png (map rows that hold only block 0 are left
-out) and stage_maps.txt with the blocks of each map and the tiles of each block."""
+Writes OUTDIR/stage_N_scroll2.png, stage_N_scroll3.png and stage_maps.txt. Map rows that hold only block 0 are left out."""
 import os, sys
 import cps1gfx
 

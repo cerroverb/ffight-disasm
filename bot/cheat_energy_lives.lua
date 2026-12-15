@@ -1,7 +1,5 @@
--- bot/bot.lua plus the MAME cheats "P1 Infinite Lives" (maincpu.pb@FF85E8=09) and
--- "P1 Infinite Energy" (maincpu.pb@FF8581=90) from zengfr/romhack ffight/ffight.xml,
--- written every frame as their script state="run" does. Used for the trace that reaches
--- the last boss and the ending; the cheats change the game state, so its trace says so in its name.
+-- bot/bot.lua plus the MAME cheats "P1 Infinite Lives" and "P1 Infinite Energy" (zengfr/romhack ffight.xml),
+-- for the trace that reaches the ending. The cheats change game state, so that trace names them.
 dofile("bot/bot.lua")
 local mem = manager.machine.devices[":maincpu"].spaces["program"]
 cheat_sub = emu.add_machine_frame_notifier(function()

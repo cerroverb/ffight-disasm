@@ -1,10 +1,6 @@
--- Final Fight player bot for coverage runs.
--- Reads object slots (layout from mame-rr beatemup-hitboxes.lua: 0xC0-byte objects,
--- players/enemies at 0xFF8568, bosses at 0xFF9528, HP at +0x18) plus fields found by
--- RAM dump: +0x00 active, +0x06 X, +0x0A depth.
--- Walks to the nearest enemy, attacks when lined up, otherwise walks right.
--- Keeps inserting coins and pressing start so it continues forever.
--- With BOT_PLAYERS=2 player 2 (object 0xFF8628) joins and plays the same way.
+-- Player bot for coverage runs: walks to the nearest enemy and attacks, else walks right, and keeps
+-- inserting coins and pressing start so it plays forever. BOT_PLAYERS=2 adds player 2 playing the same way.
+-- Objects are 0xC0 bytes: +0 active, +6 X, +0x0A depth, +0x18 HP (layout from mame-rr beatemup-hitboxes.lua).
 -- env: BOT_CHAR (0 Guy, 1 Cody, 2 Haggar), BOT_CHAR2 (player 2, default 1), BOT_PLAYERS (1 or 2),
 --      BOT_SNAP (s), BOT_SEED
 local p = manager.machine.ioport.ports
@@ -39,9 +35,8 @@ local f = 0
 local function control(pl, set)
   local c = f % 300
   if c < 4 then set(pl.coin) end
-  -- character select: FF1514 is 1 only on that screen, FF1525 is the cursor (0 Guy, 2 Cody, 4 Haggar);
-  -- Right is tapped (held input does not repeat) until the cursor sits on the wanted character,
-  -- the periodic Start press then confirms it. No other button is pressed there, a button confirms.
+  -- Character select (FF1514 is 1 only there; cursor 0 Guy, 2 Cody, 4 Haggar): tap Right, held input does not
+  -- repeat, and let the periodic Start confirm. No other button is pressed there, any button confirms.
   local selecting = mem:read_u8(0xFF1514) == 1
   local cursor_short = selecting and mem:read_u8(pl.cursor) < pl.char * 2
   if c >= 30 and c < 34 and not cursor_short then set(pl.start) end

@@ -3,11 +3,8 @@
 
 usage: gfx_tiles.py ROMSET.zip SIZE FIRST COUNT OUT.png [MAINCPU.BIN PALETTE_ADDRESS]
 
-SIZE is 8, 16 or 32 (pixels a side): 8 for the scroll 1 tiles (the text), 16 for sprites and scroll 2,
-32 for scroll 3. FIRST and COUNT are tile codes in hex as the program uses them (the text tiles are
-0x4400 plus the character). tools/cps1gfx.py describes the layout.
-Without a palette the 15 visible pixel values are grey steps; with MAINCPU.BIN and an address, the 16
-words there are the colours. See-through pixels get the sheet background."""
+SIZE is 8 (text), 16 (sprites, scroll 2) or 32 (scroll 3); FIRST and COUNT are hex tile codes.
+Without MAINCPU.BIN and a palette address the pixels are grey steps."""
 import sys
 import cps1gfx
 

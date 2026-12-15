@@ -1,8 +1,5 @@
--- Attract mode run that enters the player 2 input code checked by p2_code_check (p2_code_table:
--- up, up, down, down, left, right, left, right, button 2, button 1, each pressed alone with a release
--- in between), which starts bookkeeping_draw. The code is sent over and over, 4 frames pressed and
--- 4 released per input, so it completes whenever the attract screen that checks it is up.
--- No coins are inserted.
+-- Attract mode run, no coins, that enters the player 2 code of p2_code_check to start bookkeeping_draw.
+-- The code repeats endlessly so it completes whenever the attract screen that checks it is up.
 -- env: BOT_SNAP (s)
 local p = manager.machine.ioport.ports
 local function F(name) return p[":IN1"].fields[name] end
