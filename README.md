@@ -1,6 +1,4 @@
-Tools that produce a byte-identical, reassemblable disassembly of Capcom's Final Fight (1989, CP System), MAME set `ffight` (World): the 68000 main program and the Z80 sound program.
-
-This repository contains no ROM data and no Capcom code. The source is generated locally from your own ROM dump.
+Tools that produce a byte-identical, reassemblable disassembly of Capcom's Final Fight (1989, CP System), MAME set `ffight` (World): the 68000 main program and the Z80 sound program. The source is generated locally from your own ROM dump.
 
 Status
 - the generated source rebuilds all five 68000 program chips and the sound ROM byte-identically (checked by SHA-1 and SHA-256)
