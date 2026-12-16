@@ -5,7 +5,7 @@ Status
 - every byte is code, a structured table, or listed data that no code reads; every label has a name
 - tools draw the graphics, list the sounds and write the music as MIDI from your own ROM (`NOTES.md` lists them all)
 
-Requirements: m68k and Z80 cross binutils, MAME, Python 3, make, gcc and ffmpeg. Tested with the Ubuntu 24.04 packages, GNU binutils 2.42 for the m68k and 2.38 for the Z80. Another binutils version can encode some instructions differently and fail `make verify`. On Ubuntu 24.04:
+Requirements: m68k and Z80 cross binutils, MAME, Python 3, make, gcc and ffmpeg. Tested with the Ubuntu 24.04 packages, GNU binutils 2.42 for the m68k and 2.38 for the Z80, and with GNU binutils 2.42 built from source for both (`--target=m68k-linux-gnu`, `--target=z80-unknown-coff`, built with `CFLAGS="-O2 -std=gnu17"` under GCC 15). Another binutils version can encode some instructions differently and fail `make verify`. On Ubuntu 24.04:
 
 ```bash
 sudo apt install binutils-m68k-linux-gnu binutils-z80 mame python3 make gcc ffmpeg

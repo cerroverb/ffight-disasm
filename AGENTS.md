@@ -1,6 +1,6 @@
 # Working on this repository
 
-For maintainers and coding agents. `README.md` has the build, `NOTES.md` the details of every tool and finding.
+For maintainers. `README.md` has the build, `NOTES.md` the details of every tool and finding.
 
 Rules
 - Never commit a ROM, `src/`, `build/` or anything generated from the ROM (`.gitignore` covers them). The generated source contains Capcom code.
@@ -14,5 +14,5 @@ Checks before every commit
 3. `./verify/mutation_test.sh` catches 7 of 7.
 
 Tools pinned
-- GNU binutils 2.42 (m68k) and 2.38 (Z80), as packaged by Ubuntu 24.04. Other versions can re-encode instructions and fail the byte comparison.
+- GNU binutils 2.42 (m68k) and 2.38 (Z80) as packaged by Ubuntu 24.04, or 2.42 built from source for both. Other versions can re-encode instructions and fail the byte comparison.
 - MAME 0.264 or later, only for new traces (`bot/`, `tools/trace_bot.sh`).
