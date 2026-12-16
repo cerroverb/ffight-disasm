@@ -24,7 +24,7 @@ make verify
 ./verify/mutation_test.sh
 ```
 
-`make verify` must print `OK` for all six chips and `NOT covered by an instruction (FAIL): 0` for both CPUs. The mutation test must catch 7 of 7. Other cross tool prefixes: `export CROSS=m68k-elf-` (Z80: `CROSS_Z80`).
+`scripts/check.sh` runs all of these steps and checks in one go. `make verify` must print `OK` for all six chips and `NOT covered by an instruction (FAIL): 0` for both CPUs. The mutation test must catch 7 of 7. Other cross tool prefixes: `export CROSS=m68k-elf-` (Z80: `CROSS_Z80`).
 
 Cut music
 
