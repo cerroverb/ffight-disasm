@@ -1,3 +1,4 @@
+# To add or rename: edit the line and run scripts/check.sh.
 # CPS1 68000 hardware addresses: ADDRESS NAME. tools/gen.py emits them as .equ and
 # uses them for absolute long operands. From MAME src/mame/capcom/cps1.cpp (main_map),
 # cps1.h (CPS-A register offsets) and cps1_v.cpp (CPS_B_04, the CPS-B revision of ffight).

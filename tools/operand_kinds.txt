@@ -1,3 +1,4 @@
+# Generated: rerun tools/classify_regs.py on the bot/reg_taps.lua logs instead of editing by hand; run scripts/check.sh after.
 # What an address register pointed to at an instruction in MAME runs (bot/reg_taps.lua), written by
 # tools/classify_regs.py. ADDRESS REGISTER KIND  # how many kinds of slot were seen.
 # tools/gen.py uses a line only for operands that its own rules left as numbers.

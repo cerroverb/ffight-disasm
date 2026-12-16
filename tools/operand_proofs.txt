@@ -1,3 +1,4 @@
+# Add a line only with the instructions that prove the kind in its comment; run scripts/check.sh and read the diff of src/ffight.s.
 # Record kinds of address registers shown by reading the code: ADDRESS REGISTER KIND  # the evidence.
 # tools/gen.py uses a line like one of tools/operand_kinds.txt, for an operand that its rules left as a
 # number; here the kind, with its type, rests on the instructions named in the comment and not on a run.

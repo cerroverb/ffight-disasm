@@ -1,3 +1,4 @@
+# To add or rename: edit the line and run scripts/check.sh.
 # Z80 sound CPU addresses outside the ROM window: ADDRESS NAME, emitted as .equ by tools/genz80.py.
 # The map is the CPS1 sound map of MAME cps1.cpp (sub_map), checked here only against how the program uses it.
 f000 YM2151_ADDRESS     # register number; loc_0168 writes it after waiting for status bit 7 (busy) to clear

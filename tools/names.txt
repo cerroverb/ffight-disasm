@@ -1,3 +1,4 @@
+# To rename: change NAME here and run scripts/check.sh. A name must be unique and must not repeat an object field name (gen.py stops on that).
 # Label names: ADDRESS NAME. Applied by tools/gen.py to code and data labels.
 # Exception vector assignments are the 68000 vector table at ROM offset 0.
 05E7AC reset_entry        # vector 1, initial PC

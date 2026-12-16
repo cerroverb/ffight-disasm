@@ -1,3 +1,4 @@
+# To add or rename: edit the line and run scripts/check.sh.
 # Z80 sound program label names: ADDRESS NAME, applied by tools/genz80.py.
 # OKI6295 commands as in MAME okim6295.cpp: 0abcd000 stops the voices whose bits are set (0x08 voice 0 ... 0x40 voice 3).
 # YM2151 register numbers below are those of the chip (0x08 key on, 0x0f noise, 0x10-0x11 timer A, 0x12 timer B, 0x14 timer control).

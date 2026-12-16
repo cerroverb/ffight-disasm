@@ -1,3 +1,4 @@
+# Add an address only where an instruction starts: a wrong one turns data into code. Run scripts/check.sh after a change.
 # Code that no instruction, table or trace refers to (hex address, one block start per line).
 # tools/gen.py takes each address as an entry point, so the block and what it branches to is written
 # as instructions; the label of each start carries the comment "no reference".

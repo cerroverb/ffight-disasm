@@ -1,3 +1,4 @@
+# A field renames every matching operand in its scope: after a change run scripts/check.sh and read the diff of src/ffight.s.
 # Fields of the 0xc0-byte object slots (players, enemies, weapons, bosses,
 # containers, items and the handler objects).
 #

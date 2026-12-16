@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Generate src/audio.s, the Z80 sound program, from ff_09.12b in the MAME ffight set.
 objdump decodes, this script follows the control flow, and the assembler round trip checks every instruction.
+Names come from tools/audio_*.txt; after any change run scripts/check.sh and diff src/audio.s.
 
 usage: genz80.py ff_09.12b OUT.s
 """

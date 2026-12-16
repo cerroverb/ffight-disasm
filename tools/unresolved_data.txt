@@ -1,3 +1,4 @@
+# When a run gets a proven layout, move it to tools/data_tables.txt and remove it here (gen.py stops if a run is listed in neither); run scripts/check.sh.
 # Data runs whose layout is not proven: no reader was found, or the code that reads them does not
 # bound them. tools/gen.py writes them as plain .byte lines marked "unresolved" and stops when a plain
 # run is neither here nor declared in tools/data_tables.txt, so every byte of the ROM is an

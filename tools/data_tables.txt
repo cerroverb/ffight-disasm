@@ -1,3 +1,4 @@
+# A line changes only how the bytes are written, never the bytes. Add one only when the reading code proves the layout; run scripts/check.sh.
 # Tables whose record layout the code that reads them proves, for tools/gen.py (declared_table_lines).
 # ADDRESS COUNT FORMAT  # name of a record (the text before the first colon is put in the listing): what reads it and what proves the layout and the count
 # FORMAT: fields b (byte), w (word), l (long), each with an optional repeat count.

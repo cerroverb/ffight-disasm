@@ -1,3 +1,4 @@
+# A wrong address makes tools/genz80.py stop; run scripts/check.sh after a change.
 # Music in the sound ROM that no entry of sound_table leads to ("cut music"), read by tools/genz80.py.
 # "header ADDRESS": a priority byte and four big-endian channel pointers (the headers of the sounds in
 # use have twelve). "stream ADDRESS PIECE": channel data that no header or jump of its piece leads to. Piece 0 has lost its header: the data of the last sound in

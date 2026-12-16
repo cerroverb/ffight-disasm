@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Generate src/ffight.s from rom/maincpu.bin: code found by recursive descent, the rest as data.
 Instructions the assembler does not reproduce byte for byte are emitted as raw .short words.
+Names, fields and table layouts come from the tools/*.txt files; change those rather than this code.
+After any change run scripts/check.sh and diff the generated source: names may move, bytes may not.
 
 usage: gen.py ROM OUT.s [--check-only]
 """

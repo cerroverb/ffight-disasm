@@ -1,3 +1,4 @@
+# A suffix only renames a label, it never changes code; edit freely and run scripts/check.sh.
 # Names for branch targets inside routines of the 68000 program: ADDRESS SUFFIX  # the instructions that show it.
 # tools/gen.py writes the label as the last named label before it plus the suffix (numbered when a
 # routine has the same suffix twice). A suffix says what the code at the target does or under which
