@@ -37,6 +37,6 @@ for h in 6340 64EE 671D 67B4 6914 699D; do python3 tools/sound_midi.py rom/audio
 
 If you recognise a piece (another game, a demo, a composer's other work), please open an issue. `NOTES.md` has the details.
 
-Maintainers wanted. The disassembly is complete and verified, and anyone who wants to maintain it or build on it is welcome. Open an issue. `AGENTS.md` has the working rules, including disclosure of LLM use.
+Maintainers wanted. The disassembly is complete and verified, and anyone who wants to maintain it or build on it is welcome. Open an issue. `AGENTS.md` has the working rules.
 
 License: GPLv3 (see `LICENSE`). It covers the tools, labels, comments and documentation in this repository only. Final Fight is © Capcom.
