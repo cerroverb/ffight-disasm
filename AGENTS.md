@@ -13,6 +13,8 @@ Checks before every commit
 2. `make verify` prints `OK` for all six chips and `NOT covered by an instruction (FAIL): 0` for both CPUs.
 3. `./verify/mutation_test.sh` catches 7 of 7.
 
+`scripts/check.sh` runs all three and stops at the first failure.
+
 Tools pinned
 - GNU binutils 2.42 (m68k) and 2.38 (Z80) as packaged by Ubuntu 24.04, or 2.42 built from source for both. Other versions can re-encode instructions and fail the byte comparison.
 - MAME 0.264 or later, only for new traces (`bot/`, `tools/trace_bot.sh`).
